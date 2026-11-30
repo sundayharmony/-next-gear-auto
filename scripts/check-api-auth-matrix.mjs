@@ -20,6 +20,8 @@ const VERIFIER_PATTERNS = {
   stripeWebhook: /stripe-signature|constructEvent/,
   agreementToken: /validateAgreementAccessToken\s*\(/,
   setupGate: /ALLOW_SETUP_ADMIN/,
+  lifeboardBearer: /verifyLifeboardBearer\s*\(/,
+  lifeboardOAuth: /verifyTokenOfType\s*\(|isAllowedRedirectUri\s*\(/,
 };
 
 /** Admin-only panel GET routes (manager must not read via verifyAdminOrManager). */
@@ -142,6 +144,8 @@ function extractHandler(source, method) {
 }
 
 function classifyRoute(rel) {
+  if (rel === "src/app/api/lifeboard/mcp/route.ts") return "lifeboard-mcp";
+  if (rel.startsWith("src/app/api/lifeboard/oauth/")) return "lifeboard-oauth";
   if (rel.startsWith("src/app/api/webhooks/")) return "webhook";
   if (rel.startsWith("src/app/api/cron/")) return "cron";
   if (rel.startsWith("src/app/api/owner/")) return "owner";
@@ -173,6 +177,10 @@ function expectedVerifiers(category, method, rel) {
       return rel.includes("stripe") ? ["stripeWebhook"] : ["TURO_WEBHOOK_SECRET"];
     case "cron":
       return ["CRON_SECRET"];
+    case "lifeboard-mcp":
+      return method === "POST" ? ["lifeboardBearer"] : [];
+    case "lifeboard-oauth":
+      return ["lifeboardOAuth"];
     case "admin-only":
       return ["verifyAdmin"];
     case "staff":

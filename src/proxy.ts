@@ -136,6 +136,8 @@ export async function proxy(req: NextRequest) {
     pathname.startsWith("/api/") &&
     mutatingMethods.includes(req.method) &&
     !pathname.startsWith("/api/webhooks/") &&
+    // Life Board connector: bearer-token MCP + OAuth endpoints called by Claude, no cookies (authorize POST checks Origin + SameSite=Strict admin cookie)
+    !pathname.startsWith("/api/lifeboard/") &&
     !(pathname.startsWith("/api/auth") && req.method === "POST") &&
     !pathname.startsWith("/api/cron/")
   ) {
