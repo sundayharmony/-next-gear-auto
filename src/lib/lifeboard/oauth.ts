@@ -152,3 +152,14 @@ export async function verifyLifeboardBearer(req: NextRequest): Promise<Lifeboard
   if (!h || !h.startsWith("Bearer ")) return null;
   return verifyTokenOfType(h.slice(7).trim(), "access", getOrigin(req));
 }
+
+/** Allow the consent POST from this site (any scheme/port proxy differences ignored), or with no / "null" Origin.
+ * The SameSite=Strict admin cookie and the signed consent token are the real protection. */
+export function isSameSiteOrigin(from: string | null, origin: string): boolean {
+  if (!from || from === "null") return true;
+  try {
+    return new URL(from).hostname === new URL(origin).hostname;
+  } catch {
+    return false;
+  }
+}

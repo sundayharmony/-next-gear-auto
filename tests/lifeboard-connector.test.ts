@@ -87,3 +87,23 @@ test("registration rejects non-Claude redirect URIs", async () => {
   const ok = await POST(req("/api/lifeboard/oauth/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ redirect_uris: ["https://claude.ai/api/mcp/auth_callback"] }) }));
   assert.equal(ok.status, 201);
 });
+
+test("consent POST accepts this site's origin, a null origin, and rejects other sites", async () => {
+  const { isSameSiteOrigin } = await import("@/lib/lifeboard/oauth");
+  assert.equal(isSameSiteOrigin("https://www.rentnextgearauto.com", ORIGIN), true);
+  assert.equal(isSameSiteOrigin("null", ORIGIN), true);
+  assert.equal(isSameSiteOrigin(null, ORIGIN), true);
+  assert.equal(isSameSiteOrigin("https://evil.example", ORIGIN), false);
+
+  const { POST } = await import("@/app/api/lifeboard/oauth/authorize/route");
+  const { signToken } = await import("@/lib/lifeboard/oauth");
+  const { challenge } = await pkcePair();
+  const consent = await signToken({ typ: "consent", sub: "admin-1", cc: challenge, ru: "https://claude.ai/api/mcp/auth_callback", cid: "x", st: "s" }, ORIGIN, "10m");
+  const body = new URLSearchParams({ consent, decision: "allow" }).toString();
+  const ct = { "content-type": "application/x-www-form-urlencoded" };
+  const evil = await POST(req("/api/lifeboard/oauth/authorize", { method: "POST", headers: { ...ct, origin: "https://evil.example" }, body }));
+  assert.equal(evil.status, 403);
+  // Origin: null gets past the origin check and stops at the admin session check (no cookie here)
+  const nul = await POST(req("/api/lifeboard/oauth/authorize", { method: "POST", headers: { ...ct, origin: "null" }, body }));
+  assert.equal(nul.status, 401);
+});
