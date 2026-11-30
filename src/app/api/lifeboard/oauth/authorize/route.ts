@@ -11,6 +11,7 @@ import {
   getOrigin,
   isAllowedRedirectUri,
   isLifeboardEnabled,
+  isSameSiteOrigin,
   issueCode,
   signToken,
   verifyTokenOfType,
@@ -34,7 +35,8 @@ ul{padding-left:20px;color:#c9c9d6}a,button{display:inline-block;min-height:44px
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://claude.ai https://claude.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'",
-      "Referrer-Policy": "no-referrer",
+      // same-origin keeps a real Origin header on the Allow/Deny POST (no-referrer makes browsers send "Origin: null")
+      "Referrer-Policy": "same-origin",
     },
   });
 }
@@ -90,8 +92,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!isLifeboardEnabled()) return page("Not available", "<h1>Not set up</h1>", 404);
   const origin = getOrigin(req);
-  const from = req.headers.get("origin");
-  if (from && from !== origin) return page("Blocked", "<h1>Request blocked</h1>", 403);
+  if (!isSameSiteOrigin(req.headers.get("origin"), origin)) return page("Blocked", "<h1>Request blocked</h1>", 403);
 
   const form = new URLSearchParams(await req.text());
   const consent = await verifyTokenOfType(form.get("consent") || "", "consent", origin);
