@@ -303,6 +303,8 @@ export interface BookingDbRow {
   created_at: string;
   id_document_url?: string;
   id_document_back_url?: string;
+  /** Set by the admin bookings API: ID is on this booking, the profile, or another booking. */
+  customer_id_on_file?: boolean;
   insurance_proof_url?: string;
   insurance_opted_out?: boolean;
   signed_name?: string;

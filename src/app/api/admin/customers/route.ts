@@ -46,6 +46,23 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Failed to fetch customers" }, { status: 500 });
     }
 
+    // Fall back to the newest ID photo on one of the customer's bookings (same as the profile page).
+    const listedIds = (data || []).map((c: Record<string, unknown>) => c.id as string).filter(Boolean);
+    const bookingIdDocs = new Map<string, string>();
+    if (listedIds.length > 0) {
+      const { data: idBookings } = await supabase
+        .from("bookings")
+        .select("customer_id, id_document_url")
+        .in("customer_id", listedIds)
+        .not("id_document_url", "is", null)
+        .order("created_at", { ascending: false });
+      for (const r of idBookings || []) {
+        if (r.customer_id && r.id_document_url && !bookingIdDocs.has(r.customer_id as string)) {
+          bookingIdDocs.set(r.customer_id as string, r.id_document_url as string);
+        }
+      }
+    }
+
     const customers = (data || []).map((c: Record<string, unknown>) => ({
       id: c.id,
       name: c.name,
@@ -53,7 +70,7 @@ export async function GET(req: NextRequest) {
       phone: c.phone || "",
       role: c.role || "customer",
       profilePictureUrl: c.profile_picture_url || null,
-      idDocumentUrl: c.id_document_url || null,
+      idDocumentUrl: c.id_document_url || bookingIdDocs.get(c.id as string) || null,
       createdAt: c.created_at,
     }));
 
