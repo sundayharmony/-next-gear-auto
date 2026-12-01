@@ -15,6 +15,7 @@ import { DetailPaymentsSection } from "./detail/DetailPaymentsSection";
 import { DetailNotesSection } from "./detail/DetailNotesSection";
 import { DetailAgreementSection } from "./detail/DetailAgreementSection";
 import { DetailTuroSection } from "./detail/DetailTuroSection";
+import { DetailTripPhotosSection } from "./detail/DetailTripPhotosSection";
 import { DetailActionsBar } from "./detail/DetailActionsBar";
 
 const SendInvoiceModal = dynamic(
@@ -178,6 +179,7 @@ export function BookingDetailPanel(props: BookingDetailPanelProps) {
             <DetailStatusSection ctx={detailCtx} />
             <DetailPaymentsSection ctx={detailCtx} />
             <DetailAgreementSection ctx={detailCtx} />
+            <DetailTripPhotosSection ctx={detailCtx} />
             <DetailTuroSection ctx={detailCtx} />
             <DetailNotesSection ctx={detailCtx} />
           </div>

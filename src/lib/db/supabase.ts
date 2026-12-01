@@ -55,6 +55,7 @@ type Database = {
       google_calendar_event_links: GenericTable;
       incident_reports: GenericTable;
       ticket_evidence_documents: GenericTable;
+      trip_photos: GenericTable;
     };
     Views: Record<string, never>;
     Functions: {
