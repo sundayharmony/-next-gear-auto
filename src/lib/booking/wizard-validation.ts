@@ -118,6 +118,8 @@ export interface CanProceedInput {
   uninsuredAck: boolean;
   details: CustomerDetailsState;
   idDocumentUrl: string | null;
+  /** Signed-in customer already has a front-of-license photo on file. */
+  idOnFile?: boolean;
   uploadingId: boolean;
   agreementSignatures: Record<string, string | null>;
   signedName: string;
@@ -181,7 +183,7 @@ export function canProceedForStep(input: CanProceedInput): boolean {
       if (!isCustomerAtLeast18(input.details.dob)) return false;
       return isValidEmailFormat(input.details.email);
     case 5:
-      return !!input.idDocumentUrl && !input.uploadingId;
+      return (!!input.idDocumentUrl || !!input.idOnFile) && !input.uploadingId;
     case 6:
       return (
         hasPrimaryAgreementSignature(input.agreementSignatures) &&

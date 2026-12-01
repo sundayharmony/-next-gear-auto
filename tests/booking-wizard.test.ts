@@ -217,6 +217,17 @@ describe("canProceedForStep", () => {
     );
   });
 
+  it("step 5 passes without an upload when the front of the license is already on file", () => {
+    assert.equal(
+      canProceedForStep(baseCanProceed({ step: 5, idDocumentUrl: null, idOnFile: true })),
+      true,
+    );
+    assert.equal(
+      canProceedForStep(baseCanProceed({ step: 5, idDocumentUrl: null, idOnFile: true, uploadingId: true })),
+      false,
+    );
+  });
+
   it("step 5 requires uploaded ID", () => {
     assert.equal(canProceedForStep(baseCanProceed({ step: 5 })), true);
     assert.equal(
