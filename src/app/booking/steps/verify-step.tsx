@@ -13,6 +13,8 @@ export interface VerifyStepProps {
   idDocumentUrl: string | null;
   setIdDocumentUrl: (url: string | null) => void;
   idDocumentBackUrl: string | null;
+  /** Signed-in customer already has the front of their license on file. */
+  idOnFile?: boolean;
   setIdDocumentBackUrl: (url: string | null) => void;
   uploadingId: boolean;
   setUploadingId: (uploading: boolean) => void;
@@ -28,6 +30,7 @@ export function VerifyStep({
   idDocumentUrl,
   setIdDocumentUrl,
   idDocumentBackUrl,
+  idOnFile = false,
   setIdDocumentBackUrl,
   uploadingId,
   setUploadingId,
@@ -43,6 +46,7 @@ export function VerifyStep({
   const [backError, setBackError] = useState("");
 
   const hasValidIdUpload = !!idDocumentUrl && !uploadingId;
+  const showOnFile = idOnFile && !hasValidIdUpload && !uploadingId && !uploadedFile;
 
   const handleFileUpload = async (file: File) => {
     setUploadError("");
@@ -107,7 +111,18 @@ export function VerifyStep({
           }}
         />
 
-        {hasValidIdUpload || (uploadedFile && uploadingId) ? (
+        {showOnFile ? (
+          <div className="rounded-xl border-2 border-green-300 bg-green-50 p-6 text-center">
+            <Check className="mx-auto h-10 w-10 text-green-500 mb-3" />
+            <p className="text-sm font-medium text-green-700">The front of your license is already on file</p>
+            <p className="mt-1 text-xs text-gray-500">You only need to add the back below.</p>
+            <div className="mt-4 flex justify-center">
+              <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+                Upload a new front photo instead
+              </Button>
+            </div>
+          </div>
+        ) : hasValidIdUpload || (uploadedFile && uploadingId) ? (
           <div className="rounded-xl border-2 border-green-300 bg-green-50 p-6 text-center">
             <Check className="mx-auto h-10 w-10 text-green-500 mb-3" />
             <p className="text-sm font-medium text-green-700">
@@ -175,7 +190,7 @@ export function VerifyStep({
 
         {uploadError && <p className="mt-3 text-sm text-red-600">{uploadError}</p>}
 
-        {!hasValidIdUpload && !uploadingId && (
+        {!hasValidIdUpload && !uploadingId && !idOnFile && (
           <p className="mt-3 text-sm text-red-600">
             {idRequiredError || "Please upload a photo of your ID to continue"}
           </p>

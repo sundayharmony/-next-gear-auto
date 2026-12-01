@@ -97,6 +97,8 @@ export interface Customer {
   phone: string;
   dob: string;
   driverLicense: DriverLicense | null;
+  /** True when a front-of-license photo is already on the profile or an earlier booking. */
+  idDocumentOnFile?: boolean;
   paymentMethods: PaymentMethod[];
   bookings: string[];
   createdAt: string;
