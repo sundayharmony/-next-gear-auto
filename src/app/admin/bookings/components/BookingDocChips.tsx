@@ -24,12 +24,13 @@ function Chip({ ok, label, missingLabel }: { ok: boolean; label: string; missing
  * plus overdue / payment / notes flags. Replaces the unlabeled icon cluster.
  */
 export default function BookingDocChips({ booking, turo }: { booking: BookingRow; turo?: boolean }) {
+  const idOnFile = Boolean(booking.id_document_url || booking.customer_id_on_file);
   const closed = booking.status === "cancelled" || booking.status === "completed";
   return (
     <div className="flex flex-wrap items-center gap-1">
       {!turo && (
         <>
-          {(!closed || booking.id_document_url) && <Chip ok={Boolean(booking.id_document_url)} label="ID" missingLabel="No ID" />}
+          {(!closed || idOnFile) && <Chip ok={idOnFile} label="ID" missingLabel="No ID" />}
           {(!closed || booking.insurance_proof_url) && (
             <Chip ok={Boolean(booking.insurance_proof_url)} label="Insurance" missingLabel="No insurance" />
           )}
