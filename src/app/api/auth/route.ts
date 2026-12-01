@@ -264,7 +264,7 @@ export async function POST(request: Request) {
         phone: customer.phone || "",
         dob: customer.dob || "",
         driverLicense: customer.driver_license || null,
-        idDocumentOnFile: Boolean(await findFrontIdOnFile(supabase, customer.id)),
+        idDocumentOnFile: Boolean(await findFrontIdOnFile(adminDb, customer.id)),
         paymentMethods: [],
         bookings: [],
         createdAt: customer.created_at,
