@@ -1,4 +1,4 @@
-import { findFrontIdOnFile } from "@/lib/customers/id-on-file";
+import { findIdPhotosOnFile, saveIdPhotosToProfile } from "@/lib/customers/id-on-file";
 import { NextResponse, NextRequest } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import {
@@ -428,9 +428,16 @@ export async function POST(request: NextRequest) {
         : 0;
 
     // A signed-in customer who already has a front-of-license photo on file doesn't re-upload it.
-    let effectiveIdDocumentUrl: string | null = idDocumentUrl || null;
-    if (!effectiveIdDocumentUrl && authForCustomer?.sub && authForCustomer.sub === customerId) {
-      effectiveIdDocumentUrl = await findFrontIdOnFile(supabase, customerId);
+    // Same for the back: reuse what is on file, otherwise store the new upload on the profile below.
+    const isOwnAccount = Boolean(authForCustomer?.sub && authForCustomer.sub === customerId);
+    const newFrontUrl: string | null = idDocumentUrl || null;
+    const newBackUrl: string | null = typeof idDocumentBackUrl === "string" && idDocumentBackUrl ? idDocumentBackUrl : null;
+    let effectiveIdDocumentUrl: string | null = newFrontUrl;
+    let effectiveIdBackUrl: string | null = newBackUrl;
+    if (isOwnAccount && (!effectiveIdDocumentUrl || !effectiveIdBackUrl)) {
+      const onFile = await findIdPhotosOnFile(supabase, customerId);
+      effectiveIdDocumentUrl = effectiveIdDocumentUrl || onFile.front;
+      effectiveIdBackUrl = effectiveIdBackUrl || onFile.back;
     }
 
     let creditApplied = 0;
@@ -538,7 +545,7 @@ export async function POST(request: NextRequest) {
       insurance_proof_url: insuranceProofUrl || null,
       insurance_opted_out: insuranceOptedOut || false,
       id_document_url: effectiveIdDocumentUrl,
-      id_document_back_url: typeof idDocumentBackUrl === "string" && idDocumentBackUrl ? idDocumentBackUrl : null,
+      id_document_back_url: effectiveIdBackUrl,
       pickup_location_id: pickupLocationId || null,
       return_location_id: returnLocationId || null,
       location_surcharge: validatedSurcharge || 0,
@@ -553,6 +560,14 @@ export async function POST(request: NextRequest) {
         { success: false, message: "Failed to create booking" },
         { status: 500 }
       );
+    }
+
+    if (isOwnAccount && customerId) {
+      try {
+        await saveIdPhotosToProfile(supabase, customerId, { front: newFrontUrl, back: newBackUrl });
+      } catch (err) {
+        logger.error("Failed to save ID photos to profile:", err);
+      }
     }
 
     queueGoogleCalendarBookingSync(bookingId);

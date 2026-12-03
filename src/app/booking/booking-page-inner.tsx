@@ -159,6 +159,7 @@ export function BookingPageInner({
               setUploadedFile={w.setUploadedFile}
               idDocumentUrl={w.idDocumentUrl}
               idOnFile={w.idOnFile}
+              idBackOnFile={w.idBackOnFile}
               setIdDocumentUrl={w.setIdDocumentUrl}
               idDocumentBackUrl={w.idDocumentBackUrl}
               setIdDocumentBackUrl={w.setIdDocumentBackUrl}

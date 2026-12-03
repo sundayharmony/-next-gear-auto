@@ -99,6 +99,8 @@ export interface Customer {
   driverLicense: DriverLicense | null;
   /** True when a front-of-license photo is already on the profile or an earlier booking. */
   idDocumentOnFile?: boolean;
+  /** True when a back-of-license photo is already on the profile or an earlier booking. */
+  idBackOnFile?: boolean;
   paymentMethods: PaymentMethod[];
   bookings: string[];
   createdAt: string;
