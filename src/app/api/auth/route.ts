@@ -1,4 +1,4 @@
-import { findFrontIdOnFile } from "@/lib/customers/id-on-file";
+import { findIdPhotosOnFile } from "@/lib/customers/id-on-file";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import bcrypt from "bcryptjs";
@@ -30,6 +30,12 @@ function normalizeRole(role: unknown): AppRole {
 }
 
 // GET: Validate current session and return user data from JWT
+
+async function idOnFileFlags(db: any, customerId: string) {
+  const { front, back } = await findIdPhotosOnFile(db, customerId);
+  return { idDocumentOnFile: Boolean(front), idBackOnFile: Boolean(back) };
+}
+
 export async function GET(request: NextRequest) {
   try {
     const auth = await getAuthFromRequest(request);
@@ -98,7 +104,7 @@ export async function GET(request: NextRequest) {
         phone: customer.phone || "",
         dob: customer.dob || "",
         driverLicense: customer.driver_license || null,
-        idDocumentOnFile: Boolean(await findFrontIdOnFile(supabase, customer.id)),
+        ...(await idOnFileFlags(supabase, customer.id)),
         paymentMethods: [],
         bookings: [],
         createdAt: customer.created_at,
@@ -264,7 +270,7 @@ export async function POST(request: Request) {
         phone: customer.phone || "",
         dob: customer.dob || "",
         driverLicense: customer.driver_license || null,
-        idDocumentOnFile: Boolean(await findFrontIdOnFile(adminDb, customer.id)),
+        ...(await idOnFileFlags(adminDb, customer.id)),
         paymentMethods: [],
         bookings: [],
         createdAt: customer.created_at,

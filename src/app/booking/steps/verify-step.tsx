@@ -15,6 +15,8 @@ export interface VerifyStepProps {
   idDocumentBackUrl: string | null;
   /** Signed-in customer already has the front of their license on file. */
   idOnFile?: boolean;
+  /** Signed-in customer already has the back of their license on file. */
+  idBackOnFile?: boolean;
   setIdDocumentBackUrl: (url: string | null) => void;
   uploadingId: boolean;
   setUploadingId: (uploading: boolean) => void;
@@ -31,6 +33,7 @@ export function VerifyStep({
   setIdDocumentUrl,
   idDocumentBackUrl,
   idOnFile = false,
+  idBackOnFile = false,
   setIdDocumentBackUrl,
   uploadingId,
   setUploadingId,
@@ -47,6 +50,7 @@ export function VerifyStep({
 
   const hasValidIdUpload = !!idDocumentUrl && !uploadingId;
   const showOnFile = idOnFile && !hasValidIdUpload && !uploadingId && !uploadedFile;
+  const showBackOnFile = idBackOnFile && !idDocumentBackUrl && !backUploading && !backFile;
 
   const handleFileUpload = async (file: File) => {
     setUploadError("");
@@ -115,7 +119,7 @@ export function VerifyStep({
           <div className="rounded-xl border-2 border-green-300 bg-green-50 p-6 text-center">
             <Check className="mx-auto h-10 w-10 text-green-500 mb-3" />
             <p className="text-sm font-medium text-green-700">The front of your license is already on file</p>
-            <p className="mt-1 text-xs text-gray-500">You only need to add the back below.</p>
+            <p className="mt-1 text-xs text-gray-500">{idBackOnFile ? "We'll reuse it, nothing to upload." : "You only need to add the back below."}</p>
             <div className="mt-4 flex justify-center">
               <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                 Upload a new front photo instead
@@ -197,7 +201,7 @@ export function VerifyStep({
         )}
 
         <h3 className="mt-8 mb-2 text-sm font-semibold text-gray-800">
-          Back of license <span className="font-normal text-gray-400">(recommended)</span>
+          Back of license {!idBackOnFile && <span className="font-normal text-gray-400">(recommended)</span>}
         </h3>
         <input
           ref={backInputRef}
@@ -209,7 +213,17 @@ export function VerifyStep({
             if (file) handleBackUpload(file);
           }}
         />
-        {idDocumentBackUrl || backUploading ? (
+        {showBackOnFile ? (
+          <div className="rounded-xl border-2 border-green-300 bg-green-50 p-5 text-center">
+            <Check className="mx-auto h-8 w-8 text-green-500 mb-2" />
+            <p className="text-sm font-medium text-green-700">The back of your license is already on file</p>
+            <div className="mt-3 flex justify-center">
+              <Button variant="outline" size="sm" onClick={() => backInputRef.current?.click()}>
+                Upload a new back photo instead
+              </Button>
+            </div>
+          </div>
+        ) : idDocumentBackUrl || backUploading ? (
           <div className="rounded-xl border-2 border-green-300 bg-green-50 p-5 text-center">
             <Check className="mx-auto h-8 w-8 text-green-500 mb-2" />
             <p className="text-sm font-medium text-green-700">

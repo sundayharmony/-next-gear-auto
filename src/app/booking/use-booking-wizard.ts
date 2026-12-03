@@ -222,6 +222,7 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
   const [idDocumentBackUrl, setIdDocumentBackUrl] = useState<string | null>(booking.idDocumentBackUrl);
   const [idRequiredError, setIdRequiredError] = useState("");
   const idOnFile = Boolean(isAuthenticated && user?.idDocumentOnFile);
+  const idBackOnFile = Boolean(isAuthenticated && user?.idBackOnFile);
   const [uploadingId, setUploadingId] = useState(false);
   const [dateValidationError, setDateValidationError] = useState("");
 
@@ -579,6 +580,7 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
     idRequiredError,
     setIdRequiredError,
     idOnFile,
+    idBackOnFile,
     uploadingId,
     setUploadingId,
     dateValidationError,
