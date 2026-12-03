@@ -1,3 +1,4 @@
+import { tripPhotoGateError } from "@/lib/trip-photos/status";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import {
@@ -912,7 +913,13 @@ export async function PATCH(request: NextRequest) {
       };
     }
 
-    if (body.status !== undefined) updateFields.status = body.status;
+    if (body.status !== undefined) {
+      const gateError = await tripPhotoGateError(supabase, booking, body.status);
+      if (gateError) {
+        return NextResponse.json({ success: false, message: gateError, code: "TRIP_PHOTOS_REQUIRED" }, { status: 409 });
+      }
+      updateFields.status = body.status;
+    }
     if (body.customer_id !== undefined) updateFields.customer_id = body.customer_id;
     if (body.customer_name !== undefined) updateFields.customer_name = body.customer_name;
     if (body.customer_email !== undefined) {

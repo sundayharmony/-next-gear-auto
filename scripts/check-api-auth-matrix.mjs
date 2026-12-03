@@ -47,6 +47,7 @@ const PUBLIC_ROUTES = new Set([
   "src/app/api/promo-codes/validate/route.ts",
   "src/app/api/upload-temp/route.ts",
   "src/app/api/rental-agreement/sign/route.ts",
+  "src/app/api/trip-photos/route.ts",
   "src/app/api/auth/route.ts",
   "src/app/api/auth/logout/route.ts",
   "src/app/api/auth/refresh/route.ts",

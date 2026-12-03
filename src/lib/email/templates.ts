@@ -19,6 +19,8 @@ interface EmailData {
   returnLocationName?: string;
   /** When set, "Booking Received" email uses staff-appropriate copy and a sign-agreement CTA */
   pendingEmailVariant?: "default" | "staff";
+  /** Private link for uploading trip check-in/check-out photos */
+  tripPhotoUrl?: string;
 }
 
 interface ExtensionEmailData {
@@ -505,6 +507,22 @@ export function cancellationTemplate(data: EmailData): string {
   `);
 }
 
+export function tripPhotoCta(url: string, isPickup: boolean): string {
+  const safe = escapeHtml(url);
+  const text = isPickup
+    ? 'Before you drive off, take a few quick photos of the car. It takes about two minutes and protects you from being charged for damage that was already there.'
+    : 'When you return the car, take the same quick photos so we can confirm its condition.';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 16px 0;">
+          <tr>
+            <td style="background: #f5f3ff; border-radius: 12px; padding: 20px; text-align: center;">
+              <p style="margin: 0 0 6px; color: #5b21b6; font-weight: 700; font-size: 15px;">${isPickup ? 'Upload your check-in photos' : 'Upload your check-out photos'}</p>
+              <p style="margin: 0 0 14px; color: #4b5563; font-size: 13px; line-height: 1.6;">${text}</p>
+              <a href="${safe}" style="display: inline-block; background: #6d28d9; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 24px; border-radius: 8px;">Upload photos</a>
+            </td>
+          </tr>
+        </table>`;
+}
+
 /* Shared helper for pickup/return reminder emails */
 function reminderTemplate(
   data: {
@@ -515,6 +533,7 @@ function reminderTemplate(
     pickupTime?: string;
     returnTime?: string;
     bookingId: string;
+    tripPhotoUrl?: string;
   },
   opts: { type: 'pickup' | 'return' }
 ): { subject: string; html: string } {
@@ -561,6 +580,7 @@ function reminderTemplate(
         </table>`
           : `${infoBox('Before You Return', 'Please return the vehicle with the same fuel level as pickup to avoid fuel charges. Ensure the vehicle is clean inside and out.', '#92400e', '#fffbeb')}`
         }
+        ${data.tripPhotoUrl ? tripPhotoCta(data.tripPhotoUrl, isPickup) : ''}
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 16px 0;">
           <tr>
             <td style="background: #f9fafb; border-radius: 12px; padding: 16px 20px; border: 1px solid #e5e7eb;">
@@ -589,6 +609,7 @@ export function pickupReminderTemplate(data: EmailData): string {
       pickupTime: data.pickupTime,
       returnTime: data.returnTime,
       bookingId: data.bookingId,
+      tripPhotoUrl: data.tripPhotoUrl,
     },
     { type: 'pickup' }
   );
@@ -608,10 +629,28 @@ export function returnReminderTemplate(data: EmailData): string {
       pickupTime: data.pickupTime,
       returnTime: data.returnTime,
       bookingId: data.bookingId,
+      tripPhotoUrl: data.tripPhotoUrl,
     },
     { type: 'return' }
   );
   return result.html;
+}
+
+export function tripPhotosLinkTemplate(data: EmailData & { phase: "before" | "after" }): string {
+  if (!data || !data.customerName || !data.bookingId || !data.tripPhotoUrl) {
+    throw new Error("Invalid email data: missing required fields");
+  }
+  const isPickup = data.phase === "before";
+  return wrapEmail(`
+    ${headerBlock(isPickup ? 'Check-in Photos' : 'Check-out Photos', escapeHtml(data.vehicleName))}
+    <tr>
+      <td style="padding: 32px 32px 0;">
+        ${renterGreetingLine(data.customerName)}
+        <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.7;">Please use the button below to upload your photos of the <strong style="color: #111827;">${escapeHtml(data.vehicleName)}</strong>. Open it on your phone and follow the guided steps. This link is private to your booking.</p>
+      </td>
+    </tr>
+    <tr><td style="padding: 20px 32px 24px;">${tripPhotoCta(data.tripPhotoUrl, isPickup)}</td></tr>
+  `);
 }
 
 export function bookingSignAgreementTemplate(data: EmailData): string {

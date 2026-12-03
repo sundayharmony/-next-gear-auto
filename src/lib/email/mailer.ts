@@ -10,6 +10,7 @@ import {
   bookingApprovedPaymentLinkTemplate,
   cancellationTemplate,
   pickupReminderTemplate,
+  tripPhotosLinkTemplate,
   returnReminderTemplate,
   passwordResetTemplate,
   accountPasswordResetTemplate,
@@ -20,6 +21,7 @@ import {
   fmtTime,
 } from "./templates";
 import type { BookingInvoiceEmailData } from "./templates";
+import { generateTripPhotoToken, tripPhotoUrl } from "@/lib/trip-photos/token";
 
 const SMTP_USER = process.env.SMTP_USER || "contact@rentnextgearauto.com";
 const FROM_CUSTOMER = `"NextGearAuto" <${SMTP_USER}>`;
@@ -112,6 +114,31 @@ interface BookingEmailData {
   deposit: number;
   needsPassword?: boolean;
   pendingEmailVariant?: "default" | "staff";
+  tripPhotoUrl?: string;
+}
+
+function tripPhotoUrlFor(bookingId: string): string | undefined {
+  try {
+    return tripPhotoUrl(generateTripPhotoToken(bookingId));
+  } catch {
+    return undefined; // JWT_SECRET missing: send the reminder without the link
+  }
+}
+
+/** Staff-triggered email with the private trip-photo upload link. */
+export async function sendTripPhotosLinkEmail(data: BookingEmailData & { phase: "before" | "after" }) {
+  const url = tripPhotoUrlFor(data.bookingId);
+  if (!url) throw new Error("Cannot create trip photo link");
+  const isPickup = data.phase === "before";
+  const html = tripPhotosLinkTemplate({ ...data, tripPhotoUrl: url });
+  await sendMailWithRetry(getTransporter(), {
+    from: FROM_CUSTOMER,
+    to: data.customerEmail,
+    bcc: ADMIN_EMAIL,
+    subject: isPickup ? `Upload your check-in photos - ${data.vehicleName}` : `Upload your check-out photos - ${data.vehicleName}`,
+    html,
+    text: stripHtmlTags(html),
+  });
 }
 
 async function enrichWithPasswordToken(data: BookingEmailData): Promise<BookingEmailData & { passwordToken?: string }> {
@@ -261,8 +288,9 @@ export async function sendCancellationEmail(data: BookingEmailData) {
   }
 }
 
-export async function sendPickupReminder(data: BookingEmailData) {
+export async function sendPickupReminder(input: BookingEmailData) {
   try {
+    const data = { ...input, tripPhotoUrl: input.tripPhotoUrl ?? tripPhotoUrlFor(input.bookingId) };
     const transporter = getTransporter();
     const html = pickupReminderTemplate(data);
     await sendMailWithRetry(transporter, {
@@ -392,8 +420,9 @@ export async function sendRecurringPaymentReminder(data: BookingEmailData & { ba
   }
 }
 
-export async function sendReturnReminder(data: BookingEmailData) {
+export async function sendReturnReminder(input: BookingEmailData) {
   try {
+    const data = { ...input, tripPhotoUrl: input.tripPhotoUrl ?? tripPhotoUrlFor(input.bookingId) };
     const transporter = getTransporter();
     const html = returnReminderTemplate(data);
     await sendMailWithRetry(transporter, {
