@@ -4,6 +4,7 @@ import { isAdminRole, tokenHasOwnerAccess, tokenHasStaffAccess } from "@/lib/aut
 import { logger } from "@/lib/utils/logger";
 import {
   buildContentSecurityPolicy,
+  pageNeedsOcrCsp,
   shouldApplyDocumentCsp,
 } from "@/lib/security/build-csp";
 
@@ -111,7 +112,7 @@ function createNextResponse(req: NextRequest): NextResponse {
   });
   response.headers.set(
     "Content-Security-Policy",
-    buildContentSecurityPolicy(nonce, isDev)
+    buildContentSecurityPolicy(nonce, isDev, { ocr: pageNeedsOcrCsp(pathname) })
   );
   return response;
 }

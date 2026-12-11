@@ -23,3 +23,14 @@ test("CSP allows unsafe-eval only in development", () => {
   const prodCsp = buildContentSecurityPolicy(SNAPSHOT_NONCE, false);
   assert.ok(!prodCsp.includes("'unsafe-eval'"));
 });
+
+test("OCR CSP relaxations apply only when requested", () => {
+  const normal = buildContentSecurityPolicy(SNAPSHOT_NONCE, false);
+  assert.ok(!normal.includes("cdn.jsdelivr.net"));
+  assert.ok(normal.includes("'strict-dynamic'"));
+  const ocr = buildContentSecurityPolicy(SNAPSHOT_NONCE, false, { ocr: true });
+  assert.ok(ocr.includes("https://cdn.jsdelivr.net"));
+  assert.ok(ocr.includes("'wasm-unsafe-eval'"));
+  assert.ok(!ocr.includes("'unsafe-eval'"));
+  assert.ok(!ocr.includes("'strict-dynamic'"));
+});
