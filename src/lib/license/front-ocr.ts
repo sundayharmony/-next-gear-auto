@@ -92,3 +92,34 @@ export function parseFrontLicenseText(raw: string): FrontLicenseGuess {
 function titleCase(s: string): string {
   return s.toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase()).replace(/\s+/g, " ").trim();
 }
+
+/** Merge guesses from several OCR passes: first non-empty value per field wins. */
+export function mergeGuesses(guesses: FrontLicenseGuess[]): FrontLicenseGuess {
+  const out = { ...guesses[0] };
+  for (const g of guesses.slice(1)) {
+    for (const k of Object.keys(out) as (keyof FrontLicenseGuess)[]) {
+      if (!out[k] && g[k]) out[k] = g[k];
+    }
+  }
+  return out;
+}
+
+/** True when the customer's last name appears in the OCR text (helps catch the wrong photo). */
+export function nameAppearsInText(fullName: string, text: string): boolean {
+  const parts = fullName.toUpperCase().replace(/[^A-Z\s'-]/g, " ").split(/\s+/).filter((p) => p.length >= 3 && !["JR", "SR", "III"].includes(p));
+  if (parts.length === 0) return true;
+  const hay = text.toUpperCase().replace(/[^A-Z\s'-]/g, " ");
+  return parts.some((p) => hay.includes(p));
+}
+
+/** Plain-language warnings for suspicious values so staff look twice. */
+export function sanityWarnings(f: { dob: string; expires: string; licenseNumber: string }, today = new Date()): string[] {
+  const w: string[] = [];
+  if (f.dob) {
+    const age = (today.getTime() - new Date(f.dob).getTime()) / (365.25 * 86400000);
+    if (!(age >= 16 && age <= 100)) w.push("Date of birth looks unlikely");
+  }
+  if (f.expires && new Date(f.expires).getTime() < today.getTime() - 86400000) w.push("License appears expired");
+  if (f.licenseNumber && f.licenseNumber.replace(/[^A-Za-z0-9]/g, "").length < 7) w.push("License number looks too short");
+  return w;
+}

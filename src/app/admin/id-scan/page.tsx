@@ -2,14 +2,14 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
-import { parseFrontLicenseText } from "@/lib/license/front-ocr";
+import { mergeGuesses, nameAppearsInText, parseFrontLicenseText, sanityWarnings } from "@/lib/license/front-ocr";
 
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 const LANG_PATH = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int";
 
 interface Row { id: string; name: string; email: string; dob: string | null; frontUrl: string }
 interface Fields { licenseNumber: string; licenseState: string; dob: string; expires: string; addressLine: string; city: string; state: string; zip: string }
-type RowState = { fields: Fields; status: "idle" | "scanning" | "scanned" | "saving" | "saved" | "error"; message?: string; raw?: string };
+type RowState = { fields: Fields; status: "idle" | "scanning" | "scanned" | "saving" | "saved" | "error"; message?: string; raw?: string; nameOk?: boolean };
 
 const EMPTY: Fields = { licenseNumber: "", licenseState: "", dob: "", expires: "", addressLine: "", city: "", state: "", zip: "" };
 const LABELS: [keyof Fields, string][] = [
@@ -81,11 +81,19 @@ export default function AdminIdScanPage() {
     try {
       const worker = await getWorker();
       const img = await prepareImage(row.frontUrl);
-      const { data } = await worker.recognize(img);
-      const g = parseFrontLicenseText(String(data.text || ""));
+      // Two passes (block text, then sparse text) and merge: cards mix large and tiny print.
+      const texts: string[] = [];
+      for (const mode of ["6", "11"]) {
+        await worker.setParameters({ tessedit_pageseg_mode: mode });
+        const { data } = await worker.recognize(img);
+        texts.push(String(data.text || ""));
+      }
+      const g = mergeGuesses(texts.map(parseFrontLicenseText));
+      const all = texts.join("\n");
       patch(row.id, {
         status: "scanned",
-        raw: String(data.text || ""),
+        raw: all,
+        nameOk: nameAppearsInText(row.name, all),
         fields: {
           licenseNumber: g.licenseNumber ?? "", licenseState: g.licenseState ?? "", dob: g.dob ?? row.dob ?? "",
           expires: g.expires ?? "", addressLine: g.addressLine ?? "", city: g.city ?? "", state: g.state ?? "", zip: g.zip ?? "",
@@ -177,12 +185,20 @@ export default function AdminIdScanPage() {
               </div>
               {shown && (
                 <div className="mt-3 space-y-3">
+                  {st.nameOk === false && (
+                    <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                      The customer&apos;s name was not found in the photo text. Check this is the right ID.
+                    </p>
+                  )}
+                  {sanityWarnings(st.fields).map((w) => (
+                    <p key={w} className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">{w}</p>
+                  ))}
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {LABELS.map(([key, label]) => (
                       <label key={key} className="text-xs text-gray-600">
                         {label}
                         <input value={st.fields[key]} disabled={st.status === "saved"} onChange={(e) => setField(row.id, key, e.target.value)}
-                          className="mt-0.5 w-full rounded border border-gray-300 px-2 py-1 text-sm text-gray-900" />
+                          className={`mt-0.5 w-full rounded border px-2 py-1 text-sm text-gray-900 ${st.fields[key] ? "border-gray-300" : "border-amber-400 bg-amber-50"}`} />
                       </label>
                     ))}
                   </div>

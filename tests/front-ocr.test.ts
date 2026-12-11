@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFrontLicenseText } from "../src/lib/license/front-ocr";
+import { parseFrontLicenseText, mergeGuesses, nameAppearsInText, sanityWarnings } from "../src/lib/license/front-ocr";
 
 test("parses a New Jersey style front", () => {
   const g = parseFrontLicenseText(`NEW JERSEY
@@ -28,4 +28,16 @@ test("falls back to earliest/latest date and returns nulls on junk", () => {
   const none = parseFrontLicenseText("hello world");
   assert.equal(none.licenseNumber, null);
   assert.equal(none.dob, null);
+});
+
+test("merge, name match and sanity checks", () => {
+  const a = parseFrontLicenseText("DOB 04/15/1990");
+  const b = parseFrontLicenseText("D1234 56789 01234");
+  const m = mergeGuesses([a, b]);
+  assert.equal(m.dob, "1990-04-15");
+  assert.equal(m.licenseNumber, "D12345678901234");
+  assert.equal(nameAppearsInText("Jane Sample Jr", "JANE Q SAMPLE"), true);
+  assert.equal(nameAppearsInText("Bob Marley", "JANE Q SAMPLE"), false);
+  assert.deepEqual(sanityWarnings({ dob: "1990-04-15", expires: "2099-01-01", licenseNumber: "D12345678901234" }), []);
+  assert.equal(sanityWarnings({ dob: "2015-01-01", expires: "2020-01-01", licenseNumber: "A1" }).length, 3);
 });
