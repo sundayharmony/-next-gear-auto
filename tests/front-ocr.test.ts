@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFrontLicenseText, mergeGuesses, nameAppearsInText, sanityWarnings } from "../src/lib/license/front-ocr";
+import { applyZipLookup, parseFrontLicenseTextRaw, parseFrontLicenseText, mergeGuesses, nameAppearsInText, sanityWarnings } from "../src/lib/license/front-ocr";
 
 test("parses a New Jersey style front", () => {
   const g = parseFrontLicenseText(`NEW JERSEY
@@ -67,4 +67,26 @@ test("OCR letter/digit confusions and the '8' address label", () => {
   const g2 = parseFrontLicenseText("D1234 56789 O1234\n8 MAIN ST\nJERSEY CITY NJ 07302");
   assert.equal(g2.licenseNumber, "D12345678901234");
   assert.equal(g2.addressLine, "8 Main St");
+});
+
+test("ZIP code corrects state and city", () => {
+  // City misread, state misread; ZIP is right.
+  const g = parseFrontLicenseText("123 MAIN ST\nJERSEV CIIY NJ 07302");
+  assert.equal(g.zip, "07302");
+  assert.equal(g.state, "NJ");
+  assert.equal(g.city, "Jersey City");
+  // Wrong state letters are corrected from the ZIP prefix.
+  const w = applyZipLookup({ ...parseFrontLicenseTextRaw("9 OAK RD\nHOBOKEN NY 07030") });
+  assert.equal(w.guess.state, "NJ");
+  assert.equal(w.guess.city, "Hoboken");
+  assert.ok(w.notes.some((n) => n.includes("State changed")));
+  // State missing from the text entirely.
+  const n = parseFrontLicenseText("45 PALISADE AVE\nUNION CITY 07087");
+  assert.equal(n.state, "NJ");
+  assert.equal(n.city, "Union City");
+  assert.equal(n.zip, "07087");
+  // Unknown ZIP keeps the city as read.
+  const u = parseFrontLicenseText("5 ELM ST\nSPRINGFIELD NJ 07081");
+  assert.equal(u.city, "Springfield");
+  assert.equal(u.state, "NJ");
 });
