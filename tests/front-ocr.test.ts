@@ -41,3 +41,30 @@ test("merge, name match and sanity checks", () => {
   assert.deepEqual(sanityWarnings({ dob: "1990-04-15", expires: "2099-01-01", licenseNumber: "D12345678901234" }), []);
   assert.equal(sanityWarnings({ dob: "2015-01-01", expires: "2020-01-01", licenseNumber: "A1" }).length, 3);
 });
+
+test("addresses survive common OCR variations", () => {
+  const cases: [string, string, string, string, string][] = [
+    ["123 MAIN ST\nJERSEY CITY NJ 07302", "123 Main St", "Jersey City", "NJ", "07302"],
+    ["ADDRESS 45 PALISADE AVE APT 4B\nNORTH BERGEN, NJ O7047", "45 Palisade Ave Apt 4B", "North Bergen", "NJ", "07047"],
+    ["JANE SAMPLE\n9 OAK ROAD\nAPT 2\nNEWARK NJ 07102-1234", "9 Oak Road Apt 2", "Newark", "NJ", "07102"],
+    ["77 BERGEN AVENUE JERSEY CITY NJ 07305", "77 Bergen Avenue", "Jersey City", "NJ", "07305"],
+    ["1200 RIVER RD    NJ    x\nHOBOKEN   NJ   07030", "1200 River Rd", "Hoboken", "NJ", "07030"],
+  ];
+  for (const [text, line, city, state, zip] of cases) {
+    const g = parseFrontLicenseText(text);
+    assert.equal(g.addressLine, line, text);
+    assert.equal(g.city, city, text);
+    assert.equal(g.state, state, text);
+    assert.equal(g.zip, zip, text);
+  }
+});
+
+test("OCR letter/digit confusions and the '8' address label", () => {
+  const g = parseFrontLicenseText("D1234 567B9 01234\nDOB O4/l5/I99O\nEXP 04-15-2O28\n8 123 MAIN ST\nJERSEY CITY NJ 07302");
+  assert.equal(g.dob, "1990-04-15");
+  assert.equal(g.expires, "2028-04-15");
+  assert.equal(g.addressLine, "123 Main St");
+  const g2 = parseFrontLicenseText("D1234 56789 O1234\n8 MAIN ST\nJERSEY CITY NJ 07302");
+  assert.equal(g2.licenseNumber, "D12345678901234");
+  assert.equal(g2.addressLine, "8 Main St");
+});

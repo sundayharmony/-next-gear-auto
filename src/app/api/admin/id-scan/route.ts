@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
+import { findFrontIdOnFile } from "@/lib/customers/id-on-file";
 import { logger } from "@/lib/utils/logger";
 
 /**
@@ -102,9 +103,9 @@ export async function POST(request: NextRequest) {
     };
     if (dob) update.dob = dob;
     // Pin the photo to the profile so it is reused on future bookings.
-    const frontUrl = typeof body.frontUrl === "string" ? body.frontUrl : "";
-    if (!existing.id_document_url && frontUrl.startsWith("https://") && frontUrl.includes("/booking-documents/")) {
-      update.id_document_url = frontUrl;
+    if (!existing.id_document_url) {
+      const onFile = await findFrontIdOnFile(supabase, customerId);
+      if (onFile) update.id_document_url = onFile; // derived on the server, never taken from the request
     }
     const { error } = await supabase.from("customers").update(update).eq("id", customerId);
     if (error) {
