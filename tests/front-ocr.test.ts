@@ -58,3 +58,13 @@ test("addresses survive common OCR variations", () => {
     assert.equal(g.zip, zip, text);
   }
 });
+
+test("OCR letter/digit confusions and the '8' address label", () => {
+  const g = parseFrontLicenseText("D1234 567B9 01234\nDOB O4/l5/I99O\nEXP 04-15-2O28\n8 123 MAIN ST\nJERSEY CITY NJ 07302");
+  assert.equal(g.dob, "1990-04-15");
+  assert.equal(g.expires, "2028-04-15");
+  assert.equal(g.addressLine, "123 Main St");
+  const g2 = parseFrontLicenseText("D1234 56789 O1234\n8 MAIN ST\nJERSEY CITY NJ 07302");
+  assert.equal(g2.licenseNumber, "D12345678901234");
+  assert.equal(g2.addressLine, "8 Main St");
+});

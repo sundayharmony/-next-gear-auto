@@ -13,6 +13,14 @@ export interface FrontLicenseGuess {
   zip: string | null;
 }
 
+/** Dates printed as 04/15/1990 are often read with letters in place of digits (O4/l5/I99O). */
+function fixOcrDigits(text: string): string {
+  return text.replace(/\b([0-9OoIl]{1,2})([\/\-.])([0-9OoIl]{1,2})\2([0-9OoIl]{4})\b/g, (_m, a, sep, b, y) => {
+    const fix = (v: string) => v.replace(/[Oo]/g, "0").replace(/[Il]/g, "1");
+    return `${fix(a)}${sep}${fix(b)}${sep}${fix(y)}`;
+  });
+}
+
 const STATE_NAMES: Record<string, string> = {
   "NEW JERSEY": "NJ", "NEW YORK": "NY", PENNSYLVANIA: "PA", DELAWARE: "DE", CONNECTICUT: "CT",
   MARYLAND: "MD", FLORIDA: "FL", GEORGIA: "GA", "NORTH CAROLINA": "NC", "SOUTH CAROLINA": "SC",
@@ -41,7 +49,7 @@ function findDates(text: string): { iso: string; before: string }[] {
 }
 
 export function parseFrontLicenseText(raw: string): FrontLicenseGuess {
-  const text = raw.replace(/\r/g, "").replace(/[|]/g, "I");
+  const text = fixOcrDigits(raw.replace(/\r/g, "").replace(/[|]/g, "I"));
   const upper = text.toUpperCase();
   const guess: FrontLicenseGuess = { licenseNumber: null, licenseState: null, dob: null, expires: null, addressLine: null, city: null, state: null, zip: null };
 
@@ -59,9 +67,9 @@ export function parseFrontLicenseText(raw: string): FrontLicenseGuess {
   if (guess.dob && guess.expires && guess.dob === guess.expires) guess.expires = null;
 
   // License number. New Jersey: letter + 14 digits, often printed as A1234 56789 01234.
-  const nj = upper.match(/\b([A-Z])\s?(\d{4})[\s-]?(\d{5})[\s-]?(\d{5})\b/);
+  const nj = upper.match(/\b([A-Z])\s?([0-9OIL]{4})[\s-]?([0-9OIL]{5})[\s-]?([0-9OIL]{5})\b/);
   if (nj) {
-    guess.licenseNumber = `${nj[1]}${nj[2]}${nj[3]}${nj[4]}`;
+    guess.licenseNumber = `${nj[1]}${(nj[2] + nj[3] + nj[4]).replace(/O/g, "0").replace(/[IL]/g, "1")}`;
     guess.licenseState = guess.licenseState ?? "NJ";
   } else {
     const labeled = upper.match(/(?:DLN?|LIC(?:ENSE)?(?:\s*(?:NO|NUM(?:BER)?|#))?|ID\s*NO)[\s.:#]*([A-Z0-9][A-Z0-9 -]{6,18}[A-Z0-9])/);
@@ -115,7 +123,7 @@ export function sanityWarnings(f: { dob: string; expires: string; licenseNumber:
 
 const SUFFIX = "ST|STREET|AVE|AVENUE|RD|ROAD|DR|DRIVE|BLVD|BOULEVARD|LN|LANE|CT|COURT|PL|PLACE|WAY|TER|TERRACE|PKWY|PARKWAY|CIR|CIRCLE|HWY|HIGHWAY|PIKE|TPKE|SQ|SQUARE|ALY|ALLEY|PLZ|PLAZA";
 const UNIT = /^(APT|UNIT|STE|SUITE|FL|FLOOR|#|NO\.?)\s*[A-Z0-9-]+$/i;
-const LABEL = /^(ADDRESS|ADDR|ADD|ADRS|8|ADDRESS:)\s+/i;
+const LABEL = /^(?:(?:ADDRESS|ADDR|ADD|ADRS):?\s+|8\s+(?=\d))/i;
 
 /** OCR often reads digits as look-alike letters inside a ZIP. */
 function fixZip(z: string): string {

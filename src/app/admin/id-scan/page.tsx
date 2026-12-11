@@ -47,20 +47,34 @@ function autoCrop(bitmap: ImageBitmap): CropRect | null {
   return detectCardRect(gray, w, h);
 }
 
-async function prepareImage(url: string, manual?: CropRect): Promise<Blob> {
-  const res = await fetch(url);
+async function downloadPhoto(url: string, customerId: string): Promise<Blob> {
+  try {
+    const res = await fetch(url);
+    if (res.ok) return await res.blob();
+  } catch { /* fall through to the staff-only proxy */ }
+  const res = await adminFetch(`/api/admin/id-scan/image?customerId=${encodeURIComponent(customerId)}`);
   if (!res.ok) throw new Error("Could not download the photo");
-  const bitmap = await createImageBitmap(await res.blob());
+  return res.blob();
+}
+
+async function prepareImage(blob: Blob, manual?: CropRect, rotate: 0 | 90 | 270 = 0): Promise<Blob> {
+  const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
   // Manual crop wins; otherwise try to find the card; otherwise use the whole photo.
   const rect = manual ?? autoCrop(bitmap) ?? { x: 0, y: 0, w: 1, h: 1 };
   const sx = rect.x * bitmap.width, sy = rect.y * bitmap.height, sw = rect.w * bitmap.width, sh = rect.h * bitmap.height;
   const scale = Math.min(2.5, 2200 / Math.max(sw, sh));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(sw * scale);
-  canvas.height = Math.round(sh * scale);
+  const outW = Math.round(sw * scale), outH = Math.round(sh * scale);
+  canvas.width = rotate === 0 ? outW : outH;
+  canvas.height = rotate === 0 ? outH : outW;
   const ctx = canvas.getContext("2d")!;
   ctx.filter = "grayscale(1) contrast(1.35)";
-  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  if (rotate !== 0) {
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((rotate * Math.PI) / 180);
+    ctx.translate(-outW / 2, -outH / 2);
+  }
+  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, outW, outH);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/png"));
 }
 
@@ -96,15 +110,28 @@ export default function AdminIdScanPage() {
     patch(row.id, { status: "scanning", message: undefined });
     try {
       const worker = await getWorker();
-      const img = await prepareImage(row.frontUrl, state[row.id]?.crop);
+      const photo = await downloadPhoto(row.frontUrl, row.id);
+      const crop = state[row.id]?.crop;
+      const read = async (rotate: 0 | 90 | 270, modes: string[]) => {
+        const img = await prepareImage(photo, crop, rotate);
+        const out: string[] = [];
+        for (const mode of modes) {
+          await worker.setParameters({ tessedit_pageseg_mode: mode });
+          const { data } = await worker.recognize(img);
+          out.push(String(data.text || ""));
+        }
+        return out;
+      };
       // Two passes (block text, then sparse text) and merge: cards mix large and tiny print.
-      const texts: string[] = [];
-      for (const mode of ["6", "11"]) {
-        await worker.setParameters({ tessedit_pageseg_mode: mode });
-        const { data } = await worker.recognize(img);
-        texts.push(String(data.text || ""));
+      const texts = await read(0, ["6", "11"]);
+      let g = mergeGuesses(texts.map(parseFrontLicenseText));
+      // Sideways phone photos: if nothing useful was found, try the card turned each way.
+      for (const turn of [90, 270] as const) {
+        if (g.licenseNumber || g.dob) break;
+        const extra = await read(turn, ["6"]);
+        texts.push(...extra);
+        g = mergeGuesses([g, ...extra.map(parseFrontLicenseText)]);
       }
-      const g = mergeGuesses(texts.map(parseFrontLicenseText));
       const all = texts.join("\n");
       patch(row.id, {
         status: "scanned",
@@ -139,7 +166,7 @@ export default function AdminIdScanPage() {
     const res = await adminFetch("/api/admin/id-scan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ customerId: row.id, frontUrl: row.frontUrl, ...f }),
+      body: JSON.stringify({ customerId: row.id, ...f }),
     });
     const j = await res.json().catch(() => ({}));
     patch(row.id, j.success ? { status: "saved", message: "Saved to profile" } : { status: "scanned", message: j.error || "Could not save" });
