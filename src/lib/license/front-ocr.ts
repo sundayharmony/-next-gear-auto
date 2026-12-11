@@ -68,29 +68,18 @@ export function parseFrontLicenseText(raw: string): FrontLicenseGuess {
     if (labeled) guess.licenseNumber = labeled[1].replace(/\s+/g, " ").trim();
   }
 
-  // Address: "CITY, ST 12345" line, with the street line just above it.
-  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-  for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].toUpperCase().match(/^([A-Z][A-Z .'-]{1,30}?),?\s+([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/);
-    if (m && STATE_CODES.has(m[2])) {
-      guess.city = titleCase(m[1]);
-      guess.state = m[2];
-      guess.zip = m[3];
-      const prev = lines[i - 1];
-      if (prev && /^\d{1,6}\s+\S+/.test(prev)) guess.addressLine = titleCase(prev.replace(/^[^A-Za-z0-9]+/, ""));
-      break;
-    }
-  }
-  if (!guess.addressLine) {
-    const street = lines.find((l) => /^\d{1,6}\s+[A-Za-z0-9 .'-]+\b(ST|STREET|AVE|AVENUE|RD|ROAD|DR|DRIVE|BLVD|LN|LANE|CT|COURT|PL|WAY|TER|PKWY)\b/i.test(l));
-    if (street) guess.addressLine = titleCase(street);
-  }
+  Object.assign(guess, parseAddress(text));
   if (!guess.licenseState && guess.state) guess.licenseState = guess.state;
   return guess;
 }
 
 function titleCase(s: string): string {
-  return s.toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase()).replace(/\s+/g, " ").trim();
+  return s
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .map((w) => (/\d/.test(w) && /[A-Za-z]/.test(w) && w.length <= 4 && !/^\d+(st|nd|rd|th)$/i.test(w) ? w.toUpperCase() : w.toLowerCase().replace(/^([a-z])/, (c) => c.toUpperCase())))
+    .join(" ");
 }
 
 /** Merge guesses from several OCR passes: first non-empty value per field wins. */
@@ -122,4 +111,64 @@ export function sanityWarnings(f: { dob: string; expires: string; licenseNumber:
   if (f.expires && new Date(f.expires).getTime() < today.getTime() - 86400000) w.push("License appears expired");
   if (f.licenseNumber && f.licenseNumber.replace(/[^A-Za-z0-9]/g, "").length < 7) w.push("License number looks too short");
   return w;
+}
+
+const SUFFIX = "ST|STREET|AVE|AVENUE|RD|ROAD|DR|DRIVE|BLVD|BOULEVARD|LN|LANE|CT|COURT|PL|PLACE|WAY|TER|TERRACE|PKWY|PARKWAY|CIR|CIRCLE|HWY|HIGHWAY|PIKE|TPKE|SQ|SQUARE|ALY|ALLEY|PLZ|PLAZA";
+const UNIT = /^(APT|UNIT|STE|SUITE|FL|FLOOR|#|NO\.?)\s*[A-Z0-9-]+$/i;
+const LABEL = /^(ADDRESS|ADDR|ADD|ADRS|8|ADDRESS:)\s+/i;
+
+/** OCR often reads digits as look-alike letters inside a ZIP. */
+function fixZip(z: string): string {
+  return z.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/S/g, "5").replace(/B/g, "8");
+}
+
+function parseAddress(text: string): Pick<FrontLicenseGuess, "addressLine" | "city" | "state" | "zip"> {
+  const out = { addressLine: null as string | null, city: null as string | null, state: null as string | null, zip: null as string | null };
+  // Split on line breaks and on wide gaps (columns), drop empty/very short noise.
+  const lines = text.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length > 2);
+
+  const cityLine = /([A-Za-z0-9][A-Za-z0-9 .'#-]{1,60}?)[,.\s]+([A-Za-z]{2})[\s,.]+([0-9OoIl|SB]{5})(?:\s?-\s?\d{4})?\b/;
+  let cityIdx = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(cityLine);
+    if (!m) continue;
+    const st = m[2].toUpperCase();
+    if (!STATE_CODES.has(st)) continue;
+    const zip = fixZip(m[3].toUpperCase());
+    if (!/^\d{5}$/.test(zip)) continue;
+    out.state = st;
+    out.zip = zip;
+    let prefix = m[1].replace(/^[^A-Za-z0-9]+/, "").replace(LABEL, "").trim();
+    // Street and city on one line: "123 MAIN ST JERSEY CITY NJ 07302".
+    const joined = prefix.match(new RegExp(`^(\\d{1,6}[A-Z]?\\s+.+?\\b(?:${SUFFIX})\\b\\.?)\\s+(.+)$`, "i"));
+    if (joined) {
+      out.addressLine = titleCase(joined[1]);
+      prefix = joined[2];
+    }
+    out.city = titleCase(prefix.replace(/[^A-Za-z .'-]/g, " "));
+    cityIdx = i;
+    break;
+  }
+
+  if (!out.addressLine) {
+    const streetRe = new RegExp(`\\b(\\d{1,6}[A-Z]?\\s+[A-Za-z0-9 .'#-]*?\\b(?:${SUFFIX})\\b\\.?(?:\\s+(?:APT|UNIT|STE|#)\\s*[A-Z0-9-]+)?)`, "i");
+    const from = cityIdx >= 0 ? cityIdx - 1 : lines.length - 1;
+    // Prefer the lines just above the city line, then anywhere.
+    const order = [...Array.from({ length: Math.max(0, from + 1) }, (_, k) => from - k), ...Array.from({ length: Math.max(0, lines.length - from - 1) }, (_, k) => from + 1 + k)];
+    for (const idx of order) {
+      const m = lines[idx]?.match(streetRe);
+      if (!m) continue;
+      let street = m[1];
+      const next = lines[idx + 1];
+      if (next && UNIT.test(next) && idx + 1 !== cityIdx) street += " " + next;
+      out.addressLine = titleCase(street.replace(/^[^A-Za-z0-9]+/, "").replace(LABEL, ""));
+      break;
+    }
+  }
+  // Last resort: a numbered line directly above the city line (e.g. "123 Main" with no suffix, or PO BOX).
+  if (!out.addressLine && cityIdx > 0) {
+    const prev = lines[cityIdx - 1];
+    if (/^(P\.?\s?O\.?\s*BOX\s*\d+|\d{1,6}\s+\S+)/i.test(prev)) out.addressLine = titleCase(prev);
+  }
+  return out;
 }

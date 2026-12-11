@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
+import { detectCardRect, type CropRect } from "@/lib/license/card-crop";
 import { mergeGuesses, nameAppearsInText, parseFrontLicenseText, sanityWarnings } from "@/lib/license/front-ocr";
 
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
@@ -9,7 +10,7 @@ const LANG_PATH = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_bes
 
 interface Row { id: string; name: string; email: string; dob: string | null; frontUrl: string }
 interface Fields { licenseNumber: string; licenseState: string; dob: string; expires: string; addressLine: string; city: string; state: string; zip: string }
-type RowState = { fields: Fields; status: "idle" | "scanning" | "scanned" | "saving" | "saved" | "error"; message?: string; raw?: string; nameOk?: boolean };
+type RowState = { fields: Fields; status: "idle" | "scanning" | "scanned" | "saving" | "saved" | "error"; message?: string; raw?: string; nameOk?: boolean; crop?: CropRect; cropping?: boolean };
 
 const EMPTY: Fields = { licenseNumber: "", licenseState: "", dob: "", expires: "", addressLine: "", city: "", state: "", zip: "" };
 const LABELS: [keyof Fields, string][] = [
@@ -34,17 +35,32 @@ function loadTesseract(nonce?: string): Promise<any> {
 }
 
 /** Downscale and boost contrast so small print on a phone photo reads better. */
-async function prepareImage(url: string): Promise<Blob> {
+function autoCrop(bitmap: ImageBitmap): CropRect | null {
+  const w = 320, h = Math.max(20, Math.round((320 * bitmap.height) / bitmap.width));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const gray = new Uint8ClampedArray(w * h);
+  for (let i = 0; i < gray.length; i++) gray[i] = (px[i * 4] * 299 + px[i * 4 + 1] * 587 + px[i * 4 + 2] * 114) / 1000;
+  return detectCardRect(gray, w, h);
+}
+
+async function prepareImage(url: string, manual?: CropRect): Promise<Blob> {
   const res = await fetch(url);
   if (!res.ok) throw new Error("Could not download the photo");
   const bitmap = await createImageBitmap(await res.blob());
-  const scale = Math.min(2, 2200 / Math.max(bitmap.width, bitmap.height));
+  // Manual crop wins; otherwise try to find the card; otherwise use the whole photo.
+  const rect = manual ?? autoCrop(bitmap) ?? { x: 0, y: 0, w: 1, h: 1 };
+  const sx = rect.x * bitmap.width, sy = rect.y * bitmap.height, sw = rect.w * bitmap.width, sh = rect.h * bitmap.height;
+  const scale = Math.min(2.5, 2200 / Math.max(sw, sh));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
+  canvas.width = Math.round(sw * scale);
+  canvas.height = Math.round(sh * scale);
   const ctx = canvas.getContext("2d")!;
   ctx.filter = "grayscale(1) contrast(1.35)";
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/png"));
 }
 
@@ -80,7 +96,7 @@ export default function AdminIdScanPage() {
     patch(row.id, { status: "scanning", message: undefined });
     try {
       const worker = await getWorker();
-      const img = await prepareImage(row.frontUrl);
+      const img = await prepareImage(row.frontUrl, state[row.id]?.crop);
       // Two passes (block text, then sparse text) and merge: cards mix large and tiny print.
       const texts: string[] = [];
       for (const mode of ["6", "11"]) {
@@ -167,10 +183,14 @@ export default function AdminIdScanPage() {
           return (
             <li key={row.id} className="rounded-lg border border-gray-200 bg-white p-4">
               <div className="flex flex-wrap items-start gap-4">
-                <a href={row.frontUrl} target="_blank" rel="noopener noreferrer">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={row.frontUrl} alt={`ID for ${row.name}`} className="h-28 w-44 rounded border border-gray-200 object-cover" loading="lazy" />
-                </a>
+                {st.cropping ? (
+                  <CropBox url={row.frontUrl} initial={st.crop} onDone={(crop) => patch(row.id, { crop, cropping: false })} onCancel={() => patch(row.id, { cropping: false })} />
+                ) : (
+                  <a href={row.frontUrl} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={row.frontUrl} alt={`ID for ${row.name}`} className="h-28 w-44 rounded border border-gray-200 object-cover" loading="lazy" />
+                  </a>
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-gray-900">{row.name}</p>
                   <p className="text-xs text-gray-500">{row.email}</p>
@@ -179,6 +199,12 @@ export default function AdminIdScanPage() {
                       className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50">
                       {st.status === "scanning" ? "Scanning…" : shown ? "Scan again" : "Scan"}
                     </button>
+                    {!st.cropping && st.status !== "saved" && (
+                      <button type="button" onClick={() => patch(row.id, { cropping: true })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+                        {st.crop ? "Re-crop" : "Crop"}
+                      </button>
+                    )}
+                    {st.crop && !st.cropping && <span className="text-xs text-gray-500">Custom crop set</span>}
                     {st.message && <span className={`text-xs ${st.status === "saved" ? "text-green-700" : "text-red-600"}`}>{st.message}</span>}
                   </div>
                 </div>
@@ -202,6 +228,12 @@ export default function AdminIdScanPage() {
                       </label>
                     ))}
                   </div>
+                  {st.raw && (
+                    <details className="text-xs text-gray-500">
+                      <summary className="cursor-pointer">Text the scanner read</summary>
+                      <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2">{st.raw}</pre>
+                    </details>
+                  )}
                   {st.status !== "saved" && (
                     <button type="button" disabled={st.status === "saving"} onClick={() => save(row)}
                       className="rounded-lg bg-green-700 px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">
@@ -214,6 +246,38 @@ export default function AdminIdScanPage() {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/** Drag a rectangle over the photo; the next scan reads only that area. */
+function CropBox({ url, initial, onDone, onCancel }: { url: string; initial?: CropRect; onDone: (r: CropRect) => void; onCancel: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [rect, setRect] = useState<CropRect | null>(initial ?? null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const pos = (e: React.PointerEvent) => {
+    const b = box.current!.getBoundingClientRect();
+    return { x: Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y: Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)) };
+  };
+  return (
+    <div className="w-72">
+      <div ref={box} className="relative touch-none select-none overflow-hidden rounded border border-gray-300"
+        onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); start.current = pos(e); setRect(null); }}
+        onPointerMove={(e) => {
+          if (!start.current) return;
+          const p = pos(e), s0 = start.current;
+          setRect({ x: Math.min(p.x, s0.x), y: Math.min(p.y, s0.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) });
+        }}
+        onPointerUp={() => { start.current = null; }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="Drag to select the card" className="block w-full" draggable={false} />
+        {rect && <div className="pointer-events-none absolute border-2 border-violet-600 bg-violet-500/10" style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }} />}
+      </div>
+      <p className="mt-1 text-xs text-gray-500">Drag a box around the card.</p>
+      <div className="mt-1 flex gap-2">
+        <button type="button" disabled={!rect || rect.w < 0.1 || rect.h < 0.1} onClick={() => rect && onDone(rect)} className="rounded bg-violet-700 px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">Use crop</button>
+        <button type="button" onClick={onCancel} className="rounded border border-gray-300 px-3 py-1 text-xs">Cancel</button>
+      </div>
     </div>
   );
 }
