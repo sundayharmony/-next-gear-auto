@@ -7,7 +7,14 @@ const SITE_ORIGINS = [
  * Per-request CSP for HTML responses. Nonce is generated in src/proxy.ts and
  * forwarded as the x-nonce request header for Next.js script/style tagging.
  */
-export function buildContentSecurityPolicy(nonce: string, isDev: boolean): string {
+export function buildContentSecurityPolicy(
+  nonce: string,
+  isDev: boolean,
+  opts: { ocr?: boolean } = {},
+): string {
+  // Only the admin ID-scan page loads the in-browser OCR library (pinned version, from jsDelivr).
+  // strict-dynamic is dropped there so the OCR worker's importScripts from that host is allowed.
+  const ocr = opts.ocr === true;
   const scriptSrc = [
     "'self'",
     `'nonce-${nonce}'`,
@@ -18,8 +25,11 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     "https://www.instagram.com",
     "https://*.instagram.com",
     "https://va.vercel-scripts.com",
+    ...(ocr ? ["https://cdn.jsdelivr.net", "'wasm-unsafe-eval'", "blob:"] : []),
     ...(isDev ? ["'unsafe-eval'"] : []),
-  ].join(" ");
+  ]
+    .filter((v) => !(ocr && v === "'strict-dynamic'"))
+    .join(" ");
 
   const styleSrc = [
     "'self'",
@@ -58,6 +68,7 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     "https://*.instagram.com",
     "https://vitals.vercel-insights.com",
     "https://va.vercel-scripts.com",
+    ...(ocr ? ["https://cdn.jsdelivr.net"] : []),
   ].join(" ");
 
   const frameSrc = [
@@ -94,6 +105,11 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
 }
 
 /** HTML/document routes get nonce CSP; APIs and static assets do not. */
+/** Pages that may load the in-browser OCR library. */
+export function pageNeedsOcrCsp(pathname: string): boolean {
+  return pathname === "/admin/id-scan" || pathname.startsWith("/admin/id-scan/");
+}
+
 export function shouldApplyDocumentCsp(pathname: string): boolean {
   if (pathname.startsWith("/api/")) return false;
   if (pathname.startsWith("/_next/")) return false;

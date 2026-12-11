@@ -113,6 +113,15 @@ export default function AdminCustomersPage({
         />
       </AdminPageBody>
 
+      {canMutateCustomers ? (
+        <p className="px-6 pb-6 text-sm text-gray-600">
+          <a href="/admin/id-scan" className="font-medium text-violet-700 underline">
+            Scan front-of-license photos
+          </a>{" "}
+          to fill in license details for customers who have a photo on file.
+        </p>
+      ) : null}
+
       {selectedCustomer ? (
         <CustomerDetailSheet
           customer={selectedCustomer}
