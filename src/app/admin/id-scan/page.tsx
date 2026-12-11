@@ -2,15 +2,16 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
+import { correctWithZip } from "@/lib/license/zip-lookup";
 import { detectCardRect, type CropRect } from "@/lib/license/card-crop";
-import { mergeGuesses, nameAppearsInText, parseFrontLicenseText, sanityWarnings } from "@/lib/license/front-ocr";
+import { applyZipLookup, mergeGuesses, nameAppearsInText, parseFrontLicenseTextRaw, sanityWarnings } from "@/lib/license/front-ocr";
 
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 const LANG_PATH = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int";
 
 interface Row { id: string; name: string; email: string; dob: string | null; frontUrl: string }
 interface Fields { licenseNumber: string; licenseState: string; dob: string; expires: string; addressLine: string; city: string; state: string; zip: string }
-type RowState = { fields: Fields; status: "idle" | "scanning" | "scanned" | "saving" | "saved" | "error"; message?: string; raw?: string; nameOk?: boolean; crop?: CropRect; cropping?: boolean };
+type RowState = { fields: Fields; status: "idle" | "scanning" | "scanned" | "saving" | "saved" | "error"; message?: string; raw?: string; nameOk?: boolean; notes?: string[]; crop?: CropRect; cropping?: boolean };
 
 const EMPTY: Fields = { licenseNumber: "", licenseState: "", dob: "", expires: "", addressLine: "", city: "", state: "", zip: "" };
 const LABELS: [keyof Fields, string][] = [
@@ -124,19 +125,23 @@ export default function AdminIdScanPage() {
       };
       // Two passes (block text, then sparse text) and merge: cards mix large and tiny print.
       const texts = await read(0, ["6", "11"]);
-      let g = mergeGuesses(texts.map(parseFrontLicenseText));
+      let g = mergeGuesses(texts.map(parseFrontLicenseTextRaw));
       // Sideways phone photos: if nothing useful was found, try the card turned each way.
       for (const turn of [90, 270] as const) {
         if (g.licenseNumber || g.dob) break;
         const extra = await read(turn, ["6"]);
         texts.push(...extra);
-        g = mergeGuesses([g, ...extra.map(parseFrontLicenseText)]);
+        g = mergeGuesses([g, ...extra.map(parseFrontLicenseTextRaw)]);
       }
+      // The ZIP is read far more reliably than city/state, so it decides both.
+      const zipped = applyZipLookup(g);
+      g = zipped.guess;
       const all = texts.join("\n");
       patch(row.id, {
         status: "scanned",
         raw: all,
         nameOk: nameAppearsInText(row.name, all),
+        notes: zipped.notes,
         fields: {
           licenseNumber: g.licenseNumber ?? "", licenseState: g.licenseState ?? "", dob: g.dob ?? row.dob ?? "",
           expires: g.expires ?? "", addressLine: g.addressLine ?? "", city: g.city ?? "", state: g.state ?? "", zip: g.zip ?? "",
@@ -175,7 +180,14 @@ export default function AdminIdScanPage() {
   function setField(id: string, key: keyof Fields, value: string) {
     setState((s) => {
       const cur = s[id] ?? { fields: EMPTY, status: "idle" as const };
-      return { ...s, [id]: { ...cur, fields: { ...cur.fields, [key]: value } } };
+      const fields = { ...cur.fields, [key]: value };
+      // Typing a full ZIP fills in the state and city it belongs to.
+      if (key === "zip" && /^\d{5}$/.test(value.trim())) {
+        const { parts } = correctWithZip({ city: fields.city || null, state: fields.state || null, zip: value.trim() });
+        fields.state = parts.state ?? fields.state;
+        fields.city = parts.city ?? fields.city;
+      }
+      return { ...s, [id]: { ...cur, fields } };
     });
   }
 
@@ -243,6 +255,9 @@ export default function AdminIdScanPage() {
                       The customer&apos;s name was not found in the photo text. Check this is the right ID.
                     </p>
                   )}
+                  {st.notes?.map((n) => (
+                    <p key={n} className="rounded bg-blue-50 px-3 py-2 text-xs text-blue-800">{n}</p>
+                  ))}
                   {sanityWarnings(st.fields).map((w) => (
                     <p key={w} className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">{w}</p>
                   ))}

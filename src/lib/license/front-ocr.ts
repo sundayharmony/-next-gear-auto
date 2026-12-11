@@ -1,3 +1,5 @@
+import { correctWithZip, stateFromZip } from "./zip-lookup";
+
 /**
  * Turns raw OCR text from the FRONT of a U.S. driver's license into suggested fields.
  * Suggestions only: staff always review and confirm before anything is saved.
@@ -48,7 +50,20 @@ function findDates(text: string): { iso: string; before: string }[] {
   return out;
 }
 
+/** Parse text and then correct state/city from the ZIP code. */
 export function parseFrontLicenseText(raw: string): FrontLicenseGuess {
+  return applyZipLookup(parseFrontLicenseTextRaw(raw)).guess;
+}
+
+/** Fix state and city from the ZIP (digits read reliably); returns notes describing each change. */
+export function applyZipLookup(g: FrontLicenseGuess): { guess: FrontLicenseGuess; notes: string[] } {
+  const { parts, notes } = correctWithZip({ city: g.city, state: g.state, zip: g.zip });
+  const guess = { ...g, ...parts };
+  guess.licenseState = g.licenseState ?? guess.state;
+  return { guess, notes };
+}
+
+export function parseFrontLicenseTextRaw(raw: string): FrontLicenseGuess {
   const text = fixOcrDigits(raw.replace(/\r/g, "").replace(/[|]/g, "I"));
   const upper = text.toUpperCase();
   const guess: FrontLicenseGuess = { licenseNumber: null, licenseState: null, dob: null, expires: null, addressLine: null, city: null, state: null, zip: null };
@@ -156,6 +171,24 @@ function parseAddress(text: string): Pick<FrontLicenseGuess, "addressLine" | "ci
     out.city = titleCase(prefix.replace(/[^A-Za-z .'-]/g, " "));
     cityIdx = i;
     break;
+  }
+
+  // No "CITY ST ZIP" line (state unreadable): accept a ZIP at the end of a line and take the city from the text before it.
+  if (cityIdx < 0) {
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/^(.*?)[\s,]*([0-9OoIl|SB]{5})(?:\s?-\s?\d{4})?$/);
+      if (!m) continue;
+      const zip = fixZip(m[2].toUpperCase());
+      const st = /^\d{5}$/.test(zip) ? stateFromZip(zip) : null;
+      if (!st || /\d{4,}/.test(m[1])) continue;
+      const words = m[1].replace(/[^A-Za-z .'-]/g, " ").replace(/\s+/g, " ").trim().split(" ");
+      if (words.length && STATE_CODES.has(words[words.length - 1].toUpperCase())) words.pop();
+      out.zip = zip;
+      out.state = st;
+      out.city = words.length ? titleCase(words.join(" ")) : null;
+      cityIdx = i;
+      break;
+    }
   }
 
   if (!out.addressLine) {
