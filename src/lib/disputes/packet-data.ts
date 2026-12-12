@@ -170,7 +170,6 @@ function buildChecklist(d: PacketData): ChecklistItem[] {
   add("rental-dates", "F", "Pickup and return date/time", !!(d.booking?.pickup_date && d.booking?.return_date),
     d.booking ? undefined : "Needs a linked booking");
   add("checkout-photos", "G", "Check-out / return condition photos", false, "The system does not store these. Upload any you have as supporting evidence.", true);
-  add("insurance", "G", "Renter's insurance proof", !!d.insurance, "Not on file (optional).", true);
   add("supporting", "G", "Other supporting evidence / correspondence", d.supportingFiles.length > 0, "Optional.", true);
   return items;
 }

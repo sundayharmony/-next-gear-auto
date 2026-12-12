@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Download, FileWarning, Loader2, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, Download, FileWarning, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminCard } from "@/components/admin/admin-shell";
 import { adminFetch } from "@/lib/utils/admin-fetch";
@@ -32,7 +32,7 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
   const [guidance, setGuidance] = useState<Guidance | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loadError, setLoadError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "court" | "staff">("");
   const [uploading, setUploading] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const busyRef = useRef(false);
@@ -61,13 +61,14 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
 
   useEffect(() => { void load(); }, [load, ticket.bookingId, ticket.vehicleId, ticket.municipality]);
 
-  const download = async () => {
+  const download = async (kind: "court" | "staff") => {
     if (busyRef.current) return;
     busyRef.current = true;
-    setBusy(true);
+    setBusy(kind);
     setMessage(null);
     try {
-      const res = await adminFetch(`/api/admin/tickets/dispute-packet?id=${encodeURIComponent(ticket.id)}`, { timeoutMs: 60000 });
+      const modeQ = kind === "staff" ? "&mode=staff" : "";
+      const res = await adminFetch(`/api/admin/tickets/dispute-packet?id=${encodeURIComponent(ticket.id)}${modeQ}`, { timeoutMs: 60000 });
       if (!res.ok) {
         const j = await res.json().catch(() => null);
         throw new Error(j?.message || "Could not build the packet");
@@ -76,17 +77,17 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;
-      a.download = `NextGearAuto_DisputePacket_${(ticket.ticketNumber || ticket.id).replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`;
+      a.download = `NextGearAuto_${kind === "staff" ? "StaffChecklist" : "DisputePacket"}_${(ticket.ticketNumber || ticket.id).replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 10000);
-      setMessage({ ok: true, text: "Packet downloaded. Review the checklist page before using it." });
+      setMessage({ ok: true, text: kind === "staff" ? "Staff checklist downloaded. Keep it internal; do not file it with the court." : "Court packet downloaded. Sign the Statement of Lessor before filing." });
     } catch (err) {
       setMessage({ ok: false, text: err instanceof Error ? err.message : "Could not build the packet" });
     } finally {
       busyRef.current = false;
-      setBusy(false);
+      setBusy("");
     }
   };
 
@@ -135,12 +136,17 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
         <div>
           <h3 className="font-semibold text-gray-900">Dispute packet</h3>
           <p className="text-xs text-gray-500 mt-1">
-            Compiles the signed agreement, renter ID, citation, registration and rental records into one PDF. It is evidence only; nothing is filed or sent for you.
+            The court packet holds only what the court needs: lessor statement, renter ID, rental record, signed agreement, citation, registration and evidence. The staff checklist (gaps, municipality guidance) stays internal. Nothing is filed or sent for you.
           </p>
         </div>
-        <Button onClick={download} disabled={busy || !items} className="w-full sm:w-auto">
-          {busy ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Building packet...</>) : (<><Download className="h-4 w-4 mr-2" />Download Dispute Packet</>)}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button onClick={() => void download("court")} disabled={!!busy || !items} className="w-full sm:w-auto">
+            {busy === "court" ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Building packet...</>) : (<><Download className="h-4 w-4 mr-2" />Download Court Packet</>)}
+          </Button>
+          <Button variant="outline" onClick={() => void download("staff")} disabled={!!busy || !items} className="w-full sm:w-auto">
+            {busy === "staff" ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ClipboardList className="h-4 w-4 mr-2" />}Staff Checklist
+          </Button>
+        </div>
       </div>
 
       {message && (
@@ -161,7 +167,7 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
       {items && (
         <>
           {missing > 0 ? (
-            <p className="text-sm text-amber-700 flex items-center gap-2"><AlertTriangle className="h-4 w-4" />{missing} item{missing === 1 ? "" : "s"} missing or needing upload. The packet can still be downloaded; gaps are flagged inside it.</p>
+            <p className="text-sm text-amber-700 flex items-center gap-2"><AlertTriangle className="h-4 w-4" />{missing} item{missing === 1 ? "" : "s"} missing or needing upload. The court packet can still be downloaded; missing items are simply left out of it.</p>
           ) : (
             <p className="text-sm text-green-700 flex items-center gap-2"><CheckCircle2 className="h-4 w-4" />All documents are on file.</p>
           )}
