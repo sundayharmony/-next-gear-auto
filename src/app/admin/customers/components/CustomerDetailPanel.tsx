@@ -8,6 +8,7 @@ import { CustomerProfileHeader } from "./CustomerProfileHeader";
 import { CustomerStatsGrid } from "./CustomerStatsGrid";
 import { CustomerContactCard } from "./CustomerContactCard";
 import { CustomerDocumentsCard } from "./CustomerDocumentsCard";
+import { CustomerLicenseCard } from "./CustomerLicenseCard";
 import { CustomerRiskCard } from "./CustomerRiskCard";
 import { CustomerTicketsCard } from "./CustomerTicketsCard";
 import { CustomerBookingsCard } from "./CustomerBookingsCard";
@@ -74,6 +75,7 @@ export function CustomerDetailPanel({
               stats={detail.stats}
               detail={detail}
             />
+            <CustomerLicenseCard customerId={detail.customer.id} canEdit={canMutateCustomers} />
             <CustomerRiskCard stats={detail.stats} bookings={detail.customerBookings} />
             <CustomerTicketsCard tickets={detail.customerTickets} />
             <CustomerBookingsCard bookings={detail.customerBookings} panelBase={panelBase} />
