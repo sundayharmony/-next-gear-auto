@@ -4,8 +4,9 @@ import {
   RENTAL_AGREEMENT_SUPPLEMENT_SECTIONS,
 } from "@/lib/agreement/rental-agreement-terms";
 
-/** Bump when legal/business terms change; stored on signed bookings. */
-export const AGREEMENT_VERSION = "2026-11-20";
+import { AGREEMENT_VERSION } from "@/lib/agreement/agreement-version-id";
+
+export { AGREEMENT_VERSION };
 
 export function computeAgreementContentHash(): string {
   const payload = JSON.stringify({
