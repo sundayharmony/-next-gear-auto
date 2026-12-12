@@ -2,16 +2,15 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import type { LucideIcon } from "lucide-react";
 import {
   Car, DollarSign, Calendar, CalendarDays, Users, TrendingUp, Clock,
   ArrowRight, Tag, Star, BarChart3, AlertCircle, ClipboardList, Wrench,
-  RefreshCw, CheckCircle2, Settings, Sparkles, MapPin, FileText,
+  RefreshCw, CheckCircle2, Settings, Sparkles, MapPin, FileText, AlertTriangle,
+  CircleDollarSign, ShieldBan, ScanLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   AdminPageHeader,
   AdminPageBody,
@@ -19,14 +18,17 @@ import {
   AdminSection,
   AdminStatCard,
 } from "@/components/admin/admin-shell";
-import { addDaysToYmd, formatDate, formatTime, getLocalYmd } from "@/lib/utils/date-helpers";
+import { DashboardSkeleton } from "@/components/admin/skeleton";
+import { addDaysToYmd, formatDateShort, formatTime, getLocalYmd } from "@/lib/utils/date-helpers";
+import { formatStatusLabel } from "@/lib/utils/status-colors";
 import { logger } from "@/lib/utils/logger";
-import { getVehicleDisplayName } from "@/lib/types";
+import { cn } from "@/lib/utils/cn";
 
 interface BookingRow {
   id: string;
   customer_name: string;
   vehicleName: string;
+  vehicle_id: string;
   pickup_date: string;
   return_date: string;
   pickup_time?: string;
@@ -35,15 +37,34 @@ interface BookingRow {
   deposit?: number;
   status: string;
   created_at: string;
+  is_overdue: boolean;
+  is_payment_overdue: boolean;
+}
+
+interface VehicleRow {
+  id: string;
+  maintenanceStatus?: string;
+  isAvailable?: boolean;
+}
+
+interface FleetStatus {
+  total: number;
+  onRent: number;
+  available: number;
+  service: number;
 }
 
 interface DashboardData {
   confirmedBookings: number;
   pendingBookings: number;
+  awaitingApproval: number;
   activeBookings: number;
+  overdueReturns: number;
+  paymentsDue: number;
   totalRevenue: number;
   totalDeposits: number;
   recentBookings: BookingRow[];
+  fleet: FleetStatus | null;
 }
 
 interface MaintenanceRow {
@@ -53,10 +74,12 @@ interface MaintenanceRow {
   scheduledDate: string;
 }
 
+type HighlightItem = { key: string; label: string; sub: string; href: string; sortKey?: string };
+
 interface TodayHighlightLists {
-  pickups: { key: string; label: string; sub: string; href: string }[];
-  returns: { key: string; label: string; sub: string; href: string }[];
-  maintenance: { key: string; label: string; sub: string; href: string }[];
+  pickups: HighlightItem[];
+  returns: HighlightItem[];
+  maintenance: HighlightItem[];
 }
 
 function formatCurrency(amount: number): string {
@@ -83,13 +106,15 @@ function bookingCalendarDay(value: string | null | undefined): string {
   return s;
 }
 
+const UPCOMING_STATUSES = new Set(["pending", "pending_approval", "confirmed", "active"]);
+
 function buildHighlights(
   todayStr: string,
   bookings: BookingRow[],
   maintenance: MaintenanceRow[] | null
 ): TodayHighlightLists {
-  const pickups: TodayHighlightLists["pickups"] = [];
-  const returns: TodayHighlightLists["returns"] = [];
+  const pickups: HighlightItem[] = [];
+  const returns: HighlightItem[] = [];
   const seen = new Set<string>();
   const tomorrowStr = addDaysToYmd(todayStr, 1);
 
@@ -104,6 +129,7 @@ function buildHighlights(
       label: b.customer_name || "Customer",
       sub: `${dayLabel} · ${vehicle}${timeSuffix}`,
       href: `/admin/bookings?booking=${b.id}`,
+      sortKey: `${dayLabel === "Today" ? 0 : 1}-${b.pickup_time || "99:99"}`,
     });
   }
 
@@ -114,16 +140,9 @@ function buildHighlights(
     const pickupDay = bookingCalendarDay(b.pickup_date);
     const returnDay = bookingCalendarDay(b.return_date);
 
-    // Upcoming pickups: today and tomorrow, rentals not finished before pickup (pending / confirmed / active)
-    if (
-      pickupDay === todayStr &&
-      (b.status === "pending" || b.status === "confirmed" || b.status === "active")
-    ) {
+    if (pickupDay === todayStr && UPCOMING_STATUSES.has(b.status)) {
       addPickup(b, "Today");
-    } else if (
-      pickupDay === tomorrowStr &&
-      (b.status === "pending" || b.status === "confirmed" || b.status === "active")
-    ) {
+    } else if (pickupDay === tomorrowStr && UPCOMING_STATUSES.has(b.status)) {
       addPickup(b, "Tomorrow");
     }
 
@@ -132,17 +151,21 @@ function buildHighlights(
       const key = `b-rt-${b.id}`;
       if (!seen.has(key)) {
         seen.add(key);
+        const timeSuffix = b.return_time ? ` · ${formatTime(b.return_time)}` : "";
         returns.push({
           key,
           label: b.customer_name || "Customer",
-          sub: b.vehicleName || "Vehicle",
+          sub: `${b.vehicleName || "Vehicle"}${timeSuffix}`,
           href: `/admin/bookings?booking=${b.id}`,
         });
       }
     }
   }
 
-  const maintList: TodayHighlightLists["maintenance"] = (maintenance || []).map((m) => ({
+  // Today first, then tomorrow; within a day, earliest time first.
+  pickups.sort((a, b) => (a.sortKey ?? "").localeCompare(b.sortKey ?? ""));
+
+  const maintList: HighlightItem[] = (maintenance || []).map((m) => ({
     key: `m-${m.id}`,
     label: m.title || "Maintenance",
     sub: m.vehicleName || "Vehicle",
@@ -152,17 +175,58 @@ function buildHighlights(
   return { pickups, returns, maintenance: maintList };
 }
 
-const QUICK_NAV = [
+function buildFleetStatus(todayStr: string, vehicles: VehicleRow[] | null, bookings: BookingRow[]): FleetStatus | null {
+  if (!vehicles || vehicles.length === 0) return null;
+  const onRentIds = new Set(
+    bookings
+      .filter((b) => {
+        if (b.status !== "active" || !b.vehicle_id) return false;
+        const start = bookingCalendarDay(b.pickup_date);
+        return start <= todayStr;
+      })
+      .map((b) => b.vehicle_id)
+  );
+  let onRent = 0;
+  let service = 0;
+  let available = 0;
+  for (const v of vehicles) {
+    if (onRentIds.has(v.id)) onRent++;
+    else if (v.maintenanceStatus && v.maintenanceStatus !== "good") service++;
+    else available++;
+  }
+  return { total: vehicles.length, onRent, available, service };
+}
+
+const QUICK_ACTIONS = [
   { label: "Bookings", href: "/admin/bookings", icon: ClipboardList },
   { label: "Calendar", href: "/admin/calendar", icon: CalendarDays },
+  { label: "Block dates", href: "/admin/blocked-dates", icon: ShieldBan },
   { label: "Vehicles", href: "/admin/vehicles", icon: Car },
-  { label: "Finances", href: "/admin/finances", icon: BarChart3 },
   { label: "Customers", href: "/admin/customers", icon: Users },
+  { label: "ID scan", href: "/admin/id-scan", icon: ScanLine },
   { label: "Maintenance", href: "/admin/maintenance", icon: Wrench },
-  { label: "Promo Codes", href: "/admin/promo-codes", icon: Tag },
+  { label: "Finances", href: "/admin/finances", icon: BarChart3 },
+  { label: "Promo codes", href: "/admin/promo-codes", icon: Tag },
   { label: "Reviews", href: "/admin/reviews", icon: Star },
   { label: "Managers", href: "/admin/managers", icon: Settings },
 ] as const;
+
+const STATUS_DOT: Record<string, string> = {
+  pending_approval: "bg-amber-400",
+  pending: "bg-yellow-400",
+  confirmed: "bg-green-500",
+  active: "bg-blue-500",
+  completed: "bg-gray-300",
+  cancelled: "bg-red-400",
+  "no-show": "bg-orange-400",
+};
+
+const STATUS_TEXT: Record<string, string> = {
+  pending_approval: "text-amber-700",
+  pending: "text-yellow-700",
+  confirmed: "text-green-700",
+  active: "text-blue-700",
+};
 
 function HighlightColumn({
   title,
@@ -173,59 +237,162 @@ function HighlightColumn({
 }: {
   title: string;
   icon: LucideIcon;
-  items: { key: string; label: string; sub: string; href: string }[];
+  items: HighlightItem[];
   emptyText: string;
   href: string;
 }) {
   return (
     <AdminCard padding="sm" className="h-full">
-      <Link
-        href={href}
-        className="group/title flex items-center gap-2 mb-3 text-sm font-semibold text-gray-900 rounded-lg -mx-1 px-1 py-0.5 hover:text-purple-700 transition-colors"
-      >
-        <Icon className="h-4 w-4 text-purple-600 shrink-0" />
-        {title}
-      </Link>
-      {items.length === 0 ? (
+      <div className="mb-2 flex items-center justify-between gap-2">
         <Link
           href={href}
-          className="block rounded-lg border border-transparent px-2 py-2 -mx-2 hover:border-purple-100 hover:bg-purple-50/60 transition-colors"
+          className="flex min-w-0 items-center gap-2 rounded-md text-sm font-semibold text-gray-900 transition-colors hover:text-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
         >
-          <p className="text-xs text-gray-500">{emptyText}</p>
+          <Icon className="h-4 w-4 shrink-0 text-purple-600" aria-hidden />
+          <span className="truncate">{title}</span>
         </Link>
+        <span
+          className={cn(
+            "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums",
+            items.length ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-400"
+          )}
+        >
+          {items.length}
+        </span>
+      </div>
+      {items.length === 0 ? (
+        <p className="px-1 py-2 text-xs text-gray-500">{emptyText}</p>
       ) : (
-        <ul className="space-y-2">
-          {items.map((item) => (
+        <ul className="space-y-1">
+          {items.slice(0, 6).map((item) => (
             <li key={item.key}>
               <Link
                 href={item.href}
-                className="block rounded-lg border border-transparent px-2 py-1.5 -mx-2 hover:border-purple-100 hover:bg-purple-50/60 transition-colors"
+                className="block rounded-lg px-2 py-1.5 -mx-1 transition-colors hover:bg-purple-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
               >
-                <p className="text-sm font-medium text-gray-900 truncate">{item.label}</p>
-                <p className="text-xs text-gray-500 truncate">{item.sub}</p>
+                <p className="truncate text-sm font-medium text-gray-900">{item.label}</p>
+                <p className="truncate text-xs text-gray-500">{item.sub}</p>
               </Link>
             </li>
           ))}
+          {items.length > 6 ? (
+            <li>
+              <Link href={href} className="block px-1 pt-1 text-xs font-medium text-purple-700 hover:underline">
+                +{items.length - 6} more
+              </Link>
+            </li>
+          ) : null}
         </ul>
       )}
     </AdminCard>
   );
 }
 
+function AttentionChip({
+  href,
+  icon: Icon,
+  count,
+  label,
+  tone,
+}: {
+  href: string;
+  icon: LucideIcon;
+  count: number;
+  label: string;
+  tone: "red" | "amber" | "yellow";
+}) {
+  const tones = {
+    red: "border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
+    amber: "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+    yellow: "border-yellow-200 bg-yellow-50 text-yellow-700 hover:bg-yellow-100",
+  } as const;
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500",
+        tones[tone]
+      )}
+    >
+      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+      <span className="tabular-nums font-semibold">{count}</span>
+      {label}
+      <ArrowRight className="h-3.5 w-3.5 opacity-60" aria-hidden />
+    </Link>
+  );
+}
+
+function FleetStatusCard({ fleet }: { fleet: FleetStatus }) {
+  const segments = [
+    { key: "onRent", label: "On rent", value: fleet.onRent, bar: "bg-blue-500", dot: "bg-blue-500" },
+    { key: "available", label: "Available", value: fleet.available, bar: "bg-emerald-500", dot: "bg-emerald-500" },
+    { key: "service", label: "In service", value: fleet.service, bar: "bg-amber-400", dot: "bg-amber-400" },
+  ];
+  const utilization = fleet.total ? Math.round((fleet.onRent / fleet.total) * 100) : 0;
+  return (
+    <AdminCard padding="sm" className="h-full">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <Link
+          href="/admin/vehicles"
+          className="flex items-center gap-2 rounded-md text-sm font-semibold text-gray-900 hover:text-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+        >
+          <Car className="h-4 w-4 text-purple-600" aria-hidden />
+          Fleet status
+        </Link>
+        <span className="text-xs text-gray-500">
+          <span className="font-semibold text-gray-900 tabular-nums">{utilization}%</span> on rent today
+        </span>
+      </div>
+      <div
+        className="flex h-2.5 w-full overflow-hidden rounded-full bg-gray-100"
+        role="img"
+        aria-label={`${fleet.onRent} on rent, ${fleet.available} available, ${fleet.service} needing service, of ${fleet.total} vehicles`}
+      >
+        {segments.map((s) =>
+          s.value > 0 ? (
+            <div key={s.key} className={cn("h-full", s.bar)} style={{ width: `${(s.value / fleet.total) * 100}%` }} />
+          ) : null
+        )}
+      </div>
+      <dl className="mt-3 grid grid-cols-3 gap-2">
+        {segments.map((s) => (
+          <div key={s.key} className="min-w-0">
+            <dt className="flex items-center gap-1.5 truncate text-[11px] text-gray-500">
+              <span className={cn("h-2 w-2 shrink-0 rounded-full", s.dot)} aria-hidden />
+              {s.label}
+            </dt>
+            <dd className="text-lg font-bold tabular-nums text-gray-900">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </AdminCard>
+  );
+}
+
 export default function AdminDashboardPage() {
-  const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
   const [highlights, setHighlights] = useState<TodayHighlightLists | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
-  const fetchData = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
+  const fetchData = useCallback(async (signal?: AbortSignal, opts?: { background?: boolean }) => {
+    if (opts?.background) setRefreshing(true);
+    else setLoading(true);
     setError(false);
     try {
       const todayStr = getLocalYmd(new Date());
 
-      const bookingsRes = await adminFetch("/api/bookings", { signal });
+      // Independent requests in parallel — the dashboard used to wait for bookings before asking for maintenance.
+      const [bookingsRes, maintenanceRows, vehicles] = await Promise.all([
+        adminFetch("/api/bookings", { signal }),
+        fetchJsonData<MaintenanceRow[]>(
+          `/api/admin/maintenance?from=${encodeURIComponent(todayStr)}&to=${encodeURIComponent(todayStr)}`,
+          signal
+        ),
+        fetchJsonData<VehicleRow[]>("/api/admin/vehicles", signal),
+      ]);
       if (!bookingsRes.ok) throw new Error(`HTTP ${bookingsRes.status}`);
       const result = await bookingsRes.json();
       if (!result.success) {
@@ -237,6 +404,7 @@ export default function AdminDashboardPage() {
         id: String(b.id),
         customer_name: String(b.customer_name ?? ""),
         vehicleName: String(b.vehicleName ?? ""),
+        vehicle_id: String(b.vehicle_id ?? ""),
         pickup_date: String(b.pickup_date ?? ""),
         return_date: String(b.return_date ?? ""),
         pickup_time: b.pickup_time ? String(b.pickup_time) : undefined,
@@ -245,42 +413,44 @@ export default function AdminDashboardPage() {
         deposit: b.deposit !== undefined && b.deposit !== null ? Number(b.deposit) : undefined,
         status: String(b.status ?? ""),
         created_at: String(b.created_at ?? ""),
+        is_overdue: b.is_overdue === true,
+        is_payment_overdue: b.is_payment_overdue === true,
       }));
 
-      const maintenanceRows = await fetchJsonData<MaintenanceRow[]>(
-        `/api/admin/maintenance?from=${encodeURIComponent(todayStr)}&to=${encodeURIComponent(todayStr)}`,
-        signal
-      );
-
       const bookings = allBookings.filter((b) => b.status !== "cancelled");
-      const confirmed = bookings.filter((b) => b.status === "confirmed");
-      const pending = bookings.filter((b) => b.status === "pending");
-      const active = bookings.filter((b) => b.status === "active");
       const revenueBookings = bookings.filter((b) => ["confirmed", "active", "completed"].includes(b.status));
       const totalRevenue = revenueBookings.reduce((sum, b) => sum + (b.total_price ?? 0), 0);
       const totalDeposits = revenueBookings.reduce((sum, b) => sum + (b.deposit ?? 0), 0);
 
-      const pendingActive = bookings.filter((b) => b.status === "pending" || b.status === "active");
-      const recentBookings = [...pendingActive]
+      const needsAction = bookings.filter(
+        (b) => b.status === "pending" || b.status === "pending_approval" || b.status === "active"
+      );
+      const recentBookings = [...needsAction]
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         .slice(0, 10);
 
       setHighlights(buildHighlights(todayStr, allBookings, maintenanceRows));
 
       setData({
-        confirmedBookings: confirmed.length,
-        pendingBookings: pending.length,
-        activeBookings: active.length,
+        confirmedBookings: bookings.filter((b) => b.status === "confirmed").length,
+        pendingBookings: bookings.filter((b) => b.status === "pending").length,
+        awaitingApproval: bookings.filter((b) => b.status === "pending_approval").length,
+        activeBookings: bookings.filter((b) => b.status === "active").length,
+        overdueReturns: bookings.filter((b) => b.is_overdue).length,
+        paymentsDue: bookings.filter((b) => b.is_payment_overdue).length,
         totalRevenue,
         totalDeposits,
         recentBookings,
+        fleet: buildFleetStatus(todayStr, vehicles, bookings),
       });
+      setUpdatedAt(new Date());
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       logger.error("Failed to fetch dashboard data:", err);
       setError(true);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -290,20 +460,29 @@ export default function AdminDashboardPage() {
     return () => controller.abort();
   }, [fetchData]);
 
+  const attentionCount = data ? data.overdueReturns + data.awaitingApproval + data.pendingBookings + data.paymentsDue : 0;
+
   return (
     <>
       <AdminPageHeader
         title="Dashboard"
-        subtitle="Overview of your rental business."
+        subtitle={
+          updatedAt
+            ? `Overview of your rental business · updated ${updatedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`
+            : "Overview of your rental business."
+        }
         actions={
           data ? (
             <Button
               variant="outline"
               size="sm"
-              className="page-hero-btn-outline hidden sm:inline-flex"
-              onClick={() => fetchData()}
+              className="page-hero-btn-outline"
+              onClick={() => fetchData(undefined, { background: true })}
+              disabled={refreshing}
+              aria-label="Refresh dashboard"
             >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Refresh
+              <RefreshCw className={cn("h-3.5 w-3.5 sm:mr-1.5", refreshing && "animate-spin")} />
+              <span className="hidden sm:inline">{refreshing ? "Refreshing…" : "Refresh"}</span>
             </Button>
           ) : undefined
         }
@@ -311,27 +490,46 @@ export default function AdminDashboardPage() {
 
       <AdminPageBody>
         {loading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin h-8 w-8 border-4 border-purple-600 border-t-transparent rounded-full mx-auto" role="status" aria-label="Loading dashboard" />
-            <p className="mt-4 text-gray-500">Loading dashboard...</p>
+          <div role="status" aria-label="Loading dashboard">
+            <DashboardSkeleton />
           </div>
         ) : error ? (
-          <div className="text-center py-12">
-            <div className="flex justify-center mb-4">
-              <AlertCircle className="h-12 w-12 text-red-500" />
-            </div>
-            <p className="text-gray-600 mb-4">Failed to load dashboard data.</p>
-            <Button onClick={() => fetchData()}>Retry</Button>
-          </div>
+          <AdminCard className="py-12 text-center">
+            <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" aria-hidden />
+            <p className="font-medium text-gray-900">Failed to load dashboard data.</p>
+            <p className="mt-1 text-sm text-gray-500">Check your connection and try again.</p>
+            <Button className="mt-4" onClick={() => fetchData()}>Retry</Button>
+          </AdminCard>
         ) : data ? (
           <>
-            <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-5 mb-3 sm:mb-8">
+            {attentionCount > 0 ? (
+              <section aria-label="Needs attention" className="flex flex-wrap items-center gap-2">
+                <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700">
+                  <AlertTriangle className="h-4 w-4 text-amber-500" aria-hidden />
+                  Needs attention
+                </span>
+                {data.overdueReturns > 0 && (
+                  <AttentionChip href="/admin/bookings?status=active" icon={AlertTriangle} count={data.overdueReturns} label={data.overdueReturns === 1 ? "overdue return" : "overdue returns"} tone="red" />
+                )}
+                {data.awaitingApproval > 0 && (
+                  <AttentionChip href="/admin/bookings?status=pending_approval" icon={Clock} count={data.awaitingApproval} label="awaiting approval" tone="amber" />
+                )}
+                {data.pendingBookings > 0 && (
+                  <AttentionChip href="/admin/bookings?status=pending" icon={Clock} count={data.pendingBookings} label={data.pendingBookings === 1 ? "pending booking" : "pending bookings"} tone="yellow" />
+                )}
+                {data.paymentsDue > 0 && (
+                  <AttentionChip href="/admin/bookings?status=active" icon={CircleDollarSign} count={data.paymentsDue} label={data.paymentsDue === 1 ? "weekly payment due" : "weekly payments due"} tone="amber" />
+                )}
+              </section>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
               {[
-                { label: "Active Rentals", value: data.activeBookings, icon: Car, color: "text-blue-600", bg: "bg-blue-50", href: "/admin/bookings?status=active" },
+                { label: "Active rentals", value: data.activeBookings, icon: Car, color: "text-blue-600", bg: "bg-blue-50", href: "/admin/bookings?status=active" },
                 { label: "Confirmed", value: data.confirmedBookings, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50", href: "/admin/bookings?status=confirmed" },
                 { label: "Pending", value: data.pendingBookings, icon: Clock, color: "text-yellow-600", bg: "bg-yellow-50", href: "/admin/bookings?status=pending" },
-                { label: "Revenue", value: formatCurrency(data.totalRevenue ?? 0), icon: DollarSign, color: "text-green-600", bg: "bg-green-50", href: "/admin/finances" },
-                { label: "Collected", value: formatCurrency(data.totalDeposits ?? 0), icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", href: "/admin/finances" },
+                { label: "Revenue (all time)", value: formatCurrency(data.totalRevenue ?? 0), icon: DollarSign, color: "text-green-600", bg: "bg-green-50", href: "/admin/finances" },
+                { label: "Collected (all time)", value: formatCurrency(data.totalDeposits ?? 0), icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", href: "/admin/finances" },
               ].map((stat) => (
                 <AdminStatCard
                   key={stat.label}
@@ -345,178 +543,128 @@ export default function AdminDashboardPage() {
               ))}
             </div>
 
-            <AdminSection title="Today's highlights" icon={Sparkles} className="max-lg:hidden">
-              {highlights && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-4">
-                  <HighlightColumn
-                    title="Upcoming Pickups"
-                    icon={MapPin}
-                    items={highlights.pickups}
-                    emptyText="No pickups scheduled for today or tomorrow."
-                    href="/admin/bookings"
-                  />
-                  <HighlightColumn
-                    title="Returns today"
-                    icon={Calendar}
-                    items={highlights.returns}
-                    emptyText="No returns scheduled for today."
-                    href="/admin/bookings?status=active"
-                  />
-                  <HighlightColumn
-                    title="Maintenance today"
-                    icon={Wrench}
-                    items={highlights.maintenance}
-                    emptyText="No maintenance scheduled for today."
-                    href="/admin/maintenance"
-                  />
-                </div>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {QUICK_NAV.map((item) => (
-                  <Link key={item.href} href={item.href}>
-                    <Badge
-                      variant="secondary"
-                      className="cursor-pointer px-3 py-1.5 text-xs font-medium hover:bg-purple-100 hover:text-purple-900 transition-colors"
-                    >
-                      <item.icon className="h-3 w-3 mr-1 inline" />
-                      {item.label}
-                    </Badge>
-                  </Link>
-                ))}
+            <AdminSection title="Today" icon={Sparkles}>
+              <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {highlights && (
+                  <>
+                    <HighlightColumn
+                      title="Upcoming pickups"
+                      icon={MapPin}
+                      items={highlights.pickups}
+                      emptyText="No pickups today or tomorrow."
+                      href="/admin/calendar"
+                    />
+                    <HighlightColumn
+                      title="Returns today"
+                      icon={Calendar}
+                      items={highlights.returns}
+                      emptyText="No returns scheduled for today."
+                      href="/admin/bookings?status=active"
+                    />
+                    <HighlightColumn
+                      title="Maintenance today"
+                      icon={Wrench}
+                      items={highlights.maintenance}
+                      emptyText="No maintenance scheduled for today."
+                      href="/admin/maintenance"
+                    />
+                  </>
+                )}
+                {data.fleet ? <FleetStatusCard fleet={data.fleet} /> : null}
               </div>
             </AdminSection>
 
-            <AdminSection
-              title="Recent bookings"
-              compactOnMobile
-              description="Pending & active only, up to 10, newest first"
-              actions={
-                <Link href="/admin/bookings">
-                  <Button variant="outline" size="sm" className="gap-1 text-purple-700 border-purple-200 hover:bg-purple-50 hover:border-purple-300 max-lg:h-8 max-lg:px-2.5 max-lg:text-xs">
-                    View all <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
+            <nav aria-label="Quick links" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide sm:flex-wrap sm:overflow-visible">
+              {QUICK_ACTIONS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gray-200/80 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                >
+                  <item.icon className="h-3.5 w-3.5" aria-hidden />
+                  {item.label}
                 </Link>
+              ))}
+            </nav>
+
+            <AdminSection
+              title="Needs action"
+              compactOnMobile
+              description="Pending, awaiting-approval and active rentals — newest first"
+              actions={
+                <Button asChild variant="outline" size="sm" className="gap-1 text-purple-700 border-purple-200 hover:bg-purple-50 hover:border-purple-300 max-lg:h-8 max-lg:px-2.5 max-lg:text-xs">
+                  <Link href="/admin/bookings">
+                    View all <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
               }
             >
-
-            {data.recentBookings.length === 0 ? (
-              <Link href="/admin/bookings" className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2">
-                <AdminCard hover className="py-16 text-center cursor-pointer admin-card-press transition-all hover:border-purple-200/80">
-                  <Calendar className="h-12 w-12 text-gray-300 mx-auto mb-3" aria-hidden />
-                  <p className="text-gray-500 font-medium">No pending or active rentals</p>
-                  <p className="text-sm text-gray-400 mt-1">When new bookings need action or vehicles are out, they will appear here.</p>
+              {data.recentBookings.length === 0 ? (
+                <AdminCard className="py-12 text-center">
+                  <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-green-400" aria-hidden />
+                  <p className="font-medium text-gray-700">All caught up</p>
+                  <p className="mt-1 text-sm text-gray-500">When new bookings need action or vehicles are out, they will appear here.</p>
                 </AdminCard>
-              </Link>
-            ) : (
-              <div className="space-y-2.5">
-                {data.recentBookings.map((booking) => {
-                  const statusAccent: Record<string, string> = {
-                    pending: "border-l-yellow-400",
-                    confirmed: "border-l-green-400",
-                    active: "border-l-blue-400",
-                    completed: "border-l-gray-300",
-                    cancelled: "border-l-red-400",
-                    "no-show": "border-l-orange-400",
-                  };
-                  const statusDot: Record<string, string> = {
-                    pending: "bg-yellow-400",
-                    confirmed: "bg-green-400",
-                    active: "bg-blue-400",
-                    completed: "bg-gray-300",
-                    cancelled: "bg-red-400",
-                    "no-show": "bg-orange-400",
-                  };
-                  const accent = statusAccent[booking.status] || "border-l-gray-300";
-                  const dot = statusDot[booking.status] || "bg-gray-300";
-                  const isActive = booking.status === "active";
-                  const isPending = booking.status === "pending";
-
-                  return (
-                    <div
+              ) : (
+                <AdminCard padding="none" className="divide-y divide-gray-100 overflow-hidden">
+                  {data.recentBookings.map((booking) => (
+                    <Link
                       key={booking.id}
-                      onClick={() => router.push(`/admin/bookings?booking=${booking.id}`)}
-                      className={`group relative rounded-xl border border-gray-200 border-l-[3px] ${accent} bg-white hover:shadow-md hover:border-gray-300 transition-all duration-200 cursor-pointer overflow-hidden admin-card-press ${isPending ? "ring-1 ring-yellow-100" : ""}`}
+                      href={`/admin/bookings?booking=${booking.id}`}
+                      className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50 focus-visible:bg-purple-50 focus-visible:outline-none sm:px-5"
                     >
-                      <div className="px-4 py-3.5 sm:px-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
-                              <h3 className="text-sm font-semibold text-gray-900 truncate group-hover:text-purple-700 transition-colors normal-case">
-                                {booking.customer_name || "Unknown Customer"}
-                              </h3>
-                              <div className="flex w-fit items-center gap-1.5 shrink-0">
-                                <span className={`inline-block h-1.5 w-1.5 rounded-full ${dot} ${isActive ? "animate-pulse" : ""}`} />
-                                <span className={`text-[11px] font-semibold uppercase tracking-wide ${
-                                  booking.status === "pending" ? "text-yellow-600" :
-                                  booking.status === "confirmed" ? "text-green-600" :
-                                  booking.status === "active" ? "text-blue-600" :
-                                  "text-gray-400"
-                                }`}>{booking.status}</span>
-                              </div>
-                            </div>
-                            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
-                              <Car className="h-3 w-3 shrink-0 text-gray-400" />
-                              <span className="truncate">{booking.vehicleName || "—"}</span>
-                            </p>
-                          </div>
-                          <div className="text-right flex-shrink-0">
-                            <p className="text-base font-bold text-gray-900 tabular-nums">
-                              ${(booking.total_price ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </p>
-                          </div>
+                      <span
+                        className={cn(
+                          "h-2.5 w-2.5 shrink-0 rounded-full",
+                          STATUS_DOT[booking.status] || "bg-gray-300",
+                          booking.status === "active" && "animate-pulse"
+                        )}
+                        aria-hidden
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="truncate text-sm font-semibold text-gray-900 group-hover:text-purple-700">
+                            {booking.customer_name || "Unknown customer"}
+                          </span>
+                          <span className={cn("text-[11px] font-semibold uppercase tracking-wide", STATUS_TEXT[booking.status] || "text-gray-500")}>
+                            {formatStatusLabel(booking.status)}
+                          </span>
+                          {booking.is_overdue ? (
+                            <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700">Overdue</span>
+                          ) : null}
                         </div>
-
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
-                          <div className="flex items-center gap-1 bg-gray-50 rounded-md px-2 py-1">
-                            <Calendar className="h-3 w-3 text-gray-400" />
-                            <span className="text-gray-700 font-medium">{formatDate(booking.pickup_date)}</span>
-                            {booking.pickup_time && (
-                              <span className="text-purple-600 font-medium">{formatTime(booking.pickup_time)}</span>
-                            )}
-                          </div>
-                          <ArrowRight className="h-3 w-3 text-gray-300 flex-shrink-0" />
-                          <div className="flex items-center gap-1 bg-gray-50 rounded-md px-2 py-1">
-                            <span className="text-gray-700 font-medium">{formatDate(booking.return_date)}</span>
-                            {booking.return_time && (
-                              <span className="text-purple-600 font-medium">{formatTime(booking.return_time)}</span>
-                            )}
-                          </div>
-                        </div>
+                        <p className="mt-0.5 truncate text-xs text-gray-500">
+                          {booking.vehicleName || "—"} · {formatDateShort(booking.pickup_date)}
+                          {booking.pickup_time ? ` ${formatTime(booking.pickup_time)}` : ""} → {formatDateShort(booking.return_date)}
+                          {booking.return_time ? ` ${formatTime(booking.return_time)}` : ""}
+                        </p>
                       </div>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-gray-900">
+                        {formatCurrency(booking.total_price ?? 0)}
+                      </span>
+                      <ArrowRight className="hidden h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-purple-500 sm:block" aria-hidden />
+                    </Link>
+                  ))}
+                </AdminCard>
+              )}
+            </AdminSection>
 
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <ArrowRight className="h-4 w-4 text-purple-400" />
-                      </div>
-                    </div>
-                  );
-                })}
+            <AdminCard padding="sm" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                  <FileText className="h-4 w-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-900">Week-to-week contracts</p>
+                  <p className="text-xs text-gray-500">
+                    Open a booking and mark it as Recurring Long-Term to generate the week-to-week contract from that booking.
+                  </p>
+                </div>
               </div>
-            )}
-            </AdminSection>
-
-            <Link
-              href="/admin/bookings"
-              className="lg:hidden flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 shadow-sm transition-colors hover:border-purple-200 hover:bg-purple-50/40"
-            >
-              <span className="inline-flex items-center gap-2 min-w-0">
-                <FileText className="h-4 w-4 shrink-0 text-purple-600" aria-hidden />
-                <span className="truncate">Week-to-week contracts</span>
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-purple-500" aria-hidden />
-            </Link>
-
-            <AdminSection
-              title="Week-to-Week Contracts"
-              icon={FileText}
-              className="hidden lg:block"
-              description="Open a booking and mark it as Recurring Long-Term to generate the week-to-week contract from that booking."
-            >
-              <Link href="/admin/bookings">
-                <Button variant="outline" className="text-xs sm:text-sm">
-                  Go to Bookings
-                </Button>
-              </Link>
-            </AdminSection>
+              <Button asChild variant="outline" size="sm" className="shrink-0">
+                <Link href="/admin/bookings">Go to bookings</Link>
+              </Button>
+            </AdminCard>
           </>
         ) : null}
       </AdminPageBody>

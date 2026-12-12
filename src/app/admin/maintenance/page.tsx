@@ -31,12 +31,14 @@ import { useMaintenanceUpload } from "./use-maintenance-upload";
 import { MaintenanceList } from "./maintenance-list";
 import { MaintenanceFormModal } from "./maintenance-form-modal";
 import { MaintenanceDetailPanel } from "./maintenance-detail-panel";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 export default function AdminMaintenancePage({
   panelConfig = adminPanelConfig,
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const panelBase = panelConfig.panelBase;
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -330,7 +332,7 @@ export default function AdminMaintenancePage({
     const label = record
       ? `"${record.title}" for ${record.vehicleName || "unknown vehicle"}`
       : "this record";
-    if (!confirm(`Are you sure you want to delete ${label}?`)) return;
+    if (!(await confirmAction({ title: "Delete maintenance record?", description: `This permanently deletes ${label}.`, tone: "danger" }))) return;
     setDeletingId(id);
     try {
       const res = await adminFetch(`/api/admin/maintenance?id=${id}`, {
@@ -458,7 +460,7 @@ export default function AdminMaintenancePage({
 
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" aria-hidden="true" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

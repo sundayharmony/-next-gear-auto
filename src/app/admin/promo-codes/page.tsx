@@ -14,6 +14,7 @@ import { logger } from "@/lib/utils/logger";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { AdminStatusBanner } from "@/components/admin/ui-feedback";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface PromoCode {
   code: string;
@@ -32,6 +33,7 @@ export default function AdminPromoCodesPage({
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const [codes, setCodes] = useState<PromoCode[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -159,9 +161,9 @@ export default function AdminPromoCodesPage({
   };
 
   const deleteCode = async (code: string) => {
-    if (!confirm(`Delete promo code "${code}"?`)) return;
+    if (!(await confirmAction({ title: `Delete promo code "${code}"?`, description: "Customers will no longer be able to use it.", tone: "danger" }))) return;
     try {
-      const res = await adminFetch(`/api/admin/promo-codes?code=${code}`, { method: "DELETE" });
+      const res = await adminFetch(`/api/admin/promo-codes?code=${encodeURIComponent(code)}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.success) {

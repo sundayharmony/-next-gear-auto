@@ -16,6 +16,7 @@ import {
 } from "@/lib/utils/recurring-booking";
 import { getVehicleDisplayName } from "@/lib/types";
 import { adminFetch } from "@/lib/utils/admin-fetch";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 import { useBookings } from "./hooks/useBookings";
 import { TodaySummary } from "./components/TodaySummary";
@@ -40,6 +41,7 @@ interface SharedBookingsPageProps {
 
 export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
   const searchParams = useSearchParams();
+  const confirmAction = useConfirm();
   const {
     bookings, vehicles, allCustomers, loading,
     error, success, setError, setSuccess,
@@ -70,7 +72,7 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
     customerPhone?: string;
   } | undefined>(undefined);
 
-  const [highlightApplied, setHighlightApplied] = useState(false);
+  const [appliedHighlightId, setAppliedHighlightId] = useState<string | null>(null);
   const [statusFromUrlApplied, setStatusFromUrlApplied] = useState(false);
 
   useEffect(() => {
@@ -82,18 +84,26 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
     setStatusFromUrlApplied(true);
   }, [searchParams, setStatusFilter, statusFromUrlApplied]);
 
+  // Deep links (?booking=ID) from the dashboard, notifications and customer pages.
+  // Track the applied id (not a one-shot flag) so a second link while already on
+  // this page — e.g. from the notification bell — still opens the right booking.
+  const highlightId = searchParams.get("booking") || searchParams.get("highlight");
   useEffect(() => {
-    if (highlightApplied || loading) return;
-    const highlightId = searchParams.get("booking") || searchParams.get("highlight");
-    if (highlightId && bookings.length > 0) {
-      const found = bookings.find(b => b.id === highlightId);
-      if (found) {
-        setSelectedBooking(found);
-        setShowDetail(true);
-      }
-      setHighlightApplied(true);
+    if (!highlightId || highlightId === appliedHighlightId || loading) return;
+    if (bookings.length === 0) return;
+    const found = bookings.find((b) => b.id === highlightId);
+    if (found) {
+      setSelectedBooking(found);
+      setShowDetail(true);
+    } else if (statusFilter !== "all") {
+      // The booking may be hidden by a status filter; widen once and retry.
+      setStatusFilter("all");
+      return;
+    } else {
+      setError("That booking is not in the current list (it may be cancelled or archived).");
     }
-  }, [searchParams, bookings, loading, highlightApplied]);
+    setAppliedHighlightId(highlightId);
+  }, [highlightId, appliedHighlightId, bookings, loading, statusFilter, setStatusFilter, setError]);
 
   useEffect(() => {
     if (prefillApplied) return;
@@ -114,6 +124,8 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
 
   useEffect(() => {
     resetPage();
+    // Never let bulk actions hit rows the user can no longer see.
+    setSelectedIds(new Set());
   }, [statusFilter, vehicleFilter, searchQuery, resetPage]);
 
   useEffect(() => {
@@ -173,6 +185,22 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
 
   const handleBulkUpdate = useCallback(async (newStatus: string) => {
     if (selectedIds.size === 0) return;
+    const count = selectedIds.size;
+    const plural = count === 1 ? "booking" : "bookings";
+    if (newStatus === "cancelled") {
+      const ok = await confirmAction({
+        title: `Cancel ${count} ${plural}?`,
+        description: "Cancelled bookings free up their vehicles and drop out of the default list. Customers may be notified.",
+        confirmLabel: `Cancel ${plural}`,
+        cancelLabel: "Keep",
+        tone: "danger",
+      });
+      if (!ok) return;
+    } else if (count > 1) {
+      const verb = newStatus === "confirmed" ? "Confirm" : newStatus === "active" ? "Start" : newStatus === "completed" ? "Complete" : "Update";
+      const ok = await confirmAction({ title: `${verb} ${count} ${plural}?`, confirmLabel: verb });
+      if (!ok) return;
+    }
     setBulkUpdating(true);
     try {
       await bulkUpdateStatus(selectedIds, newStatus);
@@ -180,7 +208,7 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
     } finally {
       setBulkUpdating(false);
     }
-  }, [selectedIds, bulkUpdateStatus]);
+  }, [selectedIds, bulkUpdateStatus, confirmAction]);
 
   const handleBulkEmail = useCallback(async () => {
     if (!config.capabilities.canBulkEmail || !config.sendBookingEmailEndpoint) return;
@@ -329,13 +357,17 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
           <AdminStatusBanner type="error" message={error} onDismiss={() => setError(null)} />
         ) : null}
 
-        <TodaySummary
-          todayPickups={todayPickups}
-          todayReturns={todayReturns}
-          overdueBookings={overdueBookings}
-          paymentDueBookings={paymentDueBookings}
-          onSelectBooking={handleSelectBooking}
-        />
+        {/* Today's summary is computed from the loaded list, so only show it when the
+            list is not narrowed by status or search (otherwise counts would read 0). */}
+        {statusFilter === "all" && !searchQuery.trim() ? (
+          <TodaySummary
+            todayPickups={todayPickups}
+            todayReturns={todayReturns}
+            overdueBookings={overdueBookings}
+            paymentDueBookings={paymentDueBookings}
+            onSelectBooking={handleSelectBooking}
+          />
+        ) : null}
 
         <BookingFilters
           statusFilterPreset={config.mode === "manager" ? "manager" : "admin"}
@@ -389,6 +421,7 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
 
         <BookingTable
           bookings={paginatedBookings}
+          loading={loading && bookings.length === 0}
           selectedIds={selectedIds}
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}

@@ -11,6 +11,7 @@ import { logger } from "@/lib/utils/logger";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface Review {
   id: string;
@@ -30,6 +31,7 @@ export default function AdminReviewsPage({
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
@@ -79,7 +81,7 @@ export default function AdminReviewsPage({
   };
 
   const deleteReview = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this review?")) return;
+    if (!(await confirmAction({ title: "Delete this review?", description: "It will be removed from the site. This cannot be undone.", tone: "danger" }))) return;
     try {
       const res = await adminFetch(`/api/reviews?id=${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
+import { AdminPageHeader, AdminPageBody, AdminCard } from "@/components/admin/admin-shell";
+import { Button } from "@/components/ui/button";
 
 interface RunResult {
   totalSigned?: number;
@@ -46,39 +48,37 @@ export default function AdminAgreementsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5 p-6">
-      <div>
-        <h1 className="text-xl font-semibold text-gray-900">Re-issue signed agreements</h1>
+    <>
+    <AdminPageHeader
+      title="Agreements"
+      subtitle="Re-issue previously signed rental agreements in the current format."
+      backHref="/admin"
+      backLabel="Back to dashboard"
+    />
+    <AdminPageBody narrow>
+      <AdminCard>
+        <h2 className="text-base font-semibold text-gray-900">Re-issue signed agreements</h2>
         <p className="mt-1 text-sm text-gray-600">
           Rebuilds previously signed agreements in the current format using each customer&apos;s original
           signature. The original PDF is saved first (in the same storage folder, under
           &quot;original&quot;) and the new copy is marked as re-issued. Contracts without a stored signature
           are left as they are.
         </p>
-      </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => run(true)}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-        >
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button type="button" variant="outline" disabled={busy} onClick={() => run(true)}>
           Count what is left
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => run(false)}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-        >
-          {busy ? "Working..." : "Re-issue next 8"}
-        </button>
+        </Button>
+        <Button type="button" disabled={busy} loading={busy} onClick={() => run(false)}>
+          {busy ? "Working…" : "Re-issue next 8"}
+        </Button>
       </div>
+      </AdminCard>
 
-      {last?.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{last.error}</p>}
+      {last?.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{last.error}</p>}
       {last && !last.error && (
-        <div className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-800">
+        <div role="status" className="rounded-xl border border-gray-200/80 bg-white px-4 py-3 text-sm text-gray-800 shadow-sm">
           <p>Signed agreements on file: {last.totalSigned}</p>
           <p>Waiting to be re-issued: {last.remaining}</p>
           <p>Cannot be re-issued (no stored signature): {last.withoutStoredSignature}</p>
@@ -94,6 +94,7 @@ export default function AdminAgreementsPage() {
           </p>
         </div>
       )}
-    </div>
+    </AdminPageBody>
+    </>
   );
 }

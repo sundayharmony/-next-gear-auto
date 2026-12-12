@@ -15,6 +15,10 @@ test("CSP directives match approved snapshot (prod)", () => {
   assert.ok(directives.includes("frame-ancestors 'none'"));
   assert.ok(directives.includes("upgrade-insecure-requests"));
   assert.ok(!directives.some((d) => d.includes("'unsafe-eval'")));
+  // Inline style attributes must work: a nonce in style-src would disable 'unsafe-inline'.
+  const styleSrc = directives.find((d) => d.startsWith("style-src "));
+  assert.ok(styleSrc?.includes("'unsafe-inline'"));
+  assert.ok(!styleSrc?.includes("'nonce-"));
 });
 
 test("CSP allows unsafe-eval only in development", () => {

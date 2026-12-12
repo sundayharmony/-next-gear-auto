@@ -14,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 /* ── Types ────────────────────────────────────── */
 
@@ -40,6 +41,7 @@ export default function AdminLocationsPage({
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const [locations, setLocations] = useState<Location[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -169,7 +171,7 @@ export default function AdminLocationsPage({
   };
 
   const deleteLoc = async (loc: Location) => {
-    if (!confirm(`Delete "${loc.name}"? This cannot be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete "${loc.name}"?`, description: "This pickup location will be removed. This cannot be undone.", tone: "danger" }))) return;
     setBusyId(loc.id);
     try {
       const res = await adminFetch(`/api/admin/locations?id=${loc.id}`, { method: "DELETE" });

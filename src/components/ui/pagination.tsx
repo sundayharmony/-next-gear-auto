@@ -22,6 +22,12 @@ export function Pagination({
   pageSizeOptions = [10, 25, 50, 100],
 }: PaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+
+  // Keep the page in range when the list shrinks (filters, deletes, cancellations).
+  React.useEffect(() => {
+    if (currentPage > totalPages) onPageChange(totalPages);
+  }, [currentPage, totalPages, onPageChange]);
+
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
@@ -43,9 +49,10 @@ export function Pagination({
   };
 
   if (totalItems <= pageSize && !onPageSizeChange) return null;
+  if (totalItems === 0) return null;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 py-3">
+    <nav aria-label="Pagination" className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 py-3">
       <div className="flex items-center gap-2 text-sm text-gray-500">
         <span>
           Showing {startItem}–{endItem} of {totalItems}
@@ -54,7 +61,8 @@ export function Pagination({
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="ml-2 border rounded px-2 py-1 text-sm bg-white"
+            aria-label="Rows per page"
+            className="ml-2 rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm text-gray-700"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
@@ -84,6 +92,8 @@ export function Pagination({
             <button
               key={page}
               onClick={() => onPageChange(page)}
+              aria-current={page === currentPage ? "page" : undefined}
+              aria-label={`Page ${page}`}
               className={cn(
                 "min-w-[40px] h-10 sm:min-w-[32px] sm:h-8 rounded text-sm font-medium",
                 page === currentPage
@@ -105,7 +115,7 @@ export function Pagination({
           <ChevronRight className="w-5 h-5 sm:w-4 sm:h-4" />
         </button>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -114,18 +124,26 @@ export function usePagination(initialPageSize = 10) {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(initialPageSize);
 
-  const handlePageChange = (page: number) => setCurrentPage(page);
-  const handlePageSizeChange = (size: number) => {
+  // Stable callbacks: pages call resetPage() from effects keyed on filters. An unstable
+  // reference re-ran those effects on every render and snapped the list back to page 1,
+  // which made "Next page" impossible on Bookings and Tickets.
+  const handlePageChange = React.useCallback((page: number) => setCurrentPage(Math.max(1, page)), []);
+  const handlePageSizeChange = React.useCallback((size: number) => {
     setPageSize(size);
     setCurrentPage(1);
-  };
+  }, []);
 
-  const resetPage = () => setCurrentPage(1);
+  const resetPage = React.useCallback(() => setCurrentPage(1), []);
 
-  const paginateArray = <T,>(items: T[]): T[] => {
-    const start = (currentPage - 1) * pageSize;
-    return items.slice(start, start + pageSize);
-  };
+  const paginateArray = React.useCallback(
+    <T,>(items: T[]): T[] => {
+      const lastPage = Math.max(1, Math.ceil(items.length / pageSize));
+      const page = Math.min(currentPage, lastPage);
+      const start = (page - 1) * pageSize;
+      return items.slice(start, start + pageSize);
+    },
+    [currentPage, pageSize]
+  );
 
   return {
     currentPage,

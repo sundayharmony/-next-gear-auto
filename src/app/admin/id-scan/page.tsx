@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
+import { AdminPageHeader, AdminPageBody } from "@/components/admin/admin-shell";
+import { AdminEmptyState } from "@/components/admin/ui-feedback";
 import { correctWithZip } from "@/lib/license/zip-lookup";
 import { detectCardRect, type CropRect } from "@/lib/license/card-crop";
 import { applyZipLookup, mergeGuesses, nameAppearsInText, parseFrontLicenseTextRaw, sanityWarnings } from "@/lib/license/front-ocr";
@@ -194,21 +196,35 @@ export default function AdminIdScanPage() {
   const remaining = rows?.filter((r) => state[r.id]?.status !== "saved").length ?? 0;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-6">
-      <div>
-        <h1 className="text-xl font-semibold text-gray-900">Scan front-of-license photos</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Reads each customer&apos;s front photo with a free text reader that runs in this browser tab. It makes
-          suggestions only: compare each result to the photo, fix anything wrong, then press Save. Nothing is
-          saved until you confirm it. Accuracy depends on photo quality, so check license numbers and dates carefully.
-        </p>
-      </div>
-      {loadError && <p className="text-sm text-red-600">{loadError}</p>}
-      {!rows && !loadError && <p className="text-sm text-gray-500">Loading…</p>}
-      {rows && (
+    <>
+    <AdminPageHeader
+      title="ID scan"
+      subtitle="Read license details from customers' front-of-license photos."
+      backHref="/admin/customers"
+      backLabel="Back to customers"
+    />
+    <AdminPageBody narrow>
+      <p className="rounded-xl border border-gray-200/80 bg-white p-4 text-sm text-gray-600 shadow-sm">
+        Reads each customer&apos;s front photo with a free text reader that runs in this browser tab. It makes
+        suggestions only: compare each result to the photo, fix anything wrong, then press Save. Nothing is
+        saved until you confirm it. Accuracy depends on photo quality, so check license numbers and dates carefully.
+      </p>
+      {loadError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>}
+      {!rows && !loadError && (
+        <div className="space-y-3" role="status" aria-label="Loading customers to scan">
+          {[0, 1].map((i) => <div key={i} className="h-36 animate-pulse rounded-xl border border-gray-200/80 bg-white" />)}
+        </div>
+      )}
+      {rows && rows.length === 0 && (
+        <AdminEmptyState
+          title="Nothing to scan"
+          description="Every customer with a front-of-license photo already has their license details saved."
+        />
+      )}
+      {rows && rows.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={batchRunning || remaining === 0} onClick={scanAll}
-            className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50">
             {batchRunning ? "Scanning…" : "Scan all"}
           </button>
           {batchRunning && <button type="button" onClick={() => { stopRef.current = true; }} className="rounded-lg border border-gray-300 px-4 py-2 text-sm">Stop</button>}
@@ -220,7 +236,7 @@ export default function AdminIdScanPage() {
           const st = state[row.id] ?? { fields: EMPTY, status: "idle" as const };
           const shown = st.status !== "idle" && st.status !== "scanning" && st.status !== "error";
           return (
-            <li key={row.id} className="rounded-lg border border-gray-200 bg-white p-4">
+            <li key={row.id} className="rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-start gap-4">
                 {st.cropping ? (
                   <CropBox url={row.frontUrl} initial={st.crop} onDone={(crop) => patch(row.id, { crop, cropping: false })} onCancel={() => patch(row.id, { cropping: false })} />
@@ -288,7 +304,8 @@ export default function AdminIdScanPage() {
           );
         })}
       </ul>
-    </div>
+    </AdminPageBody>
+    </>
   );
 }
 

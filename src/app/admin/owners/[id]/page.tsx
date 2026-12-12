@@ -39,8 +39,10 @@ import { OwnerFinancialBreakdownPanel } from "../components/OwnerFinancialBreakd
 import { WeeklyOwnerSettlement } from "../components/WeeklyOwnerSettlement";
 import { AdminIconActionButton } from "@/components/admin/admin-card-action-bar";
 import { Badge } from "@/components/ui/badge";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 export default function AdminOwnerDetailPage() {
+  const confirmAction = useConfirm();
   const params = useParams();
   const router = useRouter();
   const ownerId = typeof params.id === "string" ? params.id : "";
@@ -92,9 +94,12 @@ export default function AdminOwnerDetailPage() {
   const removeOwner = async () => {
     if (!owner) return;
     if (
-      !window.confirm(
-        `Remove owner access for ${owner.name}? Their vehicles will be unassigned and they will lose owner portal access.`
-      )
+      !(await confirmAction({
+        title: `Remove owner access for ${owner.name}?`,
+        description: "Their vehicles will be unassigned and they will lose owner portal access.",
+        confirmLabel: "Remove owner",
+        tone: "danger",
+      }))
     ) {
       return;
     }

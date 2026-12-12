@@ -26,6 +26,7 @@ import { getVehicleDisplayName } from "@/lib/types";
 import { MARKETING_VEHICLE_MARKER } from "@/lib/email/sanitize-campaign-html";
 import { stripRichHtmlToText } from "@/lib/utils/validation";
 import { parseApiJsonResponse } from "@/lib/utils/parse-api-json";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 type RecipientMode = "all" | "selected" | "import";
 
@@ -48,6 +49,7 @@ interface CustomerRow {
 }
 
 export default function AdminMarketingPage() {
+  const confirmAction = useConfirm();
   const { error, setError, success, setSuccess } = useAutoToast();
   const [subject, setSubject] = useState("");
   const [bodyHtml, setBodyHtml] = useState("<p>Hi there,</p><p>We wanted to share an update on vehicles you might like.</p>");
@@ -183,9 +185,11 @@ export default function AdminMarketingPage() {
     }
 
     if (
-      !window.confirm(
-        `Send this campaign to ${recipientCountEstimate}? This cannot be undone.`,
-      )
+      !(await confirmAction({
+        title: `Send this campaign to ${recipientCountEstimate}?`,
+        description: "Emails go out immediately. This cannot be undone.",
+        confirmLabel: "Send campaign",
+      }))
     ) {
       return;
     }
@@ -419,7 +423,7 @@ export default function AdminMarketingPage() {
             {recipientMode === "selected" && (
               <div className="space-y-2 sm:space-y-3">
                 <div className="relative">
-                  <Search className="absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-gray-400" />
+                  <Search className="pointer-events-none absolute z-10 left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-gray-400" />
                   <Input
                     className="pl-8 sm:pl-9 text-sm"
                     placeholder="Search by name or email…"

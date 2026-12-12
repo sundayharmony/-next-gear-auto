@@ -41,6 +41,7 @@ import { COMPANY_OWNED_OWNER_ID } from "@/lib/owner/ownership";
 import { EditOwnerModal } from "./components/EditOwnerModal";
 import { SendPasswordEmailButton } from "./components/SendPasswordEmailButton";
 import { WeeklyOwnerSettlement } from "./components/WeeklyOwnerSettlement";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface AdminOwner {
   id: string;
@@ -61,6 +62,7 @@ interface AdminVehicle {
 }
 
 export default function AdminOwnersPage() {
+  const confirmAction = useConfirm();
   const { showToast } = useNotification();
   const [owners, setOwners] = useState<AdminOwner[]>([]);
   const [vehicles, setVehicles] = useState<AdminVehicle[]>([]);
@@ -107,9 +109,12 @@ export default function AdminOwnersPage() {
 
   const removeOwner = async (owner: AdminOwner) => {
     if (
-      !window.confirm(
-        `Remove owner access for ${owner.name}? Their vehicles will be unassigned and they will lose owner portal access.`
-      )
+      !(await confirmAction({
+        title: `Remove owner access for ${owner.name}?`,
+        description: "Their vehicles will be unassigned and they will lose owner portal access.",
+        confirmLabel: "Remove owner",
+        tone: "danger",
+      }))
     ) {
       return;
     }

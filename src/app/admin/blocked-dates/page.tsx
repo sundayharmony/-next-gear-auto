@@ -30,8 +30,10 @@ import {
 import { useTuroSyncActions, invalidateTuroDependentQueries } from "./use-turo-sync-actions";
 import { useFilteredBlockedDates, useDisplayBlockedDates } from "./use-filtered-blocked-dates";
 import { isBlockedDateCancelled } from "@/lib/utils/blocked-dates";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 export default function BlockedDatesPage() {
+  const confirmAction = useConfirm();
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -311,7 +313,7 @@ export default function BlockedDatesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Remove this blocked date range?")) return;
+    if (!(await confirmAction({ title: "Remove this blocked date range?", description: "The vehicle becomes bookable again for these dates.", confirmLabel: "Remove", tone: "danger" }))) return;
     setDeletingId(id);
     try {
       const res = await adminFetch(`/api/admin/blocked-dates?id=${id}`, { method: "DELETE" });

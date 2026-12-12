@@ -295,7 +295,7 @@ const handleDelete = async (id: string) => {
   }
 };
 
-useEffect(() => { resetPage(); }, [statusFilter, typeFilter]);
+useEffect(() => { resetPage(); }, [statusFilter, typeFilter, resetPage]);
 
 const filtered = tickets.filter((t) => {
   if (statusFilter !== "all" && t.status !== statusFilter) return false;

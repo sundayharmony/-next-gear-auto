@@ -19,6 +19,7 @@ import {
   type CustomerBookingRow,
   type CustomerTicketRow,
 } from "./customer-detail-types";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 export interface UseCustomerDetailOptions {
   initialCustomer: CustomerRow;
@@ -37,6 +38,7 @@ export function useCustomerDetail({
   onRefreshList,
   onClose,
 }: UseCustomerDetailOptions) {
+  const confirmAction = useConfirm();
   const [customer, setCustomer] = useState<CustomerRow>(initialCustomer);
   const [customerBookings, setCustomerBookings] = useState<CustomerBookingRow[]>([]);
   const [customerTickets, setCustomerTickets] = useState<CustomerTicketRow[]>([]);
@@ -179,7 +181,7 @@ export function useCustomerDetail({
   };
 
   const deleteCustomer = async () => {
-    if (!confirm(`Are you sure you want to delete customer "${customer.name}"? This action cannot be undone.`)) {
+    if (!(await confirmAction({ title: `Delete customer "${customer.name}"?`, description: "Their profile will be removed. This action cannot be undone.", tone: "danger" }))) {
       return;
     }
     setDeletingCustomer(true);

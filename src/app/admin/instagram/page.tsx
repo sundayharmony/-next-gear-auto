@@ -15,6 +15,7 @@ import { adminFetch } from "@/lib/utils/admin-fetch";
 import { logger } from "@/lib/utils/logger";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { validateInstagramPostUrl } from "@/lib/utils/safe-url";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface InstaPost {
   id: string;
@@ -32,6 +33,7 @@ export default function AdminInstagramPage({
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const homePath = panelConfig.panelBase;
   const [posts, setPosts] = useState<InstaPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,8 +113,15 @@ export default function AdminInstagramPage({
 
   const handleDelete = async (id: string) => {
     const post = posts.find(p => p.id === id);
-    const confirmMsg = post ? `Remove this Instagram post from the feed?\n\nURL: ${post.url}${post.caption ? `\nCaption: ${post.caption}` : ""}` : "Remove this Instagram post from the feed?";
-    if (!window.confirm(confirmMsg)) return;
+    if (
+      !(await confirmAction({
+        title: "Remove this Instagram post from the feed?",
+        description: post ? `${post.caption ? `${post.caption} — ` : ""}${post.url}` : undefined,
+        confirmLabel: "Remove",
+        tone: "danger",
+      }))
+    )
+      return;
     try {
       const res = await adminFetch(`/api/instagram?id=${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
