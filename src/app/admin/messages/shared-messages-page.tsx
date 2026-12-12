@@ -94,7 +94,7 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
     }
   );
 
-  const threads = threadsQuery.data?.threads ?? [];
+  const threads = useMemo(() => threadsQuery.data?.threads ?? [], [threadsQuery.data?.threads]);
   const viewerUserId = threadsQuery.data?.viewerUserId ?? null;
   const loading = threadsQuery.isLoading || staffLoading;
 

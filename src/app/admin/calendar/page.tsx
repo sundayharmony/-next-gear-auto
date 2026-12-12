@@ -327,10 +327,10 @@ export default function AdminCalendarPage({
               <Button
                 onClick={() => setShowCreateForm(true)}
                 size="sm"
-                className="gap-2 inline-flex"
+                className="inline-flex gap-2 bg-white text-purple-900 hover:bg-purple-50"
               >
                 <Plus className="w-4 h-4" />
-                New Booking
+                New booking
               </Button>
             ) : null}
             <Button

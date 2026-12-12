@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { getVehicleDisplayName } from "@/lib/types";
 import { adminFetch } from "@/lib/utils/admin-fetch";
-import { Star, Trash2, CheckCircle, XCircle, RefreshCw, Filter, Loader2, MessageSquare } from "lucide-react";
+import { Star, Trash2, CheckCircle, XCircle, RefreshCw, Filter, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,14 +37,42 @@ export default function AdminReviewsPage({
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [updating, setUpdating] = useState<string | null>(null);
-  const { error, setError } = useAutoToast();
+  const { error, setError, success, setSuccess } = useAutoToast();
 
-  const fetchReviews = async () => {
+  const [vehicleNames, setVehicleNames] = useState<Record<string, string>>({});
+  const requestSeq = useRef(0);
+
+  // Resolve vehicle ids to readable names (reviews only store the id).
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await adminFetch("/api/admin/vehicles");
+        const json = await res.json();
+        if (cancelled || !res.ok || !json.success || !Array.isArray(json.data)) return;
+        const map: Record<string, string> = {};
+        for (const v of json.data as Array<{ id: string; year?: number; make?: string; model?: string }>) {
+          map[v.id] = getVehicleDisplayName(v);
+        }
+        setVehicleNames(map);
+      } catch {
+        /* names are a nicety; fall back to showing nothing */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const fetchReviews = useCallback(async () => {
+    const seq = ++requestSeq.current;
     setLoading(true);
     try {
-      const res = await adminFetch(`/api/reviews?admin=true&status=${filter}`);
+      const res = await adminFetch(`/api/reviews?admin=true&status=${encodeURIComponent(filter)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      // Ignore responses from a filter the user has already moved away from.
+      if (seq !== requestSeq.current) return;
       if (data.success) {
         setReviews(data.data);
       } else {
@@ -51,13 +80,16 @@ export default function AdminReviewsPage({
         setError(data.message || "Failed to load reviews");
       }
     } catch (err) {
+      if (seq !== requestSeq.current) return;
       logger.error("Failed to fetch reviews:", err);
       setError("Failed to load reviews");
     }
-    setLoading(false);
-  };
+    if (seq === requestSeq.current) setLoading(false);
+  }, [filter, setError]);
 
-  useEffect(() => { fetchReviews(); }, [filter]);
+  useEffect(() => {
+    void fetchReviews();
+  }, [fetchReviews]);
 
   const updateStatus = async (id: string, status: string) => {
     setUpdating(id);
@@ -70,7 +102,13 @@ export default function AdminReviewsPage({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.success) {
-        setReviews((prev) => prev.map((r) => r.id === id ? { ...r, status } : r));
+        // Under a status filter, a moderated review no longer belongs in the list.
+        setReviews((prev) =>
+          filter !== "all" && status !== filter
+            ? prev.filter((r) => r.id !== id)
+            : prev.map((r) => (r.id === id ? { ...r, status } : r)),
+        );
+        setSuccess(status === "approved" ? "Review approved and published" : "Review rejected");
       } else {
         setError(data.error || "Failed to update review");
       }
@@ -94,6 +132,7 @@ export default function AdminReviewsPage({
       }
       if (data.success) {
         setReviews((prev) => prev.filter((r) => r.id !== id));
+        setSuccess("Review deleted");
       } else {
         setError(data.error || "Failed to delete review");
       }
@@ -108,7 +147,7 @@ export default function AdminReviewsPage({
       approved: "bg-green-100 text-green-700",
       rejected: "bg-red-100 text-red-700",
     };
-    return <Badge className={styles[status] || "bg-gray-100 text-gray-700"}>{status}</Badge>;
+    return <Badge className={`capitalize ${styles[status] || "bg-gray-100 text-gray-700"}`}>{status}</Badge>;
   };
 
   const renderStars = (rating: number) => (
@@ -131,15 +170,18 @@ export default function AdminReviewsPage({
       <AdminPageBody>
         {/* Error Banner */}
         {error ? <AdminStatusBanner type="error" message={error} onDismiss={() => setError(null)} /> : null}
+        {success ? <AdminStatusBanner type="success" message={success} onDismiss={() => setSuccess(null)} /> : null}
 
         {/* Filters */}
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-gray-400" />
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews by status">
+            <Filter className="h-4 w-4 text-gray-400" aria-hidden />
             {STATUS_OPTIONS.map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => setFilter(s)}
+                aria-pressed={filter === s}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   filter === s
                     ? "bg-purple-600 text-white"
@@ -172,16 +214,16 @@ export default function AdminReviewsPage({
           <div className="space-y-3">
             {reviews.map((r) => (
               <Card key={r.id} className="p-4 hover:shadow-sm transition-shadow">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-gray-900">{r.customerName || "Unknown"}</span>
                       {renderStars(r.rating || 0)}
                       {statusBadge(r.status || "pending")}
                     </div>
-                    <p className="text-sm text-gray-600 mt-1">{r.text ? String(r.text).replace(/[<>]/g, (char) => char === "<" ? "&lt;" : "&gt;") : "No text"}</p>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
-                      <span>Vehicle: {r.vehicleId || "N/A"}</span>
+                    <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{r.text ? String(r.text) : <span className="italic text-gray-400">No text</span>}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                      {r.vehicleId ? <span>{vehicleNames[r.vehicleId] || "Vehicle"}</span> : null}
                       {r.createdAt && (
                         <span title={new Date(r.createdAt).toLocaleString()}>
                           {new Date(r.createdAt).toLocaleDateString()} {new Date(r.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
@@ -189,7 +231,7 @@ export default function AdminReviewsPage({
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex shrink-0 flex-wrap items-center gap-1">
                     {r.status !== "approved" && (
                       <Button
                         size="sm"

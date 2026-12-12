@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AlertTriangle, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,16 +25,16 @@ const ConfirmContext = React.createContext<ConfirmFn | null>(null);
  * Mounted once in StaffPanelShell; use via `const confirmAction = useConfirm()`.
  */
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = React.useState<(ConfirmOptions & { open: boolean }) | null>(null);
-  const resolverRef = React.useRef<((value: boolean) => void) | null>(null);
+  const [state, setState] = useState<(ConfirmOptions & { open: boolean }) | null>(null);
+  const resolverRef = useRef<((value: boolean) => void) | null>(null);
 
-  const settle = React.useCallback((value: boolean) => {
+  const settle = useCallback((value: boolean) => {
     resolverRef.current?.(value);
     resolverRef.current = null;
     setState((prev) => (prev ? { ...prev, open: false } : prev));
   }, []);
 
-  const confirm = React.useCallback<ConfirmFn>((options) => {
+  const confirm = useCallback<ConfirmFn>((options) => {
     const opts: ConfirmOptions = typeof options === "string" ? { title: options } : options;
     // A second request while one is open resolves the first as cancelled.
     resolverRef.current?.(false);
@@ -43,7 +44,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  React.useEffect(() => () => resolverRef.current?.(false), []);
+  useEffect(() => () => resolverRef.current?.(false), []);
 
   const danger = state?.tone === "danger";
   const Icon = danger ? AlertTriangle : HelpCircle;
@@ -111,8 +112,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
 /** Returns an async confirm(). Falls back to window.confirm outside a ConfirmProvider. */
 export function useConfirm(): ConfirmFn {
-  const ctx = React.useContext(ConfirmContext);
-  return React.useCallback<ConfirmFn>(
+  const ctx = useContext(ConfirmContext);
+  return useCallback<ConfirmFn>(
     async (options) => {
       if (ctx) return ctx(options);
       if (typeof window === "undefined") return false;
