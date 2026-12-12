@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { findFrontIdOnFile } from "@/lib/customers/id-on-file";
+import { fetchRenterIdentity, regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
 import { logger } from "@/lib/utils/logger";
 
 /**
@@ -19,9 +20,28 @@ function text(v: unknown, max: number): string | null {
   return t ? t.slice(0, max) : null;
 }
 
+export const maxDuration = 60;
+
 export async function GET(request: NextRequest) {
   const auth = await verifyAdminOrManager(request);
   if (!auth.authorized) return auth.response;
+  const one = new URL(request.url).searchParams.get("customerId");
+  if (one) {
+    // One customer's saved license details (shown on their profile).
+    try {
+      const supabase = getServiceSupabase();
+      const identity = await fetchRenterIdentity(supabase, one);
+      const { data: c } = await supabase.from("customers").select("driver_license").eq("id", one).maybeSingle();
+      const dl = c?.driver_license && typeof c.driver_license === "object" ? (c.driver_license as Record<string, unknown>) : {};
+      return NextResponse.json(
+        { success: true, identity, confirmedAt: typeof dl.confirmed_at === "string" ? dl.confirmed_at : null },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    } catch (error) {
+      logger.error("ID scan identity error:", error);
+      return NextResponse.json({ success: false, error: "Could not load license details" }, { status: 500 });
+    }
+  }
   try {
     const supabase = getServiceSupabase();
     const { data: customers, error } = await supabase
@@ -98,7 +118,7 @@ export async function POST(request: NextRequest) {
         address: { line1: text(body.addressLine, 120), city: text(body.city, 60), state: state?.toUpperCase() ?? null, zip },
         confirmed_at: new Date().toISOString(),
         confirmed_by: auth.userId,
-        source: "front_scan",
+        source: body.source === "manual" ? "manual" : "front_scan",
       },
     };
     if (dob) update.dob = dob;
@@ -112,7 +132,30 @@ export async function POST(request: NextRequest) {
       logger.error("ID scan save error:", error);
       return NextResponse.json({ success: false, error: "Could not save to the customer profile" }, { status: 500 });
     }
-    return NextResponse.json({ success: true });
+
+    // Signed agreements print the renter's license details, so refresh the customer's existing ones.
+    let agreementsUpdated = 0;
+    let agreementsFailed = 0;
+    try {
+      const { data: signed } = await supabase
+        .from("bookings")
+        .select("*")
+        .eq("customer_id", customerId)
+        .not("rental_agreement_url", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(25);
+      for (const booking of signed || []) {
+        try {
+          if (await regenerateSignedAgreementForBooking(supabase, booking)) agreementsUpdated++;
+        } catch (err) {
+          agreementsFailed++;
+          logger.error("Agreement refresh after license save failed:", err);
+        }
+      }
+    } catch (err) {
+      logger.error("Agreement lookup after license save failed:", err);
+    }
+    return NextResponse.json({ success: true, agreementsUpdated, agreementsFailed });
   } catch (error) {
     logger.error("ID scan POST error:", error);
     return NextResponse.json({ success: false, error: "Could not save license details" }, { status: 500 });
