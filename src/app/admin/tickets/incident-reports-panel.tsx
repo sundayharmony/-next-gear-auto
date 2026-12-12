@@ -311,7 +311,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
     return (
       <>
         <AdminPageHeader title="Tickets & billing" subtitle="Edit incident report">
-          <RecordsHubTabs panelBase={panelBase} className="mt-4" />
+          <RecordsHubTabs panelBase={panelBase} className="mt-4 max-lg:hidden" />
         </AdminPageHeader>
         <AdminPageBody>
           <RecordsHubSubnav panelBase={panelBase} />
@@ -366,7 +366,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
           </>
         }
       >
-        <RecordsHubTabs panelBase={panelBase} className="mt-4" />
+        <RecordsHubTabs panelBase={panelBase} className="mt-4 max-lg:hidden" />
         <RecordsHubHeroStats
           stats={[
             { value: incidents.length, label: "Total Reports" },

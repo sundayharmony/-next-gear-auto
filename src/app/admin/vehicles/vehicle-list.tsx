@@ -211,7 +211,7 @@ export function VehicleList({
                     {!hideSensitiveFields && (
                       <div className="p-2 bg-gray-50 rounded-lg">
                         <div className="text-lg font-bold text-gray-700">
-                          ${(vehicle.purchasePrice ?? 0).toLocaleString()}
+                          {vehicle.purchasePrice ? `$${vehicle.purchasePrice.toLocaleString()}` : "—"}
                         </div>
                         <div className="text-xs text-gray-600">
                           {vehicle.isFinanced ? (
@@ -231,7 +231,7 @@ export function VehicleList({
                     <div className="flex justify-between">
                       <span>Mileage:</span>
                       <span className="font-medium">
-                        {(vehicle.mileage ?? 0).toLocaleString()} miles
+                        {vehicle.mileage != null ? `${vehicle.mileage.toLocaleString()} miles` : "—"}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -314,12 +314,10 @@ export function VehicleList({
                   )}
 
                   {/* Actions */}
-                  <div className="flex gap-2">
-                    <Link href={getStaffVehicleDetailsHref(vehicle.id, pathname)} className="flex-1">
-                      <Button size="sm" type="button" variant="outline" className="w-full">
-                        View
-                      </Button>
-                    </Link>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline" className="flex-1">
+                      <Link href={getStaffVehicleDetailsHref(vehicle.id, pathname)}>View</Link>
+                    </Button>
                     {onStartEdit && (
                       <Button
                         size="sm"
@@ -335,7 +333,8 @@ export function VehicleList({
                       variant="outline"
                       onClick={() => onToggleAvailability(vehicle)}
                       disabled={togglingId === vehicle.id || saving || deletingId !== null}
-                      className={`flex-1 ${
+                      title={vehicle.isAvailable ? "Hide from booking (mark unavailable)" : "Allow bookings (mark available)"}
+                      className={`flex-1 whitespace-nowrap ${
                         vehicle.isAvailable
                           ? "text-red-600 hover:text-red-700 hover:border-red-300"
                           : "text-green-600 hover:text-green-700 hover:border-green-300"
@@ -344,9 +343,9 @@ export function VehicleList({
                       {togglingId === vehicle.id ? (
                         <><Loader2 className="h-3 w-3 mr-1 animate-spin" /> Updating...</>
                       ) : vehicle.isAvailable ? (
-                        <><X className="h-3 w-3 mr-1" /> Unavailable</>
+                        <><X className="h-3 w-3 mr-1" /> Mark unavailable</>
                       ) : (
-                        <><Check className="h-3 w-3 mr-1" /> Available</>
+                        <><Check className="h-3 w-3 mr-1" /> Mark available</>
                       )}
                     </Button>
                     {onDelete && (

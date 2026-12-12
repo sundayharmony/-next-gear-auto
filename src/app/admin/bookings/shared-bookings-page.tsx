@@ -105,6 +105,16 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
     setAppliedHighlightId(highlightId);
   }, [highlightId, appliedHighlightId, bookings, loading, statusFilter, setStatusFilter, setError]);
 
+  // Deep link from a vehicle's page: /bookings?vehicle_id=… narrows to that vehicle.
+  const vehicleIdParam = searchParams.get("vehicle_id");
+  const [vehicleParamApplied, setVehicleParamApplied] = useState<string | null>(null);
+  useEffect(() => {
+    if (!vehicleIdParam || vehicleIdParam === vehicleParamApplied || vehicles.length === 0) return;
+    const match = vehicles.find((v) => v.id === vehicleIdParam);
+    if (match) setVehicleFilter(getVehicleDisplayName(match));
+    setVehicleParamApplied(vehicleIdParam);
+  }, [vehicleIdParam, vehicleParamApplied, vehicles, setVehicleFilter]);
+
   useEffect(() => {
     if (prefillApplied) return;
     const customerName = searchParams.get("customerName");

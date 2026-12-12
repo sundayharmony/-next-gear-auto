@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AdminCard, AdminSection } from "@/components/admin/admin-shell";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatTime } from "@/lib/utils/date-helpers";
-import { statusColors } from "@/lib/utils/status-colors";
+import { statusColors, formatStatusLabel } from "@/lib/utils/status-colors";
 import { staffBookingsHref, type StaffPanelBase } from "@/lib/admin/staff-panel-base";
 import type { CustomerBookingRow } from "../customer-detail-types";
 
@@ -40,7 +40,7 @@ export function CustomerBookingsCard({
                     <p className="font-semibold text-gray-900 truncate">{b.vehicleName || "Unknown vehicle"}</p>
                     <p className="text-xs font-mono text-gray-400 truncate">{b.id}</p>
                   </div>
-                  <Badge className={statusColors[b.status] || "bg-gray-100 text-gray-600"}>{b.status}</Badge>
+                  <Badge className={statusColors[b.status] || "bg-gray-100 text-gray-600"}>{formatStatusLabel(b.status)}</Badge>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div>

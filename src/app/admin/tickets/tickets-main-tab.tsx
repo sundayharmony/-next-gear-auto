@@ -394,7 +394,7 @@ return (
         </>
       }
     >
-      <RecordsHubTabs panelBase={panelBase} className="mt-4" />
+      <RecordsHubTabs panelBase={panelBase} className="mt-4 max-lg:hidden" />
       <RecordsHubHeroStats
         stats={[
           { value: tickets.length, label: "Total Tickets" },

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { BookingDbRow, VehicleListItem } from "@/lib/types";
 import { getLocalYmd } from "@/lib/utils/date-helpers";
-import { statusBgColors, statusBorderColors } from "@/lib/utils/status-colors";
+import { statusBgColors, statusBorderColors, formatStatusLabel } from "@/lib/utils/status-colors";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 import { getVisibleEventSpan, type BlockedDateEntry } from "./calendar-model";
 import {
@@ -314,13 +314,6 @@ export function TimelineView({
     };
   }, [timelineScrollEl, scrollToTodayColumn]);
 
-  useEffect(() => {
-    setVisibleRange({
-      startIdx: 0,
-      endIdx: Math.max(days - 1, 0),
-    });
-  }, [start, days]);
-
   useLayoutEffect(() => {
     const el = timelineScrollEl;
     if (!el) return undefined;
@@ -329,16 +322,19 @@ export function TimelineView({
       const dayHeaders = el.querySelectorAll<HTMLElement>("th[data-day-index]");
       if (!dayHeaders.length) return;
 
-      const viewportLeft = el.scrollLeft + VEHICLE_COL_PX;
-      const viewportRight = el.scrollLeft + el.clientWidth;
+      // Measure in viewport coordinates: offsetLeft is relative to whatever the
+      // header's offsetParent is, which skewed the "Dec 9 – Dec 17" label by days.
+      const containerRect = el.getBoundingClientRect();
+      const viewportLeft = containerRect.left + VEHICLE_COL_PX;
+      const viewportRight = containerRect.left + el.clientWidth;
       let firstVisible = -1;
       let lastVisible = -1;
 
       dayHeaders.forEach((header) => {
         const idx = Number(header.dataset.dayIndex);
-        const left = header.offsetLeft;
-        const right = left + header.offsetWidth;
-        const intersectsViewport = right > viewportLeft && left < viewportRight;
+        const rect = header.getBoundingClientRect();
+        // Require a meaningful slice of the column to be visible, not a 1px sliver.
+        const intersectsViewport = rect.right > viewportLeft + 8 && rect.left < viewportRight - 8;
         if (!intersectsViewport) return;
         if (firstVisible === -1 || idx < firstVisible) firstVisible = idx;
         if (lastVisible === -1 || idx > lastVisible) lastVisible = idx;
@@ -353,9 +349,11 @@ export function TimelineView({
     };
 
     computeVisibleRange();
+    const raf = requestAnimationFrame(computeVisibleRange);
     el.addEventListener("scroll", computeVisibleRange, { passive: true });
     window.addEventListener("resize", computeVisibleRange);
     return () => {
+      cancelAnimationFrame(raf);
       el.removeEventListener("scroll", computeVisibleRange);
       window.removeEventListener("resize", computeVisibleRange);
     };
@@ -605,8 +603,8 @@ export function TimelineView({
                                 </span>
                                 {showMeta && (
                                   <>
-                                    <span className="text-[10px] font-medium text-gray-700 truncate hidden sm:inline capitalize">
-                                      {status}
+                                    <span className="text-[10px] font-medium text-gray-700 truncate hidden sm:inline">
+                                      {formatStatusLabel(status)}
                                     </span>
                                     {fullDaySpan >= 1 && (
                                       <span className="text-[10px] text-gray-600 shrink-0">{daysTotal}d</span>

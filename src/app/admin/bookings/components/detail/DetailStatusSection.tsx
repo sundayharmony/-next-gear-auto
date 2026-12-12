@@ -22,7 +22,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { STATUS_STEPS, TIME_SLOTS } from "../../types";
 import { formatDate, formatTime } from "@/lib/utils/date-helpers";
-import { statusColors } from "@/lib/utils/status-colors";
+import { statusColors, formatStatusLabel } from "@/lib/utils/status-colors";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 import { isAllowedExternalHref } from "@/lib/utils/safe-url";
 import { LicenseReaderPanel } from "./LicenseReaderPanel";
@@ -71,7 +71,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
         </div>
         <div>
           <Badge className={statusColors[booking.status] || ""}>
-            {booking.status}
+            {formatStatusLabel(booking.status)}
           </Badge>
         </div>
       </div>

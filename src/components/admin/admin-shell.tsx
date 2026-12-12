@@ -46,12 +46,20 @@ export function AdminPageHeader({
   className,
 }: AdminPageHeaderProps) {
   return (
-    <section className={cn("page-hero page-hero--compact text-white", className)}>
+    <section
+      className={cn(
+        "page-hero page-hero--compact text-white",
+        // On phones/tablets the shell header already shows the title; a hero with
+        // nothing else in it is hidden there, otherwise only its actions/children show.
+        !actions && !children && "page-hero--bare",
+        className
+      )}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {backHref ? (
           <Link
             href={backHref}
-            className="mb-2 inline-flex items-center gap-1 text-sm text-purple-300 transition-colors hover:text-white"
+            className="page-hero-back mb-2 inline-flex items-center gap-1 text-sm text-purple-300 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {backLabel}
@@ -60,21 +68,21 @@ export function AdminPageHeader({
           <button
             type="button"
             onClick={onBack}
-            className="mb-2 inline-flex items-center gap-1 text-sm text-purple-300 transition-colors hover:text-white"
+            className="page-hero-back mb-2 inline-flex items-center gap-1 text-sm text-purple-300 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {backLabel}
           </button>
         ) : null}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <div className="min-w-0">
+          <div className="page-hero-heading min-w-0">
             <h1 className="text-xl font-bold leading-tight sm:text-3xl">{title}</h1>
             {subtitle ? (
               <p className="mt-1 text-sm page-hero-subtitle sm:text-base">{subtitle}</p>
             ) : null}
           </div>
           {actions ? (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+            <div className="page-hero-actions flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
           ) : null}
         </div>
         {children}

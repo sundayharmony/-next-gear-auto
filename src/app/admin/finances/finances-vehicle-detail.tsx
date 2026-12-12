@@ -25,6 +25,7 @@ import {
   CATEGORY_ICONS,
 } from "./finances-shared";
 import { getVehicleDetail } from "./use-finances-mutations";
+import { formatStatusLabel } from "@/lib/utils/status-colors";
 
 type VehicleDetailData = NonNullable<ReturnType<typeof getVehicleDetail>>;
 
@@ -152,7 +153,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                             ${trip.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
                           <td className="py-2.5 text-right">
-                            <Badge variant="secondary" className="text-xs capitalize">{trip.status}</Badge>
+                            <Badge variant="secondary" className="text-xs">{formatStatusLabel(trip.status)}</Badge>
                           </td>
                         </tr>
                       ))}

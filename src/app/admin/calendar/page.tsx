@@ -418,7 +418,8 @@ export default function AdminCalendarPage({
                   <Select
                     value={vehicleFilter}
                     onChange={(e) => setVehicleFilter(e.target.value)}
-                    className="min-w-0 max-w-[220px] sm:max-w-none"
+                    wrapperClassName="min-w-0 sm:w-64"
+                    aria-label="Filter calendar by vehicle"
                   >
                     <option value="all">All Vehicles</option>
                     {timelineVehicles.map((vehicle) => (

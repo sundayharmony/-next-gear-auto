@@ -156,7 +156,7 @@ export function InvoicesPageClient({
           backLabel="Back to invoices"
         >
           {embeddedInRecordsHub ? (
-            <RecordsHubTabs panelBase={recordsHubPanelBase} className="mt-4" />
+            <RecordsHubTabs panelBase={recordsHubPanelBase} className="mt-4 max-lg:hidden" />
           ) : null}
         </AdminPageHeader>
         <AdminPageBody>
@@ -193,7 +193,7 @@ export function InvoicesPageClient({
           backLabel="Back to invoices"
         >
           {embeddedInRecordsHub ? (
-            <RecordsHubTabs panelBase={recordsHubPanelBase} className="mt-4" />
+            <RecordsHubTabs panelBase={recordsHubPanelBase} className="mt-4 max-lg:hidden" />
           ) : null}
         </AdminPageHeader>
         <AdminPageBody>
@@ -252,7 +252,7 @@ export function InvoicesPageClient({
         }
       >
         {embeddedInRecordsHub ? (
-          <RecordsHubTabs panelBase={recordsHubPanelBase} className="mt-4" />
+          <RecordsHubTabs panelBase={recordsHubPanelBase} className="mt-4 max-lg:hidden" />
         ) : null}
         <RecordsHubHeroStats
           stats={[

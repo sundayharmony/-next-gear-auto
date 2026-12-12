@@ -7,12 +7,14 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
   label?: string;
   hint?: string;
   icon?: React.ReactNode;
+  /** Width/flex classes for the outer wrapper (the chevron is positioned against it). */
+  wrapperClassName?: string;
 }
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, error, label, hint, icon, id, children, ...props }, ref) => {
+  ({ className, error, label, hint, icon, id, children, wrapperClassName, ...props }, ref) => {
     return (
-      <div className="w-full">
+      <div className={cn("w-full", wrapperClassName)}>
         {label && (
           <label htmlFor={id} className="nga-label mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
             {label}

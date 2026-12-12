@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { CalendarDays, Car, Wrench, Ticket, DollarSign, Star, FileText } from "lucide-react";
+import { CalendarDays, Car, Wrench, Ticket, Star, FileText, RefreshCw } from "lucide-react";
+import { formatStatusLabel, statusColors } from "@/lib/utils/status-colors";
 import { SellVehicleDialog, type VehicleSaleSummary } from "@/app/admin/vehicles/details/SellVehicleDialog";
 import {
   AdminPageHeader,
@@ -18,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { formatDate } from "@/lib/utils/date-helpers";
-import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 import {
   adminPanelConfig,
   type StaffPanelConfig,
@@ -97,6 +97,7 @@ export function SharedVehicleDetailsPage({
   const [bookings, setBookings] = useState<VehicleBookingsResponse | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const panelBase = panelConfig.panelBase;
   const isAdminPanel = panelConfig.panelMode === "admin";
@@ -146,7 +147,7 @@ export function SharedVehicleDetailsPage({
     return () => {
       active = false;
     };
-  }, [vehicleId, statusFilter, page]);
+  }, [vehicleId, statusFilter, page, reloadKey]);
 
   useEffect(() => {
     if (!vehicleId || !isAdminPanel) {
@@ -178,12 +179,17 @@ export function SharedVehicleDetailsPage({
     []
   );
 
-  if (loading) {
+  // Full-page loading only on first load; changing the bookings filter or page keeps
+  // the vehicle on screen instead of blanking the whole page on every click.
+  if (loading && !vehicle) {
     return (
       <>
         <AdminPageHeader title="Vehicle details" backHref={backHref} backLabel="Back to Vehicles" />
         <AdminPageBody>
-          <p className="text-gray-500">Loading vehicle details...</p>
+          <div className="space-y-3" role="status" aria-label="Loading vehicle details">
+            <div className="h-24 animate-pulse rounded-xl border border-gray-200/80 bg-white" />
+            <div className="h-48 animate-pulse rounded-xl border border-gray-200/80 bg-white" />
+          </div>
         </AdminPageBody>
       </>
     );
@@ -254,8 +260,8 @@ export function SharedVehicleDetailsPage({
       <AdminPageBody>
         <AdminCard>
           <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div><span className="text-gray-500">Daily rate:</span> ${vehicle.dailyRate.toFixed(2)}</div>
-            <div><span className="text-gray-500">Mileage:</span> {vehicle.mileage.toLocaleString()}</div>
+            <div><span className="text-gray-500">Daily rate:</span> ${Number(vehicle.dailyRate ?? 0).toFixed(2)}</div>
+            <div><span className="text-gray-500">Mileage:</span> {vehicle.mileage != null ? `${Number(vehicle.mileage).toLocaleString()} mi` : "—"}</div>
             <div><span className="text-gray-500">Plate:</span> {vehicle.licensePlate || "—"}</div>
             <div><span className="text-gray-500">VIN:</span> {vehicle.vin || "—"}</div>
           </div>
@@ -289,9 +295,8 @@ export function SharedVehicleDetailsPage({
                     setStatusFilter(s);
                     setPage(1);
                   }}
-                  className="capitalize"
                 >
-                  {s}
+                  {s === "all" ? "All" : formatStatusLabel(s)}
                 </Button>
               ))}
             </div>
@@ -309,7 +314,7 @@ export function SharedVehicleDetailsPage({
                       ? b.earnings
                       : null;
                 const priceLabel =
-                  amount !== null && amount >= 0 && canPrice ? `$${amount.toFixed(2)}` : "Hidden";
+                  !canPrice ? "Hidden" : amount !== null && amount >= 0 ? `$${amount.toFixed(2)}` : "—";
                 return (
                   <div key={b.id} className={cn(adminListItemClass, "flex flex-wrap items-center justify-between gap-2")}>
                     <div className="flex flex-wrap items-center gap-2">
@@ -319,12 +324,14 @@ export function SharedVehicleDetailsPage({
                       <div>
                         <p className="font-medium text-gray-900">{b.customer_name || "Guest"}</p>
                         <p className="text-xs text-gray-500">
-                          {formatDate(b.pickup_date)} {"->"} {formatDate(b.return_date)}
+                          {formatDate(b.pickup_date)} → {formatDate(b.return_date)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge>{b.status || "unknown"}</Badge>
+                      <Badge className={statusColors[b.status || ""] || "bg-gray-100 text-gray-700"}>
+                        {b.status ? formatStatusLabel(b.status) : "Unknown"}
+                      </Badge>
                       <span className="text-sm font-semibold text-gray-800">{priceLabel}</span>
                     </div>
                   </div>
@@ -360,18 +367,22 @@ export function SharedVehicleDetailsPage({
         <AdminSection title="Quick Links">
           <AdminCard padding="sm">
             <div className="flex flex-wrap gap-2">
-              <Link href={`${panelBase}/bookings?vehicle_id=${encodeURIComponent(vehicle.id)}`}>
-                <Button type="button" size="sm" variant="outline">All bookings for vehicle</Button>
-              </Link>
-              <Link href={`${panelBase}/maintenance?vehicle_id=${encodeURIComponent(vehicle.id)}`}>
-                <Button type="button" size="sm" variant="outline">Maintenance records</Button>
-              </Link>
-              <Link href={getStaffVehicleDetailsHref(vehicle.id, panelBase)}>
-                <Button type="button" size="sm" variant="outline">
-                  <DollarSign className="h-3.5 w-3.5 mr-1" />
-                  Refresh details
-                </Button>
-              </Link>
+              <Button asChild size="sm" variant="outline">
+                <Link href={`${panelBase}/bookings?vehicle_id=${encodeURIComponent(vehicle.id)}`}>All bookings for vehicle</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link href={`${panelBase}/maintenance?vehicle_id=${encodeURIComponent(vehicle.id)}`}>Maintenance records</Link>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={loading}
+                onClick={() => setReloadKey((k) => k + 1)}
+              >
+                <RefreshCw className={cn("h-3.5 w-3.5 mr-1", loading && "animate-spin")} />
+                Refresh details
+              </Button>
             </div>
           </AdminCard>
         </AdminSection>

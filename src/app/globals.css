@@ -1026,8 +1026,30 @@ html.nga-staff-panel:has(.nga-staff-panel-root) .nga-staff-scroll {
     overscroll-behavior-x: contain;
   }
 
-  /* Shell header already shows the page title — hide duplicate purple heroes. */
+  /* Shell header already shows the page title — hide the duplicate title, but keep
+     hero actions (New vehicle, New code, Sell, Edit…) and hero content reachable.
+     Hiding the whole hero used to make those actions impossible on phones/tablets. */
+  html.nga-staff-panel .nga-staff-scroll .page-hero--bare {
+    display: none;
+  }
+
   html.nga-staff-panel .nga-staff-scroll .page-hero {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    animation: none;
+  }
+
+  html.nga-staff-panel .nga-staff-scroll .page-hero .page-hero-heading,
+  html.nga-staff-panel .nga-staff-scroll .page-hero .page-hero-back {
+    display: none;
+  }
+
+  html.nga-staff-panel .nga-staff-scroll .page-hero .page-hero-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  html.nga-staff-panel .nga-staff-scroll .page-hero .page-hero-actions .hidden.sm\:inline-flex {
     display: none;
   }
 

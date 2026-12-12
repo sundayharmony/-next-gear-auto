@@ -49,6 +49,13 @@ export default function AdminMaintenancePage({
   const [newRecord, setNewRecord] = useState<FormState>(emptyRecord);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  // Deep link from a vehicle's page: /maintenance?vehicle_id=… (read once on mount).
+  const [vehicleIdFilter, setVehicleIdFilter] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const id = new URLSearchParams(window.location.search).get("vehicle_id");
+    if (id) setVehicleIdFilter(id);
+  }, []);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const addFormRef = useRef<HTMLDivElement>(null);
 
@@ -145,6 +152,7 @@ export default function AdminMaintenancePage({
     const q = searchQuery.toLowerCase().trim();
     const filtered = records.filter((r) => {
       const matchesStatus = statusFilter === "all" || r.status === statusFilter;
+      if (vehicleIdFilter && r.vehicleId !== vehicleIdFilter) return false;
       const matchesSearch =
         !q ||
         [r.title, r.description, r.vehicleName, r.notes].some((field) =>
@@ -162,7 +170,7 @@ export default function AdminMaintenancePage({
     };
 
     return [...filtered].sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
-  }, [records, statusFilter, searchQuery]);
+  }, [records, statusFilter, searchQuery, vehicleIdFilter]);
 
   const totalCost = useMemo(
     () => records.reduce((sum, r) => sum + (r.cost || 0), 0),
@@ -379,9 +387,10 @@ export default function AdminMaintenancePage({
         }
       />
 
-      <AdminPageBody className="py-8">
+      <AdminPageBody>
         <div aria-live="assertive">
           {error ? <AdminStatusBanner type="error" message={error} onDismiss={() => setError(null)} /> : null}
+          {success ? <AdminStatusBanner type="success" message={success} onDismiss={() => setSuccess(null)} /> : null}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-8">
@@ -495,6 +504,20 @@ export default function AdminMaintenancePage({
             ))}
           </div>
         </div>
+
+        {vehicleIdFilter ? (
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-medium text-purple-800">
+            Vehicle: {records.find((r) => r.vehicleId === vehicleIdFilter)?.vehicleName || vehicles.find((v) => v.id === vehicleIdFilter)?.make || "selected vehicle"}
+            <button
+              type="button"
+              onClick={() => setVehicleIdFilter(null)}
+              className="rounded-full p-0.5 hover:bg-purple-100"
+              aria-label="Show all vehicles"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : null}
 
         {!loading && filteredRecords.length > 0 && (
           <p className="text-xs text-gray-500 mb-3">
