@@ -23,6 +23,8 @@ import { AGREEMENT_VERSION } from "@/lib/agreement/agreement-version";
 import {
   AGREEMENT_CONTACT_EMAIL,
   AGREEMENT_CONTACT_PHONE,
+  AGREEMENT_COUNTERSIGNATURE_IMAGE,
+  AGREEMENT_COUNTERSIGNER,
   UNINSURED_DRIVER_FEE_USD,
 } from "@/lib/agreement/agreement-policy";
 import {
@@ -199,7 +201,9 @@ class AgreementPdfBuilder {
   font!: PDFFont;
   bold!: PDFFont;
   italic!: PDFFont;
+  script!: PDFFont;
   logo!: PDFImage;
+  ownerSig: PDFImage | null = null;
   page!: PDFPage;
   y = BODY_TOP;
   pages: { page: PDFPage; role: PageRole }[] = [];
@@ -217,6 +221,17 @@ class AgreementPdfBuilder {
     this.italic = await this.doc.embedFont(StandardFonts.HelveticaOblique);
     const logoBytes = await fs.readFile(path.join(process.cwd(), "public", "images", "logo.png"));
     this.logo = await this.doc.embedPng(logoBytes);
+    this.script = await this.doc.embedFont(StandardFonts.TimesRomanBoldItalic);
+    if (this.input.signedAtIso) {
+      try {
+        const sigBytes = await fs.readFile(
+          path.join(process.cwd(), "public", "images", AGREEMENT_COUNTERSIGNATURE_IMAGE),
+        );
+        this.ownerSig = await this.doc.embedPng(sigBytes);
+      } catch {
+        this.ownerSig = null; // no image on file: a typed signature is drawn instead
+      }
+    }
   }
 
   // ---- pages -----------------------------------------------------------------
@@ -485,6 +500,23 @@ class AgreementPdfBuilder {
     page.drawImage(img, { x: x + (w - dw) / 2, y: y + (h - dh) / 2, width: dw, height: dh });
   }
 
+  /** Next Gear Auto's countersignature: the owner's signature image, or a typed e-signature. */
+  drawCountersignature(page: PDFPage, x: number, y: number, w: number, h: number) {
+    if (this.ownerSig) {
+      const dims = this.ownerSig.scale(1);
+      const scale = Math.min(w / dims.width, h / dims.height);
+      const dw = dims.width * scale;
+      const dh = dims.height * scale;
+      page.drawImage(this.ownerSig, { x: x + (w - dw) / 2, y: y + (h - dh) / 2, width: dw, height: dh });
+      return;
+    }
+    const text = pdfSafe(AGREEMENT_COUNTERSIGNER.name || AGREEMENT_COUNTERSIGNER.company);
+    let size = 20;
+    while (size > 10 && this.script.widthOfTextAtSize(text, size) > w) size -= 1;
+    const tw = this.script.widthOfTextAtSize(text, size);
+    page.drawText(text, { x: x + (w - tw) / 2, y: y + 5, size, font: this.script, color: NAVY });
+  }
+
   hasSignature(id: AgreementSignatureId): boolean {
     return Boolean(this.input.signatures?.[id]);
   }
@@ -529,6 +561,10 @@ export async function buildAgreementPdf(input: AgreementPdfInput): Promise<Uint8
   const supplement = getAgreementSupplementSections(booking.admin_notes);
   const { date: signDate, time: signTime } = signingParts(input.signedAtIso);
   const renterName = booking.customer_name || "";
+  const isSigned = Boolean(input.signedAtIso);
+  const countersignerName = AGREEMENT_COUNTERSIGNER.name
+    ? `${AGREEMENT_COUNTERSIGNER.name}, ${AGREEMENT_COUNTERSIGNER.title}`
+    : AGREEMENT_COUNTERSIGNER.company;
 
   // Reference strip
   const ref = booking.id ? String(booking.id).slice(0, 8).toUpperCase() : "";
@@ -752,10 +788,18 @@ export async function buildAgreementPdf(input: AgreementPdfInput): Promise<Uint8
     sigId: AgreementSignatureId;
     name: string;
     stamp: boolean;
+    countersign?: boolean;
   }[] = [
     { title: "Renter", sigId: "t47", name: renterName, stamp: b.hasSignature("t47") },
     { title: "Additional driver (if any)", sigId: "t51", name: "", stamp: b.hasSignature("t51") },
-    { title: "Next Gear Auto representative", sigId: "t55", name: "Next Gear Auto LLC", stamp: b.hasSignature("t55") },
+    // Lessor countersigns automatically whenever the renter has signed, at the same date and time.
+    {
+      title: "Next Gear Auto representative",
+      sigId: "t55",
+      name: countersignerName,
+      stamp: isSigned,
+      countersign: isSigned,
+    },
   ];
   for (const blk of sigBlocks) {
     const h = 58;
@@ -778,7 +822,8 @@ export async function buildAgreementPdf(input: AgreementPdfInput): Promise<Uint8
       thickness: 0.6,
       color: MUTED,
     });
-    await b.drawSignature(blk.sigId, b.page, MARGIN + 8, top - h + 11, widths[0] - 16, h - 24);
+    if (blk.countersign) b.drawCountersignature(b.page, MARGIN + 8, top - h + 11, widths[0] - 16, h - 24);
+    else await b.drawSignature(blk.sigId, b.page, MARGIN + 8, top - h + 11, widths[0] - 16, h - 24);
     b.y -= h + 8;
   }
 
@@ -837,7 +882,7 @@ export async function buildAgreementPdf(input: AgreementPdfInput): Promise<Uint8
   b.sectionHeading("Electronic Signing Record");
   b.paragraph(
     input.signedAtIso
-      ? `Signed electronically on ${signDate} at ${signTime} (Eastern Time). ${AGREEMENT_ESIGN_DISCLOSURE}`
+      ? `Signed electronically on ${signDate} at ${signTime} (Eastern Time), and countersigned on behalf of ${AGREEMENT_COUNTERSIGNER.company} at the same date and time. ${AGREEMENT_ESIGN_DISCLOSURE}`
       : "This copy has not been signed.",
   );
   if (input.reissuedAtIso) {
