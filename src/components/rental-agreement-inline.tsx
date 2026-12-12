@@ -14,7 +14,7 @@ import {
   paymentMethodLabel,
   type AgreementBookingContext,
 } from "@/lib/agreement/agreement-booking-context";
-import { AGREEMENT_VERSION } from "@/lib/agreement/agreement-version";
+import { AGREEMENT_VERSION } from "@/lib/agreement/agreement-version-id";
 import { UNINSURED_DRIVER_FEE_USD } from "@/lib/agreement/agreement-policy";
 import { AgreementInlineSection } from "@/components/agreement-inline-sections";
 

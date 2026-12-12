@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { staffKeys } from "@/lib/hooks/use-staff-query";
 import type { TuroSyncStatus } from "./blocked-dates-types";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 export async function invalidateTuroDependentQueries(
   queryClient: ReturnType<typeof useQueryClient>
@@ -23,6 +24,7 @@ export function useTuroSyncActions(
   setSuccess: (msg: string) => void,
   setError: (msg: string) => void
 ) {
+  const confirmAction = useConfirm();
   const queryClient = useQueryClient();
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [syncingStatus, setSyncingStatus] = useState(false);
@@ -43,9 +45,12 @@ export function useTuroSyncActions(
   const handleMarkCancelled = useCallback(
     async (id: string) => {
       if (
-        !window.confirm(
-          "Mark this Turo trip as cancelled? It will be hidden from the calendar but kept for audit."
-        )
+        !(await confirmAction({
+          title: "Mark this Turo trip as cancelled?",
+          description: "It will be hidden from the calendar but kept for audit.",
+          confirmLabel: "Mark cancelled",
+          tone: "danger",
+        }))
       ) {
         return;
       }
@@ -91,7 +96,7 @@ export function useTuroSyncActions(
         setCancellingId(null);
       }
     },
-    [fetchData, queryClient, setError, setSuccess]
+    [confirmAction, fetchData, queryClient, setError, setSuccess]
   );
 
   return { cancellingId, syncingStatus, refreshSyncStatus, handleMarkCancelled };

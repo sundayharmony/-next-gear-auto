@@ -26,7 +26,8 @@ type WeeklyPayload = {
 
 function formatWeekLabel(weekStart: string, weekEnd: string): string {
   const fmt = (iso: string) => {
-    const [y, m, d] = iso.split("-").map(Number);
+    const [y, m, d] = String(iso ?? "").slice(0, 10).split("-").map(Number);
+    if (!y || !m || !d) return "—";
     return new Date(y, m - 1, d).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -56,8 +57,8 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
           `/api/admin/owners/weekly-settlement${qs ? `?${qs}` : ""}`,
         );
         const json = await res.json();
-        if (!res.ok || !json.success) {
-          setError(json.message || "Could not load weekly settlement");
+        if (!res.ok || !json.success || !json.data?.totals || !Array.isArray(json.data?.owners)) {
+          setError(json?.message || "Could not load weekly settlement");
           setData(null);
           return;
         }
@@ -93,8 +94,9 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
             {data ? formatWeekLabel(data.weekStart, data.weekEnd) : "This week"}
           </p>
           <p className="text-xs text-gray-500 mt-0.5">
-            Sunday is payout day. Insurance is prorated for the week; platform keeps 25%,
-            owner receives 75% of net.
+            Sunday is payout day. Insurance is prorated for the week; platform keeps{" "}
+            {data ? `${Math.round(data.platformFeeRate * 100)}%` : "its fee"}, owner receives{" "}
+            {data ? `${Math.round(data.ownerShareRate * 100)}%` : "the rest"} of net.
           </p>
         </div>
         <div className="flex items-center gap-2">

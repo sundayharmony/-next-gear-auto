@@ -3,6 +3,7 @@ import { adminFetch } from "@/lib/utils/admin-fetch";
 import { compressImage } from "@/lib/utils/compress-image";
 import { logger } from "@/lib/utils/logger";
 import type { FormState, MaintenanceRecord } from "./maintenance-types";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface UseMaintenanceUploadOptions {
   setRecords: React.Dispatch<React.SetStateAction<MaintenanceRecord[]>>;
@@ -23,6 +24,7 @@ export function useMaintenanceUpload({
   detailEditMode,
   setDetailEditData,
 }: UseMaintenanceUploadOptions) {
+  const confirmAction = useConfirm();
   const [uploadingPhoto, setUploadingPhoto] = useState<Record<string, boolean>>({});
   const [tempNewPhotos, setTempNewPhotos] = useState<File[]>([]);
 
@@ -96,8 +98,8 @@ export function useMaintenanceUpload({
     }
   };
 
-  const removePhoto = (url: string, context: "new" | "detail") => {
-    if (!window.confirm("Are you sure you want to remove this photo?")) return;
+  const removePhoto = async (url: string, context: "new" | "detail") => {
+    if (!(await confirmAction({ title: "Remove this photo?", confirmLabel: "Remove", tone: "danger" }))) return;
 
     if (context === "new") {
       if (url.startsWith("blob:")) URL.revokeObjectURL(url);

@@ -34,6 +34,7 @@ import {
   type StaffRow,
   type ThreadRow,
 } from "./messages/types";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface ThreadsQueryPayload {
   threads: ThreadRow[];
@@ -43,6 +44,7 @@ interface ThreadsQueryPayload {
 }
 
 export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/admin/messages" | "/manager/messages"; panelTitle: string }) {
+  const confirmAction = useConfirm();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [messages, setMessages] = useState<MessageRow[]>([]);
@@ -92,7 +94,7 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
     }
   );
 
-  const threads = threadsQuery.data?.threads ?? [];
+  const threads = useMemo(() => threadsQuery.data?.threads ?? [], [threadsQuery.data?.threads]);
   const viewerUserId = threadsQuery.data?.viewerUserId ?? null;
   const loading = threadsQuery.isLoading || staffLoading;
 
@@ -486,7 +488,7 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
 
   const deleteMessage = async (messageId: string) => {
     if (!serverMessagingOn || !selectedThreadId) return;
-    if (!window.confirm("Delete this message? This cannot be undone.")) return;
+    if (!(await confirmAction({ title: "Delete this message?", description: "This cannot be undone.", tone: "danger" }))) return;
     setDeletingId(messageId);
     try {
       const res = await adminFetch(`/api/admin/messages/threads/${selectedThreadId}/messages/${messageId}`, { method: "DELETE" });

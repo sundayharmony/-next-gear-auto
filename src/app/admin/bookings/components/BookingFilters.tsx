@@ -124,10 +124,10 @@ export default function BookingFilters({
             onClick={() => onStatusChange(status)}
             aria-pressed={statusFilter === status}
             aria-label={`Filter by ${formatStatusFilterLabel(status)}${statusFilter === status ? " (current)" : ""}`}
-            className={`px-4 py-2 rounded-full font-medium text-sm transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 outline-none ${
+            className={`px-3.5 py-1.5 rounded-full font-medium text-sm transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 outline-none ${
               statusFilter === status
                 ? "bg-purple-600 text-white focus-visible:outline-purple-700"
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300 focus-visible:outline-purple-600"
+                : "border border-gray-200 bg-white text-gray-700 hover:border-purple-200 hover:bg-purple-50 focus-visible:outline-purple-600"
             }`}
           >
             {formatStatusFilterLabel(status)}
@@ -140,7 +140,7 @@ export default function BookingFilters({
         {/* Search input — full width on mobile */}
         <div className="flex-1 relative">
           <label htmlFor="search-input" className="sr-only">Search bookings</label>
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" aria-hidden="true" />
+          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" aria-hidden="true" />
           <Input
             id="search-input"
             type="text"
@@ -177,7 +177,7 @@ export default function BookingFilters({
             title="Refresh bookings"
             aria-label="Refresh bookings"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
           {canExportCsv && (
             <Button
@@ -281,7 +281,9 @@ export default function BookingFilters({
 
       {/* Results count */}
       <div className="text-sm text-gray-600">
-        <span className="font-medium">{bookingCount} bookings</span>
+        <span className="font-medium">
+          {bookingCount} {bookingCount === 1 ? "booking" : "bookings"}
+        </span>
         {statusFilter === "all" && statusFilterPreset === "admin" && (
           <span className="ml-2">(cancelled trips hidden)</span>
         )}

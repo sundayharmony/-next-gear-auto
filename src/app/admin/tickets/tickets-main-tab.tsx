@@ -295,7 +295,7 @@ const handleDelete = async (id: string) => {
   }
 };
 
-useEffect(() => { resetPage(); }, [statusFilter, typeFilter]);
+useEffect(() => { resetPage(); }, [statusFilter, typeFilter, resetPage]);
 
 const filtered = tickets.filter((t) => {
   if (statusFilter !== "all" && t.status !== statusFilter) return false;
@@ -394,7 +394,7 @@ return (
         </>
       }
     >
-      <RecordsHubTabs panelBase={panelBase} className="mt-4" />
+      <RecordsHubTabs panelBase={panelBase} className="mt-4 max-lg:hidden" />
       <RecordsHubHeroStats
         stats={[
           { value: tickets.length, label: "Total Tickets" },

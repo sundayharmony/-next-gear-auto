@@ -207,15 +207,18 @@ export default function GoogleCalendarIntegrationPage() {
             {loading ? (
               <div className="flex items-center gap-2 text-gray-500">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading connection statusâ€¦
+                Loading connection status…
               </div>
             ) : (
               <>
                 {!status?.configured && (
                   <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">
-                    Server OAuth is not configured. Add `GOOGLE_CALENDAR_CLIENT_ID`,
-                    `GOOGLE_CALENDAR_CLIENT_SECRET`, and `GOOGLE_CALENDAR_ENCRYPTION_KEY` in Vercel,
-                    then apply `supabase-google-calendar.sql`.
+                    Server OAuth is not configured. Add{" "}
+                    <code className="break-all rounded bg-amber-100 px-1 font-mono text-xs">GOOGLE_CALENDAR_CLIENT_ID</code>,{" "}
+                    <code className="break-all rounded bg-amber-100 px-1 font-mono text-xs">GOOGLE_CALENDAR_CLIENT_SECRET</code>, and{" "}
+                    <code className="break-all rounded bg-amber-100 px-1 font-mono text-xs">GOOGLE_CALENDAR_ENCRYPTION_KEY</code>{" "}
+                    in Vercel, then apply{" "}
+                    <code className="break-all rounded bg-amber-100 px-1 font-mono text-xs">supabase-google-calendar.sql</code>.
                   </p>
                 )}
 
@@ -368,7 +371,7 @@ export default function GoogleCalendarIntegrationPage() {
 
                 <p className="text-xs text-gray-500 pt-2">
                   Events include pickup locations when available. Past-ended Turo trips are not
-                  re-synced to protect finances. A daily reconcile cron runs as a backup \(use Sync now anytime\)\.
+                  re-synced to protect finances. A daily reconcile cron runs as a backup (use Sync now anytime).
                 </p>
               </>
             )}

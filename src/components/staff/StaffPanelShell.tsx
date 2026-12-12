@@ -10,7 +10,7 @@ import { ThemeProvider, useTheme } from "@/lib/context/theme-context";
 import { cn } from "@/lib/utils/cn";
 import { PageContainer } from "@/components/layout/page-container";
 import { SwipeBack } from "@/components/admin/swipe-back";
-import { buildPageTitleMap } from "@/lib/admin/panel-navigation";
+import { groupNavItems, resolvePageTitle } from "@/lib/admin/panel-navigation";
 import { staffPanelIconMap } from "@/lib/admin/staff-panel-icons";
 import type { PanelNavItem } from "@/lib/admin/panel-navigation";
 import { useStaffMessageUnreadCount } from "@/lib/hooks/use-staff-message-unread-count";
@@ -21,6 +21,7 @@ import { StaffPanelConfigProvider } from "@/lib/hooks/use-staff-panel-config";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
 import { QueryProvider } from "@/lib/providers/query-provider";
 import { AdminPendingBookingsPlugin } from "@/components/staff/AdminPendingBookingsPlugin";
+import { ConfirmProvider } from "@/components/staff/confirm-dialog";
 
 export interface StaffPanelShellProps {
   children: React.ReactNode;
@@ -76,14 +77,22 @@ function StaffPanelShellInner({
     icon: staffPanelIconMap[item.iconKey],
   }));
 
-  const pageTitles = buildPageTitleMap(navItems);
-  const currentTitle =
-    pageTitles[pathname] ||
-    Object.entries(pageTitles).find(([path]) => pathname.startsWith(path))?.[1] ||
-    panelTitle;
+  const navGroups = groupNavItems(navWithIcons);
+  const currentTitle = resolvePageTitle(pathname, navItems, homeHref, panelTitle);
 
   const isActive = (href: string) =>
-    href === homeHref ? pathname === homeHref : pathname.startsWith(href);
+    href === homeHref ? pathname === homeHref : pathname === href || pathname.startsWith(`${href}/`);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      // logout() clears local state even when the network call fails; always leave the panel.
+      router.push("/");
+      setLoggingOut(false);
+    }
+  };
 
   if (authLoading) {
     return (
@@ -98,10 +107,16 @@ function StaffPanelShellInner({
     return (
       <PageContainer as="main" className="py-16 text-center">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
-        <p className="text-gray-500 mb-4">You need {requiredRole} access to view this page.</p>
-        <Link href="/login">
-          <Button>Sign In</Button>
-        </Link>
+        <p className="text-gray-500 mb-4">
+          {isAuthenticated
+            ? `Your account does not have ${requiredRole} access.`
+            : `Sign in with a ${requiredRole} account to continue.`}
+        </p>
+        <Button asChild>
+          <Link href={`/login?redirect=${encodeURIComponent(pathname)}`}>
+            {isAuthenticated ? "Switch account" : "Sign In"}
+          </Link>
+        </Button>
       </PageContainer>
     );
   }
@@ -139,11 +154,7 @@ function StaffPanelShellInner({
                 <button
                   type="button"
                   disabled={loggingOut}
-                  onClick={async () => {
-                    setLoggingOut(true);
-                    await logout();
-                    router.push("/");
-                  }}
+                  onClick={handleLogout}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all disabled:opacity-50"
                   aria-label="Sign out"
                 >
@@ -165,57 +176,87 @@ function StaffPanelShellInner({
             isDark ? "bg-[#111111] border-r border-[#222222]" : "bg-gray-900"
           )}
         >
-          <div className={cn("px-5 py-5 border-b shrink-0", isDark ? "border-[#222222]" : "border-gray-800")}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold">{panelTitle}</h2>
-                <p
-                  className={cn("text-xs mt-0.5 truncate max-w-[160px]", isDark ? "text-gray-400" : "text-gray-600")}
-                  title={user?.email}
-                >
-                  {user?.email}
-                </p>
-              </div>
+          <div className={cn("px-5 py-4 border-b shrink-0", isDark ? "border-[#222222]" : "border-gray-800")}>
+            <div className="flex items-center justify-between gap-2">
+              <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-sm font-bold tracking-tight text-white shadow-sm shadow-purple-900/30">
+                  NG
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-bold leading-tight">{panelTitle}</span>
+                  <span className="block truncate text-xs text-gray-400 max-w-[140px]" title={user?.email}>
+                    {user?.email}
+                  </span>
+                </span>
+              </Link>
               {pendingBookingsNotifications ? (
                 <AdminPendingBookingsPlugin enabled={hasAccess} isDark={isDark} variant="sidebar" />
               ) : null}
             </div>
           </div>
 
-          <nav className="flex-1 min-h-0 px-3 py-4 space-y-1 overflow-y-auto">
-            {navWithIcons.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActive(item.href)
-                    ? "bg-purple-600 text-white shadow-sm shadow-purple-900/20"
-                    : isDark
-                      ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white"
-                      : "text-gray-400 hover:bg-gray-800 hover:text-white"
-                )}
-              >
-                <item.icon className="h-4.5 w-4.5 shrink-0" />
-                {item.label}
-                {item.href === resolvedUnreadHref && badgeUnreadCount > 0 && (
-                  <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-purple-500 px-1.5 text-[10px] font-bold text-white">
-                    {badgeUnreadCount}
-                  </span>
-                )}
-                {isActive(item.href) && <ChevronRight className="h-3.5 w-3.5 ml-auto" />}
-              </Link>
+          <nav aria-label={`${panelTitle} navigation`} className="nga-sidebar-nav flex-1 min-h-0 px-3 py-3 overflow-y-auto">
+            {navGroups.map((group, groupIndex) => (
+              <div key={group.section} className={cn(groupIndex > 0 && "mt-4")}>
+                {group.section !== "Overview" ? (
+                  <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+                    {group.section}
+                  </p>
+                ) : null}
+                <ul className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = isActive(item.href);
+                    const showBadge = item.href === resolvedUnreadHref && badgeUnreadCount > 0;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "group/nav flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400",
+                            active
+                              ? "bg-purple-600 text-white shadow-sm shadow-purple-900/20"
+                              : isDark
+                                ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white"
+                                : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                          )}
+                        >
+                          <item.icon
+                            className={cn(
+                              "h-4 w-4 shrink-0",
+                              active ? "text-white" : "text-gray-500 group-hover/nav:text-gray-200"
+                            )}
+                          />
+                          <span className="truncate">{item.label}</span>
+                          {showBadge ? (
+                            <span
+                              className={cn(
+                                "ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
+                                active ? "bg-white text-purple-700" : "bg-purple-500 text-white"
+                              )}
+                              aria-label={`${badgeUnreadCount} unread`}
+                            >
+                              {badgeUnreadCount > 99 ? "99+" : badgeUnreadCount}
+                            </span>
+                          ) : active ? (
+                            <ChevronRight className="ml-auto h-3.5 w-3.5" aria-hidden />
+                          ) : null}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ))}
           </nav>
 
-          <div className={cn("px-3 py-4 border-t space-y-1 shrink-0", isDark ? "border-[#222222]" : "border-gray-800")}>
+          <div className={cn("px-3 py-3 border-t space-y-0.5 shrink-0", isDark ? "border-[#222222]" : "border-gray-800")}>
             {requiredRole === "manager" && userHasRole(user, "owner") ? (
               <Link
                 href="/owner/finance"
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
                 )}
               >
                 <DollarSign className="h-4.5 w-4.5" />
@@ -226,8 +267,8 @@ function StaffPanelShellInner({
               <Link
                 href="/manager"
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
                 )}
               >
                 <ChevronRight className="h-4.5 w-4.5" />
@@ -238,8 +279,8 @@ function StaffPanelShellInner({
               type="button"
               onClick={toggleTheme}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
               )}
               aria-label="Toggle dark mode"
             >
@@ -262,14 +303,10 @@ function StaffPanelShellInner({
             <button
               type="button"
               disabled={loggingOut}
-              onClick={async () => {
-                setLoggingOut(true);
-                await logout();
-                router.push("/");
-              }}
+              onClick={handleLogout}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
-                isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+                isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
               )}
             >
               {loggingOut ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <LogOut className="h-4.5 w-4.5" />}
@@ -279,7 +316,9 @@ function StaffPanelShellInner({
         </aside>
 
         <main className="nga-staff-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain pb-[calc(env(safe-area-inset-bottom,0px)+6rem)] lg:pb-0">
-          <SwipeBack>{children}</SwipeBack>
+          <ConfirmProvider>
+            <SwipeBack>{children}</SwipeBack>
+          </ConfirmProvider>
         </main>
 
         {bottomTabBar}

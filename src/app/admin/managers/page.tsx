@@ -24,6 +24,7 @@ import { parseApiJsonResponse } from "@/lib/utils/parse-api-json";
 import { logger } from "@/lib/utils/logger";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 interface ManagerRow {
   id: string;
   name: string;
@@ -42,6 +43,7 @@ function apiMessage(data: Record<string, unknown>, fallback: string): string {
 }
 
 export default function AdminManagersPage() {
+  const confirmAction = useConfirm();
   const [managers, setManagers] = useState<ManagerRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -210,9 +212,12 @@ export default function AdminManagersPage() {
   const removeManager = useCallback(
     async (managerId: string, email: string) => {
       if (
-        !window.confirm(
-          `Remove manager access for ${email}? Their account will become a regular customer and they will lose manager panel access.`
-        )
+        !(await confirmAction({
+          title: `Remove manager access for ${email}?`,
+          description: "Their account will become a regular customer and they will lose manager panel access.",
+          confirmLabel: "Remove access",
+          tone: "danger",
+        }))
       ) {
         return;
       }
@@ -241,7 +246,7 @@ export default function AdminManagersPage() {
         setRemovingId(null);
       }
     },
-    [fetchManagers, editingId, setError, setSuccess]
+    [confirmAction, fetchManagers, editingId, setError, setSuccess]
   );
 
   return (

@@ -14,7 +14,9 @@ import { AdminPageBody, AdminPageHeader } from "@/components/admin/admin-shell";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { logger } from "@/lib/utils/logger";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
+import { AdminStatusBanner } from "@/components/admin/ui-feedback";
 import { validateInstagramPostUrl } from "@/lib/utils/safe-url";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface InstaPost {
   id: string;
@@ -32,13 +34,14 @@ export default function AdminInstagramPage({
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const homePath = panelConfig.panelBase;
   const [posts, setPosts] = useState<InstaPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [newUrl, setNewUrl] = useState("");
   const [newCaption, setNewCaption] = useState("");
   const [adding, setAdding] = useState(false);
-  const { error, setError, setSuccess } = useAutoToast();
+  const { error, setError, success, setSuccess } = useAutoToast();
   const [showForm, setShowForm] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -111,8 +114,15 @@ export default function AdminInstagramPage({
 
   const handleDelete = async (id: string) => {
     const post = posts.find(p => p.id === id);
-    const confirmMsg = post ? `Remove this Instagram post from the feed?\n\nURL: ${post.url}${post.caption ? `\nCaption: ${post.caption}` : ""}` : "Remove this Instagram post from the feed?";
-    if (!window.confirm(confirmMsg)) return;
+    if (
+      !(await confirmAction({
+        title: "Remove this Instagram post from the feed?",
+        description: post ? `${post.caption ? `${post.caption} — ` : ""}${post.url}` : undefined,
+        confirmLabel: "Remove",
+        tone: "danger",
+      }))
+    )
+      return;
     try {
       const res = await adminFetch(`/api/instagram?id=${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -137,12 +147,8 @@ export default function AdminInstagramPage({
       />
 
       <AdminPageBody>
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center justify-between">
-            <span>{error}</span>
-            <button onClick={() => setError(null)} aria-label="Dismiss error" className="text-red-400 hover:text-red-600">&times;</button>
-          </div>
-        )}
+        {error ? <AdminStatusBanner type="error" message={error} onDismiss={() => setError(null)} /> : null}
+        {success ? <AdminStatusBanner type="success" message={success} onDismiss={() => setSuccess(null)} /> : null}
 
         <div className="flex items-center justify-between mb-6">
           <p className="text-sm text-gray-500">{posts.length} post{posts.length !== 1 ? "s" : ""} in feed</p>

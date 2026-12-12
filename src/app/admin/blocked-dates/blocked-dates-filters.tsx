@@ -86,12 +86,13 @@ export function BlockedDatesFilters({
       )}
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
-      <div className="flex rounded-lg border border-gray-200 overflow-hidden">
+      <div className="flex rounded-lg border border-gray-200 overflow-hidden" role="group" aria-label="Show blocked dates">
         {(["all", "manual", "turo", "cancelled"] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => onListTabChange(tab)}
+            aria-pressed={listTab === tab}
             className={`px-3 py-1.5 text-xs font-medium transition-colors ${
               listTab === tab
                 ? "bg-purple-600 text-white"
@@ -108,11 +109,12 @@ export function BlockedDatesFilters({
           </button>
         ))}
       </div>
-      <label className="text-sm font-medium text-gray-700">Filter by vehicle:</label>
       <Select
         value={filterVehicleId}
         onChange={(e) => onFilterVehicleIdChange(e.target.value)}
         aria-label="Filter blocked dates by vehicle"
+        wrapperClassName="w-full sm:w-64"
+        className="h-9"
       >
         <option value="">All Vehicles</option>
         {vehicles.map((v) => (

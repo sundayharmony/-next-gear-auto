@@ -5,6 +5,7 @@ import { adminFetch } from "@/lib/utils/admin-fetch";
 import { cleanupTempVehicleImages } from "@/components/admin/vehicle-image-manager";
 import { Vehicle, getVehicleDisplayName } from "@/lib/types";
 import { emptyVehicle, type VehicleFormState } from "./vehicle-form";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface UseVehicleActionsOptions {
   vehicles: Vehicle[];
@@ -21,6 +22,7 @@ export function useVehicleActions({
   setError,
   setSuccess,
 }: UseVehicleActionsOptions) {
+  const confirmAction = useConfirm();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<VehicleFormState>({ ...emptyVehicle });
   const [showAddForm, setShowAddForm] = useState(false);
@@ -236,9 +238,13 @@ export function useVehicleActions({
     const vehicle = vehicles.find((v) => v.id === id);
     const name = vehicle ? getVehicleDisplayName(vehicle) : "this vehicle";
     if (
-      !confirm(
-        `Delete ${name} permanently?\n\nThis will also remove its bookings, blocked dates, and maintenance records. Expenses and tickets will be kept but unlinked from this vehicle.\n\nThis cannot be undone.`
-      )
+      !(await confirmAction({
+        title: `Delete ${name} permanently?`,
+        description:
+          "This will also remove its bookings, blocked dates, and maintenance records. Expenses and tickets will be kept but unlinked from this vehicle. This cannot be undone.",
+        confirmLabel: "Delete vehicle",
+        tone: "danger",
+      }))
     ) {
       return;
     }

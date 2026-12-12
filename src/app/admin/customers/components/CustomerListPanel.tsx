@@ -64,7 +64,7 @@ export function CustomerListPanel({
       <div className="shrink-0 border-b border-gray-200 p-3 space-y-3">
         <div className="flex gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="pointer-events-none absolute z-10 left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
               value={searchInput}
               onChange={(e) => onSearchInputChange(e.target.value)}

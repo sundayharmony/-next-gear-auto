@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DocumentLineItemsEditor } from "@/components/admin/document-line-items-editor";
 import { fmt, parseDraftLines, type DraftLine, type InvoiceDetail } from "./invoice-types";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 type InvoiceSendModuleProps = {
   detail: InvoiceDetail;
@@ -34,6 +35,7 @@ export function InvoiceSendModule({
   onReloadDetail,
   onDeleted,
 }: InvoiceSendModuleProps) {
+  const confirmAction = useConfirm();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -95,9 +97,11 @@ export function InvoiceSendModule({
     if (deleting) return;
     const label = detail.customer_name || detail.booking_id;
     if (
-      !window.confirm(
-        `Delete invoice for ${label}? This removes the invoice record only — the booking is not changed. You can send a new invoice from the booking later.`,
-      )
+      !(await confirmAction({
+        title: `Delete invoice for ${label}?`,
+        description: "This removes the invoice record only — the booking is not changed. You can send a new invoice from the booking later.",
+        tone: "danger",
+      }))
     ) {
       return;
     }

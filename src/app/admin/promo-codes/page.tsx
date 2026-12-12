@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
-import { Tag, Plus, Pencil, Trash2, Check, X, RefreshCw, Loader2, Package } from "lucide-react";
+import { Tag, Plus, Pencil, Trash2, Check, X, RefreshCw, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,8 +12,10 @@ import { Select } from "@/components/ui/select";
 import { AdminPageBody, AdminPageHeader } from "@/components/admin/admin-shell";
 import { logger } from "@/lib/utils/logger";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
-import { AdminStatusBanner } from "@/components/admin/ui-feedback";
+import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
+import { formatDate } from "@/lib/utils/date-helpers";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface PromoCode {
   code: string;
@@ -27,18 +29,33 @@ interface PromoCode {
   isActive?: boolean;
 }
 
+/** expires_at may come back as a date or a full timestamp; normalize to YYYY-MM-DD. */
+function expiryDay(value: string | null | undefined): string {
+  if (!value) return "";
+  const m = /^\d{4}-\d{2}-\d{2}/.exec(String(value));
+  return m ? m[0] : "";
+}
+
+function isExpired(value: string | null | undefined): boolean {
+  const day = expiryDay(value);
+  if (!day) return false;
+  // Valid through the end of the expiry day (local time).
+  return new Date(`${day}T23:59:59`) < new Date();
+}
+
 export default function AdminPromoCodesPage({
   panelConfig: _panelConfig = adminPanelConfig,
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const [codes, setCodes] = useState<PromoCode[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingCode, setEditingCode] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<PromoCode>>({});
-  const { error, setError, setSuccess } = useAutoToast();
+  const { error, setError, success, setSuccess } = useAutoToast();
   const [newCode, setNewCode] = useState<Partial<PromoCode>>({
     code: "",
     discountType: "percentage",
@@ -64,7 +81,10 @@ export default function AdminPromoCodesPage({
     setLoading(false);
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount
   useEffect(() => { fetchCodes(); }, []);
+
+  const activeCount = codes.filter((c) => c.isActive !== false && !isExpired(c.expiresAt) && (c.maxUses == null || (c.usedCount || 0) < c.maxUses)).length;
 
   const addCode = async () => {
     // Validation
@@ -159,9 +179,9 @@ export default function AdminPromoCodesPage({
   };
 
   const deleteCode = async (code: string) => {
-    if (!confirm(`Delete promo code "${code}"?`)) return;
+    if (!(await confirmAction({ title: `Delete promo code "${code}"?`, description: "Customers will no longer be able to use it.", tone: "danger" }))) return;
     try {
-      const res = await adminFetch(`/api/admin/promo-codes?code=${code}`, { method: "DELETE" });
+      const res = await adminFetch(`/api/admin/promo-codes?code=${encodeURIComponent(code)}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.success) {
@@ -178,21 +198,35 @@ export default function AdminPromoCodesPage({
     <>
       <AdminPageHeader
         title="Promo Codes"
-        subtitle={`${codes.length} promo codes`}
+        subtitle={`${codes.length} promo ${codes.length === 1 ? "code" : "codes"} · ${activeCount} active`}
         actions={
-          <Button onClick={() => setShowAddForm(!showAddForm)} className="bg-white text-purple-900 hover:bg-gray-100">
-            <Plus className="h-4 w-4 mr-1" /> New Code
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchCodes}
+              disabled={loading}
+              className="page-hero-btn-outline"
+              aria-label="Refresh promo codes"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 sm:mr-1 ${loading ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </Button>
+            <Button size="sm" onClick={() => setShowAddForm(!showAddForm)} className="bg-white text-purple-900 hover:bg-gray-100">
+              <Plus className="h-4 w-4 mr-1" /> New code
+            </Button>
+          </>
         }
       />
 
       <AdminPageBody>
         {/* Error Banner */}
         {error ? <AdminStatusBanner type="error" message={error} onDismiss={() => setError(null)} /> : null}
+        {success ? <AdminStatusBanner type="success" message={success} onDismiss={() => setSuccess(null)} /> : null}
 
         {/* Add Form */}
         {showAddForm && (
-          <Card className="mb-6 border-green-200">
+          <Card className="border-purple-200">
             <CardContent className="p-6">
               <h3 className="font-semibold text-gray-900 mb-4">Create Promo Code</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -236,12 +270,23 @@ export default function AdminPromoCodesPage({
           </Card>
         )}
 
-        <div className="flex justify-end mb-4">
-          <Button variant="outline" size="sm" onClick={fetchCodes} disabled={loading}>
-            <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
-          </Button>
-        </div>
-
+        {loading && codes.length === 0 ? (
+          <div className="space-y-2" role="status" aria-label="Loading promo codes">
+            {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl border border-gray-200/80 bg-white" />)}
+          </div>
+        ) : codes.length === 0 ? (
+          <AdminEmptyState
+            title="No promo codes yet"
+            description="Create your first promo code to offer discounts at checkout."
+            action={
+              !showAddForm ? (
+                <Button size="sm" onClick={() => setShowAddForm(true)}>
+                  <Plus className="h-4 w-4 mr-1" /> New code
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
         <Card>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -256,18 +301,7 @@ export default function AdminPromoCodesPage({
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">Loading...</td></tr>
-                ) : codes.length === 0 ? (
-                  <tr><td colSpan={6} className="px-4 py-12 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                      <Package className="h-12 w-12 text-gray-300 mb-3" />
-                      <p className="text-gray-500 font-medium">No promo codes yet</p>
-                      <p className="text-gray-400 text-sm">Create your first promo code to get started</p>
-                    </div>
-                  </td></tr>
-                ) : (
-                  codes.map((c) => (
+                {codes.map((c) => (
                     <tr key={c.code} className="border-b last:border-0 hover:bg-gray-50 transition-colors">
                       {editingCode === c.code ? (
                         <>
@@ -283,7 +317,7 @@ export default function AdminPromoCodesPage({
                           </td>
                           <td className="px-4 py-3"><Input type="number" value={editForm.minBookingAmount ?? c.minBookingAmount} onChange={(e) => setEditForm({ ...editForm, minBookingAmount: Number(e.target.value) })} className="h-8 text-sm w-20 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" /></td>
                           <td className="px-4 py-3"><Input type="number" value={editForm.maxUses ?? c.maxUses} onChange={(e) => setEditForm({ ...editForm, maxUses: Number(e.target.value) })} className="h-8 text-sm w-16 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" /></td>
-                          <td className="px-4 py-3"><DatePicker min={new Date().toISOString().split('T')[0]} value={editForm.expiresAt ?? c.expiresAt ?? ""} onChange={(val) => setEditForm({ ...editForm, expiresAt: val })} className="h-8 text-sm" /></td>
+                          <td className="px-4 py-3"><DatePicker min={new Date().toISOString().split('T')[0]} value={expiryDay(editForm.expiresAt ?? c.expiresAt)} onChange={(val) => setEditForm({ ...editForm, expiresAt: val })} className="h-8 text-sm" /></td>
                           <td className="px-4 py-3">
                             <div className="flex gap-1">
                               <Button size="sm" variant="outline" className="h-7 text-xs" onClick={saveEdit} disabled={saving}>{saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Check className="h-3 w-3 mr-1" />} Save</Button>
@@ -305,16 +339,16 @@ export default function AdminPromoCodesPage({
                           <td className="px-4 py-3 text-gray-600">${c.minBookingAmount || 0}</td>
                           <td className="px-4 py-3">
                             <span className="text-gray-900">{c.usedCount || 0}</span>
-                            <span className="text-gray-400"> / {c.maxUses}</span>
+                            <span className="text-gray-400"> / {c.maxUses ?? "∞"}</span>
                           </td>
                           <td className="px-4 py-3 text-xs">
                             <div className="flex items-center gap-2">
                               {c.expiresAt ? (
                                 <>
-                                  <span className={new Date(c.expiresAt + "T12:00:00") < new Date() ? "text-red-600 line-through font-medium" : "text-gray-600"}>
-                                    {new Date(c.expiresAt + "T12:00:00").toLocaleDateString()}
+                                  <span className={isExpired(c.expiresAt) ? "text-red-600 line-through font-medium" : "text-gray-600"}>
+                                    {formatDate(expiryDay(c.expiresAt))}
                                   </span>
-                                  {new Date(c.expiresAt + "T12:00:00") < new Date() && (
+                                  {isExpired(c.expiresAt) && (
                                     <Badge className="bg-red-100 text-red-700 text-[10px]">Expired</Badge>
                                   )}
                                 </>
@@ -328,7 +362,7 @@ export default function AdminPromoCodesPage({
                               <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setEditingCode(c.code); setEditForm({ ...c }); }}>
                                 <Pencil className="h-3 w-3 mr-1" /> Edit
                               </Button>
-                              <Button size="sm" variant="outline" className="h-7 text-xs text-red-600" onClick={() => deleteCode(c.code)}>
+                              <Button size="sm" variant="outline" className="h-7 text-xs text-red-600" onClick={() => deleteCode(c.code)} aria-label={`Delete promo code ${c.code}`}>
                                 <Trash2 className="h-3 w-3" />
                               </Button>
                             </div>
@@ -336,12 +370,12 @@ export default function AdminPromoCodesPage({
                         </>
                       )}
                     </tr>
-                  ))
-                )}
+                  ))}
               </tbody>
             </table>
           </div>
         </Card>
+        )}
       </AdminPageBody>
     </>
   );

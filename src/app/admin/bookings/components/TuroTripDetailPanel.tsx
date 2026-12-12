@@ -11,6 +11,7 @@ import { getTuroDriverFromReason, formatTuroReasonForDisplay, resolveTuroTripRev
 import type { BookingRow } from "../types";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 import { StaffPanelHeader, StaffSidePanel } from "@/components/staff/staff-overlay";
+import { formatStatusLabel } from "@/lib/utils/status-colors";
 
 function isTuroRow(b: BookingRow): boolean {
   return b.occupancy_kind === "turo" || (typeof b.id === "string" && b.id.startsWith("turo:"));
@@ -79,7 +80,7 @@ export function TuroTripDetailPanel({ booking, onClose }: TuroTripDetailPanelPro
           <div>
             <p className="text-xs text-gray-500">Status</p>
             <Badge className={`mt-1 ${booking.status === "cancelled" ? "bg-red-100 text-red-800" : ""}`}>
-              {booking.status}
+              {formatStatusLabel(booking.status)}
             </Badge>
             {booking.status === "cancelled" && (
               <p className="text-xs text-red-600 mt-1">This Turo trip was cancelled and no longer blocks the calendar.</p>

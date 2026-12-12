@@ -10,10 +10,10 @@ export function RecordsHubHeroStats({
   stats: { value: ReactNode; label: string; valueClassName?: string }[];
 }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+    <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-3 md:grid-cols-4">
       {stats.map((stat) => (
-        <div key={stat.label} className="bg-white/10 rounded-lg p-3">
-          <p className={cn("text-2xl font-bold", stat.valueClassName)}>{stat.value}</p>
+        <div key={stat.label} className="rounded-lg bg-white/10 p-2.5 sm:p-3">
+          <p className={cn("text-lg font-bold tabular-nums sm:text-2xl", stat.valueClassName)}>{stat.value}</p>
           <p className="text-xs page-hero-subtitle">{stat.label}</p>
         </div>
       ))}

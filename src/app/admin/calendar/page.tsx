@@ -327,10 +327,10 @@ export default function AdminCalendarPage({
               <Button
                 onClick={() => setShowCreateForm(true)}
                 size="sm"
-                className="gap-2 inline-flex"
+                className="inline-flex gap-2 bg-white text-purple-900 hover:bg-purple-50"
               >
                 <Plus className="w-4 h-4" />
-                New Booking
+                New booking
               </Button>
             ) : null}
             <Button
@@ -418,7 +418,8 @@ export default function AdminCalendarPage({
                   <Select
                     value={vehicleFilter}
                     onChange={(e) => setVehicleFilter(e.target.value)}
-                    className="min-w-0 max-w-[220px] sm:max-w-none"
+                    wrapperClassName="min-w-0 sm:w-64"
+                    aria-label="Filter calendar by vehicle"
                   >
                     <option value="all">All Vehicles</option>
                     {timelineVehicles.map((vehicle) => (

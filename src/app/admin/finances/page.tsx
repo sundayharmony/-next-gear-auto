@@ -153,15 +153,17 @@ export default function AdminFinancesPage() {
             onClick={() => void fetchData()}
             variant="outline"
             size="sm"
-            className="page-hero-btn-outline hidden sm:inline-flex"
+            className="page-hero-btn-outline"
+            disabled={loading}
+            aria-label="Refresh finances"
           >
-            <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            <RefreshCw className={`h-4 w-4 sm:mr-1 ${loading ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
         }
       />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-4">
+      <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 sm:pt-6 lg:px-8">
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-5 flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex flex-col gap-1.5">

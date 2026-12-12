@@ -25,6 +25,7 @@ import { prorateBookingRevenueInRange } from "@/lib/finance/booking-proration";
 import { getVehicleDisplayName } from "@/lib/types";
 import { StatCard, SectionHeader, fmtCurrency } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
+import { formatStatusLabel } from "@/lib/utils/status-colors";
 
 export function RevenueTab(props: FinancesTabProps) {
   const {
@@ -240,7 +241,7 @@ export function RevenueTab(props: FinancesTabProps) {
                                       : "bg-gray-100 text-gray-700"
                                   }`}
                                 >
-                                  {booking.status}
+                                  {formatStatusLabel(booking.status)}
                                 </Badge>
                               </div>
                               <div className="text-right">

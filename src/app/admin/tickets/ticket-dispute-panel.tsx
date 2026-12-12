@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AdminCard } from "@/components/admin/admin-shell";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import type { TicketRecord } from "./tickets-shared";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface Item { key: string; section: string; label: string; status: "included" | "missing" | "manual"; note?: string }
 interface Guidance {
@@ -28,6 +29,7 @@ const STYLE: Record<Item["status"], { cls: string; text: string }> = {
 };
 
 export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
+  const confirmAction = useConfirm();
   const [items, setItems] = useState<Item[] | null>(null);
   const [guidance, setGuidance] = useState<Guidance | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
@@ -121,7 +123,7 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm("Remove this document from the packet?")) return;
+    if (!(await confirmAction({ title: "Remove this document from the packet?", confirmLabel: "Remove", tone: "danger" }))) return;
     const res = await adminFetch(`/api/admin/tickets/evidence?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     if (res.ok) await load();
     else setMessage({ ok: false, text: "Could not remove the document." });

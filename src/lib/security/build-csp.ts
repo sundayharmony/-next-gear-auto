@@ -31,9 +31,11 @@ export function buildContentSecurityPolicy(
     .filter((v) => !(ocr && v === "'strict-dynamic'"))
     .join(" ");
 
+  // No nonce here on purpose: when a nonce is present, browsers ignore 'unsafe-inline',
+  // which blocks every server-rendered style="" attribute (React inline styles, Radix,
+  // Recharts) and they are never re-applied on hydration. Scripts stay nonce-locked.
   const styleSrc = [
     "'self'",
-    `'nonce-${nonce}'`,
     "'unsafe-inline'",
     "https://fonts.googleapis.com",
   ].join(" ");

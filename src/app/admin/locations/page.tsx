@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { MapPin, Plus, Pencil, Trash2, Loader2, ToggleLeft, ToggleRight, Star, X } from "lucide-react";
+import { MapPin, Plus, Pencil, Trash2, Loader2, ToggleLeft, ToggleRight, Star, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { AdminPageBody, AdminPageHeader } from "@/components/admin/admin-shell";
+import { AdminPageBody, AdminPageHeader, AdminStatCard, AdminTableWrap } from "@/components/admin/admin-shell";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { Location } from "@/lib/types";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
@@ -14,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
+import { useConfirm } from "@/components/staff/confirm-dialog";
 
 /* ── Types ────────────────────────────────────── */
 
@@ -40,6 +41,7 @@ export default function AdminLocationsPage({
 }: {
   panelConfig?: StaffPanelConfig;
 }) {
+  const confirmAction = useConfirm();
   const [locations, setLocations] = useState<Location[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -169,7 +171,7 @@ export default function AdminLocationsPage({
   };
 
   const deleteLoc = async (loc: Location) => {
-    if (!confirm(`Delete "${loc.name}"? This cannot be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete "${loc.name}"?`, description: "This pickup location will be removed. This cannot be undone.", tone: "danger" }))) return;
     setBusyId(loc.id);
     try {
       const res = await adminFetch(`/api/admin/locations?id=${loc.id}`, { method: "DELETE" });
@@ -335,10 +337,12 @@ export default function AdminLocationsPage({
 
       {/* Stats */}
       {!loading && (
-        <div className="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-3">
-          <Card><CardContent className="p-4"><p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Locations</p><p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p></CardContent></Card>
-          <Card><CardContent className="p-4"><p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Active</p><p className="text-3xl font-bold text-green-600 mt-1">{stats.active}</p></CardContent></Card>
-          <Card><CardContent className="p-4"><p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Default Location</p><p className="text-lg font-bold text-gray-900 mt-1 truncate">{stats.defaultName}</p></CardContent></Card>
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <AdminStatCard label="Total locations" value={stats.total} icon={MapPin} />
+          <AdminStatCard label="Active" value={stats.active} icon={CheckCircle2} iconClassName="text-green-600" iconBgClassName="bg-green-50" />
+          <div className="col-span-2 sm:col-span-1">
+            <AdminStatCard label="Default location" value={stats.defaultName} icon={Star} iconClassName="text-amber-600" iconBgClassName="bg-amber-50" />
+          </div>
         </div>
       )}
 
@@ -350,7 +354,7 @@ export default function AdminLocationsPage({
 
       {/* Table / empty */}
       {loading ? (
-        <div className="flex items-center justify-center py-12"><Loader2 className="h-8 w-8 text-purple-600 animate-spin" /></div>
+        <div className="flex items-center justify-center py-12" role="status" aria-label="Loading locations"><Loader2 className="h-8 w-8 text-purple-600 animate-spin" /></div>
       ) : locations.length === 0 ? (
         <AdminEmptyState
           title="No locations yet"
@@ -362,9 +366,7 @@ export default function AdminLocationsPage({
           }
         />
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
+        <AdminTableWrap>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 bg-gray-50">
@@ -389,7 +391,7 @@ export default function AdminLocationsPage({
                         <p className="text-sm">{loc.address}</p>
                         <p className="text-xs text-gray-500">{[loc.city, loc.state].filter(Boolean).join(", ")} {loc.zip}</p>
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{loc.surcharge > 0 ? `$${loc.surcharge.toFixed(2)}` : "Free"}</td>
+                      <td className="px-4 py-3 text-gray-600">{Number(loc.surcharge) > 0 ? `$${Number(loc.surcharge).toFixed(2)}` : "Free"}</td>
                       <td className="px-4 py-3">
                         {loc.is_default
                           ? <Badge className="bg-purple-100 text-purple-800 flex items-center gap-1 w-fit"><Star className="h-3 w-3" /> Default</Badge>
@@ -401,18 +403,18 @@ export default function AdminLocationsPage({
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           {!loc.is_default && (
-                            <button onClick={() => setDefault(loc)} disabled={busyId === loc.id} title="Set as default" className="p-1.5 hover:bg-purple-50 rounded-lg text-gray-600 hover:text-purple-600 transition-colors disabled:opacity-50">
+                            <button onClick={() => setDefault(loc)} disabled={busyId === loc.id} title="Set as default" aria-label={`Set ${loc.name} as default`} className="p-1.5 hover:bg-purple-50 rounded-lg text-gray-600 hover:text-purple-600 transition-colors disabled:opacity-50">
                               {busyId === loc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Star className="h-4 w-4" />}
                             </button>
                           )}
-                          <button onClick={() => toggleActive(loc)} disabled={busyId === loc.id} title={loc.is_active ? "Deactivate" : "Activate"} className="p-1.5 hover:bg-blue-50 rounded-lg text-gray-600 hover:text-blue-600 transition-colors disabled:opacity-50">
+                          <button onClick={() => toggleActive(loc)} disabled={busyId === loc.id} title={loc.is_active ? "Deactivate" : "Activate"} aria-label={`${loc.is_active ? "Deactivate" : "Activate"} ${loc.name}`} className="p-1.5 hover:bg-blue-50 rounded-lg text-gray-600 hover:text-blue-600 transition-colors disabled:opacity-50">
                             {busyId === loc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : loc.is_active ? <ToggleRight className="h-4 w-4" /> : <ToggleLeft className="h-4 w-4" />}
                           </button>
                           <button onClick={() => { setShowAdd(false); setEditId(loc.id); setEditForm({ name: loc.name, address: loc.address, city: loc.city, state: loc.state, zip: loc.zip, lat: loc.lat ?? null, lng: loc.lng ?? null, surcharge: loc.surcharge, is_default: loc.is_default, is_active: loc.is_active, notes: loc.notes || "" }); }}
-                            disabled={saving} title="Edit" className="p-1.5 hover:bg-amber-50 rounded-lg text-gray-600 hover:text-amber-600 transition-colors disabled:opacity-50">
+                            disabled={saving} title="Edit" aria-label={`Edit ${loc.name}`} className="p-1.5 hover:bg-amber-50 rounded-lg text-gray-600 hover:text-amber-600 transition-colors disabled:opacity-50">
                             <Pencil className="h-4 w-4" />
                           </button>
-                          <button onClick={() => deleteLoc(loc)} disabled={busyId === loc.id} title="Delete" className="p-1.5 hover:bg-red-50 rounded-lg text-gray-600 hover:text-red-600 transition-colors disabled:opacity-50">
+                          <button onClick={() => deleteLoc(loc)} disabled={busyId === loc.id} title="Delete" aria-label={`Delete ${loc.name}`} className="p-1.5 hover:bg-red-50 rounded-lg text-gray-600 hover:text-red-600 transition-colors disabled:opacity-50">
                             {busyId === loc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                           </button>
                         </div>
@@ -421,9 +423,7 @@ export default function AdminLocationsPage({
                   ))}
                 </tbody>
               </table>
-            </div>
-          </CardContent>
-        </Card>
+        </AdminTableWrap>
       )}
       </AdminPageBody>
     </>

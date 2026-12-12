@@ -32,6 +32,8 @@ export const panelFeatureRegistry: PanelFeature[] = [
   { key: "instagram", label: "Instagram", adminPath: "/admin/instagram", managerPath: "/manager/instagram", sharedWithManager: true },
   { key: "marketing", label: "Marketing", adminPath: "/admin/marketing", sharedWithManager: false },
   { key: "googleCalendar", label: "Google Calendar", adminPath: "/admin/integrations/google-calendar", sharedWithManager: false },
+  { key: "idScan", label: "ID Scan", adminPath: "/admin/id-scan", sharedWithManager: false },
+  { key: "agreements", label: "Agreements", adminPath: "/admin/agreements", sharedWithManager: false },
   /** Manager-only: admin uses Finances at /admin/finances (see finances row). */
   { key: "analytics", label: "Analytics", managerPath: "/manager/analytics", sharedWithManager: true },
 ];

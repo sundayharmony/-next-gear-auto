@@ -19,6 +19,11 @@ import {
   Megaphone,
   FileText,
   Bell,
+  UserCog,
+  Handshake,
+  CalendarSync,
+  ScanLine,
+  FileSignature,
 } from "lucide-react";
 import { Instagram } from "@/components/icons/instagram";
 import type { PanelIconKey } from "@/lib/admin/panel-navigation";
@@ -46,4 +51,9 @@ export const staffPanelIconMap: Record<PanelIconKey, LucideIcon> = {
   megaphone: Megaphone,
   fileText: FileText,
   bell: Bell,
+  userCog: UserCog,
+  handshake: Handshake,
+  calendarSync: CalendarSync,
+  scanLine: ScanLine,
+  fileSignature: FileSignature,
 };

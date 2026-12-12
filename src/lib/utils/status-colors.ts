@@ -30,3 +30,21 @@ export const statusBorderColors: Record<string, string> = {
   cancelled: "border-red-400",
   "no-show": "border-orange-400",
 };
+
+const STATUS_LABELS: Record<string, string> = {
+  pending_approval: "Awaiting approval",
+  pending: "Pending",
+  confirmed: "Confirmed",
+  active: "Active",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  "no-show": "No-show",
+};
+
+/** Human label for a booking status (never shows raw snake_case to staff). */
+export function formatStatusLabel(status: string | null | undefined): string {
+  const key = status || "pending";
+  if (STATUS_LABELS[key]) return STATUS_LABELS[key];
+  const spaced = key.replace(/[_-]+/g, " ").trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}

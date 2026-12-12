@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowDown, Calendar, MapPin } from "lucide-react";
 import { BookingRow, SortField, SortOrder } from "../types";
 import { formatDate, formatTime, formatDateShort } from "@/lib/utils/date-helpers";
-import { statusColors } from "@/lib/utils/status-colors";
+import { formatStatusLabel, statusColors } from "@/lib/utils/status-colors";
 import { calculateRentalDays } from "@/lib/utils/price-calculator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,24 @@ import {
 } from "@/lib/utils/recurring-booking";
 import BookingDocChips from "./BookingDocChips";
 
+/**
+ * Rental length for display only. calculateRentalDays throws on same-day or
+ * inverted ranges (legacy rows, Turo imports); one bad row must not take down
+ * the whole bookings list, so fall back to null and render a dash instead.
+ */
+function safeRentalDays(pickup: string | null | undefined, ret: string | null | undefined): number | null {
+  if (!pickup || !ret) return null;
+  try {
+    return calculateRentalDays(pickup, ret);
+  } catch {
+    return pickup.slice(0, 10) === ret.slice(0, 10) ? 1 : null;
+  }
+}
+
 interface BookingTableProps {
   bookings: BookingRow[];
+  /** True while the first page of data is loading (shows skeleton rows, not "No bookings"). */
+  loading?: boolean;
   selectedIds: Set<string>;
   onToggleSelect: (id: string) => void;
   onToggleSelectAll: () => void;
@@ -39,6 +55,7 @@ interface BookingTableProps {
 
 export default function BookingTable({
   bookings,
+  loading = false,
   selectedIds,
   onToggleSelect,
   onToggleSelectAll,
@@ -111,7 +128,7 @@ export default function BookingTable({
 
   const getBalanceColor = (total: number, deposit: number): string => {
     const balance = total - deposit;
-    if (balance === 0) return "text-green-600";
+    if (balance <= 0.004) return "text-green-600";
     if (balance < total && balance > 0) return "text-amber-600";
     return "text-red-600";
   };
@@ -133,6 +150,16 @@ export default function BookingTable({
     if (action === "completed") return "Complete";
     return action;
   };
+
+  if (loading && bookings.length === 0) {
+    return (
+      <div className="space-y-2" role="status" aria-label="Loading bookings">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="h-16 animate-pulse rounded-xl border border-gray-200/80 bg-white" />
+        ))}
+      </div>
+    );
+  }
 
   // Empty state
   if (bookings.length === 0) {
@@ -170,7 +197,7 @@ export default function BookingTable({
             booking.admin_notes,
             booking.effective_return_date
           );
-          const rentalDays = calculateRentalDays(booking.pickup_date, displayReturnDate);
+          const rentalDays = safeRentalDays(booking.pickup_date, displayReturnDate);
           const statusActions =
             !turoRow && getCanManage(booking) ? getStatusActions(booking.status) : [];
           const recurringMeta = parseRecurringBookingMeta(booking.admin_notes);
@@ -187,8 +214,18 @@ export default function BookingTable({
           return (
             <Card
               key={booking.id}
-              className={`p-4 cursor-pointer transition-colors ${isSelected ? "bg-purple-50 ring-1 ring-purple-300" : "hover:bg-gray-50"}`}
+              className={`p-4 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${isSelected ? "bg-purple-50 ring-1 ring-purple-300" : "hover:bg-gray-50"}`}
               onClick={() => onSelectBooking(booking)}
+              onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectBooking(booking);
+                }
+              }}
+              tabIndex={0}
+              role="button"
+              aria-label={`Open booking for ${booking.customer_name || "customer"}`}
             >
               {/* Top row: customer + status */}
               <div className="flex items-start justify-between gap-3 mb-3">
@@ -200,12 +237,15 @@ export default function BookingTable({
                     title={turoRow ? "Turo trips cannot be selected for bulk actions" : undefined}
                     onChange={() => onToggleSelect(booking.id)}
                     onClick={(e) => e.stopPropagation()}
-                    className="rounded border-gray-300 cursor-pointer accent-purple-600 shrink-0 mt-0.5 disabled:opacity-40"
+                    aria-label={`Select booking for ${booking.customer_name || "customer"}`}
+                    className="h-4 w-4 rounded border-gray-300 cursor-pointer accent-purple-600 shrink-0 mt-0.5 disabled:opacity-40"
                   />
                   <div className="min-w-0">
                     <p className="font-semibold text-gray-900 text-sm truncate">{booking.customer_name || "Unknown"}</p>
                     <p className="text-xs text-gray-500 truncate">{booking.customer_email || "No email"}</p>
-                    <p className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">Origin: {getOriginLabel(booking.origin_channel)}</p>
+                    {getOriginLabel(booking.origin_channel) !== "Unknown" ? (
+                      <p className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</p>
+                    ) : null}
                     {showRecurringBadge && (
                       <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-purple-100 text-purple-800">
                         Recurring LT
@@ -214,7 +254,7 @@ export default function BookingTable({
                   </div>
                 </div>
                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${statusColors[booking.status || "pending"] || "bg-gray-200 text-gray-800"}`}>
-                  {booking.status || "pending"}
+                  {formatStatusLabel(booking.status)}
                 </span>
               </div>
 
@@ -233,7 +273,7 @@ export default function BookingTable({
               <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                 <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                 <span>{formatDateShort(booking.pickup_date)} → {formatDateShort(displayReturnDate)}</span>
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{rentalDays}d</Badge>
+                {rentalDays !== null && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{rentalDays}d</Badge>}
               </div>
 
               {/* Times & Location */}
@@ -265,7 +305,7 @@ export default function BookingTable({
                       </span>
                       {!turoRow ? (
                         <span className={`text-xs font-medium ${balanceColor}`}>
-                          {balance === 0 ? "Paid" : `$${balance.toFixed(2)} due`}
+                          {balance <= 0.004 ? (balance < -0.004 ? `$${Math.abs(balance).toFixed(2)} credit` : "Paid") : `$${balance.toFixed(2)} due`}
                         </span>
                       ) : null}
                     </>
@@ -279,11 +319,11 @@ export default function BookingTable({
                   {(statusActions.length > 0 || weekToWeekContractHref) && (
                     <div className="flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
                       {weekToWeekContractHref && (
-                        <Link href={weekToWeekContractHref} target="_blank" rel="noopener noreferrer">
-                          <Button size="sm" variant="outline" className="text-xs h-7 px-2">
+                        <Button asChild size="sm" variant="outline" className="text-xs h-7 px-2">
+                          <Link href={weekToWeekContractHref} target="_blank" rel="noopener noreferrer">
                             W2W Contract
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       )}
                       {statusActions.map((action) => (
                         <Button
@@ -348,7 +388,7 @@ export default function BookingTable({
                 booking.admin_notes,
                 booking.effective_return_date
               );
-              const rentalDays = calculateRentalDays(booking.pickup_date, displayReturnDate);
+              const rentalDays = safeRentalDays(booking.pickup_date, displayReturnDate);
               const statusActions =
                 !turoRow && getCanManage(booking) ? getStatusActions(booking.status) : [];
               const recurringMeta = parseRecurringBookingMeta(booking.admin_notes);
@@ -366,7 +406,16 @@ export default function BookingTable({
                 <tr
                   key={booking.id}
                   onClick={() => onSelectBooking(booking)}
-                  className={`border-b border-gray-200 cursor-pointer transition-colors ${
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectBooking(booking);
+                    }
+                  }}
+                  tabIndex={0}
+                  aria-label={`Open booking for ${booking.customer_name || "customer"}`}
+                  className={`border-b border-gray-200 cursor-pointer transition-colors focus-visible:outline-none focus-visible:bg-purple-50 ${
                     isSelected ? "bg-purple-50 hover:bg-purple-100" : "hover:bg-gray-50"
                   }`}
                 >
@@ -378,6 +427,7 @@ export default function BookingTable({
                       disabled={turoRow}
                       title={turoRow ? "Turo trips cannot be selected for bulk actions" : undefined}
                       onChange={() => onToggleSelect(booking.id)}
+                      aria-label={`Select booking for ${booking.customer_name || "customer"}`}
                       className="rounded border-gray-300 cursor-pointer accent-purple-600 disabled:opacity-40"
                     />
                   </td>
@@ -387,7 +437,9 @@ export default function BookingTable({
                     <div className="max-w-xs">
                       <div className="font-semibold text-gray-900 truncate">{booking.customer_name || "Unknown"}</div>
                       <div className="text-xs text-gray-500 truncate">{booking.customer_email || "No email"}</div>
-                      <div className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">Origin: {getOriginLabel(booking.origin_channel)}</div>
+                      {getOriginLabel(booking.origin_channel) !== "Unknown" ? (
+                        <div className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</div>
+                      ) : null}
                       {showRecurringBadge && (
                         <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-purple-100 text-purple-800">
                           Recurring LT
@@ -412,10 +464,9 @@ export default function BookingTable({
                   {/* Dates */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <div>
-                        <div className="text-gray-900">
-                          {formatDateShort(booking.pickup_date)} → {formatDateShort(displayReturnDate)}
-                        </div>
+                      <div className="min-w-[9.5rem]">
+                        <div className="whitespace-nowrap text-gray-900">{formatDateShort(booking.pickup_date)}</div>
+                        <div className="whitespace-nowrap text-gray-500">→ {formatDateShort(displayReturnDate)}</div>
                         <div className="text-xs text-gray-500">
                           {booking.pickup_time && formatTime(booking.pickup_time)}
                           {booking.pickup_time && booking.return_time && " – "}
@@ -428,9 +479,11 @@ export default function BookingTable({
                           </p>
                         )}
                       </div>
-                      <Badge variant="secondary" className="whitespace-nowrap text-xs">
-                        {rentalDays}d
-                      </Badge>
+                      {rentalDays !== null && (
+                        <Badge variant="secondary" className="whitespace-nowrap text-xs">
+                          {rentalDays}d
+                        </Badge>
+                      )}
                     </div>
                   </td>
 
@@ -448,7 +501,9 @@ export default function BookingTable({
                     {turoRow ? (
                       <div className="text-xs text-gray-400">—</div>
                     ) : canViewPricing ? (
-                      <div className={`font-semibold ${balanceColor}`}>${(balance ?? 0).toFixed(2)}</div>
+                      <div className={`font-semibold tabular-nums ${balanceColor}`}>
+                        {balance < -0.004 ? `−$${Math.abs(balance).toFixed(2)}` : `$${Math.max(0, balance).toFixed(2)}`}
+                      </div>
                     ) : (
                       <div className="text-xs text-gray-400">—</div>
                     )}
@@ -456,8 +511,8 @@ export default function BookingTable({
 
                   {/* Status */}
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[booking.status || "pending"] || "bg-gray-200 text-gray-800"}`} aria-label={`Status: ${booking.status || "pending"}`}>
-                      {booking.status || "pending"}
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[booking.status || "pending"] || "bg-gray-200 text-gray-800"}`} >
+                      {formatStatusLabel(booking.status)}
                     </span>
                   </td>
 
@@ -470,17 +525,16 @@ export default function BookingTable({
                   <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                     <div className="flex gap-1">
                       {weekToWeekContractHref && (
-                        <Link href={weekToWeekContractHref} target="_blank" rel="noopener noreferrer">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
-                            className="text-xs"
-                            aria-label={`Open week-to-week contract for booking ${booking.id}`}
+                        <Button asChild size="sm" variant="outline" className="text-xs">
+                          <Link
+                            href={weekToWeekContractHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open week-to-week contract for ${booking.customer_name || "this booking"}`}
                           >
                             W2W
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       )}
                       {statusActions.map((action) => (
                         <Button
@@ -493,14 +547,12 @@ export default function BookingTable({
                           }}
                           disabled={updating === booking.id}
                           className="text-xs"
-                          aria-label={`${action === "confirmed" ? "Confirm" : action === "active" ? "Start" : "Complete"} booking ${booking.id}`}
+                          aria-label={`${getStatusActionLabel(action)} booking for ${booking.customer_name || "customer"}`}
                         >
-                          {action === "confirmed" && "Confirm"}
-                          {action === "active" && "Start"}
-                          {action === "completed" && "Complete"}
+                          {getStatusActionLabel(action)}
                         </Button>
                       ))}
-                      {statusActions.length === 0 && <span className="text-xs text-gray-400 opacity-50 cursor-not-allowed">—</span>}
+                      {statusActions.length === 0 && !weekToWeekContractHref && <span className="text-xs text-gray-400">—</span>}
                     </div>
                   </td>
                 </tr>
