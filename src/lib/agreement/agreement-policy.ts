@@ -16,3 +16,16 @@ export const BYO_INSURANCE_SUMMARY =
   `Renters must bring their own valid auto insurance. Without proof of insurance, a flat ` +
   `$${UNINSURED_DRIVER_FEE_USD} uninsured driver fee applies and the renter pays out of pocket ` +
   `for any and all damage.`;
+
+/**
+ * Lessor countersignature. Every signed agreement is countersigned automatically for Next Gear Auto,
+ * dated and timed to the renter's signature. If `public/images/owner-signature.png` exists it is used
+ * as the signature image; otherwise the signer's name is drawn as a typed electronic signature.
+ */
+export const AGREEMENT_COUNTERSIGNER = {
+  /** Person signing for the company. Empty means the company name alone is used. */
+  name: "",
+  title: "Owner",
+  company: "Next Gear Auto LLC",
+} as const;
+export const AGREEMENT_COUNTERSIGNATURE_IMAGE = "owner-signature.png";

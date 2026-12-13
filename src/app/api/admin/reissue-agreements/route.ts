@@ -44,13 +44,22 @@ export async function POST(request: NextRequest) {
       .in("booking_id", allIds.length ? allIds : none);
     const eligible = new Set((withSig ?? []).map((r: { booking_id: string }) => r.booking_id));
 
-    // Already re-issued, or tried and skipped (so a problem contract never blocks the queue).
+    // Already re-issued with the Next Gear Auto countersignature, or tried and skipped (so a problem
+    // contract never blocks the queue). Copies re-issued before the countersignature existed are
+    // picked up again so they gain it.
     const { data: done } = await supabase
       .from("booking_activity")
-      .select("booking_id")
+      .select("booking_id, action, details")
       .in("action", ["agreement_reissued", "agreement_reissue_skipped"])
       .in("booking_id", allIds.length ? allIds : none);
-    const doneIds = new Set((done ?? []).map((r: { booking_id: string }) => r.booking_id));
+    const doneIds = new Set(
+      (done ?? [])
+        .filter(
+          (r: { action: string; details: { countersigned?: boolean } | null }) =>
+            r.action === "agreement_reissue_skipped" || r.details?.countersigned === true,
+        )
+        .map((r: { booking_id: string }) => r.booking_id),
+    );
     const pending = allIds.filter((id: string) => eligible.has(id) && !doneIds.has(id));
 
     if (dryRun) {

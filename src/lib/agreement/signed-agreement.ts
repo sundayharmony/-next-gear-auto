@@ -233,6 +233,7 @@ export async function regenerateSignedAgreementForBooking(
     action: options.reissue ? "agreement_reissued" : "agreement_regenerated",
     details: {
       reason: options.reissue ? "reissued_in_current_format" : "booking_dates_or_times_updated",
+      countersigned: true,
       pickup_date: booking.pickup_date,
       return_date: booking.return_date,
       pickup_time: booking.pickup_time,
