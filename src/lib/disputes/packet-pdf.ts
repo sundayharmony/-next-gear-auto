@@ -25,7 +25,7 @@ class Packet {
   generated = new Set<PDFPage>();
   sections: { label: string; page: number }[] = [];
 
-  constructor(private d: PacketData) {}
+  constructor(private d: PacketData, private headerLabel = "Ticket") {}
 
   async init() {
     this.doc = await PDFDocument.create();
@@ -41,7 +41,7 @@ class Packet {
     const lw = 110;
     const lh = (this.logo.height / this.logo.width) * lw;
     this.page.drawImage(this.logo, { x: M, y: H - 30 - lh, width: lw, height: lh });
-    const r = `Dispute Evidence Packet | ${pdfSafe(this.d.ticketLabel)}`;
+    const r = `${this.headerLabel} | ${pdfSafe(this.d.ticketLabel)}`;
     this.page.drawText(r, { x: W - M - this.font.widthOfTextAtSize(r, 9), y: H - 44, size: 9, font: this.font, color: MUTED });
     this.page.drawLine({ start: { x: M, y: H - 38 - lh }, end: { x: W - M, y: H - 38 - lh }, thickness: 1.2, color: NAVY });
     this.y = TOP;
@@ -53,6 +53,9 @@ class Packet {
     this.sections.push({ label, page: this.doc.getPageCount() });
     this.heading(label);
   }
+
+  /** True right after section() drew its heading, so the first file can share that page. */
+  get freshSection() { return this.y === TOP - 30 && this.generated.has(this.page); }
 
   need(h: number) { if (this.y - h < BOTTOM) { this.newPage(); } }
 
@@ -89,9 +92,11 @@ class Packet {
     this.y -= 4;
   }
 
-  kv(label: string, value: string | null | undefined, missingNote = "NOT ON FILE") {
+  /** Label/value row. With missingNote null (court copy), an empty value omits the row entirely. */
+  kv(label: string, value: string | null | undefined, missingNote: string | null = "NOT ON FILE") {
     const v = (value ?? "").toString().trim();
-    const lines = this.wrap(v || missingNote, 10, W - 2 * M - 160);
+    if (!v && missingNote === null) return;
+    const lines = this.wrap(v || missingNote || "", 10, W - 2 * M - 160);
     this.need(lines.length * 14 + 4);
     this.page.drawText(pdfSafe(label), { x: M, y: this.y - 10, size: 9, font: this.bold, color: MUTED });
     lines.forEach((ln, i) => {
@@ -107,7 +112,7 @@ class Packet {
     try {
       img = file.contentType === "image/png" ? await this.doc.embedPng(file.bytes) : await this.doc.embedJpg(file.bytes);
     } catch { return false; }
-    this.newPage();
+    if (!this.freshSection) this.newPage();
     this.page.drawText(pdfSafe(caption), { x: M, y: this.y - 12, size: 11, font: this.bold, color: INK });
     const maxW = W - 2 * M, maxH = this.y - 30 - BOTTOM;
     const s = Math.min(maxW / img.width, maxH / img.height, 1.5);
@@ -132,9 +137,9 @@ class Packet {
       if (f.bytes && f.bytes.length) {
         try {
           if (f.contentType === "application/pdf") {
-            this.newPage();
+            if (!this.freshSection) this.newPage();
             this.sub(`${title}: ${f.fileName}`);
-            this.para("The original PDF follows on the next page(s), unmodified.", 9, MUTED);
+            this.para("The original document follows on the next page(s), unmodified.", 9, MUTED);
             ok = (await this.mergePdf(f.bytes)) > 0;
           } else ok = await this.image(f, `${title}: ${f.fileName}`);
         } catch { ok = false; }
@@ -161,91 +166,198 @@ class Packet {
   fmtDate(v: unknown) { return v ? String(v).slice(0, 10) : ""; }
 }
 
+const rentalWindow = (d: PacketData) => {
+  const b = d.booking;
+  const vd = String(d.ticket.violation_date || "").slice(0, 10);
+  if (!vd || !b?.pickup_date || !b?.return_date) return { known: false, inside: false, vd };
+  const inside = vd >= String(b.pickup_date).slice(0, 10) && vd <= String(b.return_date).slice(0, 10);
+  return { known: true, inside, vd };
+};
+
+const renterNameOf = (d: PacketData) => d.booking?.customer_name || d.customer?.name || "";
+const utc = (v: unknown) => (v ? String(v).replace("T", " ").slice(0, 16) + " UTC" : "");
+
+/** Files staff attached that the court copy cannot embed (missing bytes or unsupported type). */
+export function unembeddableFiles(d: PacketData): string[] {
+  const ok = (f: PacketFile) => !!f.bytes && f.bytes.length > 0 && ["application/pdf", "image/png", "image/jpeg", "image/jpg"].includes(f.contentType);
+  const all = [d.idFront, d.idBack, ...d.citationFiles, ...d.registrationFiles, ...d.supportingFiles].filter(Boolean) as PacketFile[];
+  return all.filter((f) => !ok(f)).map((f) => f.fileName);
+}
+
+/**
+ * Court-facing packet. Contains only what the court needs to identify the lessee:
+ * lessor statement, renter identification, the signed agreement, the citation,
+ * registration, rental dates and any supporting evidence. Internal checklists,
+ * municipality guidance and staff warnings live in buildStaffChecklistPdf.
+ */
 export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Date()): Promise<Uint8Array> {
-  const p = new Packet(d);
+  const p = new Packet(d, "Ticket");
   await p.init();
   const t = d.ticket, b = d.booking, c = d.customer, id = d.identity, v = d.vehicle;
-  const renterName = b?.customer_name || c?.name || "";
+  const renterName = renterNameOf(d);
+  const vehicleDesc = [v?.year, v?.make, v?.model].filter(Boolean).join(" ");
+  const plate = t.license_plate || v?.license_plate;
+  const address = [id?.addressLine, id?.cityStateZip].filter(Boolean).join(", ");
+  const pickup = [p.fmtDate(b?.pickup_date), b?.pickup_time].filter(Boolean).join(" ");
+  const ret = [p.fmtDate(b?.return_date), b?.return_time].filter(Boolean).join(" ");
+  const win = rentalWindow(d);
+  let n = 0;
+  const letter = () => String.fromCharCode(64 + ++n);
 
-  // A. Cover (page 1; contents table drawn after sections are placed)
+  // Cover
   p.newPage();
-  p.page.drawText("Ticket Dispute Evidence Packet", { x: M, y: p.y - 18, size: 22, font: p.bold, color: NAVY });
-  p.y -= 38;
-  p.para(`${CONTACT_INFO.address}, ${CONTACT_INFO.city}, ${CONTACT_INFO.state} ${CONTACT_INFO.zip}   |   ${CONTACT_INFO.phone}   |   ${CONTACT_INFO.email}`, 9, MUTED);
-  p.kv("Business", "Next Gear Auto LLC");
-  p.kv("Ticket / citation no.", d.ticketLabel);
-  p.kv("Issuing municipality", t.municipality);
-  p.kv("Court / authority", d.municipal?.court?.name || "", "NOT ON FILE - confirm with the clerk");
-  p.kv("Violation type", t.ticket_type === "traffic" ? "Traffic / moving violation" : t.ticket_type === "parking" ? "Parking violation" : t.ticket_type);
-  p.kv("Violation date", p.fmtDate(t.violation_date));
-  p.kv("Vehicle", [v?.year, v?.make, v?.model].filter(Boolean).join(" "));
-  p.kv("License plate", t.license_plate || v?.license_plate);
-  p.kv("VIN", v?.vin);
-  p.kv("Renter (legal name)", renterName);
-  p.kv("Rental booking reference", b?.id || t.booking_id);
-  p.kv("Packet generated", generatedAt.toISOString().replace("T", " ").slice(0, 19) + " UTC");
+  p.page.drawText("Lessor Statement and Supporting Evidence", { x: M, y: p.y - 18, size: 20, font: p.bold, color: NAVY });
+  p.y -= 36;
+  p.para(`Next Gear Auto LLC  |  ${CONTACT_INFO.address}, ${CONTACT_INFO.city}, ${CONTACT_INFO.state} ${CONTACT_INFO.zip}  |  ${CONTACT_INFO.phone}  |  ${CONTACT_INFO.email}`, 9, MUTED);
+  p.kv("Ticket / citation no.", d.ticketLabel, null);
+  p.kv("Issuing municipality", t.municipality, null);
+  p.kv("Court", d.municipal?.court?.name, null);
+  p.kv("Violation", t.ticket_type === "traffic" ? "Traffic / moving violation" : t.ticket_type === "parking" ? "Parking violation" : t.ticket_type, null);
+  p.kv("Violation date", p.fmtDate(t.violation_date), null);
+  p.kv("Vehicle", vehicleDesc, null);
+  p.kv("License plate", plate, null);
+  p.kv("VIN", v?.vin, null);
+  p.kv("Lessee (renter)", renterName, null);
+  p.kv("Rental agreement no.", b?.id || t.booking_id, null);
+  p.kv("Rental period", pickup && ret ? `${pickup} to ${ret}` : "", null);
   const contentsY = p.y;
-  p.y -= 8;
 
-  // B. Renter identification
-  p.section("B. Renter Identification");
-  p.kv("Legal name", renterName);
-  p.kv("Address", [id?.addressLine, id?.cityStateZip].filter(Boolean).join(", "));
-  p.kv("Date of birth", id?.dob);
-  p.kv("Driver's license no.", id?.licenseNumber);
-  p.kv("License state", id?.licenseState);
-  p.kv("License expires", id?.licenseExpires);
-  p.kv("Phone", c?.phone || b?.customer_phone);
-  p.kv("Email", c?.email || b?.customer_email);
-  const idFail: string[] = [];
-  for (const f of [d.idFront, d.idBack]) if (f && !(await p.image(f, f.label))) idFail.push(f.label);
-
-  // C. Signed agreement (original, unmodified pages)
-  p.section("C. Signed Rental Agreement");
-  if (d.agreement.bytes) {
-    p.para("The signed rental agreement follows exactly as stored. Its pages have not been recreated, edited or stamped.", 10, MUTED);
-    await p.mergePdf(d.agreement.bytes);
-  } else p.para("MISSING: no signed rental agreement PDF was found for this booking.", 11, RED);
-
-  // D. Ticket documents
-  p.section("D. Original Ticket / Citation Documentation");
-  if (!d.citationFiles.length) p.para("MISSING: no citation scan or photo has been uploaded for this ticket.", 11, RED);
-  const dFail = await p.addFiles(d.citationFiles, "Citation");
-
-  // E. Registration
-  p.section("E. Vehicle Registration");
-  if (!d.registrationFiles.length) p.para("MISSING: no registration has been uploaded for this vehicle.", 11, RED);
-  const eFail = await p.addFiles(d.registrationFiles, "Registration");
-
-  // F. Rental verification
-  p.section("F. Rental Verification");
-  p.kv("Booking reference", b?.id);
-  p.kv("Booking status", b?.status);
-  p.kv("Pickup", [p.fmtDate(b?.pickup_date), b?.pickup_time].filter(Boolean).join(" "));
-  p.kv("Return", [p.fmtDate(b?.return_date), b?.return_time].filter(Boolean).join(" "));
-  p.kv("Vehicle assigned", [v?.year, v?.make, v?.model, v?.license_plate].filter(Boolean).join(" "));
-  p.kv("Agreement signed", b?.agreement_signed_at ? String(b.agreement_signed_at).replace("T", " ").slice(0, 19) + " UTC" : "");
-  const vd = String(t.violation_date || "").slice(0, 10);
-  if (vd && b?.pickup_date && b?.return_date) {
-    const inside = vd >= String(b.pickup_date).slice(0, 10) && vd <= String(b.return_date).slice(0, 10);
-    p.para(inside ? "The violation date falls within the rental period shown above." : "WARNING: the violation date is OUTSIDE the rental period shown above. Review before relying on this packet.", 10, inside ? GREEN : RED);
+  // Lessor statement: only when the violation is confirmed inside the rental period.
+  if (win.inside && renterName) {
+    p.section(`${letter()}. Statement of Lessor`);
+    p.para(`Next Gear Auto LLC is the owner and lessor of the vehicle described below. On ${win.vd}, the date of the violation identified below, the vehicle was leased to and in the possession of the lessee named below under the written rental agreement included in this packet.`, 10.5);
+    p.y -= 4;
+    p.sub("Lessee");
+    p.kv("Name", renterName, null);
+    p.kv("Address", address, null);
+    p.kv("Driver's license", id?.licenseNumber ? `${id.licenseNumber}${id.licenseState ? ` (${id.licenseState})` : ""}` : "", null);
+    p.sub("Vehicle");
+    p.kv("Year / make / model", vehicleDesc, null);
+    p.kv("License plate", plate, null);
+    p.kv("VIN", v?.vin, null);
+    p.sub("Rental");
+    p.kv("Rental agreement no.", b?.id, null);
+    p.kv("Vehicle picked up", pickup, null);
+    p.kv("Vehicle returned / due", ret, null);
+    p.sub("Violation");
+    p.kv("Ticket / citation no.", d.ticketLabel, null);
+    p.kv("Date", win.vd, null);
+    p.kv("Municipality", t.municipality, null);
+    p.y -= 6;
+    p.para("I certify that the foregoing statements made by me are true. I am aware that if any of the foregoing statements made by me are willfully false, I am subject to punishment.", 10);
+    p.need(170);
+    p.y -= 18;
+    const line = (label: string, x: number, w: number) => {
+      p.page.drawLine({ start: { x, y: p.y }, end: { x: x + w, y: p.y }, thickness: 0.6, color: INK });
+      p.page.drawText(label, { x, y: p.y - 11, size: 8.5, font: p.font, color: MUTED });
+    };
+    line("Signature of authorized representative", M, 250);
+    line("Date", M + 290, 120);
+    p.y -= 40;
+    line("Printed name and title", M, 250);
+    p.y -= 40;
+    p.sub("Notary (if required by the court)");
+    p.para("Sworn and subscribed before me this ______ day of ____________________, 20____.", 9.5);
+    p.y -= 22;
+    line("Notary Public", M, 250);
+    line("Commission expires", M + 290, 120);
+    p.y -= 20;
   }
 
-  // G. Supporting evidence
-  p.section("G. Supporting Evidence");
-  let gFail: string[] = [];
-  if (d.insurance) gFail = gFail.concat(await p.addFiles([d.insurance], "Insurance proof"));
-  gFail = gFail.concat(await p.addFiles(d.supportingFiles, "Supporting"));
-  if (!d.insurance && !d.supportingFiles.length) p.para("No supporting documents on file. Check-out and return photos are not stored by the system.", 10, MUTED);
+  // Renter identification
+  p.section(`${letter()}. Renter Identification`);
+  p.kv("Legal name", renterName, null);
+  p.kv("Address", address, null);
+  p.kv("Date of birth", id?.dob, null);
+  p.kv("Driver's license no.", id?.licenseNumber, null);
+  p.kv("License state", id?.licenseState, null);
+  p.kv("License expires", id?.licenseExpires, null);
+  for (const f of [d.idFront, d.idBack]) if (f) await p.image(f, f.label);
 
-  // H. Checklist
-  p.section("H. Documentation Checklist");
+  // Rental record
+  p.section(`${letter()}. Rental Record`);
+  p.kv("Rental agreement no.", b?.id, null);
+  p.kv("Vehicle", [vehicleDesc, plate].filter(Boolean).join(", "), null);
+  p.kv("Pickup", pickup, null);
+  p.kv("Return", ret, null);
+  p.kv("Agreement signed by renter", utc(b?.agreement_signed_at), null);
+  if (win.inside) p.para(`The violation date (${win.vd}) falls within this rental period.`, 10);
+
+  // Signed agreement (original pages, unmodified)
+  if (d.agreement.bytes) {
+    p.section(`${letter()}. Signed Rental Agreement`);
+    p.para("The signed rental agreement follows exactly as executed. Its pages have not been recreated, edited or stamped.", 10, MUTED);
+    await p.mergePdf(d.agreement.bytes);
+  }
+
+  if (d.citationFiles.length) {
+    p.section(`${letter()}. Ticket / Citation`);
+    await p.addFiles(d.citationFiles, "Citation");
+  }
+  if (d.registrationFiles.length) {
+    p.section(`${letter()}. Vehicle Registration`);
+    await p.addFiles(d.registrationFiles, "Registration");
+  }
+  if (d.supportingFiles.length) {
+    p.section(`${letter()}. Supporting Evidence`);
+    await p.addFiles(d.supportingFiles, "Exhibit");
+  }
+
+  // Contents table on cover
+  p.page = p.doc.getPage(0);
+  let y = contentsY - 14;
+  p.page.drawText("Contents", { x: M, y: y - 12, size: 12, font: p.bold, color: NAVY });
+  y -= 24;
+  for (const r of p.sections) {
+    p.page.drawText(pdfSafe(r.label), { x: M, y: y - 9, size: 9.5, font: p.font, color: INK });
+    const pg = `p. ${r.page}`;
+    p.page.drawText(pg, { x: W - M - p.font.widthOfTextAtSize(pg, 9.5), y: y - 9, size: 9.5, font: p.font, color: INK });
+    y -= 13;
+  }
+
+  // Page numbers on generated pages only (merged originals stay untouched)
+  const total = p.doc.getPageCount();
+  p.doc.getPages().forEach((pg, i) => {
+    if (!p.generated.has(pg)) return;
+    const s1 = `Next Gear Auto LLC | Prepared ${generatedAt.toISOString().slice(0, 10)}`;
+    pg.drawText(s1, { x: M, y: 34, size: 7.5, font: p.font, color: MUTED });
+    const s2 = `Page ${i + 1} of ${total}`;
+    pg.drawText(s2, { x: W - M - p.font.widthOfTextAtSize(s2, 8), y: 34, size: 8, font: p.font, color: MUTED });
+  });
+  return p.doc.save();
+}
+
+/** Staff-only sheet: what is missing, what to fix, and how to file. Never given to the court. */
+export async function buildStaffChecklistPdf(d: PacketData, generatedAt = new Date()): Promise<Uint8Array> {
+  const p = new Packet(d, "STAFF ONLY - do not file");
+  await p.init();
+  const t = d.ticket;
+  p.newPage();
+  p.page.drawText("Dispute Packet: Staff Checklist", { x: M, y: p.y - 18, size: 20, font: p.bold, color: NAVY });
+  p.y -= 34;
+  p.para("Internal use only. Do not send this sheet to the court. The court packet is the separate Dispute Packet download.", 10, RED);
+  p.kv("Ticket", d.ticketLabel);
+  p.kv("Municipality", t.municipality);
+  p.kv("Renter", renterNameOf(d));
+  p.kv("Renter phone", d.customer?.phone || d.booking?.customer_phone);
+  p.kv("Renter email", d.customer?.email || d.booking?.customer_email);
+  p.kv("Booking status", d.booking?.status);
+
+  const win = rentalWindow(d);
+  if (win.known && !win.inside) {
+    p.para(`WARNING: the violation date (${win.vd}) is OUTSIDE the linked rental period. The court packet leaves out the lessor statement until this is fixed. Check the ticket date and the linked booking.`, 10, RED);
+  } else if (!win.known) {
+    p.para("The lessor statement is left out of the court packet until the ticket has a violation date and a linked booking with pickup and return dates.", 10, AMBER);
+  }
+
+  p.sub("Documentation checklist");
   p.checklist(d.checklist);
-  const failed = [...idFail, ...dFail, ...eFail, ...gFail];
+  const failed = unembeddableFiles(d);
   if (failed.length) {
-    p.sub("Files that could not be embedded (add manually)");
+    p.sub("Files that cannot be embedded (add manually)");
     p.para(failed.join(", ") + ". Supported formats are PDF, JPG and PNG.", 9.5, RED);
   }
+
   const m = d.municipal;
   p.sub(`Municipality guidance: ${t.municipality || "unknown"}`);
   if (!m) p.para("No guidance is configured for this municipality. Contact its municipal court clerk to learn the lessor/rental procedure.", 10, AMBER);
@@ -259,30 +371,14 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   if (t.ticket_type === "traffic") {
     p.para("MOVING VIOLATION: the notarized lessor statement in N.J.S.A. 39:4-139.5 applies to parking offenses only. For a moving violation the summons is addressed to the driver; ask the court clerk (or an attorney) how to document who was driving. Camera-based tickets follow the rules of the issuing state.", 9.5, AMBER);
   }
-  p.sub("Signatures or notarization that may still be required");
-  p.para("A notarized lessor statement (N.J.S.A. 39:4-139.5) may need to be signed before a notary and filed with the court clerk. Official municipal forms are not included in this packet and must be obtained from the court.", 9.5);
-  p.sub("Important");
-  p.para("This packet is a compilation of supporting evidence prepared from Next Gear Auto records. It is not an official municipal filing and does not guarantee that liability will be transferred to the renter. Nothing has been submitted to any court or agency.", 9.5, MUTED);
+  p.sub("Before filing");
+  p.para("Sign the Statement of Lessor in the court packet. If the court requires notarization (N.J.S.A. 39:4-139.5), sign it in front of a notary. Official municipal forms are not included and must be obtained from the court.", 9.5);
+  p.para("The packet is supporting evidence prepared from Next Gear Auto records. It does not guarantee that liability will be transferred to the renter, and nothing has been submitted to any court or agency.", 9.5, MUTED);
 
-  // Contents table on cover
-  p.page = p.doc.getPage(0);
-  let y = contentsY - 6;
-  p.page.drawText("Contents", { x: M, y: y - 12, size: 12, font: p.bold, color: NAVY });
-  y -= 24;
-  const rows = [{ label: "A. Cover Page", page: 1 }, ...p.sections];
-  for (const r of rows) {
-    p.page.drawText(pdfSafe(r.label), { x: M, y: y - 9, size: 9.5, font: p.font, color: INK });
-    const pg = `p. ${r.page}`;
-    p.page.drawText(pg, { x: W - M - p.font.widthOfTextAtSize(pg, 9.5), y: y - 9, size: 9.5, font: p.font, color: INK });
-    y -= 13;
-  }
-
-  // Page numbers on generated pages only (merged originals stay untouched)
   const total = p.doc.getPageCount();
   p.doc.getPages().forEach((pg, i) => {
-    if (!p.generated.has(pg)) return;
-    const s1 = `Generated ${generatedAt.toISOString().slice(0, 16).replace("T", " ")} UTC | Evidence compilation, not an official municipal filing`;
-    pg.drawText(s1, { x: M, y: 34, size: 7.5, font: p.font, color: MUTED });
+    const s1 = `STAFF ONLY | Generated ${generatedAt.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+    pg.drawText(s1, { x: M, y: 34, size: 7.5, font: p.font, color: RED });
     const s2 = `Page ${i + 1} of ${total}`;
     pg.drawText(s2, { x: W - M - p.font.widthOfTextAtSize(s2, 8), y: 34, size: 8, font: p.font, color: MUTED });
   });
