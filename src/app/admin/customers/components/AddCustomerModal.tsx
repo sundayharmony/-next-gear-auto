@@ -28,7 +28,7 @@ export function AddCustomerModal({
   const [submitting, setSubmitting] = useState(false);
 
   const handleAddCustomer = async () => {
-    if (!formName || !formEmail) {
+    if (!formName.trim() || !formEmail.trim()) {
       onError("Name and email are required");
       return;
     }
@@ -39,12 +39,12 @@ export function AddCustomerModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: formName, email: formEmail, phone: formPhone }),
       });
-      const data = await res.json();
-      if (data.success) onCreated();
-      else onError("Failed to create customer: " + (data.error || "Unknown error"));
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) onCreated();
+      else onError(data.message || data.error || "Could not create the customer");
     } catch (err) {
       logger.error("Failed to create customer:", err);
-      onError("Error creating customer");
+      onError("Network error. The customer was not created.");
     }
     setSubmitting(false);
   };
@@ -53,7 +53,7 @@ export function AddCustomerModal({
     <Modal open onOpenChange={(next) => { if (!next) onClose(); }}>
       <ModalContent tier="staff" className="sm:max-w-md">
         <ModalHeader>
-          <ModalTitle>Add New Customer</ModalTitle>
+          <ModalTitle>Add customer</ModalTitle>
           <ModalDescription>Creates a customer account for bookings and the owner portal.</ModalDescription>
         </ModalHeader>
         <div className="space-y-3">

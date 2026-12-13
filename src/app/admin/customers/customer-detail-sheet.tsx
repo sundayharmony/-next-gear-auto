@@ -14,6 +14,7 @@ interface CustomerDetailSheetProps {
   onClose: () => void;
   panelBase: StaffPanelBase;
   canMutateCustomers: boolean;
+  canViewLicense: boolean;
   setCustomers: React.Dispatch<React.SetStateAction<CustomerRow[]>>;
   onSuccess: (msg: string) => void;
   onError: (msg: string) => void;
@@ -27,6 +28,7 @@ export function CustomerDetailSheet({
   onClose,
   panelBase,
   canMutateCustomers,
+  canViewLicense,
   setCustomers,
   onSuccess,
   onError,
@@ -54,13 +56,14 @@ export function CustomerDetailSheet({
       >
         <SheetTitle className="sr-only">{customer.name} — customer details</SheetTitle>
         <SheetDescription className="sr-only">
-          Customer profile, documents, tickets, and booking history.
+          Customer profile, license details, documents, tickets and booking history.
         </SheetDescription>
         <SheetBody className="p-0 sm:p-0 h-full overflow-hidden">
           <CustomerDetailPanel
             customer={customer}
             panelBase={panelBase}
             canMutateCustomers={canMutateCustomers}
+            canViewLicense={canViewLicense}
             setCustomers={setCustomers}
             onClose={onClose}
             onSuccess={onSuccess}

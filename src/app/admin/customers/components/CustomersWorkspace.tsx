@@ -3,49 +3,64 @@
 import { cn } from "@/lib/utils/cn";
 import type { StaffPanelBase } from "@/lib/admin/staff-panel-base";
 import type { CustomerRow } from "../use-customers-data";
+import type { CustomerFilter, CustomerSort } from "../customer-list-filters";
 import { CustomerListPanel } from "./CustomerListPanel";
 import { CustomerDetailPanel } from "./CustomerDetailPanel";
 
 export function CustomersWorkspace({
-  customers,
+  allCount,
+  visibleCustomers,
   paginatedCustomers,
   loading,
+  refreshing,
+  error,
   searchInput,
   onSearchInputChange,
-  onSearch,
   onRefresh,
+  filter,
+  onFilterChange,
+  filterCounts,
+  sortBy,
+  onSortChange,
+  showLicense,
   selectedCustomer,
   onSelectCustomer,
-  onAddCustomer,
-  canAddCustomer,
   currentPage,
   pageSize,
   onPageChange,
   onPageSizeChange,
   panelBase,
   canMutateCustomers,
+  canViewLicense,
   setCustomers,
   onSuccess,
   onError,
   onRefreshList,
 }: {
-  customers: CustomerRow[];
+  allCount: number;
+  visibleCustomers: CustomerRow[];
   paginatedCustomers: CustomerRow[];
   loading: boolean;
+  refreshing: boolean;
+  error: string | null;
   searchInput: string;
   onSearchInputChange: (value: string) => void;
-  onSearch: () => void;
   onRefresh: () => void;
+  filter: CustomerFilter;
+  onFilterChange: (filter: CustomerFilter) => void;
+  filterCounts: Record<CustomerFilter, number>;
+  sortBy: CustomerSort;
+  onSortChange: (sort: CustomerSort) => void;
+  showLicense: boolean;
   selectedCustomer: CustomerRow | null;
   onSelectCustomer: (customer: CustomerRow | null) => void;
-  onAddCustomer: () => void;
-  canAddCustomer: boolean;
   currentPage: number;
   pageSize: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   panelBase: StaffPanelBase;
   canMutateCustomers: boolean;
+  canViewLicense: boolean;
   setCustomers: React.Dispatch<React.SetStateAction<CustomerRow[]>>;
   onSuccess: (message: string) => void;
   onError: (message: string) => void;
@@ -54,24 +69,30 @@ export function CustomersWorkspace({
   const showListOnMobile = !selectedCustomer;
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(280px,320px)_1fr] xl:items-stretch">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(300px,360px)_1fr] xl:items-stretch">
       <div
         className={cn(
-          "flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden xl:min-h-[min(70vh,640px)]",
+          "flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden xl:h-[calc(100dvh-12rem)] xl:min-h-[560px]",
           !showListOnMobile && "max-xl:hidden"
         )}
       >
         <CustomerListPanel
-          customers={customers}
+          allCount={allCount}
+          visibleCustomers={visibleCustomers}
           paginatedCustomers={paginatedCustomers}
           loading={loading}
+          refreshing={refreshing}
+          error={error}
           searchInput={searchInput}
           onSearchInputChange={onSearchInputChange}
-          onSearch={onSearch}
           onRefresh={onRefresh}
+          filter={filter}
+          onFilterChange={onFilterChange}
+          filterCounts={filterCounts}
+          sortBy={sortBy}
+          onSortChange={onSortChange}
+          showLicense={showLicense}
           onOpenCustomer={onSelectCustomer}
-          onAddCustomer={onAddCustomer}
-          canAddCustomer={canAddCustomer}
           currentPage={currentPage}
           pageSize={pageSize}
           onPageChange={onPageChange}
@@ -80,17 +101,14 @@ export function CustomersWorkspace({
         />
       </div>
 
-      <div
-        className={cn(
-          "hidden xl:flex min-h-[min(70vh,640px)] flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
-        )}
-      >
+      <div className="hidden xl:flex xl:h-[calc(100dvh-12rem)] xl:min-h-[560px] flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
         {selectedCustomer ? (
           <CustomerDetailPanel
             key={selectedCustomer.id}
             customer={selectedCustomer}
             panelBase={panelBase}
             canMutateCustomers={canMutateCustomers}
+            canViewLicense={canViewLicense}
             setCustomers={setCustomers}
             onClose={() => onSelectCustomer(null)}
             onSuccess={onSuccess}
@@ -100,7 +118,7 @@ export function CustomersWorkspace({
           />
         ) : (
           <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-gray-500">
-            Select a customer from the list to view their profile, documents, and booking history.
+            Select a customer to see their profile, license details, documents and trips.
           </div>
         )}
       </div>

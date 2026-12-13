@@ -43,6 +43,7 @@ export function useCustomerDetail({
   const [customerBookings, setCustomerBookings] = useState<CustomerBookingRow[]>([]);
   const [customerTickets, setCustomerTickets] = useState<CustomerTicketRow[]>([]);
   const [loadingBookings, setLoadingBookings] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editingMode, setEditingMode] = useState(false);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
@@ -73,20 +74,23 @@ export function useCustomerDetail({
   const profileImageFileInputRef = useRef<HTMLInputElement>(null);
   const [cropSourceLabel, setCropSourceLabel] = useState("Driver License");
 
-  const loadCustomerData = useCallback(async (target: CustomerRow) => {
+  const loadCustomerData = useCallback(async (target: Pick<CustomerRow, "id" | "email">) => {
     const requestId = Math.random();
     openCustomerRequestIdRef.current = requestId;
-    setCustomer(target);
     setLoadingBookings(true);
+    setLoadError(null);
     try {
+      const email = target.email?.trim();
+      // Guest bookings made before the profile existed only match on email. Without an email the
+      // second lookup is skipped (an empty filter would match every booking).
       const [byIdRes, byEmailRes] = await Promise.all([
         adminFetch(`/api/bookings?customer_id=${encodeURIComponent(target.id)}`),
-        adminFetch(`/api/bookings?customer_email=${encodeURIComponent(target.email)}`),
+        email ? adminFetch(`/api/bookings?customer_email=${encodeURIComponent(email)}`) : Promise.resolve(null),
       ]);
       if (requestId !== openCustomerRequestIdRef.current) return;
-      if (!byIdRes.ok || !byEmailRes.ok) throw new Error("Failed to load bookings");
+      if (!byIdRes.ok || (byEmailRes && !byEmailRes.ok)) throw new Error("Failed to load bookings");
       const byIdData = await byIdRes.json();
-      const byEmailData = await byEmailRes.json();
+      const byEmailData = byEmailRes ? await byEmailRes.json() : { success: true, data: [] };
       if (requestId !== openCustomerRequestIdRef.current) return;
 
       const byId: CustomerBookingRow[] = byIdData.success ? byIdData.data || [] : [];
@@ -117,13 +121,20 @@ export function useCustomerDetail({
       }
     } catch (err) {
       logger.error("Failed to fetch customer bookings:", err);
+      if (requestId === openCustomerRequestIdRef.current) {
+        setLoadError("Could not load this customer's bookings. Try refreshing.");
+      }
     }
     if (requestId === openCustomerRequestIdRef.current) setLoadingBookings(false);
   }, []);
 
+  // Reload only when a different customer opens (or their email changes); list refreshes hand us
+  // new row objects for the same customer.
+  const initialId = initialCustomer.id;
+  const initialEmail = initialCustomer.email;
   useEffect(() => {
-    void loadCustomerData(initialCustomer);
-  }, [initialCustomer.id, loadCustomerData, initialCustomer]);
+    void loadCustomerData({ id: initialId, email: initialEmail });
+  }, [initialId, initialEmail, loadCustomerData]);
 
   useEffect(() => {
     setCustomer(initialCustomer);
@@ -153,57 +164,79 @@ export function useCustomerDetail({
   const cancelCustomerEdit = () => setEditingMode(false);
 
   const saveCustomerEdit = async () => {
-    if (!editName || !editEmail) {
+    if (!editName.trim() || !editEmail.trim()) {
       onError("Name and email are required");
       return;
     }
     setSavingEdit(true);
     try {
-      const res = await adminFetch(`/api/admin/customers?id=${customer.id}`, {
+      const res = await adminFetch(`/api/admin/customers?id=${encodeURIComponent(customer.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: editName, email: editEmail, phone: editPhone }),
+        body: JSON.stringify({ name: editName.trim(), email: editEmail.trim(), phone: editPhone.trim() }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data.success) {
-        setCustomer(data.data);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.data) {
+        const { name, email, phone } = data.data as CustomerRow;
+        // Keep the fields the PATCH response doesn't carry (trips, license, ...).
+        setCustomer((prev) => ({ ...prev, name, email, phone }));
+        setCustomers((prev) => prev.map((c) => (c.id === customer.id ? { ...c, name, email, phone } : c)));
         setEditingMode(false);
-        onSuccess("Customer updated successfully");
+        onSuccess("Customer updated");
       } else {
-        onError("Failed to update customer: " + (data.error || "Unknown error"));
+        onError(data.message || data.error || "Could not update the customer");
       }
     } catch (err) {
       logger.error("Failed to update customer:", err);
-      onError("Error updating customer");
+      onError("Network error. The customer was not updated.");
     }
     setSavingEdit(false);
   };
 
   const deleteCustomer = async () => {
-    if (!(await confirmAction({ title: `Delete customer "${customer.name}"?`, description: "Their profile will be removed. This action cannot be undone.", tone: "danger" }))) {
+    const tripCount = customerBookings.length;
+    if (
+      !(await confirmAction({
+        title: `Delete ${customer.name || "this customer"}?`,
+        description:
+          (tripCount > 0
+            ? `Their ${tripCount} booking${tripCount === 1 ? " stays" : "s stay"} in Bookings but will no longer be linked to a profile. `
+            : "") + "Their profile, saved license details and login are removed. This cannot be undone.",
+        confirmLabel: "Delete customer",
+        tone: "danger",
+      }))
+    ) {
       return;
     }
     setDeletingCustomer(true);
     try {
-      const res = await adminFetch(`/api/admin/customers?id=${customer.id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data.success) {
-        onSuccess("Customer deleted successfully");
-        onRefreshList();
+      const res = await adminFetch(`/api/admin/customers?id=${encodeURIComponent(customer.id)}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setCustomers((prev) => prev.filter((c) => c.id !== customer.id));
+        onSuccess("Customer deleted");
         onClose();
+        onRefreshList();
       } else {
-        onError("Failed to delete customer: " + (data.error || "Unknown error"));
+        onError(data.message || data.error || "Could not delete the customer");
       }
     } catch (err) {
       logger.error("Failed to delete customer:", err);
-      onError("Error deleting customer");
+      onError("Network error. The customer was not deleted.");
     }
     setDeletingCustomer(false);
   };
 
   const sendPasswordLink = async () => {
+    if (
+      !(await confirmAction({
+        title: "Email a password link?",
+        description: `${customer.email} will get an email with a link to set or reset their password.`,
+        confirmLabel: "Send link",
+      }))
+    ) {
+      return;
+    }
     setSendingPasswordLink(true);
     try {
       const res = await adminFetch("/api/admin/send-password-link", {
@@ -216,7 +249,7 @@ export function useCustomerDetail({
       if (data.success) {
         onSuccess(`Password link sent to ${customer.email}`);
       } else {
-        onError("Failed to send password link: " + (data.error || "Unknown error"));
+        onError(data.message || data.error || "Could not send the password link");
       }
     } catch (err) {
       logger.error("Failed to send password link:", err);
@@ -399,6 +432,7 @@ export function useCustomerDetail({
   };
 
   const removeProfilePicture = async () => {
+    if (!(await confirmAction({ title: "Remove profile photo?", confirmLabel: "Remove photo", tone: "danger" }))) return;
     setSavingProfilePic(true);
     try {
       const res = await adminFetch("/api/admin/profile-picture", {
@@ -409,8 +443,9 @@ export function useCustomerDetail({
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
       setProfilePictureUrl(null);
+      setCustomer((prev) => ({ ...prev, profilePictureUrl: null }));
       setCustomers((prev) =>
-        prev.map((c) => (c.id === customer.id ? { ...c, profilePictureUrl: undefined } : c))
+        prev.map((c) => (c.id === customer.id ? { ...c, profilePictureUrl: null } : c))
       );
       onSuccess("Profile photo removed.");
     } catch (err) {
@@ -567,6 +602,7 @@ export function useCustomerDetail({
     customerBookings,
     customerTickets,
     loadingBookings,
+    loadError,
     stats,
     latestIdUrl,
     latestInsuranceUrl,
