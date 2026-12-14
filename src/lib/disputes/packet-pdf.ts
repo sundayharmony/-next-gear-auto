@@ -1,9 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFRawStream, StandardFonts, decodePDFRawStream, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { CONTACT_INFO } from "@/lib/constants";
 import { pdfSafe } from "@/lib/agreement/agreement-pdf";
 import { notarizationLabel } from "./municipal-guidance";
+import { findCourtByCode } from "./court-codes";
 import type { ChecklistItem, PacketData, PacketFile } from "./packet-data";
 
 const W = 612, H = 792, M = 54, TOP = H - 92, BOTTOM = 60;
@@ -14,6 +15,35 @@ const RULE = rgb(0.8, 0.8, 0.84);
 const GREEN = rgb(0.1, 0.5, 0.25);
 const RED = rgb(0.75, 0.15, 0.15);
 const AMBER = rgb(0.7, 0.45, 0.05);
+
+function sniffImage(b: Uint8Array): "png" | "jpg" | "webp" | null {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b[0] === 0xff && b[1] === 0xd8) return "jpg";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "webp";
+  return null;
+}
+
+/** Hex of a Helvetica (WinAnsi) text run, as pdf-lib writes it into content streams. */
+const hexOf = (t: string) => Array.from(t, (ch) => ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")).join("");
+const SUMMARY_MARKER = hexOf("RENTAL SUMMARY (BOOKING DETAILS)");
+
+/** Index of the agreement's "Rental Summary (Booking Details)" page (pricing, insurance status, signing log), if any. */
+export function rentalSummaryPages(src: PDFDocument): number[] {
+  const out: number[] = [];
+  src.getPages().forEach((page, i) => {
+    try {
+      const c = page.node.Contents();
+      const streams = c instanceof PDFArray ? c.asArray().map((r) => src.context.lookup(r)) : [c];
+      const text = streams
+        .filter((st): st is PDFRawStream => st instanceof PDFRawStream)
+        .map((st) => Buffer.from(decodePDFRawStream(st).decode()).toString("latin1"))
+        .join("");
+      if (text.toUpperCase().includes(SUMMARY_MARKER) || text.includes("RENTAL SUMMARY (BOOKING DETAILS)")) out.push(i);
+    } catch { /* unreadable stream: keep the page */ }
+  });
+  // Never strip a one-page document down to nothing.
+  return out.length < src.getPageCount() ? out : [];
+}
 
 class Packet {
   doc!: PDFDocument;
@@ -106,12 +136,59 @@ class Packet {
     this.page.drawLine({ start: { x: M, y: this.y + 1 }, end: { x: W - M, y: this.y + 1 }, thickness: 0.4, color: RULE });
   }
 
-  async image(file: PacketFile, caption: string): Promise<boolean> {
-    if (!file.bytes || file.bytes.length === 0) return false;
-    let img: PDFImage;
+  /** Embeds a JPG/PNG (sniffed from the bytes, not the file name); WebP is converted to PNG when possible. */
+  async embed(file: PacketFile): Promise<PDFImage | null> {
+    const b = file.bytes;
+    if (!b || b.length < 12) return null;
+    const kind = sniffImage(b);
     try {
-      img = file.contentType === "image/png" ? await this.doc.embedPng(file.bytes) : await this.doc.embedJpg(file.bytes);
-    } catch { return false; }
+      if (kind === "png") return await this.doc.embedPng(b);
+      if (kind === "jpg") return await this.doc.embedJpg(b);
+      if (kind === "webp") {
+        const sharp = (await import("sharp")).default;
+        return await this.doc.embedPng(new Uint8Array(await sharp(Buffer.from(b)).png().toBuffer()));
+      }
+    } catch { /* unsupported or unreadable */ }
+    return null;
+  }
+
+  /** Draws up to two images side by side on the current page (e.g. ID front and back). */
+  async imagesInline(files: PacketFile[], maxH = 200): Promise<PacketFile[]> {
+    const embedded: { img: PDFImage; label: string }[] = [];
+    const failed: PacketFile[] = [];
+    for (const f of files) {
+      const img = await this.embed(f);
+      if (img) embedded.push({ img, label: f.label }); else failed.push(f);
+    }
+    if (!embedded.length) return failed;
+    const gap = 16, colW = (W - 2 * M - gap) / 2;
+    const sized = embedded.map((e) => {
+      const s = Math.min(colW / e.img.width, maxH / e.img.height);
+      return { ...e, w: e.img.width * s, h: e.img.height * s };
+    });
+    const rowH = Math.max(...sized.map((e) => e.h)) + 22;
+    this.need(rowH + 8);
+    sized.forEach((e, i) => {
+      const x = M + i * (colW + gap);
+      this.page.drawText(pdfSafe(e.label), { x, y: this.y - 11, size: 9, font: this.bold, color: MUTED });
+      this.page.drawImage(e.img, { x, y: this.y - 18 - e.h, width: e.w, height: e.h });
+      this.page.drawRectangle({ x, y: this.y - 18 - e.h, width: e.w, height: e.h, borderColor: RULE, borderWidth: 0.6 });
+    });
+    this.y -= rowH + 8;
+    return failed;
+  }
+
+  /** A lettered section that continues on the current page instead of starting a new one. */
+  subsection(label: string) {
+    this.need(80);
+    this.y -= 10;
+    this.sections.push({ label, page: this.doc.getPages().indexOf(this.page) + 1 });
+    this.heading(label);
+  }
+
+  async image(file: PacketFile, caption: string): Promise<boolean> {
+    const img = await this.embed(file);
+    if (!img) return false;
     if (!this.freshSection) this.newPage();
     this.page.drawText(pdfSafe(caption), { x: M, y: this.y - 12, size: 11, font: this.bold, color: INK });
     const maxW = W - 2 * M, maxH = this.y - 30 - BOTTOM;
@@ -121,10 +198,11 @@ class Packet {
     return true;
   }
 
-  /** Copies the pages of an existing PDF as-is (no stamping or modification). */
-  async mergePdf(bytes: Uint8Array): Promise<number> {
+  /** Copies the pages of an existing PDF as-is (no stamping). skip lists source page indices to leave out. */
+  async mergePdf(bytes: Uint8Array, skip: (src: PDFDocument) => number[] = () => []): Promise<number> {
     const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
-    const pages = await this.doc.copyPages(src, src.getPageIndices());
+    const leaveOut = new Set(skip(src));
+    const pages = await this.doc.copyPages(src, src.getPageIndices().filter((i) => !leaveOut.has(i)));
     pages.forEach((p) => this.doc.addPage(p));
     return pages.length;
   }
@@ -179,7 +257,8 @@ const utc = (v: unknown) => (v ? String(v).replace("T", " ").slice(0, 16) + " UT
 
 /** Files staff attached that the court copy cannot embed (missing bytes or unsupported type). */
 export function unembeddableFiles(d: PacketData): string[] {
-  const ok = (f: PacketFile) => !!f.bytes && f.bytes.length > 0 && ["application/pdf", "image/png", "image/jpeg", "image/jpg"].includes(f.contentType);
+  const isPdf = (b: Uint8Array) => b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46;
+  const ok = (f: PacketFile) => !!f.bytes && f.bytes.length > 12 && (isPdf(f.bytes) || sniffImage(f.bytes) !== null);
   const all = [d.idFront, d.idBack, ...d.citationFiles, ...d.registrationFiles, ...d.supportingFiles].filter(Boolean) as PacketFile[];
   return all.filter((f) => !ok(f)).map((f) => f.fileName);
 }
@@ -211,7 +290,8 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.para(`Next Gear Auto LLC  |  ${CONTACT_INFO.address}, ${CONTACT_INFO.city}, ${CONTACT_INFO.state} ${CONTACT_INFO.zip}  |  ${CONTACT_INFO.phone}  |  ${CONTACT_INFO.email}`, 9, MUTED);
   p.kv("Ticket / citation no.", d.ticketLabel, null);
   p.kv("Issuing municipality", t.municipality, null);
-  p.kv("Court", d.municipal?.court?.name, null);
+  const code = findCourtByCode(t.court_id);
+  p.kv("Court", d.municipal?.court?.name || (code ? `${code.municipality} Municipal Court (${code.code})` : t.court_id), null);
   p.kv("Violation", t.ticket_type === "traffic" ? "Traffic / moving violation" : t.ticket_type === "parking" ? "Parking violation" : t.ticket_type, null);
   p.kv("Violation date", p.fmtDate(t.violation_date), null);
   p.kv("Vehicle", vehicleDesc, null);
@@ -264,7 +344,7 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
     p.y -= 20;
   }
 
-  // Renter identification
+  // Renter identification + rental record share one page
   p.section(`${letter()}. Renter Identification`);
   p.kv("Legal name", renterName, null);
   p.kv("Address", address, null);
@@ -272,10 +352,10 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.kv("Driver's license no.", id?.licenseNumber, null);
   p.kv("License state", id?.licenseState, null);
   p.kv("License expires", id?.licenseExpires, null);
-  for (const f of [d.idFront, d.idBack]) if (f) await p.image(f, f.label);
+  const ids = [d.idFront, d.idBack].filter((f): f is PacketFile => !!f && !!f.bytes && f.bytes.length > 0);
+  if (ids.length) { p.y -= 8; await p.imagesInline(ids); }
 
-  // Rental record
-  p.section(`${letter()}. Rental Record`);
+  p.subsection(`${letter()}. Rental Record`);
   p.kv("Rental agreement no.", b?.id, null);
   p.kv("Vehicle", [vehicleDesc, plate].filter(Boolean).join(", "), null);
   p.kv("Pickup", pickup, null);
@@ -283,11 +363,11 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.kv("Agreement signed by renter", utc(b?.agreement_signed_at), null);
   if (win.inside) p.para(`The violation date (${win.vd}) falls within this rental period.`, 10);
 
-  // Signed agreement (original pages, unmodified)
+  // Signed agreement: original pages, unmodified, with no divider page in front
   if (d.agreement.bytes) {
-    p.section(`${letter()}. Signed Rental Agreement`);
-    p.para("The signed rental agreement follows exactly as executed. Its pages have not been recreated, edited or stamped.", 10, MUTED);
-    await p.mergePdf(d.agreement.bytes);
+    const first = p.doc.getPageCount() + 1;
+    // The Rental Summary page (prices, payment, insurance status) is left out of the court copy.
+    if ((await p.mergePdf(d.agreement.bytes, rentalSummaryPages)) > 0) p.sections.push({ label: "Signed Rental Agreement", page: first });
   }
 
   if (d.citationFiles.length) {

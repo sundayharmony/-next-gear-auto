@@ -87,6 +87,7 @@ const [isDeleting, setIsDeleting] = useState(false);
 const { currentPage, pageSize, handlePageChange, handlePageSizeChange, resetPage, paginateArray } = usePagination(10);
 
 const [form, setForm] = useState<TicketFormState>(emptyForm);
+const [ticketFile, setTicketFile] = useState<File | null>(null);
 
 const fetchData = async () => {
   setLoading(true);
@@ -129,6 +130,7 @@ const fetchData = async () => {
       const blockedData = await blockedResult.value.json();
       const rows = (blockedData.data || []) as {
         id: string;
+        vehicle_id?: string | null;
         start_date: string;
         source?: string;
         reason?: string;
@@ -141,6 +143,7 @@ const fetchData = async () => {
           .map((r) => ({
             id: r.id,
             label: `Turo — ${r.reason || r.location || "Trip"} (${r.start_date})`,
+            vehicleId: r.vehicle_id ?? null,
           }))
       );
     }
@@ -162,10 +165,12 @@ useEffect(() => {
 
 const resetForm = () => {
   setForm(emptyForm());
+  setTicketFile(null);
   setLineDrafts([emptyDocumentLineDraft()]);
 };
 
 const populateFormFromTicket = (t: TicketRecord) => {
+  setTicketFile(null);
   setForm({
     bookingId: t.bookingId || "",
     blockedDateId: t.blockedDateId || "",
@@ -191,12 +196,33 @@ const handleTripChange = (trip: TripAssociation) => {
     bookingId: trip.bookingId || "",
     blockedDateId: trip.blockedDateId || "",
   }));
-  if (trip.bookingId) {
-    const booking = bookings.find((b) => b.id === trip.bookingId);
-    if (booking?.vehicle_id) {
-      setForm((f) => ({ ...f, vehicleId: booking.vehicle_id || f.vehicleId }));
-    }
+  // The trip decides the vehicle, and the vehicle decides the plate.
+  const vehicleId = trip.bookingId
+    ? bookings.find((b) => b.id === trip.bookingId)?.vehicle_id
+    : trip.blockedDateId
+      ? turoTrips.find((t) => t.id === trip.blockedDateId)?.vehicleId
+      : null;
+  if (vehicleId) {
+    const plate = (vehicles.find((v) => v.id === vehicleId) as { licensePlate?: string } | undefined)?.licensePlate || "";
+    setForm((f) => ({ ...f, vehicleId, licensePlate: plate || f.licensePlate }));
   }
+};
+
+/** Uploads the ticket scan as citation evidence so it lands in the court packet. */
+const uploadTicketFile = async (ticketId: string): Promise<boolean> => {
+  if (!ticketFile) return true;
+  const fd = new FormData();
+  fd.append("file", ticketFile);
+  fd.append("kind", "citation");
+  fd.append("ticketId", ticketId);
+  const res = await adminFetch("/api/admin/tickets/evidence", { method: "POST", body: fd, timeoutMs: 60000 });
+  const j = await res.json().catch(() => null);
+  if (!res.ok || !j?.success) {
+    setError(`Ticket saved, but the ticket file did not upload: ${j?.message || "upload failed"}. Add it from the Dispute packet section.`);
+    return false;
+  }
+  setTicketFile(null);
+  return true;
 };
 
 const handleCreate = async () => {
@@ -228,6 +254,8 @@ const handleCreate = async () => {
       }),
     });
     if (!res.ok) throw new Error("Failed to create ticket");
+    const created = await res.json().catch(() => null);
+    if (created?.data?.id) await uploadTicketFile(created.data.id);
     resetForm();
     setAdding(false);
     fetchData();
@@ -268,6 +296,8 @@ const handleUpdate = async () => {
       }),
     });
     if (!res.ok) throw new Error("Failed to update ticket");
+    await uploadTicketFile(selectedTicket.id);
+    setTicketFile(null);
     setEditMode(false);
     setSelectedTicket(null);
     fetchData();
@@ -347,6 +377,8 @@ if (selectedTicket && editMode) {
       lineDrafts={lineDrafts}
       onLineDraftsChange={setLineDrafts}
       onTripChange={handleTripChange}
+      ticketFile={ticketFile}
+      onTicketFileChange={setTicketFile}
       onSubmit={handleUpdate}
       onCancel={() => {
         setEditMode(false);
@@ -432,6 +464,8 @@ return (
             lineDrafts={lineDrafts}
             onLineDraftsChange={setLineDrafts}
             onTripChange={handleTripChange}
+            ticketFile={ticketFile}
+            onTicketFileChange={setTicketFile}
             onSubmit={handleCreate}
             onCancel={() => {
               setAdding(false);

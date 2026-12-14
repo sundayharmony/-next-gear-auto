@@ -119,6 +119,26 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/** Vehicle + plate for a ticket: the explicit vehicle, else the linked trip's vehicle. */
+async function resolveVehiclePlate(
+  supabase: ReturnType<typeof getServiceSupabase>,
+  vehicleId: string | null | undefined,
+  trip: { bookingId: string | null; blockedDateId: string | null },
+): Promise<{ vehicleId: string | null; plate: string | null }> {
+  let vid = vehicleId || null;
+  if (!vid && trip.bookingId) {
+    const { data } = await supabase.from("bookings").select("vehicle_id").eq("id", trip.bookingId).maybeSingle();
+    vid = (data?.vehicle_id as string | null) ?? null;
+  }
+  if (!vid && trip.blockedDateId) {
+    const { data } = await supabase.from("blocked_dates").select("vehicle_id").eq("id", trip.blockedDateId).maybeSingle();
+    vid = (data?.vehicle_id as string | null) ?? null;
+  }
+  if (!vid) return { vehicleId: null, plate: null };
+  const { data: v } = await supabase.from("vehicles").select("license_plate").eq("id", vid).maybeSingle();
+  return { vehicleId: vid, plate: (v?.license_plate as string | null) || null };
+}
+
 // POST: Create a new ticket
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminOrManager(req);
@@ -174,14 +194,16 @@ export async function POST(req: NextRequest) {
     }
 
     const id = "tkt_" + crypto.randomUUID();
+    // Fill the vehicle and plate from the trip when staff left them blank.
+    const resolved = !vehicleId || !licensePlate ? await resolveVehiclePlate(supabase, vehicleId, trip) : null;
 
     const insertRow: Record<string, unknown> = {
         id,
         booking_id: trip.bookingId,
         blocked_date_id: trip.blockedDateId,
         customer_id: customerId || null,
-        vehicle_id: vehicleId || null,
-        license_plate: licensePlate || null,
+        vehicle_id: vehicleId || resolved?.vehicleId || null,
+        license_plate: licensePlate || resolved?.plate || null,
         ticket_type: ticketType || "traffic",
         violation_date: violationDate,
         state: state || null,
@@ -281,6 +303,12 @@ export async function PUT(req: NextRequest) {
     }
     if (updates.status !== undefined) dbUpdates.status = updates.status;
     if (updates.notes !== undefined) dbUpdates.notes = updates.notes;
+    if (updates.licensePlate !== undefined && !String(updates.licensePlate || "").trim()) {
+      const trip = parseTripAssociation(updates);
+      const resolved = await resolveVehiclePlate(supabase, updates.vehicleId, trip);
+      if (resolved.plate) dbUpdates.license_plate = resolved.plate;
+      if (!updates.vehicleId && resolved.vehicleId) dbUpdates.vehicle_id = resolved.vehicleId;
+    }
 
     const { error } = await supabase
       .from("tickets")
