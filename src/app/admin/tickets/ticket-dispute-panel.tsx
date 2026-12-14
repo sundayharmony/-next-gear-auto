@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, ClipboardList, Download, FileWarning, Loader2, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, Download, FilePen, FileWarning, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminCard } from "@/components/admin/admin-shell";
 import { adminFetch } from "@/lib/utils/admin-fetch";
@@ -34,7 +34,7 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
   const [guidance, setGuidance] = useState<Guidance | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loadError, setLoadError] = useState("");
-  const [busy, setBusy] = useState<"" | "court" | "staff">("");
+  const [busy, setBusy] = useState<"" | "court" | "staff" | "plea">("");
   const [uploading, setUploading] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const busyRef = useRef(false);
@@ -63,13 +63,13 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
 
   useEffect(() => { void load(); }, [load, ticket.bookingId, ticket.vehicleId, ticket.municipality]);
 
-  const download = async (kind: "court" | "staff") => {
+  const download = async (kind: "court" | "staff" | "plea") => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(kind);
     setMessage(null);
     try {
-      const modeQ = kind === "staff" ? "&mode=staff" : "";
+      const modeQ = kind === "court" ? "" : `&mode=${kind}`;
       const res = await adminFetch(`/api/admin/tickets/dispute-packet?id=${encodeURIComponent(ticket.id)}${modeQ}`, { timeoutMs: 60000 });
       if (!res.ok) {
         const j = await res.json().catch(() => null);
@@ -79,12 +79,12 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;
-      a.download = `NextGearAuto_${kind === "staff" ? "StaffChecklist" : "DisputePacket"}_${(ticket.ticketNumber || ticket.id).replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`;
+      a.download = `NextGearAuto_${kind === "staff" ? "StaffChecklist" : kind === "plea" ? "PleaByMail" : "DisputePacket"}_${(ticket.ticketNumber || ticket.id).replace(/[^a-zA-Z0-9-_]/g, "_")}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 10000);
-      setMessage({ ok: true, text: kind === "staff" ? "Staff checklist downloaded. Keep it internal; do not file it with the court." : "Court packet downloaded. Sign the Statement of Lessor before filing." });
+      setMessage({ ok: true, text: kind === "staff" ? "Staff checklist downloaded. Keep it internal; do not file it with the court." : kind === "plea" ? "Plea by Mail form downloaded. It stays editable: add the charge, then date and sign it." : "Court packet downloaded. Add the charge to the Plea by Mail form, then sign it and the Statement of Lessor before filing." });
     } catch (err) {
       setMessage({ ok: false, text: err instanceof Error ? err.message : "Could not build the packet" });
     } finally {
@@ -138,7 +138,7 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
         <div>
           <h3 className="font-semibold text-gray-900">Dispute packet</h3>
           <p className="text-xs text-gray-500 mt-1">
-            The court packet holds only what the court needs: lessor statement, renter ID, rental record, signed agreement, citation, registration and evidence. The staff checklist (gaps, municipality guidance) stays internal. Nothing is filed or sent for you.
+            The court packet holds only what the court needs: the prefilled NJ Plea by Mail form, lessor statement, renter ID, rental record, signed agreement, citation, registration and evidence. The staff checklist (gaps, municipality guidance) stays internal. Nothing is filed or sent for you.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -147,6 +147,9 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
           </Button>
           <Button variant="outline" onClick={() => void download("staff")} disabled={!!busy || !items} className="w-full sm:w-auto">
             {busy === "staff" ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ClipboardList className="h-4 w-4 mr-2" />}Staff Checklist
+          </Button>
+          <Button variant="outline" onClick={() => void download("plea")} disabled={!!busy || !items} className="w-full sm:w-auto">
+            {busy === "plea" ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <FilePen className="h-4 w-4 mr-2" />}Plea Form
           </Button>
         </div>
       </div>

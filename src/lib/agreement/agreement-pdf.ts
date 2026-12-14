@@ -61,6 +61,9 @@ export interface AgreementRenterIdentity {
   licenseExpires?: string | null;
   addressLine?: string | null;
   cityStateZip?: string | null;
+  addressCity?: string | null;
+  addressState?: string | null;
+  addressZip?: string | null;
 }
 
 export interface AgreementPdfVehicle {
