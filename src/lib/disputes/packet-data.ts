@@ -1,5 +1,6 @@
 import { getVehicleDisplayName } from "@/lib/types";
 import { fetchRenterIdentity, type AgreementRenterIdentity } from "@/lib/agreement/signed-agreement";
+import { findIdPhotosOnFile } from "@/lib/customers/id-on-file";
 import { findMunicipalRequirement, type MunicipalRequirement } from "./municipal-guidance";
 
 export const EVIDENCE_BUCKET = "ticket-evidence";
@@ -130,8 +131,16 @@ export async function gatherPacketData(supabase: any, ticketId: string, withByte
     }
   }
 
-  const idFront = await bookingFile(supabase, "Driver's license (front)", booking?.id_document_url || customer?.id_document_url, withBytes);
-  const idBack = await bookingFile(supabase, "Driver's license (back)", booking?.id_document_back_url || customer?.id_document_back_url, withBytes);
+  // ID photos: this booking, then the profile, then the renter's newest other booking that has one.
+  let frontRef = booking?.id_document_url || customer?.id_document_url || null;
+  let backRef = booking?.id_document_back_url || customer?.id_document_back_url || null;
+  if ((!frontRef || !backRef) && customerId) {
+    const onFile = await findIdPhotosOnFile(supabase, customerId);
+    frontRef = frontRef || onFile.front;
+    backRef = backRef || onFile.back;
+  }
+  const idFront = await bookingFile(supabase, "Driver's license (front)", frontRef, withBytes);
+  const idBack = await bookingFile(supabase, "Driver's license (back)", backRef, withBytes);
   const insurance = await bookingFile(supabase, "Renter's insurance proof", booking?.insurance_proof_url, withBytes);
   const citationFiles = await Promise.all(evidence.filter((e) => e.kind === "citation" && e.ticket_id === ticketId).map((e) => evidenceFile(supabase, e, withBytes)));
   const registrationFiles = await Promise.all(evidence.filter((e) => e.kind === "registration").map((e) => evidenceFile(supabase, e, withBytes)));
