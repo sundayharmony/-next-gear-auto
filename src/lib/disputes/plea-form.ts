@@ -122,7 +122,9 @@ export async function buildPleaFormPdf(d: PacketData, opts: { flatten: boolean; 
     if (!(field instanceof PDFTextField)) continue;
     const safe = pdfSafe(value).trim();
     const max = field.getMaxLength();
-    field.setText(max ? safe.slice(0, max) : safe);
+    // The facts box overlaps the line above it, so start the text one line down.
+    const text = name === "reasonNG" && safe ? `\n${safe}` : safe;
+    field.setText(max ? text.slice(0, max) : text);
     if (name === "reasonNG") field.setFontSize(10);
   }
   const plea = form.getFieldMaybe("plea");

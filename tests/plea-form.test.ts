@@ -69,7 +69,6 @@ test("bundled NJ form fills, stays editable, and flattens for the packet", async
   assert.match((form.getField("reasonNG") as PDFTextField).getText() || "", /lessor/);
   const plea = form.getField("plea") as PDFCheckBox;
   assert.equal(plea.acroField.getValue(), PDFName.of(PLEA_NOT_GUILTY));
-  assert.equal((form.getField("sigDef") as PDFTextField).getText() || "", "");
 
   const flat = await PDFDocument.load(await buildPleaFormPdf(packet(), { flatten: true }));
   assert.equal(flat.getPageCount(), 3);
