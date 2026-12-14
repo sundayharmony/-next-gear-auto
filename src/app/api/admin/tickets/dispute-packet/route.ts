@@ -3,15 +3,17 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { gatherPacketData } from "@/lib/disputes/packet-data";
 import { buildDisputePacketPdf, buildStaffChecklistPdf } from "@/lib/disputes/packet-pdf";
+import { buildPleaFormPdf } from "@/lib/disputes/plea-form";
 import { notarizationLabel } from "@/lib/disputes/municipal-guidance";
 import { logger } from "@/lib/utils/logger";
 
 export const maxDuration = 60;
 
 /**
- * GET /api/admin/tickets/dispute-packet?id=<ticketId>[&mode=summary|staff]
+ * GET /api/admin/tickets/dispute-packet?id=<ticketId>[&mode=summary|staff|plea]
  * Staff only. mode=summary returns the checklist + municipality guidance as JSON;
  * mode=staff streams the internal checklist PDF (never for the court);
+ * mode=plea streams the prefilled, still-editable NJ plea-by-mail form;
  * otherwise streams the court-facing packet PDF. Nothing is stored or exposed through a public URL.
  */
 export async function GET(req: NextRequest) {
@@ -24,10 +26,11 @@ export async function GET(req: NextRequest) {
   const mode = url.searchParams.get("mode");
   const summary = mode === "summary";
   const staff = mode === "staff";
+  const plea = mode === "plea";
 
   try {
     const supabase = getServiceSupabase();
-    const d = await gatherPacketData(supabase, id, !summary);
+    const d = await gatherPacketData(supabase, id, !summary && !plea);
     if (!d) return NextResponse.json({ success: false, message: "Ticket not found" }, { status: 404 });
 
     if (summary) {
@@ -55,10 +58,11 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const bytes = staff ? await buildStaffChecklistPdf(d) : await buildDisputePacketPdf(d);
-    logger.info(`Dispute ${staff ? "staff checklist" : "packet"} generated for ticket ${id} by ${auth.userId ?? "staff"}`);
+    const bytes = plea ? await buildPleaFormPdf(d, { flatten: false }) : staff ? await buildStaffChecklistPdf(d) : await buildDisputePacketPdf(d);
+    const what = plea ? "plea form" : staff ? "staff checklist" : "packet";
+    logger.info(`Dispute ${what} generated for ticket ${id} by ${auth.userId ?? "staff"}`);
     const safe = String(d.ticket.ticket_number || d.ticket.id).replace(/[^a-zA-Z0-9-_]/g, "_");
-    const name = staff ? `NextGearAuto_StaffChecklist_${safe}.pdf` : `NextGearAuto_DisputePacket_${safe}.pdf`;
+    const name = `NextGearAuto_${plea ? "PleaByMail" : staff ? "StaffChecklist" : "DisputePacket"}_${safe}.pdf`;
     return new NextResponse(Buffer.from(bytes), {
       status: 200,
       headers: {

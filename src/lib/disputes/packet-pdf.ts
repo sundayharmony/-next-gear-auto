@@ -5,6 +5,8 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { pdfSafe } from "@/lib/agreement/agreement-pdf";
 import { notarizationLabel } from "./municipal-guidance";
 import { findCourtByCode } from "./court-codes";
+import { PLEA_FORM_LABEL, buildPleaFormPdf, pleaFormValues } from "./plea-form";
+import { logger } from "@/lib/utils/logger";
 import type { ChecklistItem, PacketData, PacketFile } from "./packet-data";
 
 const W = 612, H = 792, M = 54, TOP = H - 92, BOTTOM = 60;
@@ -302,6 +304,14 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.kv("Rental period", pickup && ret ? `${pickup} to ${ret}` : "", null);
   const contentsY = p.y;
 
+  // Official NJ plea-by-mail form, prefilled from this ticket and placed right after the cover.
+  try {
+    const first = p.doc.getPageCount() + 1;
+    if ((await p.mergePdf(await buildPleaFormPdf(d, { flatten: true }))) > 0) p.sections.push({ label: PLEA_FORM_LABEL, page: first });
+  } catch (err) {
+    logger.error("Plea by mail form could not be added to the packet:", err);
+  }
+
   // Lessor statement: only when the violation is confirmed inside the rental period.
   if (win.inside && renterName) {
     p.section(`${letter()}. Statement of Lessor`);
@@ -451,8 +461,19 @@ export async function buildStaffChecklistPdf(d: PacketData, generatedAt = new Da
   if (t.ticket_type === "traffic") {
     p.para("MOVING VIOLATION: the notarized lessor statement in N.J.S.A. 39:4-139.5 applies to parking offenses only. For a moving violation the summons is addressed to the driver; ask the court clerk (or an attorney) how to document who was driving. Camera-based tickets follow the rules of the issuing state.", 9.5, AMBER);
   }
+  p.sub("Plea by Mail form (CN 10715)");
+  const plea = pleaFormValues(d);
+  if (plea.defendant === "renter") {
+    p.para("Moving violation: the form is prefilled with the RENTER as defendant and the plea is left blank. Only the renter can choose the plea and sign it; send it to them rather than filing it for them.", 9.5, AMBER);
+  } else if (plea.plea) {
+    p.para("Parking: the form is prefilled with Next Gear Auto LLC as defendant, \"Not Guilty\" checked, and the lessor facts in Section 3. Fill in the Charge from the ticket, then date and sign Section 4.", 9.5);
+  } else {
+    p.para("Parking: the form is prefilled with Next Gear Auto LLC as defendant, but no plea or facts were added because the violation is not confirmed inside a linked rental. Choose the plea, fill in the Charge, then date and sign Section 4.", 9.5, AMBER);
+  }
+  p.para("An editable copy is available from the Plea Form button on the ticket.", 9, MUTED);
+
   p.sub("Before filing");
-  p.para("Sign the Statement of Lessor in the court packet. If the court requires notarization (N.J.S.A. 39:4-139.5), sign it in front of a notary. Official municipal forms are not included and must be obtained from the court.", 9.5);
+  p.para("Sign the Statement of Lessor in the court packet. If the court requires notarization (N.J.S.A. 39:4-139.5), sign it in front of a notary. Any other municipal forms are not included and must be obtained from the court.", 9.5);
   p.para("The packet is supporting evidence prepared from Next Gear Auto records. It does not guarantee that liability will be transferred to the renter, and nothing has been submitted to any court or agency.", 9.5, MUTED);
 
   const total = p.doc.getPageCount();
