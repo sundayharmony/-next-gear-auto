@@ -69,6 +69,9 @@ export async function fetchRenterIdentity(
     licenseExpires: str(license.expires),
     addressLine: str(address.line1),
     cityStateZip: cityStateZip || null,
+    addressCity: str(address.city),
+    addressState: str(address.state),
+    addressZip: str(address.zip),
   };
 }
 

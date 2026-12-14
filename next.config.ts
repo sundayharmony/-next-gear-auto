@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   poweredByHeader: false,
+  // Bundled court forms are read from disk at request time.
+  outputFileTracingIncludes: {
+    "/api/admin/tickets/dispute-packet": ["./src/lib/disputes/forms/**"],
+  },
   experimental: {
     // Allow larger multipart payloads in local/proxied requests (e.g. image uploads)
     proxyClientMaxBodySize: 10 * 1024 * 1024,
