@@ -4,6 +4,7 @@ import { PDFArray, PDFDocument, PDFRawStream, StandardFonts, decodePDFRawStream,
 import { CONTACT_INFO } from "@/lib/constants";
 import { pdfSafe } from "@/lib/agreement/agreement-pdf";
 import { notarizationLabel } from "./municipal-guidance";
+import { findCourtByCode } from "./court-codes";
 import type { ChecklistItem, PacketData, PacketFile } from "./packet-data";
 
 const W = 612, H = 792, M = 54, TOP = H - 92, BOTTOM = 60;
@@ -289,7 +290,8 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.para(`Next Gear Auto LLC  |  ${CONTACT_INFO.address}, ${CONTACT_INFO.city}, ${CONTACT_INFO.state} ${CONTACT_INFO.zip}  |  ${CONTACT_INFO.phone}  |  ${CONTACT_INFO.email}`, 9, MUTED);
   p.kv("Ticket / citation no.", d.ticketLabel, null);
   p.kv("Issuing municipality", t.municipality, null);
-  p.kv("Court", d.municipal?.court?.name, null);
+  const code = findCourtByCode(t.court_id);
+  p.kv("Court", d.municipal?.court?.name || (code ? `${code.municipality} Municipal Court (${code.code})` : t.court_id), null);
   p.kv("Violation", t.ticket_type === "traffic" ? "Traffic / moving violation" : t.ticket_type === "parking" ? "Parking violation" : t.ticket_type, null);
   p.kv("Violation date", p.fmtDate(t.violation_date), null);
   p.kv("Vehicle", vehicleDesc, null);

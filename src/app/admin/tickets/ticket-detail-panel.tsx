@@ -29,6 +29,7 @@ import {
 } from "@/components/admin/document-line-items-editor";
 import { DocumentPdfActions } from "@/components/admin/document-pdf-actions";
 import { TicketDisputePanel } from "./ticket-dispute-panel";
+import { findCourtByCode, findCourtByMunicipality } from "@/lib/disputes/court-codes";
 
 type Vehicle = VehicleListItem;
 type Booking = BookingDbRow;
@@ -59,6 +60,9 @@ export interface TicketFormProps {
   lineDrafts: DocumentLineItemDraft[];
   onLineDraftsChange: (drafts: DocumentLineItemDraft[]) => void;
   onTripChange: (trip: TripAssociation) => void;
+  /** Ticket scan (PDF/JPG/PNG) uploaded after save and attached to the court packet as the citation. */
+  ticketFile: File | null;
+  onTicketFileChange: (file: File | null) => void;
   onSubmit: () => void;
   onCancel: () => void;
   isEdit: boolean;
@@ -74,11 +78,16 @@ export function TicketForm({
   lineDrafts,
   onLineDraftsChange,
   onTripChange,
+  ticketFile,
+  onTicketFileChange,
   onSubmit,
   onCancel,
   isEdit,
   isSubmitting,
 }: TicketFormProps) {
+  const court = findCourtByCode(form.courtId);
+  const plateFor = (vehicleId: string) =>
+    (vehicles.find((v) => v.id === vehicleId) as { licensePlate?: string } | undefined)?.licensePlate || "";
   return (
     <AdminCard className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -122,7 +131,16 @@ export function TicketForm({
             <Input
               placeholder="Jersey City"
               value={form.municipality}
-              onChange={(e) => setForm((f) => ({ ...f, municipality: e.target.value }))}
+              onChange={(e) => {
+                const municipality = e.target.value;
+                const match = findCourtByMunicipality(municipality);
+                setForm((f) => ({
+                  ...f,
+                  municipality,
+                  courtId: f.courtId || !match ? f.courtId : match.code,
+                  state: f.state || !match ? f.state : match.state,
+                }));
+              }}
             />
           </div>
           <div>
@@ -130,8 +148,22 @@ export function TicketForm({
             <Input
               placeholder="e.g. 0906"
               value={form.courtId}
-              onChange={(e) => setForm((f) => ({ ...f, courtId: e.target.value }))}
+              onChange={(e) => {
+                const courtId = e.target.value;
+                const match = findCourtByCode(courtId);
+                setForm((f) => ({
+                  ...f,
+                  courtId,
+                  municipality: match ? match.municipality : f.municipality,
+                  state: match && !f.state ? match.state : f.state,
+                }));
+              }}
             />
+            {form.courtId.trim() && (
+              <p className="text-xs text-gray-500 mt-1">
+                {court ? `${court.municipality}, ${court.county} County, NJ` : "Court ID not in the list. Enter the municipality by hand."}
+              </p>
+            )}
           </div>
           <div>
             <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Prefix</label>
@@ -185,7 +217,10 @@ export function TicketForm({
             <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Vehicle</label>
             <Select
               value={form.vehicleId}
-              onChange={(e) => setForm((f) => ({ ...f, vehicleId: e.target.value }))}
+              onChange={(e) => {
+                const vehicleId = e.target.value;
+                setForm((f) => ({ ...f, vehicleId, licensePlate: plateFor(vehicleId) || f.licensePlate }));
+              }}
             >
               <option value="">Select vehicle</option>
               {vehicles.map((v) => (
@@ -195,6 +230,18 @@ export function TicketForm({
               ))}
             </Select>
           </div>
+        </div>
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Ticket PDF or photo</label>
+          <input
+            type="file"
+            accept="application/pdf,image/jpeg,image/png"
+            className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border file:border-gray-200 file:bg-white file:px-3 file:py-1.5 file:text-sm"
+            onChange={(e) => onTicketFileChange(e.target.files?.[0] ?? null)}
+          />
+          <p className="text-xs text-gray-500 mt-1">
+            {ticketFile ? `${ticketFile.name} will be uploaded when you save. ` : ""}Attached to the court packet as the ticket/citation. PDF, JPG or PNG, up to 10 MB.
+          </p>
         </div>
         <DocumentLineItemsEditor drafts={lineDrafts} onChange={onLineDraftsChange} />
         <div>
@@ -433,6 +480,9 @@ interface TicketEditPanelProps {
   lineDrafts: DocumentLineItemDraft[];
   onLineDraftsChange: (drafts: DocumentLineItemDraft[]) => void;
   onTripChange: (trip: TripAssociation) => void;
+  /** Ticket scan (PDF/JPG/PNG) uploaded after save and attached to the court packet as the citation. */
+  ticketFile: File | null;
+  onTicketFileChange: (file: File | null) => void;
   onSubmit: () => void;
   onCancel: () => void;
   isSubmitting: boolean;
@@ -447,6 +497,8 @@ export function TicketEditPanel({
   lineDrafts,
   onLineDraftsChange,
   onTripChange,
+  ticketFile,
+  onTicketFileChange,
   onSubmit,
   onCancel,
   isSubmitting,
@@ -464,6 +516,8 @@ export function TicketEditPanel({
           lineDrafts={lineDrafts}
           onLineDraftsChange={onLineDraftsChange}
           onTripChange={onTripChange}
+          ticketFile={ticketFile}
+          onTicketFileChange={onTicketFileChange}
           onSubmit={onSubmit}
           onCancel={onCancel}
           isEdit
