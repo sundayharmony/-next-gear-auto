@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { findFrontIdOnFile } from "@/lib/customers/id-on-file";
-import { fetchRenterIdentity, regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
+import { regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
+import { readLicenseSummary } from "@/lib/customers/license-summary";
 import { logger } from "@/lib/utils/logger";
 
 /**
@@ -27,14 +28,16 @@ export async function GET(request: NextRequest) {
   if (!auth.authorized) return auth.response;
   const one = new URL(request.url).searchParams.get("customerId");
   if (one) {
-    // One customer's saved license details (shown on their profile).
+    // One customer's saved license details (shown on their profile in the Admin Panel only).
+    if (auth.role !== "admin") {
+      return NextResponse.json({ success: false, error: "Admins only" }, { status: 403 });
+    }
     try {
       const supabase = getServiceSupabase();
-      const identity = await fetchRenterIdentity(supabase, one);
-      const { data: c } = await supabase.from("customers").select("driver_license").eq("id", one).maybeSingle();
-      const dl = c?.driver_license && typeof c.driver_license === "object" ? (c.driver_license as Record<string, unknown>) : {};
+      const { data: c } = await supabase.from("customers").select("dob, driver_license").eq("id", one).maybeSingle();
+      if (!c) return NextResponse.json({ success: false, error: "Customer not found" }, { status: 404 });
       return NextResponse.json(
-        { success: true, identity, confirmedAt: typeof dl.confirmed_at === "string" ? dl.confirmed_at : null },
+        { success: true, license: readLicenseSummary(c.dob, c.driver_license) },
         { headers: { "Cache-Control": "no-store" } },
       );
     } catch (error) {
@@ -109,9 +112,11 @@ export async function POST(request: NextRequest) {
     if (!existing) return NextResponse.json({ success: false, error: "Customer not found" }, { status: 404 });
     const previous = existing.driver_license && typeof existing.driver_license === "object" ? (existing.driver_license as Record<string, unknown>) : {};
 
+    const nameOnLicense = text(body.nameOnLicense, 100);
     const update: Record<string, unknown> = {
       driver_license: {
         ...previous,
+        ...(nameOnLicense ? { name: nameOnLicense } : {}),
         number: licenseNumber,
         state: licenseState?.toUpperCase() ?? null,
         expires,

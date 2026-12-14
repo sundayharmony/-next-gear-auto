@@ -134,8 +134,10 @@ export async function POST(request: NextRequest) {
         ? (existing.driver_license as Record<string, unknown>)
         : {};
 
+    const nameOnLicense = text(body.nameOnLicense, 100);
     const driverLicense = {
       ...previous,
+      ...(nameOnLicense ? { name: nameOnLicense } : {}),
       number: licenseNumber,
       state: licenseState?.toUpperCase() ?? null,
       expires,
@@ -147,6 +149,7 @@ export async function POST(request: NextRequest) {
       },
       confirmed_at: new Date().toISOString(),
       confirmed_by: auth.userId,
+      source: body.source === "barcode" ? "barcode" : "manual",
     };
 
     const update: Record<string, unknown> = { driver_license: driverLicense };

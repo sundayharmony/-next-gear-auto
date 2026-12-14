@@ -4,8 +4,60 @@ import { verifyAdmin, verifyAdminOrManager, verifyManagerWithPanelAccess } from 
 import { logger } from "@/lib/utils/logger";
 import { sanitizePostgrestSearch } from "@/lib/utils/safe-url";
 import { isValidEmailFormat } from "@/lib/utils/validation";
+import { readLicenseSummary } from "@/lib/customers/license-summary";
 
-// GET: Return all customers with optional search
+/** The Customers page loads the whole list at once so search, sort and filters work across it. */
+const MAX_LIMIT = 1000;
+
+/** Case-insensitive exact match: escape LIKE wildcards ("_" is common in emails). */
+function escapeLike(v: string): string {
+  return v.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+const IN_CHUNK = 150;
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+type BookingSummary = { idDocumentUrl: string | null; trips: number; lastTrip: string | null };
+
+/** Newest ID photo and trip count per customer, read in chunks so long id lists stay under URL limits. */
+async function loadBookingSummaries(
+  supabase: ReturnType<typeof getServiceSupabase>,
+  customerIds: string[],
+): Promise<Map<string, BookingSummary>> {
+  const out = new Map<string, BookingSummary>();
+  for (const ids of chunk(customerIds, IN_CHUNK)) {
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("customer_id, id_document_url, pickup_date, status, created_at")
+      .in("customer_id", ids)
+      .order("created_at", { ascending: false });
+    if (error) {
+      logger.error("Customer booking summary error:", error);
+      continue;
+    }
+    for (const r of data || []) {
+      const id = r.customer_id as string | null;
+      if (!id) continue;
+      const cur = out.get(id) ?? { idDocumentUrl: null, trips: 0, lastTrip: null };
+      if (!cur.idDocumentUrl && r.id_document_url) cur.idDocumentUrl = r.id_document_url as string;
+      if (r.status !== "cancelled") {
+        cur.trips += 1;
+        const pickup = typeof r.pickup_date === "string" ? r.pickup_date : null;
+        if (pickup && (!cur.lastTrip || pickup > cur.lastTrip)) cur.lastTrip = pickup;
+      }
+      out.set(id, cur);
+    }
+  }
+  return out;
+}
+
+// GET: Return customers with optional search.
+// `include=license` adds the saved driver's license details, for admins only (managers never get them).
 export async function GET(req: NextRequest) {
   const auth = await verifyManagerWithPanelAccess(req);
   if (!auth.authorized) return auth.response;
@@ -17,23 +69,27 @@ export async function GET(req: NextRequest) {
   if (search.length > 100) {
     search = search.slice(0, 100);
   }
+  const withLicense = searchParams.get("include") === "license" && auth.role === "admin";
 
   try {
     const limitParam = searchParams.get("limit");
     const offsetParam = searchParams.get("offset");
 
-    const limit = limitParam ? Math.min(Math.max(1, parseInt(limitParam, 10) || 50), 200) : 50;
+    const limit = limitParam ? Math.min(Math.max(1, parseInt(limitParam, 10) || 50), MAX_LIMIT) : 50;
     const offset = offsetParam ? Math.max(0, parseInt(offsetParam, 10) || 0) : 0;
 
+    const columns = withLicense
+      ? "id, name, email, phone, role, profile_picture_url, id_document_url, created_at, dob, driver_license"
+      : "id, name, email, phone, role, profile_picture_url, id_document_url, created_at";
     let query = supabase
       .from("customers")
-      .select("id, name, email, phone, role, profile_picture_url, id_document_url, created_at", { count: "exact" })
+      .select(columns, { count: "exact" })
       .order("created_at", { ascending: false });
 
     if (search) {
       const sanitized = sanitizePostgrestSearch(search);
       if (sanitized) {
-        query = query.or(`name.ilike.%${sanitized}%,email.ilike.%${sanitized}%`);
+        query = query.or(`name.ilike.%${sanitized}%,email.ilike.%${sanitized}%,phone.ilike.%${sanitized}%`);
       }
     }
 
@@ -46,33 +102,27 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Failed to fetch customers" }, { status: 500 });
     }
 
+    const rows = (data || []) as unknown as Record<string, unknown>[];
     // Fall back to the newest ID photo on one of the customer's bookings (same as the profile page).
-    const listedIds = (data || []).map((c: Record<string, unknown>) => c.id as string).filter(Boolean);
-    const bookingIdDocs = new Map<string, string>();
-    if (listedIds.length > 0) {
-      const { data: idBookings } = await supabase
-        .from("bookings")
-        .select("customer_id, id_document_url")
-        .in("customer_id", listedIds)
-        .not("id_document_url", "is", null)
-        .order("created_at", { ascending: false });
-      for (const r of idBookings || []) {
-        if (r.customer_id && r.id_document_url && !bookingIdDocs.has(r.customer_id as string)) {
-          bookingIdDocs.set(r.customer_id as string, r.id_document_url as string);
-        }
-      }
-    }
+    const listedIds = rows.map((c) => c.id as string).filter(Boolean);
+    const summaries = listedIds.length > 0 ? await loadBookingSummaries(supabase, listedIds) : new Map<string, BookingSummary>();
 
-    const customers = (data || []).map((c: Record<string, unknown>) => ({
-      id: c.id,
-      name: c.name,
-      email: c.email,
-      phone: c.phone || "",
-      role: c.role || "customer",
-      profilePictureUrl: c.profile_picture_url || null,
-      idDocumentUrl: c.id_document_url || bookingIdDocs.get(c.id as string) || null,
-      createdAt: c.created_at,
-    }));
+    const customers = rows.map((c) => {
+      const s = summaries.get(c.id as string);
+      return {
+        id: c.id,
+        name: c.name,
+        email: c.email,
+        phone: c.phone || "",
+        role: c.role || "customer",
+        profilePictureUrl: c.profile_picture_url || null,
+        idDocumentUrl: c.id_document_url || s?.idDocumentUrl || null,
+        createdAt: c.created_at,
+        trips: s?.trips ?? 0,
+        lastTripDate: s?.lastTrip ?? null,
+        ...(withLicense ? { license: readLicenseSummary(c.dob, c.driver_license) } : {}),
+      };
+    });
 
     return NextResponse.json({ success: true, data: customers, total: count || 0, limit, offset }, {
       headers: {
@@ -136,6 +186,14 @@ export async function POST(req: NextRequest) {
     name = name.trim();
     email = email.trim().toLowerCase();
     phone = phone?.trim() || null;
+
+    const { data: existing } = await supabase.from("customers").select("id").ilike("email", escapeLike(email)).limit(1);
+    if (existing && existing.length > 0) {
+      return NextResponse.json(
+        { success: false, message: "A customer with this email already exists" },
+        { status: 409 }
+      );
+    }
 
     const customerId = "c_" + crypto.randomUUID();
 
@@ -235,6 +293,16 @@ export async function PATCH(req: NextRequest) {
     if (name !== undefined) updateData.name = name;
     if (email !== undefined) updateData.email = email;
     if (phone !== undefined) updateData.phone = phone;
+
+    if (typeof email === "string") {
+      const { data: clash } = await supabase.from("customers").select("id").ilike("email", escapeLike(email)).neq("id", id).limit(1);
+      if (clash && clash.length > 0) {
+        return NextResponse.json(
+          { success: false, message: "Another customer already uses this email" },
+          { status: 409 }
+        );
+      }
+    }
 
     if (Object.keys(updateData).length === 0) {
       return NextResponse.json(

@@ -132,7 +132,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
           setMessage({ kind: "warn", text: "A barcode was found but it is not a driver's license barcode." });
         } else {
           setForm(fromParsed(parsed));
-          setLicenseName([parsed.firstName, parsed.lastName].filter(Boolean).join(" "));
+          setLicenseName([parsed.firstName, parsed.middleName, parsed.lastName].filter(Boolean).join(" "));
           setMessage({ kind: "ok", text: "Barcode read. Check each field against the photos, then confirm." });
         }
       }
@@ -161,7 +161,12 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
       const res = await adminFetch("/api/admin/license-identity", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingId, ...form }),
+        body: JSON.stringify({
+          bookingId,
+          ...form,
+          // The name is only known when the barcode was read; it is kept on the profile for admins.
+          ...(licenseName ? { nameOnLicense: licenseName, source: "barcode" } : { source: "manual" }),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { AdminStatusBanner } from "@/components/admin/ui-feedback";
 import type { StaffPanelBase } from "@/lib/admin/staff-panel-base";
 import type { CustomerRow } from "../use-customers-data";
 import { useCustomerDetail } from "../use-customer-detail";
@@ -18,6 +19,7 @@ export function CustomerDetailPanel({
   customer,
   panelBase,
   canMutateCustomers,
+  canViewLicense,
   setCustomers,
   onClose,
   onSuccess,
@@ -28,6 +30,8 @@ export function CustomerDetailPanel({
   customer: CustomerRow;
   panelBase: StaffPanelBase;
   canMutateCustomers: boolean;
+  /** License details are sensitive: Admin Panel admins only. */
+  canViewLicense: boolean;
   setCustomers: React.Dispatch<React.SetStateAction<CustomerRow[]>>;
   onClose: () => void;
   onSuccess: (message: string) => void;
@@ -63,7 +67,16 @@ export function CustomerDetailPanel({
           </div>
         ) : (
           <>
+            {detail.loadError ? <AdminStatusBanner type="error" message={detail.loadError} className="mb-0" /> : null}
             <CustomerStatsGrid stats={detail.stats} />
+            {canViewLicense ? (
+              <CustomerLicenseCard
+                customer={detail.customer}
+                hasIdPhoto={Boolean(detail.latestIdUrl)}
+                canEdit={canMutateCustomers}
+                setCustomers={setCustomers}
+              />
+            ) : null}
             <CustomerContactCard
               customer={detail.customer}
               stats={detail.stats}
@@ -75,7 +88,6 @@ export function CustomerDetailPanel({
               stats={detail.stats}
               detail={detail}
             />
-            <CustomerLicenseCard customerId={detail.customer.id} canEdit={canMutateCustomers} />
             <CustomerRiskCard stats={detail.stats} bookings={detail.customerBookings} />
             <CustomerTicketsCard tickets={detail.customerTickets} />
             <CustomerBookingsCard bookings={detail.customerBookings} panelBase={panelBase} />

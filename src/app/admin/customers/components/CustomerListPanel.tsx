@@ -1,122 +1,155 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Plus, RefreshCw, Search, X } from "lucide-react";
+import { RefreshCw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
-import { AdminEmptyState } from "@/components/admin/ui-feedback";
+import { AdminEmptyState, AdminStatusBanner } from "@/components/admin/ui-feedback";
 import { ListSkeleton } from "@/components/admin/skeleton";
-import { formatDate } from "@/lib/utils/date-helpers";
+import { formatDateShort } from "@/lib/utils/date-helpers";
+import { ageFromDob } from "@/lib/customers/license-summary";
 import type { CustomerRow } from "../use-customers-data";
+import {
+  CUSTOMER_FILTERS,
+  isStaffRole,
+  rowLicenseStatus,
+  type CustomerFilter,
+  type CustomerSort,
+} from "../customer-list-filters";
+import { LicenseStatusBadge } from "./LicenseStatusBadge";
 
-type CustomerSort = "name" | "recent";
+const SORTS: { key: CustomerSort; label: string }[] = [
+  { key: "name", label: "Name" },
+  { key: "recent", label: "Newest" },
+  { key: "trips", label: "Most trips" },
+];
 
 export function CustomerListPanel({
-  customers,
+  allCount,
+  visibleCustomers,
   paginatedCustomers,
   loading,
+  refreshing,
+  error,
   searchInput,
   onSearchInputChange,
-  onSearch,
   onRefresh,
+  filter,
+  onFilterChange,
+  filterCounts,
+  sortBy,
+  onSortChange,
+  showLicense,
   onOpenCustomer,
-  onAddCustomer,
-  canAddCustomer = false,
   currentPage,
   pageSize,
   onPageChange,
   onPageSizeChange,
   selectedCustomerId,
 }: {
-  customers: CustomerRow[];
+  allCount: number;
+  visibleCustomers: CustomerRow[];
   paginatedCustomers: CustomerRow[];
   loading: boolean;
+  refreshing: boolean;
+  error: string | null;
   searchInput: string;
   onSearchInputChange: (value: string) => void;
-  onSearch: () => void;
   onRefresh: () => void;
+  filter: CustomerFilter;
+  onFilterChange: (filter: CustomerFilter) => void;
+  filterCounts: Record<CustomerFilter, number>;
+  sortBy: CustomerSort;
+  onSortChange: (sort: CustomerSort) => void;
+  showLicense: boolean;
   onOpenCustomer: (customer: CustomerRow) => void;
-  onAddCustomer: () => void;
-  canAddCustomer?: boolean;
   currentPage: number;
   pageSize: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   selectedCustomerId?: string;
 }) {
-  const [sortBy, setSortBy] = useState<CustomerSort>("name");
-
-  const sortedCustomers = useMemo(() => {
-    const list = [...paginatedCustomers];
-    if (sortBy === "name") {
-      list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-    } else {
-      list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-    }
-    return list;
-  }, [paginatedCustomers, sortBy]);
+  const filters = CUSTOMER_FILTERS.filter((f) => showLicense || !f.adminOnly);
+  const searching = searchInput.trim().length > 0;
 
   return (
-    <div className="flex flex-col xl:h-full xl:min-h-[min(70vh,640px)]">
-      <div className="shrink-0 border-b border-gray-200 p-3 space-y-3">
+    <div className="flex min-h-0 flex-col xl:h-full">
+      <div className="shrink-0 space-y-3 border-b border-gray-200 p-3">
         <div className="flex gap-2">
-          <div className="relative flex-1 min-w-0">
-            <Search className="pointer-events-none absolute z-10 left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
             <Input
+              type="search"
               value={searchInput}
               onChange={(e) => onSearchInputChange(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && onSearch()}
-              placeholder="Search name or email…"
-              className="pl-8 pr-8 h-9 text-sm"
+              placeholder={showLicense ? "Name, email, phone or license #" : "Name, email or phone"}
+              className="h-10 pl-8 pr-8 text-sm"
               aria-label="Search customers"
             />
             {searchInput ? (
               <button
                 type="button"
-                onClick={() => {
-                  onSearchInputChange("");
-                  onRefresh();
-                }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                onClick={() => onSearchInputChange("")}
+                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-gray-400 hover:text-gray-600"
                 aria-label="Clear search"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden />
               </button>
             ) : null}
           </div>
-          <Button type="button" variant="outline" size="sm" className="h-9 shrink-0" onClick={onRefresh} disabled={loading}>
-            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-10 w-10 shrink-0 p-0"
+            onClick={onRefresh}
+            disabled={loading || refreshing}
+            aria-label="Refresh customers"
+          >
+            <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} aria-hidden />
           </Button>
-          {canAddCustomer ? (
-            <Button type="button" size="sm" className="h-9 shrink-0 bg-purple-600 hover:bg-purple-700" onClick={onAddCustomer}>
-              <Plus className="h-4 w-4" />
-            </Button>
-          ) : null}
         </div>
-        <div className="flex rounded-lg border border-gray-200 p-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setSortBy("name")}
-            className={cn(
-              "flex-1 rounded-md py-1.5 font-medium transition-colors",
-              sortBy === "name" ? "bg-purple-100 text-purple-800" : "text-gray-500 hover:text-gray-700"
-            )}
-          >
-            Name
-          </button>
-          <button
-            type="button"
-            onClick={() => setSortBy("recent")}
-            className={cn(
-              "flex-1 rounded-md py-1.5 font-medium transition-colors",
-              sortBy === "recent" ? "bg-purple-100 text-purple-800" : "text-gray-500 hover:text-gray-700"
-            )}
-          >
-            Recent
-          </button>
+
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label="Filter customers">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              aria-pressed={filter === f.key}
+              onClick={() => onFilterChange(f.key)}
+              className={cn(
+                "shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                filter === f.key
+                  ? "border-purple-300 bg-purple-100 text-purple-800"
+                  : "border-gray-200 text-gray-600 hover:bg-gray-50"
+              )}
+            >
+              {f.label}
+              {!loading ? <span className="ml-1 text-gray-400">{filterCounts[f.key]}</span> : null}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+          <span aria-live="polite">
+            {loading ? "" : `${visibleCustomers.length} of ${allCount} shown`}
+          </span>
+          <label className="flex items-center gap-1.5">
+            Sort
+            <select
+              value={sortBy}
+              onChange={(e) => onSortChange(e.target.value as CustomerSort)}
+              className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs text-gray-700"
+            >
+              {SORTS.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 
@@ -125,80 +158,61 @@ export function CustomerListPanel({
           <div className="p-3">
             <ListSkeleton rows={8} />
           </div>
-        ) : customers.length === 0 ? (
+        ) : error && allCount === 0 ? (
+          <div className="p-4">
+            <AdminStatusBanner type="error" message={error} />
+            <Button type="button" variant="outline" size="sm" onClick={onRefresh}>
+              Try again
+            </Button>
+          </div>
+        ) : visibleCustomers.length === 0 ? (
           <div className="p-4">
             <AdminEmptyState
-              title={searchInput ? "No matches" : "No customers yet"}
-              description={searchInput ? "Try a different search" : "Customers appear after their first booking"}
+              title={allCount === 0 ? "No customers yet" : "No matches"}
+              description={
+                allCount === 0
+                  ? "Customers appear after their first booking."
+                  : searching
+                    ? "Try a different name, email, phone or license number."
+                    : "No customers fit this filter."
+              }
+              action={
+                allCount > 0 && (searching || filter !== "all") ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      onSearchInputChange("");
+                      onFilterChange("all");
+                    }}
+                  >
+                    Show all customers
+                  </Button>
+                ) : undefined
+              }
             />
           </div>
         ) : (
           <ul className="divide-y divide-gray-100">
-            {sortedCustomers.map((c) => {
-              const selected = selectedCustomerId === c.id;
-              return (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenCustomer(c)}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-gray-50",
-                      selected && "bg-purple-50 hover:bg-purple-50 border-l-4 border-l-purple-600 pl-[calc(0.75rem-4px)]"
-                    )}
-                  >
-                    {c.profilePictureUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={c.profilePictureUrl}
-                        alt=""
-                        className="h-10 w-10 rounded-full object-cover border border-gray-200 shrink-0"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 text-purple-700 font-semibold text-sm shrink-0">
-                        {c.name?.charAt(0)?.toUpperCase() || "?"}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-gray-900 truncate text-sm" title={c.name}>
-                        {c.name}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate" title={c.email}>
-                        {c.email}
-                      </p>
-                      <p className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-2">
-                        <span>{formatDate(c.createdAt)}</span>
-                        {c.role !== "admin" && c.role !== "manager" && (
-                          <span
-                            className={cn(
-                              "rounded-full border px-1.5 leading-4 font-medium",
-                              c.idDocumentUrl
-                                ? "bg-green-50 border-green-200 text-green-700"
-                                : "bg-amber-50 border-amber-200 text-amber-700"
-                            )}
-                          >
-                            {c.idDocumentUrl ? "ID on file" : "No ID"}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    {(c.role === "admin" || c.role === "manager") && (
-                      <Badge variant="secondary" className="text-[10px] shrink-0 capitalize">
-                        {c.role}
-                      </Badge>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
+            {paginatedCustomers.map((c) => (
+              <CustomerListItem
+                key={c.id}
+                customer={c}
+                selected={selectedCustomerId === c.id}
+                showLicense={showLicense}
+                onOpen={() => onOpenCustomer(c)}
+              />
+            ))}
           </ul>
         )}
       </div>
 
-      {customers.length > 0 ? (
+      {!loading && visibleCustomers.length > 0 ? (
         <div className="shrink-0 border-t border-gray-200 p-2">
           <Pagination
             currentPage={currentPage}
-            totalItems={customers.length}
+            totalItems={visibleCustomers.length}
             pageSize={pageSize}
             onPageChange={onPageChange}
             onPageSizeChange={onPageSizeChange}
@@ -207,5 +221,70 @@ export function CustomerListPanel({
         </div>
       ) : null}
     </div>
+  );
+}
+
+function CustomerListItem({
+  customer: c,
+  selected,
+  showLicense,
+  onOpen,
+}: {
+  customer: CustomerRow;
+  selected: boolean;
+  showLicense: boolean;
+  onOpen: () => void;
+}) {
+  const status = rowLicenseStatus(c);
+  const age = showLicense ? ageFromDob(c.license?.dob) : null;
+  const trips = c.trips ?? 0;
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-current={selected ? "true" : undefined}
+        className={cn(
+          "flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-gray-50",
+          selected && "border-l-4 border-l-purple-600 bg-purple-50 pl-[calc(0.75rem-4px)] hover:bg-purple-50"
+        )}
+      >
+        {c.profilePictureUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={c.profilePictureUrl} alt="" className="h-10 w-10 shrink-0 rounded-full border border-gray-200 object-cover" />
+        ) : (
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-semibold text-purple-700">
+            {c.name?.charAt(0)?.toUpperCase() || "?"}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="truncate text-sm font-medium text-gray-900" title={c.name}>
+              {c.name || "No name"}
+            </p>
+            {isStaffRole(c.role) ? (
+              <Badge variant="secondary" className="shrink-0 text-[10px]">
+                {c.role === "admin" ? "Admin" : "Manager"}
+              </Badge>
+            ) : null}
+          </div>
+          <p className="truncate text-xs text-gray-500" title={c.email}>
+            {c.email}
+            {c.phone ? ` · ${c.phone}` : ""}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500">
+            {status ? <LicenseStatusBadge status={status} showLicense={showLicense} /> : null}
+            {age !== null ? (
+              <span className={cn(age < 25 && "font-medium text-amber-700")}>Age {age}</span>
+            ) : null}
+            <span>
+              {trips === 0 ? "No trips" : `${trips} ${trips === 1 ? "trip" : "trips"}`}
+              {c.lastTripDate ? ` · last ${formatDateShort(c.lastTripDate)}` : ""}
+            </span>
+          </div>
+        </div>
+      </button>
+    </li>
   );
 }
