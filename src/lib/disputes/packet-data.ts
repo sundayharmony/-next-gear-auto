@@ -4,9 +4,6 @@ import { findIdPhotosOnFile, pickIdPhotos } from "@/lib/customers/id-on-file";
 import { findMunicipalRequirement, type MunicipalRequirement } from "./municipal-guidance";
 import { loadSigners, type Signers } from "./signers";
 import { pickRegistrationForDate } from "@/lib/vehicles/registration-status";
-import { buildAgreementPdf } from "@/lib/agreement/agreement-pdf";
-import { buildAgreementBookingContext } from "@/lib/agreement/agreement-booking-context";
-import { agreementVersionOf, isOlderAgreement, stampCurrentTermsReference } from "./current-terms";
 
 export const EVIDENCE_BUCKET = "ticket-evidence";
 const DOCS_BUCKET = "booking-documents";
@@ -49,11 +46,6 @@ export interface PacketData {
   municipal: MunicipalRequirement | null;
   evidence: EvidenceRow[];
   agreement: { exists: boolean; bytes: Uint8Array | null };
-  /**
-   * The current agreement template, unsigned and stamped "reference only", added after the signed
-   * agreement when the renter signed an older version. Null when the signed copy is already current.
-   */
-  currentTerms?: { bytes: Uint8Array; storedVersion: string | null } | null;
   idFront: PacketFile | null;
   idBack: PacketFile | null;
   insurance: PacketFile | null;
@@ -145,20 +137,6 @@ export async function gatherPacketData(supabase: any, ticketId: string, withByte
     }
   }
 
-  // Signed on an older template: follow it with the current terms, unsigned and clearly labeled.
-  let currentTerms: PacketData["currentTerms"] = null;
-  if (booking && agreement.bytes && (await isOlderAgreement(agreement.bytes))) {
-    try {
-      const unsigned = await buildAgreementPdf({
-        booking, vehicle: vehicle ?? null, renter: identity, context: buildAgreementBookingContext(booking), signedAtIso: null,
-      });
-      const storedVersion = await agreementVersionOf(agreement.bytes);
-      currentTerms = { bytes: await stampCurrentTermsReference(unsigned, storedVersion), storedVersion };
-    } catch {
-      currentTerms = null; // the signed agreement still goes in; the staff checklist notes the gap
-    }
-  }
-
   // ID photos: the renter's stored ID (shared reader), falling back to anything on this booking.
   const { front: frontRef, back: backRef } = pickIdPhotos(
     booking,
@@ -179,7 +157,7 @@ export async function gatherPacketData(supabase: any, ticketId: string, withByte
 
   const d: PacketData = {
     ticket, ticketLabel, vehicle, vehicleName, booking, customer, identity, municipal, evidence,
-    agreement, currentTerms, idFront, idBack, insurance, citationFiles, registrationFiles, supportingFiles, checklist: [],
+    agreement, idFront, idBack, insurance, citationFiles, registrationFiles, supportingFiles, checklist: [],
     signers: await loadSigners(supabase),
   };
   d.checklist = buildChecklist(d);
@@ -202,10 +180,6 @@ function buildChecklist(d: PacketData): ChecklistItem[] {
   add("id-front", "B", "Driver's license photo (front)", !!d.idFront && !!d.idFront.bytes, d.idFront ? "File could not be read." : "No ID photo on the booking or profile.", true);
   add("id-back", "B", "Driver's license photo (back)", !!d.idBack && !!d.idBack.bytes, "Optional. Not on file.", true);
   add("agreement", "C", "Signed rental agreement (original PDF)", d.agreement.exists, "No signed agreement PDF found for this booking.");
-  if (d.currentTerms) {
-    add("current-terms", "C", "Current standard terms (unsigned reference, after the signed agreement)", true,
-      `Renter signed ${d.currentTerms.storedVersion ? `version ${d.currentTerms.storedVersion}` : "an older version"}. The signed copy is the contract; the current terms follow it, labeled as not signed.`);
-  }
   add("citation", "D", "Original ticket / citation scan or photo", d.citationFiles.length > 0, "Upload the citation from the ticket page.", true);
   add("registration", "E", "Vehicle registration", d.registrationFiles.length > 0, "Upload the registration for this vehicle.", true);
   add("rental-dates", "F", "Pickup and return date/time", !!(d.booking?.pickup_date && d.booking?.return_date),
