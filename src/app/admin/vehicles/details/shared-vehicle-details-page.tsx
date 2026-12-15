@@ -15,6 +15,7 @@ import {
   adminListItemClass,
 } from "@/components/admin/admin-shell";
 import { AdminEmptyState } from "@/components/admin/ui-feedback";
+import { VehicleRegistrationManager } from "@/components/admin/vehicle-registration-manager";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { adminFetch } from "@/lib/utils/admin-fetch";
@@ -105,6 +106,7 @@ export function SharedVehicleDetailsPage({
 
   const [sale, setSale] = useState<VehicleSaleSummary | null>(null);
   const [sellDialogOpen, setSellDialogOpen] = useState(false);
+  const [registrationError, setRegistrationError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!vehicleId) return;
@@ -267,6 +269,15 @@ export function SharedVehicleDetailsPage({
           </div>
           {vehicle.description ? <p className="mt-4 text-sm text-gray-700">{vehicle.description}</p> : null}
         </AdminCard>
+
+        {isAdminPanel ? (
+          <AdminSection title="Registration" icon={FileText}>
+            <AdminCard>
+              <VehicleRegistrationManager vehicleId={vehicle.id} onError={setRegistrationError} />
+              {registrationError ? <p className="mt-2 text-sm text-red-600" role="alert">{registrationError}</p> : null}
+            </AdminCard>
+          </AdminSection>
+        ) : null}
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
           <AdminStatCard

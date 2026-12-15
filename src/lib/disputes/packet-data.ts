@@ -3,6 +3,7 @@ import { fetchRenterIdentity, type AgreementRenterIdentity } from "@/lib/agreeme
 import { findIdPhotosOnFile, pickIdPhotos } from "@/lib/customers/id-on-file";
 import { findMunicipalRequirement, type MunicipalRequirement } from "./municipal-guidance";
 import { loadSigners, type Signers } from "./signers";
+import { pickRegistrationForDate } from "@/lib/vehicles/registration-status";
 
 export const EVIDENCE_BUCKET = "ticket-evidence";
 const DOCS_BUCKET = "booking-documents";
@@ -24,6 +25,8 @@ export interface EvidenceRow {
   file_name: string;
   content_type: string;
   size_bytes: number | null;
+  /** Registration expiry (YYYY-MM-DD); only set on registration rows once the column exists. */
+  expires_on?: string | null;
   created_at: string;
 }
 export interface PacketFile {
@@ -143,7 +146,9 @@ export async function gatherPacketData(supabase: any, ticketId: string, withByte
   const idBack = await bookingFile(supabase, "Driver's license (back)", backRef, withBytes);
   const insurance = await bookingFile(supabase, "Renter's insurance proof", booking?.insurance_proof_url, withBytes);
   const citationFiles = await Promise.all(evidence.filter((e) => e.kind === "citation" && e.ticket_id === ticketId).map((e) => evidenceFile(supabase, e, withBytes)));
-  const registrationFiles = await Promise.all(evidence.filter((e) => e.kind === "registration").map((e) => evidenceFile(supabase, e, withBytes)));
+  // Only the registration in force on the violation date (newest upload if none covers it).
+  const registration = pickRegistrationForDate(evidence.filter((e) => e.kind === "registration"), ticket.violation_date);
+  const registrationFiles = registration ? [await evidenceFile(supabase, registration, withBytes)] : [];
   const supportingFiles = await Promise.all(evidence.filter((e) => e.kind === "correspondence" || e.kind === "other").map((e) => evidenceFile(supabase, e, withBytes)));
 
   const vehicleName = vehicle ? getVehicleDisplayName(vehicle) : "";

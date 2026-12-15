@@ -17,6 +17,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { VehicleRegistrationBadge } from "@/components/admin/vehicle-registration-badge";
 import { Vehicle, getVehicleDisplayName } from "@/lib/types";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 
@@ -255,8 +256,8 @@ export function VehicleList({
                     </div>
                   </div>
 
-                  {/* Maintenance Status */}
-                  <div className="mb-4 flex items-center gap-2">
+                  {/* Maintenance + registration status */}
+                  <div className="mb-4 flex flex-wrap items-center gap-2">
                     <Wrench className="h-3 w-3 text-gray-600" aria-hidden="true" />
                     <Badge
                       variant="outline"
@@ -274,6 +275,12 @@ export function VehicleList({
                         ? "Needs Service"
                         : "In Maintenance"}
                     </Badge>
+                    {!hideSensitiveFields && (
+                      <VehicleRegistrationBadge
+                        docCount={vehicle.registrationDocCount}
+                        expiresOn={vehicle.registrationExpiresOn}
+                      />
+                    )}
                   </div>
 
                   {/* Features Tags */}

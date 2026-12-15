@@ -385,14 +385,9 @@ export function VehicleImageManager({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-          Images
+        <span className="text-xs font-medium text-gray-600">
+          {images.length} of {MAX_VEHICLE_IMAGES} photos
         </span>
-        {images.length > 0 && (
-          <span className="text-xs text-gray-500">
-            ({images.length} — drag to reorder; first is listing primary)
-          </span>
-        )}
         {busy && (
           <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-500" aria-hidden />
         )}
