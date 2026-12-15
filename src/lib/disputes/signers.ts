@@ -67,6 +67,12 @@ export async function loadSigners(supabase: any): Promise<Signers> {
   return signers;
 }
 
+/** Just the drawn PNG for one signer, or null (none drawn, or storage unreachable). */
+export async function loadSignerImage(supabase: any, kind: SignerKind): Promise<Uint8Array | null> {
+  const img = await downloadBytes(supabase, signaturePath(kind));
+  return isPng(img) ? img : null;
+}
+
 export async function saveSignerName(supabase: any, kind: SignerKind, name: string): Promise<void> {
   if (kind !== "owner") return; // the company name is fixed
   const raw = await downloadBytes(supabase, SIGNER_NAMES_PATH);
