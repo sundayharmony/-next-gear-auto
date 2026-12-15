@@ -14,6 +14,7 @@ import {
   AlertCircle,
   RefreshCw,
   MapPin,
+  Upload,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ import {
   type TicketFormState,
 } from "./ticket-detail-panel";
 import { RecordsHubTabs } from "./records-hub-tabs";
+import { TicketImportPanel } from "./ticket-import-panel";
 import { RecordsHubSubnav } from "./records-hub-subnav";
 import { RecordsHubChip, RecordsHubChipGroup, RecordsHubHeroStats, RecordsHubRecordRow } from "./records-hub-list";
 import type { TuroTripOption } from "@/components/admin/trip-association-select";
@@ -78,7 +80,10 @@ const [loading, setLoading] = useState(true);
 const { error, setError, success, setSuccess } = useAutoToast();
 const [statusFilter, setStatusFilter] = useState<"all" | "unpaid" | "paid" | "disputed" | "dismissed">("all");
 const [typeFilter, setTypeFilter] = useState<"all" | "traffic" | "parking">("all");
+const [noTripOnly, setNoTripOnly] = useState(false);
 const [adding, setAdding] = useState(false);
+const [importing, setImporting] = useState(false);
+const canImport = panelBase === "/admin";
 const [selectedTicket, setSelectedTicket] = useState<TicketRecord | null>(null);
 const [editMode, setEditMode] = useState(false);
 const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -89,8 +94,8 @@ const { currentPage, pageSize, handlePageChange, handlePageSizeChange, resetPage
 const [form, setForm] = useState<TicketFormState>(emptyForm);
 const [ticketFile, setTicketFile] = useState<File | null>(null);
 
-const fetchData = async () => {
-  setLoading(true);
+const fetchData = async (silent = false) => {
+  if (!silent) setLoading(true);
   setError(null);
   try {
     const [ticketsResult, vehiclesResult, bookingsResult, blockedResult] = await Promise.allSettled([
@@ -325,11 +330,15 @@ const handleDelete = async (id: string) => {
   }
 };
 
-useEffect(() => { resetPage(); }, [statusFilter, typeFilter, resetPage]);
+useEffect(() => { resetPage(); }, [statusFilter, typeFilter, noTripOnly, resetPage]);
+
+const hasTrip = (t: TicketRecord) => Boolean(t.bookingId || t.blockedDateId);
+const noTripCount = tickets.filter((t) => !hasTrip(t)).length;
 
 const filtered = tickets.filter((t) => {
   if (statusFilter !== "all" && t.status !== statusFilter) return false;
   if (typeFilter !== "all" && t.ticketType !== typeFilter) return false;
+  if (noTripOnly && hasTrip(t)) return false;
   return true;
 });
 
@@ -407,7 +416,7 @@ return (
       actions={
         <>
           <Button
-            onClick={fetchData}
+            onClick={() => fetchData()}
             variant="outline"
             size="sm"
             className="page-hero-btn-outline"
@@ -415,10 +424,21 @@ return (
             <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
+          {canImport && (
+            <Button
+              onClick={() => { setAdding(false); setImporting(true); }}
+              size="sm"
+              className="bg-white text-purple-900 hover:bg-purple-50"
+            >
+              <Upload className="h-4 w-4 mr-1" />
+              Upload notice
+            </Button>
+          )}
           <Button
             onClick={() => { resetForm(); setAdding(true); }}
             size="sm"
-            className="bg-white text-purple-900 hover:bg-purple-50"
+            variant="outline"
+            className="page-hero-btn-outline"
           >
             <Plus className="h-4 w-4 mr-1" />
             New ticket
@@ -450,6 +470,15 @@ return (
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
+      )}
+
+      {importing && (
+        <TicketImportPanel
+          bookings={bookings}
+          turoTrips={turoTrips}
+          onClose={() => setImporting(false)}
+          onSaved={() => fetchData(true)}
+        />
       )}
 
       {adding && (
@@ -491,6 +520,11 @@ return (
               {t}
             </RecordsHubChip>
           ))}
+        </RecordsHubChipGroup>
+        <RecordsHubChipGroup>
+          <RecordsHubChip active={noTripOnly} onClick={() => setNoTripOnly((v) => !v)}>
+            no trip ({noTripCount})
+          </RecordsHubChip>
         </RecordsHubChipGroup>
       </div>
 
