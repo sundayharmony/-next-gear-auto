@@ -406,13 +406,6 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
     // The Rental Summary page (prices, payment, insurance status) is left out of the court copy.
     if ((await p.mergePdf(agreement, rentalSummaryPages)) > 0) p.sections.push({ label: "Signed Rental Agreement", page: first });
   }
-  // Renter signed an older template: the current terms follow, unsigned and stamped "reference only".
-  if (d.agreement.bytes && d.currentTerms?.bytes) {
-    const first = p.doc.getPageCount() + 1;
-    if ((await p.mergePdf(d.currentTerms.bytes, rentalSummaryPages)) > 0) {
-      p.sections.push({ label: "Current Standard Terms (reference, not signed by renter)", page: first });
-    }
-  }
 
   // The ticket itself, with no title page in front of it.
   if (d.citationFiles.length) {
