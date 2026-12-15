@@ -94,7 +94,9 @@ export function pleaFormValues(d: PacketData): PleaFormValues {
   const charge = ticketCharge(t);
   const text: Record<string, string> = {
     ...(charge ? { charge } : {}),
-    muiCrt: court?.municipality || String(t.municipality || "").replace(/\s+municipal court$/i, ""),
+    // The ticket's municipality comes from the notice letterhead; the court-code table can be wrong
+    // (it maps 0706 to Essex Fells, but 0706 notices come from East Orange).
+    muiCrt: String(t.municipality || "").replace(/\s+municipal court$/i, "").trim() || court?.municipality || "",
     courtid: String(t.court_id || ""),
     prefix: String(t.prefix || ""),
     ticketno: String(t.ticket_number || ""),

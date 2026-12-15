@@ -311,7 +311,8 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.kv("Ticket / citation no.", d.ticketLabel, null);
   p.kv("Issuing municipality", t.municipality, null);
   const code = findCourtByCode(t.court_id);
-  p.kv("Court", d.municipal?.court?.name || (code ? `${code.municipality} Municipal Court (${code.code})` : t.court_id), null);
+  const courtTown = String(t.municipality || "").replace(/\s+municipal court$/i, "").trim() || code?.municipality;
+  p.kv("Court", d.municipal?.court?.name || (courtTown ? `${courtTown} Municipal Court${t.court_id ? ` (${t.court_id})` : ""}` : t.court_id), null);
   p.kv("Violation", t.ticket_type === "traffic" ? "Traffic / moving violation" : t.ticket_type === "parking" ? "Parking violation" : t.ticket_type, null);
   p.kv("Violation date", p.fmtDate(t.violation_date), null);
   p.kv("Vehicle", vehicleDesc, null);

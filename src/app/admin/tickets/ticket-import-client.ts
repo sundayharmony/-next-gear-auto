@@ -20,6 +20,7 @@ export interface StoredTicket {
   vehicle_id: string | null;
   customer_id: string | null;
   license_plate: string | null;
+  ticket_type?: string | null;
   violation_date: string | null;
   municipality: string | null;
   court_id: string | null;
@@ -252,6 +253,9 @@ export async function saveRow(upload: LoadedUpload, row: ImportRow): Promise<{ o
       if (!ex.vehicle_id && row.trip.vehicleId) updates.vehicleId = row.trip.vehicleId;
     }
     if (!ex.license_plate && t.plate) updates.licensePlate = t.plate;
+    // Tickets entered before the import existed were saved as "traffic" by default; a court notice
+    // that reads the ticket as parking corrects that.
+    if (ex.ticket_type === "traffic" && t.ticketType === "parking") updates.ticketType = "parking";
     if (!ex.violation_date && t.violationDate) updates.violationDate = t.violationDate;
     if (!ex.municipality && t.municipality) updates.municipality = t.municipality;
     if (!ex.court_id && t.courtId) updates.courtId = t.courtId;
