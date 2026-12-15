@@ -204,7 +204,7 @@ export async function POST(req: NextRequest) {
         customer_id: customerId || null,
         vehicle_id: vehicleId || resolved?.vehicleId || null,
         license_plate: licensePlate || resolved?.plate || null,
-        ticket_type: ticketType || "traffic",
+        ticket_type: ticketType || "parking",
         violation_date: violationDate,
         state: state || null,
         municipality: municipality || null,

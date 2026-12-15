@@ -124,3 +124,9 @@ test("Section 4 is dated and signed only when the plea is filled in", async () =
   assert.deepEqual(await read(await buildPleaFormPdf(packet({ ticket: { violation_date: "2026-08-01" } }), { flatten: false, signedAt: at })), ["", "s/"]);
   assert.deepEqual(await read(await buildPleaFormPdf(packet({ ticket: { ticket_type: "traffic" } }), { flatten: false, signedAt: at })), ["", "s/"]);
 });
+
+test("the court name comes from the ticket's municipality before the court-code table", () => {
+  // 0706 is listed as Essex Fells, but its notices are East Orange letterhead.
+  assert.equal(pleaFormValues(packet({ ticket: { court_id: "0706", municipality: "East Orange" } })).text.muiCrt, "East Orange");
+  assert.equal(pleaFormValues(packet({ ticket: { court_id: "0906", municipality: "" } })).text.muiCrt, "Jersey City");
+});

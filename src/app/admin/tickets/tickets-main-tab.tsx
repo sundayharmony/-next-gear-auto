@@ -53,7 +53,8 @@ const emptyForm = (): TicketFormState => ({
   blockedDateId: "",
   vehicleId: "",
   licensePlate: "",
-  ticketType: "traffic",
+  // Almost every ticket a rental fleet receives is a parking ticket mailed to the owner.
+  ticketType: "parking",
   violationDate: new Date().toISOString().split("T")[0],
   state: "NJ",
   municipality: "",
