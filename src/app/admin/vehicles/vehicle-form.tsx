@@ -1,24 +1,14 @@
 "use client";
 
-import { Plus, Check, X, RefreshCw, Wrench } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Check, Image as ImageIcon, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { VehicleImageManager } from "@/components/admin/vehicle-image-manager";
-import { InsuranceCardManager } from "@/components/admin/insurance-card-manager";
-import type { VehicleCategory } from "@/lib/types";
-import {
-  CATEGORIES,
-  emptyVehicle,
-  FUEL_TYPE_OPTIONS,
-  MAX_VEHICLE_YEAR,
-  TRANSMISSION_OPTIONS,
-  type VehicleFormState,
-} from "./vehicle-form-defaults";
+import type { RegistrationSummary } from "@/components/admin/vehicle-registration-manager";
+import { VehicleRegistrationBadge } from "@/components/admin/vehicle-registration-badge";
+import type { VehicleFormState } from "./vehicle-form-defaults";
 import { VehicleFinanceFields } from "./vehicle-finance-fields";
+import { BasicsSection, FeaturesSpecsSection, IdentificationSection, ListingSection } from "./vehicle-form-sections";
+import { FormSection } from "./vehicle-form-ui";
 
 export {
   CATEGORIES,
@@ -37,6 +27,8 @@ export interface VehicleFormProps {
   onAddFeature: (formKey: "new" | string, featureInput: string) => void;
   onRemoveFeature: (index: number, formKey: "new" | string) => void;
   onSyncImages?: (vehicleId: string, images: string[]) => void;
+  /** Registration uploads save immediately; keeps the vehicle list badge in step. */
+  onRegistrationChange?: (vehicleId: string, summary: RegistrationSummary) => void;
   onError: (message: string) => void;
   hideSensitiveFields?: boolean;
 }
@@ -51,463 +43,110 @@ export function VehicleForm({
   onAddFeature,
   onRemoveFeature,
   onSyncImages,
+  onRegistrationChange,
   onError,
   hideSensitiveFields = false,
 }: VehicleFormProps) {
+  const isNew = formKey === "new";
+  const idPrefix = `vehicle-${isNew ? "new" : formKey}`;
+  const title = isNew ? "Add new vehicle" : `${form.year ?? ""} ${form.make ?? ""} ${form.model ?? ""}`.trim();
+  const canSave = !isSaving && !!form.make?.trim() && !!form.model?.trim();
+
+  const handleRegistration = (summary: RegistrationSummary) => {
+    if (isNew) return;
+    onRegistrationChange?.(formKey, summary);
+  };
+
   return (
-    <Card className="mb-4 border-purple-200">
-      <CardContent className="p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">
-          {formKey === "new"
-            ? "Add New Vehicle"
-            : `Edit: ${form.year} ${form.make} ${form.model}`.trim()}
-        </h3>
+    <div className="mb-4 rounded-2xl border border-purple-200 bg-gray-50/70 shadow-sm">
+      <div className="flex flex-col gap-2 border-b border-purple-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 rounded-t-2xl">
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wide text-purple-600">{isNew ? "New vehicle" : "Editing vehicle"}</p>
+          <h3 className="truncate text-lg font-semibold text-gray-900">{title || "Untitled vehicle"}</h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          {form.licensePlate && !hideSensitiveFields ? (
+            <span className="rounded-md border border-gray-300 bg-white px-2 py-0.5 font-mono font-semibold tracking-wide text-gray-800">
+              {form.licensePlate}
+            </span>
+          ) : null}
+          <span className={`rounded-full border px-2 py-0.5 font-medium ${form.isAvailable ? "border-green-200 bg-green-50 text-green-700" : "border-gray-200 bg-gray-100 text-gray-600"}`}>
+            {form.isAvailable ? "Available" : "Unavailable"}
+          </span>
+          <span className={`rounded-full border px-2 py-0.5 font-medium ${form.isPublished !== false ? "border-blue-200 bg-blue-50 text-blue-700" : "border-gray-200 bg-gray-100 text-gray-600"}`}>
+            {form.isPublished !== false ? "On website" : "Hidden"}
+          </span>
+          {!hideSensitiveFields && !isNew ? (
+            <VehicleRegistrationBadge docCount={form.registrationDocCount} expiresOn={form.registrationExpiresOn} />
+          ) : null}
+        </div>
+      </div>
 
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Year
-              </label>
-              <Input
-                type="number"
-                value={form.year ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setForm({ ...form, year: val === "" ? MAX_VEHICLE_YEAR - 1 : Number(val) });
-                }}
-                min="1990"
-                max={MAX_VEHICLE_YEAR}
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Make <span className="text-red-500">*</span>
-              </label>
-              <Input
-                value={form.make || ""}
-                onChange={(e) => setForm({ ...form, make: e.target.value })}
-                placeholder="e.g. Toyota"
-                required
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Model <span className="text-red-500">*</span>
-              </label>
-              <Input
-                value={form.model || ""}
-                onChange={(e) => setForm({ ...form, model: e.target.value })}
-                placeholder="e.g. Camry"
-                required
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Category
-              </label>
-              <Select
-                value={form.category || "sedan"}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    category: e.target.value as VehicleCategory,
-                  })
-                }
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-4 p-3 sm:p-4 xl:grid-cols-2">
+        <BasicsSection form={form} setForm={setForm} idPrefix={idPrefix} />
+        <ListingSection form={form} setForm={setForm} idPrefix={idPrefix} />
 
-          <div className={`grid grid-cols-2 gap-2 ${hideSensitiveFields ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Daily Rate ($)
-              </label>
-              <Input
-                type="number"
-                value={form.dailyRate || 0}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  const num = val === "" ? 0 : parseFloat(val);
-                  setForm({ ...form, dailyRate: isNaN(num) ? 0 : num });
-                }}
-                min="0"
-              />
-            </div>
-            {!hideSensitiveFields && (
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  Purchase Price ($)
-                </label>
-                <Input
-                  type="number"
-                  value={form.purchasePrice || 0}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm({ ...form, purchasePrice: val === "" ? 0 : Number(val) });
-                  }}
-                  min="0"
-                  step="100"
-                />
-              </div>
-            )}
-
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Available
-              </label>
-              <Select
-                value={form.isAvailable ? "yes" : "no"}
-                onChange={(e) =>
-                  setForm({ ...form, isAvailable: e.target.value === "yes" })
-                }
-              >
-                <option value="yes">Available</option>
-                <option value="no">Unavailable</option>
-              </Select>
-            </div>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Published
-              </label>
-              <Select
-                value={form.isPublished !== false ? "yes" : "no"}
-                onChange={(e) =>
-                  setForm({ ...form, isPublished: e.target.value === "yes" })
-                }
-              >
-                <option value="yes">Visible</option>
-                <option value="no">Hidden</option>
-              </Select>
-            </div>
-          </div>
-
-          {!hideSensitiveFields && <VehicleFinanceFields form={form} setForm={setForm} />}
-
-          <div className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${hideSensitiveFields ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Color
-              </label>
-              <Input
-                value={form.color || ""}
-                onChange={(e) => setForm({ ...form, color: e.target.value })}
-                placeholder="e.g. White"
-              />
-            </div>
-            {!hideSensitiveFields && (
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  License Plate
-                </label>
-                <Input
-                  value={form.licensePlate || ""}
-                  onChange={(e) =>
-                    setForm({ ...form, licensePlate: e.target.value })
-                  }
-                  placeholder="ABC-1234"
-                />
-              </div>
-            )}
-            {!hideSensitiveFields && (
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  VIN
-                </label>
-                <Input
-                  value={form.vin || ""}
-                  onChange={(e) => setForm({ ...form, vin: e.target.value })}
-                  placeholder="Vehicle ID Number"
-                />
-              </div>
-            )}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Mileage
-              </label>
-              <Input
-                type="number"
-                value={form.mileage || 0}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setForm({ ...form, mileage: val === "" ? 0 : Number(val) });
-                }}
-                min="0"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                Maintenance
-              </label>
-              <Select
-                value={form.maintenanceStatus || "good"}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    maintenanceStatus: e.target.value as
-                      | "good"
-                      | "needs-service"
-                      | "in-maintenance",
-                  })
-                }
-              >
-                <option value="good">Good</option>
-                <option value="needs-service">Needs Service</option>
-                <option value="in-maintenance">In Maintenance</option>
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-              Description
-            </label>
-            <Textarea
-              value={form.description || ""}
-              onChange={(e) =>
-                setForm({ ...form, description: e.target.value })
-              }
-              placeholder="Brief description of the vehicle"
-              rows={2}
+        {!hideSensitiveFields && (
+          <>
+            <IdentificationSection
+              form={form}
+              setForm={setForm}
+              idPrefix={idPrefix}
+              formKey={formKey}
+              isSaving={isSaving}
+              onError={onError}
+              onRegistrationChange={(summary) => {
+                setForm({ ...form, registrationDocCount: summary.count, registrationExpiresOn: summary.expiresOn });
+                handleRegistration(summary);
+              }}
             />
-          </div>
+            <VehicleFinanceFields form={form} setForm={setForm} idPrefix={idPrefix} />
+          </>
+        )}
 
+        <FormSection
+          icon={ImageIcon}
+          title="Photos"
+          description="Drag to reorder. The first photo is the main listing image."
+          className="xl:col-span-2"
+        >
           <VehicleImageManager
             vehicleId={formKey}
             images={form.images || []}
             onImagesChange={(images) => setForm({ ...form, images })}
-            onSaved={
-              formKey !== "new" && onSyncImages
-                ? (images) => onSyncImages(formKey, images)
-                : undefined
-            }
+            onSaved={!isNew && onSyncImages ? (images) => onSyncImages(formKey, images) : undefined}
             onError={onError}
             disabled={isSaving}
           />
+        </FormSection>
 
-          {!hideSensitiveFields && (
-            <InsuranceCardManager
-              vehicleId={formKey}
-              images={form.insuranceCardUrls || []}
-              onImagesChange={(insuranceCardUrls) => setForm({ ...form, insuranceCardUrls })}
-              onError={onError}
-              disabled={isSaving}
-            />
-          )}
+        <FeaturesSpecsSection
+          form={form}
+          setForm={setForm}
+          idPrefix={idPrefix}
+          formKey={formKey}
+          onAddFeature={onAddFeature}
+          onRemoveFeature={onRemoveFeature}
+        />
+      </div>
 
-          <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
-              Features
-            </label>
-            <div className="flex flex-wrap gap-1.5 mb-2">
-              {(form.features || []).map((feature, idx) => (
-                <Badge
-                  key={`${feature}-${idx}`}
-                  variant="secondary"
-                  className="flex items-center gap-1"
-                >
-                  {feature}
-                  <button
-                    type="button"
-                    onClick={() => onRemoveFeature(idx, formKey)}
-                    aria-label={`Remove ${feature}`}
-                    className="ml-1 hover:text-red-600"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={form.featureInput || ""}
-                onChange={(e) =>
-                  setForm({ ...form, featureInput: e.target.value })
-                }
-                placeholder="Add a feature (e.g. Leather seats)"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    onAddFeature(formKey, form.featureInput || "");
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!form.featureInput?.trim()}
-                aria-label="Add feature"
-                onClick={() =>
-                  onAddFeature(formKey, form.featureInput || "")
-                }
-              >
-                <Plus className="h-3.5 w-3.5 mr-1" /> Add
-              </Button>
-            </div>
-          </div>
-
-          <div className="border-t pt-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-1.5">
-              <Wrench className="h-3.5 w-3.5 text-gray-500" />
-              Vehicle Specifications
-            </h4>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  Passengers
-                </label>
-                <Input
-                  type="number"
-                  value={form.specs?.passengers ?? 5}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm({
-                      ...form,
-                      specs: {
-                        ...(form.specs || emptyVehicle.specs),
-                        passengers: val === "" ? 1 : Number(val),
-                      },
-                    });
-                  }}
-                  min="1"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  Luggage
-                </label>
-                <Input
-                  type="number"
-                  value={form.specs?.luggage ?? 2}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm({
-                      ...form,
-                      specs: {
-                        ...(form.specs || emptyVehicle.specs),
-                        luggage: val === "" ? 0 : Number(val),
-                      },
-                    });
-                  }}
-                  min="0"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  Doors
-                </label>
-                <Input
-                  type="number"
-                  value={form.specs?.doors ?? 4}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm({
-                      ...form,
-                      specs: {
-                        ...(form.specs || emptyVehicle.specs),
-                        doors: val === "" ? 4 : Number(val),
-                      },
-                    });
-                  }}
-                  min="2"
-                  max="5"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  Transmission
-                </label>
-                <Select
-                  value={form.specs?.transmission || "Automatic"}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      specs: {
-                        ...form.specs!,
-                        transmission: e.target.value as
-                          | "Automatic"
-                          | "Manual",
-                      },
-                    })
-                  }
-                >
-                  {TRANSMISSION_OPTIONS.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  Fuel Type
-                </label>
-                <Select
-                  value={form.specs?.fuelType || "Gasoline"}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      specs: {
-                        ...form.specs!,
-                        fuelType: e.target.value as
-                          | "Gasoline"
-                          | "Diesel"
-                          | "Hybrid"
-                          | "Electric",
-                      },
-                    })
-                  }
-                >
-                  {FUEL_TYPE_OPTIONS.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">
-                  MPG
-                </label>
-                <Input
-                  type="number"
-                  value={form.specs?.mpg ?? 30}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm({
-                      ...form,
-                      specs: {
-                        ...(form.specs || emptyVehicle.specs),
-                        mpg: val === "" ? 0 : Number(val),
-                      },
-                    });
-                  }}
-                  min="5"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex gap-2 pt-3 border-t">
-            <Button
-              onClick={onSave}
-              disabled={isSaving || !form.make?.trim() || !form.model?.trim()}
-              className="bg-purple-600 hover:bg-purple-700"
-            >
-              {isSaving ? <><RefreshCw className="h-4 w-4 mr-1 animate-spin" /> Saving...</> : <><Check className="h-4 w-4 mr-1" /> Save</>}
-            </Button>
-            <Button variant="outline" onClick={onCancel}>
-              <X className="h-4 w-4 mr-1" /> Cancel
-            </Button>
-          </div>
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+3.75rem)] z-20 flex items-center justify-between gap-2 rounded-b-2xl border-t border-purple-100 bg-white/95 px-4 py-3 backdrop-blur sm:px-5 lg:bottom-0">
+        <p className="hidden text-xs text-gray-500 sm:block">
+          {isNew ? "Photos upload now; everything else saves when you add the vehicle." : "Photos and registration save as you upload. Other changes save here."}
+        </p>
+        <div className="flex w-full gap-2 sm:w-auto">
+          <Button variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
+            <X className="mr-1 h-4 w-4" /> Cancel
+          </Button>
+          <Button onClick={onSave} disabled={!canSave} className="flex-1 bg-purple-600 hover:bg-purple-700 sm:flex-none">
+            {isSaving ? (
+              <><RefreshCw className="mr-1 h-4 w-4 animate-spin" /> Saving...</>
+            ) : (
+              <><Check className="mr-1 h-4 w-4" /> {isNew ? "Add vehicle" : "Save changes"}</>
+            )}
+          </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

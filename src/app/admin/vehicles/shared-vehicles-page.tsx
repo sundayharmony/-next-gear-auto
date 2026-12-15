@@ -48,6 +48,7 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
     editFormRef,
     cancelAddForm,
     syncVehicleImagesInList,
+    syncRegistrationInList,
     toggleAvailability,
     startEdit,
     saveEdit,
@@ -230,6 +231,7 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
               onAddFeature={addFeature}
               onRemoveFeature={removeFeature}
               onSyncImages={syncVehicleImagesInList}
+              onRegistrationChange={syncRegistrationInList}
               onError={setError}
               hideSensitiveFields={hideSensitiveFields}
             />

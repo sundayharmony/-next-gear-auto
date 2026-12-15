@@ -27,6 +27,10 @@ export interface Vehicle {
   licensePlate?: string;
   vin?: string;
   insuranceCardUrls?: string[];
+  /** Admin only: number of registration documents on file. */
+  registrationDocCount?: number;
+  /** Admin only: latest registration expiry on file (YYYY-MM-DD). */
+  registrationExpiresOn?: string | null;
   maintenanceStatus: "good" | "needs-service" | "in-maintenance";
   isPublished?: boolean;
   purchasePrice?: number;

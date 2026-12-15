@@ -3,6 +3,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdmin, verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
+import { latestRegistrationExpiry } from "@/lib/vehicles/registration-status";
 import {
   migrateTempImagesForVehicle,
   validateVehicleImagesInput,
@@ -43,8 +44,32 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Failed to load vehicles" }, { status: 500 });
     }
 
+    // Registration summary (admin only). Best effort: older databases lack expires_on.
+    const registrations = new Map<string, { count: number; dates: { expiresOn: string | null }[] }>();
+    if (!isManager) {
+      let reg = await supabase
+        .from("ticket_evidence_documents")
+        .select("vehicle_id, expires_on")
+        .eq("kind", "registration")
+        .not("vehicle_id", "is", null);
+      if (reg.error && isMissingColumnError(reg.error)) {
+        reg = (await supabase
+          .from("ticket_evidence_documents")
+          .select("vehicle_id")
+          .eq("kind", "registration")
+          .not("vehicle_id", "is", null)) as unknown as typeof reg;
+      }
+      for (const r of (reg.data || []) as Array<{ vehicle_id: string; expires_on?: string | null }>) {
+        const entry = registrations.get(r.vehicle_id) || { count: 0, dates: [] };
+        entry.count += 1;
+        entry.dates.push({ expiresOn: r.expires_on ?? null });
+        registrations.set(r.vehicle_id, entry);
+      }
+    }
+
     const vehicles = (data || []).map((row) => {
       const v = row as Record<string, unknown>;
+      const reg = registrations.get(String(v.id));
       return {
       id: v.id,
       year: v.year || 2024,
@@ -70,6 +95,8 @@ export async function GET(req: NextRequest) {
       paymentDayOfMonth: isManager ? undefined : (Number(v.payment_day_of_month) || 1),
       financingStartDate: isManager ? undefined : (String(v.financing_start_date || "") || null),
       isPublished: v.is_published !== false,
+      registrationDocCount: isManager ? undefined : (reg?.count ?? 0),
+      registrationExpiresOn: isManager ? undefined : (reg ? latestRegistrationExpiry(reg.dates) : null),
       createdAt: v.created_at || null,
     };
     });

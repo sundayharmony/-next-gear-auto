@@ -44,6 +44,16 @@ export function useVehicleActions({
     );
   };
 
+  const syncRegistrationInList = (vehicleId: string, summary: { count: number; expiresOn: string | null }) => {
+    setVehicles((prev) =>
+      prev.map((v) =>
+        v.id === vehicleId
+          ? { ...v, registrationDocCount: summary.count, registrationExpiresOn: summary.expiresOn }
+          : v
+      )
+    );
+  };
+
   const toggleAvailability = async (vehicle: Vehicle) => {
     setTogglingId(vehicle.id);
     try {
@@ -328,6 +338,7 @@ export function useVehicleActions({
     editFormRef,
     cancelAddForm,
     syncVehicleImagesInList,
+    syncRegistrationInList,
     toggleAvailability,
     startEdit,
     saveEdit,
