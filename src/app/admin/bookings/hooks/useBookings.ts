@@ -15,6 +15,7 @@ interface CustomerApiRow {
   name: string;
   email: string;
   phone?: string;
+  idDocumentUrl?: string | null;
 }
 
 interface UseBookingsReturn {
@@ -126,6 +127,7 @@ export function useBookings(config: BookingsPageConfig): UseBookingsReturn {
         name: c.name,
         email: c.email,
         phone: c.phone || "",
+        idOnFile: Boolean(c.idDocumentUrl),
       })),
     [customersQuery.data]
   );

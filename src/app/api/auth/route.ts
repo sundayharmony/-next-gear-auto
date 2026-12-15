@@ -33,7 +33,7 @@ function normalizeRole(role: unknown): AppRole {
 
 async function idOnFileFlags(db: any, customerId: string) {
   const { front, back } = await findIdPhotosOnFile(db, customerId);
-  return { idDocumentOnFile: Boolean(front), idBackOnFile: Boolean(back) };
+  return { idDocumentOnFile: Boolean(front), idBackOnFile: Boolean(back), idDocumentUrl: front, idDocumentBackUrl: back };
 }
 
 export async function GET(request: NextRequest) {

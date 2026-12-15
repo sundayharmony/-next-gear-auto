@@ -31,6 +31,8 @@ export interface CustomerOption {
   name: string;
   email: string;
   phone: string;
+  /** Their license front is already saved on the profile, so the new booking needs no ID upload. */
+  idOnFile?: boolean;
 }
 
 export interface ActivityRecord {

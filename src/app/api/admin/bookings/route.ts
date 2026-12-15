@@ -1,4 +1,4 @@
-import { findIdPhotosForCustomers, pickIdPhotos, type IdPhotos } from "@/lib/customers/id-on-file";
+import { withCustomerIdPhotos } from "@/lib/customers/id-on-file";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
@@ -48,11 +48,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // ID photos are stored once per customer (profile, then their newest booking that has one);
-    // a photo on this booking only fills a side the customer has nothing for.
-    const customerIds = (bookings || []).map((b) => b.customer_id).filter((id): id is string => Boolean(id));
-    const idPhotos = customerIds.length > 0 ? await findIdPhotosForCustomers(supabase, customerIds) : new Map();
-
     const enriched = (bookings || []).map((b) => {
       const v = b.vehicles as unknown as { year: number; make: string; model: string } | null;
       const { vehicles: _v, ...rest } = b;
@@ -63,13 +58,12 @@ export async function GET(req: NextRequest) {
           ...rest,
           vehicleName: v ? getVehicleDisplayName(v) : "Unknown Vehicle",
           customerName: b.customer_name || "Guest",
-          ...idPhotoFields(b, b.customer_id ? idPhotos.get(b.customer_id) : null),
         },
         canViewBookingFinancials(auth.role, b)
       );
     });
 
-    return NextResponse.json({ data: enriched, success: true }, {
+    return NextResponse.json({ data: await withCustomerIdPhotos(supabase, enriched), success: true }, {
       headers: {
         "Cache-Control": "no-store, no-cache",
       },
@@ -82,14 +76,3 @@ export async function GET(req: NextRequest) {
   }
 }
 
-function idPhotoFields(
-  b: { id_document_url?: string | null; id_document_back_url?: string | null },
-  onFile: IdPhotos | null | undefined,
-) {
-  const picked = pickIdPhotos(b, onFile);
-  return {
-    customer_id_on_file: Boolean(picked.front),
-    customer_id_front_url: picked.front,
-    customer_id_back_url: picked.back,
-  };
-}

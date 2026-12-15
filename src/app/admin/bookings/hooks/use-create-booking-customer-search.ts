@@ -78,6 +78,7 @@ export function useCreateBookingCustomerSearch(allCustomers: CustomerOption[]) {
                 name: c.name,
                 email: c.email,
                 phone: c.phone || "",
+                idOnFile: Boolean(c.idDocumentUrl),
               });
             }
           }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findIdPhotosForCustomers, pickIdPhotos } from "../src/lib/customers/id-on-file";
+import { findIdPhotosForCustomers, pickIdPhotos, withCustomerIdPhotos } from "../src/lib/customers/id-on-file";
 
 test("customer's stored ID wins over a per-booking photo", () => {
   assert.deepEqual(
@@ -48,4 +48,17 @@ test("batch lookup: profile first, then the newest booking per side", async () =
   assert.deepEqual(map.get("c1"), { front: "profile-front", back: "new-back" });
   assert.deepEqual(map.get("c2"), { front: "c2-front", back: null });
   assert.equal(map.get("c3"), undefined);
+});
+
+test("booking rows get the customer's stored ID, matched by email when customer_id is missing", async () => {
+  const db = fakeSupabase({
+    customers: [{ id: "c9", email: "n.renter@example.com", id_document_url: "profile-front", id_document_back_url: null }],
+    bookings: [],
+  });
+  const [row] = await withCustomerIdPhotos(db, [
+    { id: "b1", customer_id: null, customer_email: "N.Renter@example.com", id_document_url: null },
+  ]);
+  assert.equal(row.customer_id_on_file, true);
+  assert.equal(row.customer_id_front_url, "profile-front");
+  assert.equal(row.customer_id_back_url, null);
 });

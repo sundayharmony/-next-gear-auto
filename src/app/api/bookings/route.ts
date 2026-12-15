@@ -1,3 +1,4 @@
+import { withCustomerIdPhotos } from "@/lib/customers/id-on-file";
 import { tripPhotoGateError } from "@/lib/trip-photos/status";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
@@ -280,7 +281,7 @@ export async function GET(request: NextRequest) {
         const totalPages = Math.max(1, Math.ceil(total / perPage));
         return NextResponse.json(
           {
-            data: pageSlice,
+            data: isAdmin || isManager ? await withCustomerIdPhotos(supabase, pageSlice) : pageSlice,
             success: true,
             total,
             page,
@@ -293,7 +294,7 @@ export async function GET(request: NextRequest) {
           }
         );
       }
-      return NextResponse.json({ data: enriched, success: true }, {
+      return NextResponse.json({ data: isAdmin || isManager ? await withCustomerIdPhotos(supabase, enriched) : enriched, success: true }, {
         headers: {
           "Cache-Control": "no-store",
         },
@@ -431,7 +432,7 @@ export async function GET(request: NextRequest) {
         : enriched;
       const totalPages = Math.max(1, Math.ceil(total / perPage));
       return NextResponse.json({
-        data: pageSlice,
+        data: isAdmin || isManager ? await withCustomerIdPhotos(supabase, pageSlice) : pageSlice,
         success: true,
         total,
         page,
@@ -443,7 +444,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ data: enriched, success: true }, {
+    return NextResponse.json({ data: isAdmin || isManager ? await withCustomerIdPhotos(supabase, enriched) : enriched, success: true }, {
       headers: {
         "Cache-Control": "no-store",
       },
