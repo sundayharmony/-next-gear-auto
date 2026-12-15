@@ -2,6 +2,7 @@ import { getVehicleDisplayName } from "@/lib/types";
 import { fetchRenterIdentity, type AgreementRenterIdentity } from "@/lib/agreement/signed-agreement";
 import { findIdPhotosOnFile } from "@/lib/customers/id-on-file";
 import { findMunicipalRequirement, type MunicipalRequirement } from "./municipal-guidance";
+import { loadSigners, type Signers } from "./signers";
 
 export const EVIDENCE_BUCKET = "ticket-evidence";
 const DOCS_BUCKET = "booking-documents";
@@ -49,6 +50,8 @@ export interface PacketData {
   registrationFiles: PacketFile[];
   supportingFiles: PacketFile[];
   checklist: ChecklistItem[];
+  /** Saved signatures for signing the plea form and countersigning the agreement. Absent in tests. */
+  signers?: Signers;
 }
 
 /** Extract the storage path from a booking-documents URL (public or signed) or a bare path. */
@@ -153,6 +156,7 @@ export async function gatherPacketData(supabase: any, ticketId: string, withByte
   const d: PacketData = {
     ticket, ticketLabel, vehicle, vehicleName, booking, customer, identity, municipal, evidence,
     agreement, idFront, idBack, insurance, citationFiles, registrationFiles, supportingFiles, checklist: [],
+    signers: await loadSigners(supabase),
   };
   d.checklist = buildChecklist(d);
   return d;

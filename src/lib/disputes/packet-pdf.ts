@@ -7,6 +7,8 @@ import { notarizationLabel } from "./municipal-guidance";
 import { findCourtByCode } from "./court-codes";
 import { PLEA_FORM_LABEL, buildPleaFormPdf, pleaFormValues } from "./plea-form";
 import { logger } from "@/lib/utils/logger";
+import { countersignAgreementCopy } from "./agreement-countersign";
+import { defaultSigners } from "./signers";
 import type { ChecklistItem, PacketData, PacketFile } from "./packet-data";
 
 const W = 612, H = 792, M = 54, TOP = H - 92, BOTTOM = 60;
@@ -229,6 +231,22 @@ class Packet {
     return failed;
   }
 
+  /** Adds each file as its own page(s) with no title page: PDFs as-is, images full page. Returns pages added. */
+  async addOriginals(files: PacketFile[], title: string): Promise<number> {
+    const before = this.doc.getPageCount();
+    for (const f of files) {
+      if (!f.bytes || !f.bytes.length) continue;
+      try {
+        if (f.contentType === "application/pdf") await this.mergePdf(f.bytes);
+        else {
+          this.y = 0; // never share a page with what came before
+          await this.image(f, `${title}: ${f.fileName}`);
+        }
+      } catch { /* listed on the staff checklist as not embeddable */ }
+    }
+    return this.doc.getPageCount() - before;
+  }
+
   statusColor(s: ChecklistItem["status"]) { return s === "included" ? GREEN : s === "manual" ? AMBER : RED; }
   statusText(s: ChecklistItem["status"]) { return s === "included" ? "INCLUDED" : s === "manual" ? "MANUAL UPLOAD" : "MISSING"; }
 
@@ -307,7 +325,7 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   // Official NJ plea-by-mail form, prefilled from this ticket and placed right after the cover.
   try {
     const first = p.doc.getPageCount() + 1;
-    if ((await p.mergePdf(await buildPleaFormPdf(d, { flatten: true }))) > 0) p.sections.push({ label: PLEA_FORM_LABEL, page: first });
+    if ((await p.mergePdf(await buildPleaFormPdf(d, { flatten: true, signedAt: generatedAt }))) > 0) p.sections.push({ label: PLEA_FORM_LABEL, page: first });
   } catch (err) {
     logger.error("Plea by mail form could not be added to the packet:", err);
   }
@@ -376,13 +394,23 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   // Signed agreement: original pages, unmodified, with no divider page in front
   if (d.agreement.bytes) {
     const first = p.doc.getPageCount() + 1;
+    // Copies signed or re-issued before the automatic countersignature get Next Gear Auto's
+    // signature and the packet date on the representative row; already-dated copies are unchanged.
+    let agreement = d.agreement.bytes;
+    try {
+      agreement = await countersignAgreementCopy(agreement, (d.signers ?? defaultSigners()).business, generatedAt);
+    } catch (err) {
+      logger.error("Agreement countersignature could not be added to the packet:", err);
+    }
     // The Rental Summary page (prices, payment, insurance status) is left out of the court copy.
-    if ((await p.mergePdf(d.agreement.bytes, rentalSummaryPages)) > 0) p.sections.push({ label: "Signed Rental Agreement", page: first });
+    if ((await p.mergePdf(agreement, rentalSummaryPages)) > 0) p.sections.push({ label: "Signed Rental Agreement", page: first });
   }
 
+  // The ticket itself, with no title page in front of it.
   if (d.citationFiles.length) {
-    p.section(`${letter()}. Ticket / Citation`);
-    await p.addFiles(d.citationFiles, "Citation");
+    const label = `${letter()}. Ticket / Citation`;
+    const first = p.doc.getPageCount() + 1;
+    if ((await p.addOriginals(d.citationFiles, "Citation")) > 0) p.sections.push({ label, page: first });
   }
   if (d.registrationFiles.length) {
     p.section(`${letter()}. Vehicle Registration`);
@@ -465,10 +493,15 @@ export async function buildStaffChecklistPdf(d: PacketData, generatedAt = new Da
   const plea = pleaFormValues(d);
   if (plea.defendant === "renter") {
     p.para("Moving violation: the form is prefilled with the RENTER as defendant and the plea is left blank. Only the renter can choose the plea and sign it; send it to them rather than filing it for them.", 9.5, AMBER);
-  } else if (plea.plea) {
-    p.para("Parking: the form is prefilled with Next Gear Auto LLC as defendant, \"Not Guilty\" checked, and the lessor facts in Section 3. Fill in the Charge from the ticket, then date and sign Section 4.", 9.5);
   } else {
-    p.para("Parking: the form is prefilled with Next Gear Auto LLC as defendant, but no plea or facts were added because the violation is not confirmed inside a linked rental. Choose the plea, fill in the Charge, then date and sign Section 4.", 9.5, AMBER);
+    const who = plea.defendant === "owner" ? `${(d.signers ?? defaultSigners()).owner.name} (the notice is addressed to them personally)` : "Next Gear Auto LLC";
+    const charge = plea.text.charge ? `Charge: ${plea.text.charge}.` : "No violation was found in the ticket notes: write the Charge from the ticket.";
+    if (plea.plea) {
+      const drawn = plea.signer && (d.signers ?? defaultSigners())[plea.signer].image;
+      p.para(`Parking: the form is prefilled with ${who} as defendant, "Not Guilty" checked, the lessor facts in Section 3, and Section 4 signed and dated ${drawn ? "with the saved signature" : "with a typed signature (draw one in Admin > Agreements)"}. ${charge}`, 9.5);
+    } else {
+      p.para(`Parking: the form is prefilled with ${who} as defendant, but no plea or facts were added and Section 4 is left unsigned because the violation is not confirmed inside a linked rental. Choose the plea, then date and sign Section 4. ${charge}`, 9.5, AMBER);
+    }
   }
   p.para("An editable copy is available from the Plea Form button on the ticket.", 9, MUTED);
 
