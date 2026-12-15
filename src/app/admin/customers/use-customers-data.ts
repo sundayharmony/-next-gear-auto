@@ -15,6 +15,7 @@ export interface CustomerRow {
   createdAt: string;
   profilePictureUrl?: string | null;
   idDocumentUrl?: string | null;
+  idDocumentBackUrl?: string | null;
   /** Non-cancelled bookings linked to the profile. */
   trips?: number;
   /** Pickup date (YYYY-MM-DD) of the newest non-cancelled booking. */

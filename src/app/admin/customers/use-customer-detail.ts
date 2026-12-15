@@ -50,9 +50,9 @@ export function useCustomerDetail({
   const [editPhone, setEditPhone] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(false);
-  const [uploadingCustomerDoc, setUploadingCustomerDoc] = useState(false);
+  const [uploadingCustomerDoc, setUploadingCustomerDoc] = useState<"id_document" | "id_document_back" | null>(null);
   const [selectedBookingForUpload, setSelectedBookingForUpload] = useState<string | null>(null);
-  const [uploadDocType, setUploadDocType] = useState<"id_document" | "id_document_back" | "insurance_proof">("id_document");
+  const [uploadDocType, setUploadDocType] = useState<"id_document" | "id_document_back" | "insurance_proof">("insurance_proof");
   const [deletingCustomer, setDeletingCustomer] = useState(false);
   const [sendingPasswordLink, setSendingPasswordLink] = useState(false);
   const openCustomerRequestIdRef = useRef<number | null>(null);
@@ -150,6 +150,9 @@ export function useCustomerDetail({
     customer.idDocumentUrl || customerBookings.find((b) => b.id_document_url)?.id_document_url;
   const latestInsuranceUrl = customerBookings.find((b) => b.insurance_proof_url)?.insurance_proof_url;
   const safeLatestIdHref = latestIdUrl ? isAllowedExternalHref(latestIdUrl) : undefined;
+  const latestIdBackUrl =
+    customer.idDocumentBackUrl || customerBookings.find((b) => b.id_document_back_url)?.id_document_back_url;
+  const safeLatestIdBackHref = latestIdBackUrl ? isAllowedExternalHref(latestIdBackUrl) : undefined;
   const safeLatestInsuranceHref = latestInsuranceUrl
     ? isAllowedExternalHref(latestInsuranceUrl)
     : undefined;
@@ -277,7 +280,7 @@ export function useCustomerDetail({
       if (data.success) {
         onSuccess("Document uploaded successfully");
         setSelectedBookingForUpload(null);
-        setUploadDocType("id_document");
+        setUploadDocType("insurance_proof");
         await loadCustomerData(customer);
       } else {
         onError("Failed to upload document: " + (data.error || "Unknown error"));
@@ -289,7 +292,10 @@ export function useCustomerDetail({
     setUploadingDoc(false);
   };
 
-  const handleCustomerDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCustomerDocUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    side: "id_document" | "id_document_back" = "id_document",
+  ) => {
     if (!e.target.files?.[0]) return;
     const file = e.target.files[0];
     if (file.size > 10 * 1024 * 1024) {
@@ -298,18 +304,19 @@ export function useCustomerDetail({
     }
     const formData = new FormData();
     formData.append("customerId", customer.id);
-    formData.append("type", "id_document");
+    formData.append("type", side);
     formData.append("file", file);
-    setUploadingCustomerDoc(true);
+    const field = side === "id_document" ? "idDocumentUrl" : "idDocumentBackUrl";
+    setUploadingCustomerDoc(side);
     try {
       const res = await adminFetch("/api/admin/customer-documents", { method: "POST", body: formData });
       if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
       const data = await res.json();
       if (data.success || data.url) {
-        onSuccess("ID document uploaded to customer profile");
-        setCustomer((prev) => ({ ...prev, idDocumentUrl: data.url }));
+        onSuccess(side === "id_document" ? "ID front saved to customer profile" : "ID back saved to customer profile");
+        setCustomer((prev) => ({ ...prev, [field]: data.url }));
         setCustomers((prev) =>
-          prev.map((c) => (c.id === customer.id ? { ...c, idDocumentUrl: data.url } : c))
+          prev.map((c) => (c.id === customer.id ? { ...c, [field]: data.url } : c))
         );
       } else {
         onError("Failed to upload: " + (data.error || "Unknown error"));
@@ -318,7 +325,7 @@ export function useCustomerDetail({
       logger.error("Failed to upload customer document:", err);
       onError("Error uploading document");
     }
-    setUploadingCustomerDoc(false);
+    setUploadingCustomerDoc(null);
     e.target.value = "";
   };
 
@@ -605,6 +612,8 @@ export function useCustomerDetail({
     loadError,
     stats,
     latestIdUrl,
+    latestIdBackUrl,
+    safeLatestIdBackHref,
     latestInsuranceUrl,
     safeLatestIdHref,
     safeLatestInsuranceHref,

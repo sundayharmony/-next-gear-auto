@@ -12,9 +12,12 @@ import type { CustomerBookingRow } from "../customer-detail-types";
 export function CustomerBookingsCard({
   bookings,
   panelBase,
+  idOnFile = false,
 }: {
   bookings: CustomerBookingRow[];
   panelBase: StaffPanelBase;
+  /** The customer's ID front is stored on their profile, so every booking has it. */
+  idOnFile?: boolean;
 }) {
   const router = useRouter();
   const sorted = [...bookings].sort(
@@ -63,7 +66,7 @@ export function CustomerBookingsCard({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3 mt-2 pt-2 border-t border-gray-100 text-xs">
-                  <DocFlag ok={!!b.id_document_url} label="ID" />
+                  <DocFlag ok={idOnFile || !!b.id_document_url} label="ID" />
                   <DocFlag ok={!!b.insurance_proof_url} label="Insurance" />
                   <DocFlag ok={!!b.agreement_signed_at} label="Agreement" />
                   {b.rental_agreement_url ? (

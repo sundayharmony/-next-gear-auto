@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
+import { findIdPhotosOnFile, pickIdPhotos } from "@/lib/customers/id-on-file";
 import {
   fetchRenterIdentity,
   regenerateSignedAgreementForBooking,
@@ -60,12 +61,13 @@ export async function GET(request: NextRequest) {
     }
     const customerId = await resolveCustomerId(supabase, booking);
     const identity = customerId ? await fetchRenterIdentity(supabase, customerId) : null;
+    const photos = pickIdPhotos(booking, customerId ? await findIdPhotosOnFile(supabase, customerId) : null);
     return NextResponse.json({
       success: true,
       customerId,
       customerName: booking.customer_name ?? null,
-      frontUrl: booking.id_document_url ?? null,
-      backUrl: booking.id_document_back_url ?? null,
+      frontUrl: photos.front,
+      backUrl: photos.back,
       identity,
     });
   } catch (error) {

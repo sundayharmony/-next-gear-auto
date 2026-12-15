@@ -31,13 +31,13 @@ export function CustomerDocumentsCard({
   detail: Pick<
     Detail,
     | "latestIdUrl"
+    | "latestIdBackUrl"
+    | "safeLatestIdBackHref"
     | "latestInsuranceUrl"
     | "safeLatestIdHref"
     | "safeLatestInsuranceHref"
     | "uploadingCustomerDoc"
     | "handleCustomerDocUpload"
-    | "uploadDocType"
-    | "setUploadDocType"
     | "selectedBookingForUpload"
     | "setSelectedBookingForUpload"
     | "uploadingDoc"
@@ -49,7 +49,8 @@ export function CustomerDocumentsCard({
     <AdminSection title="Documents" description="ID, insurance, and rental agreements">
       <AdminCard>
         <div className="space-y-3">
-          <DocRow icon={ImageIcon} label="ID document" uploaded={!!detail.latestIdUrl} href={detail.safeLatestIdHref} />
+          <DocRow icon={ImageIcon} label="ID front" uploaded={!!detail.latestIdUrl} href={detail.safeLatestIdHref} />
+          <DocRow icon={ImageIcon} label="ID back" uploaded={!!detail.latestIdBackUrl} href={detail.safeLatestIdBackHref} />
           <DocRow icon={Shield} label="Insurance proof" uploaded={!!detail.latestInsuranceUrl} href={detail.safeLatestInsuranceHref} />
           <DocRow
             icon={FileText}
@@ -61,47 +62,33 @@ export function CustomerDocumentsCard({
         </div>
 
         <div className="mt-4 pt-4 border-t border-gray-100">
-          <p className="text-xs font-semibold text-gray-600 mb-2">Upload ID to profile</p>
-          <label className="block">
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(e) => void detail.handleCustomerDocUpload(e)}
-              disabled={detail.uploadingCustomerDoc}
-              className="hidden"
-              id="customer-doc-upload-input"
+          <p className="text-xs font-semibold text-gray-600">Driver&apos;s license</p>
+          <p className="text-xs text-gray-400 mb-3">Saved once on the profile and reused for every booking.</p>
+          <div className="grid grid-cols-2 gap-3">
+            <IdSlot
+              side="id_document"
+              label="Front"
+              url={detail.latestIdUrl}
+              href={detail.safeLatestIdHref}
+              uploading={detail.uploadingCustomerDoc}
+              onUpload={detail.handleCustomerDocUpload}
+              onCrop={detail.latestIdUrl ? () => void detail.openCropModal(detail.latestIdUrl!, "Driver License") : undefined}
             />
-            <Button
-              type="button"
-              onClick={() => document.getElementById("customer-doc-upload-input")?.click()}
-              disabled={detail.uploadingCustomerDoc}
-              size="sm"
-              variant="outline"
-              className="w-full text-xs"
-            >
-              {detail.uploadingCustomerDoc ? (
-                <>
-                  <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Uploading...
-                </>
-              ) : (
-                <>
-                  <Upload className="h-3 w-3 mr-1" />
-                  {detail.latestIdUrl ? "Replace ID document" : "Upload driver license"}
-                </>
-              )}
-            </Button>
-          </label>
+            <IdSlot
+              side="id_document_back"
+              label="Back"
+              url={detail.latestIdBackUrl}
+              href={detail.safeLatestIdBackHref}
+              uploading={detail.uploadingCustomerDoc}
+              onUpload={detail.handleCustomerDocUpload}
+            />
+          </div>
         </div>
 
         {bookings.length > 0 ? (
           <div className="mt-4 pt-4 border-t border-gray-100 space-y-2">
-            <p className="text-xs font-semibold text-gray-600">Upload to booking</p>
+            <p className="text-xs font-semibold text-gray-600">Upload insurance proof to a booking</p>
             <div className="flex gap-2 flex-wrap">
-              <Select value={detail.uploadDocType} onChange={(e) => detail.setUploadDocType(e.target.value as "id_document" | "id_document_back" | "insurance_proof")}>
-                <option value="id_document">ID document (front)</option>
-                <option value="id_document_back">Back of license</option>
-                <option value="insurance_proof">Insurance proof</option>
-              </Select>
               <Select
                 value={detail.selectedBookingForUpload || ""}
                 onChange={(e) => detail.setSelectedBookingForUpload(e.target.value || null)}
@@ -148,14 +135,6 @@ export function CustomerDocumentsCard({
           </div>
         ) : null}
 
-        {detail.latestIdUrl ? (
-          <PreviewBlock
-            label="ID preview"
-            src={detail.latestIdUrl}
-            href={detail.safeLatestIdHref}
-            onCrop={() => void detail.openCropModal(detail.latestIdUrl!, "Driver License")}
-          />
-        ) : null}
         {detail.latestInsuranceUrl ? (
           <PreviewBlock
             label="Insurance preview"
@@ -240,6 +219,81 @@ function PreviewBlock({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={label} className="w-full max-h-40 object-contain bg-gray-50" />
       </a>
+    </div>
+  );
+}
+
+function IdSlot({
+  side,
+  label,
+  url,
+  href,
+  uploading,
+  onUpload,
+  onCrop,
+}: {
+  side: "id_document" | "id_document_back";
+  label: string;
+  url?: string | null;
+  href?: string;
+  uploading: "id_document" | "id_document_back" | null;
+  onUpload: (e: React.ChangeEvent<HTMLInputElement>, side: "id_document" | "id_document_back") => Promise<void>;
+  onCrop?: () => void;
+}) {
+  const inputId = `customer-${side}-upload`;
+  const busy = uploading === side;
+  const isPdf = Boolean(url && /\.pdf($|\?)/i.test(url));
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-gray-500">{label}</p>
+        {onCrop ? (
+          <Button type="button" variant="ghost" size="sm" className="h-6 px-1 text-xs text-purple-600" onClick={onCrop}>
+            <Crop className="h-3 w-3 mr-1" /> Crop profile pic
+          </Button>
+        ) : null}
+      </div>
+      {url ? (
+        <a href={href ?? "#"} target="_blank" rel="noopener noreferrer" className="block rounded-lg border overflow-hidden bg-gray-50">
+          {isPdf ? (
+            <span className="flex h-32 items-center justify-center text-xs text-purple-600">View PDF</span>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={url} alt={`License ${label.toLowerCase()}`} className="w-full h-32 object-contain" />
+          )}
+        </a>
+      ) : (
+        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-xs text-gray-400">
+          Not on file
+        </div>
+      )}
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        onChange={(e) => void onUpload(e, side)}
+        disabled={uploading !== null}
+        className="hidden"
+        id={inputId}
+      />
+      <Button
+        type="button"
+        onClick={() => document.getElementById(inputId)?.click()}
+        disabled={uploading !== null}
+        size="sm"
+        variant="outline"
+        className="w-full text-xs"
+      >
+        {busy ? (
+          <>
+            <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Uploading...
+          </>
+        ) : (
+          <>
+            <Upload className="h-3 w-3 mr-1" />
+            {url ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
+          </>
+        )}
+      </Button>
     </div>
   );
 }

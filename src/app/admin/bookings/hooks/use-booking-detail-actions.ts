@@ -855,7 +855,14 @@ export function useBookingDetailActions(options: UseBookingDetailActionsOptions)
             : docType === "id_document_back"
               ? "Back of license"
               : "Insurance proof";
-        onUpdateBooking({ ...booking, [fieldName]: result.url });
+        // ID photos are saved to the customer too, so this becomes their stored ID.
+        const idFields =
+          docType === "id_document"
+            ? { customer_id_front_url: result.url, customer_id_on_file: true }
+            : docType === "id_document_back"
+              ? { customer_id_back_url: result.url }
+              : {};
+        onUpdateBooking({ ...booking, [fieldName]: result.url, ...idFields });
         onSuccess(`${docLabel} uploaded`);
       } catch (err) {
         logger.error(`${docType} upload failed`, err);

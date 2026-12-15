@@ -90,7 +90,7 @@ export function CustomerDetailPanel({
             />
             <CustomerRiskCard stats={detail.stats} bookings={detail.customerBookings} />
             <CustomerTicketsCard tickets={detail.customerTickets} />
-            <CustomerBookingsCard bookings={detail.customerBookings} panelBase={panelBase} />
+            <CustomerBookingsCard bookings={detail.customerBookings} panelBase={panelBase} idOnFile={Boolean(detail.latestIdUrl)} />
           </>
         )}
       </div>

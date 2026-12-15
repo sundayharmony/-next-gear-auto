@@ -1,3 +1,4 @@
+import { customerIdForBooking, saveIdPhotosToProfile } from "@/lib/customers/id-on-file";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { getAuthFromRequest } from "@/lib/auth/jwt";
@@ -185,6 +186,27 @@ async function updateBookingAndRespond(supabase: ReturnType<typeof import("@/lib
       { success: false, url: publicUrl, message: `File uploaded but failed to link to booking: ${updateError.message}` },
       { status: 500 }
     );
+  }
+
+  // ID photos belong to the customer: store them on the profile so no other booking asks again.
+  if (docType === "id_document" || docType === "id_document_back") {
+    try {
+      const { data: row } = await supabase
+        .from("bookings")
+        .select("customer_id, customer_email")
+        .eq("id", bookingId)
+        .maybeSingle();
+      const customerId = await customerIdForBooking(supabase, row);
+      if (customerId) {
+        await saveIdPhotosToProfile(
+          supabase,
+          customerId,
+          docType === "id_document" ? { front: publicUrl } : { back: publicUrl },
+        );
+      }
+    } catch (err) {
+      logger.warn("ID photo saved to booking but not to the customer profile:", err);
+    }
   }
 
   return NextResponse.json({ success: true, url: publicUrl });

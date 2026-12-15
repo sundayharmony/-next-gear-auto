@@ -22,7 +22,7 @@ function chunk<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-type BookingSummary = { idDocumentUrl: string | null; trips: number; lastTrip: string | null };
+type BookingSummary = { idDocumentUrl: string | null; idDocumentBackUrl: string | null; trips: number; lastTrip: string | null };
 
 /** Newest ID photo and trip count per customer, read in chunks so long id lists stay under URL limits. */
 async function loadBookingSummaries(
@@ -33,7 +33,7 @@ async function loadBookingSummaries(
   for (const ids of chunk(customerIds, IN_CHUNK)) {
     const { data, error } = await supabase
       .from("bookings")
-      .select("customer_id, id_document_url, pickup_date, status, created_at")
+      .select("customer_id, id_document_url, id_document_back_url, pickup_date, status, created_at")
       .in("customer_id", ids)
       .order("created_at", { ascending: false });
     if (error) {
@@ -43,8 +43,9 @@ async function loadBookingSummaries(
     for (const r of data || []) {
       const id = r.customer_id as string | null;
       if (!id) continue;
-      const cur = out.get(id) ?? { idDocumentUrl: null, trips: 0, lastTrip: null };
+      const cur = out.get(id) ?? { idDocumentUrl: null, idDocumentBackUrl: null, trips: 0, lastTrip: null };
       if (!cur.idDocumentUrl && r.id_document_url) cur.idDocumentUrl = r.id_document_url as string;
+      if (!cur.idDocumentBackUrl && r.id_document_back_url) cur.idDocumentBackUrl = r.id_document_back_url as string;
       if (r.status !== "cancelled") {
         cur.trips += 1;
         const pickup = typeof r.pickup_date === "string" ? r.pickup_date : null;
@@ -79,8 +80,8 @@ export async function GET(req: NextRequest) {
     const offset = offsetParam ? Math.max(0, parseInt(offsetParam, 10) || 0) : 0;
 
     const columns = withLicense
-      ? "id, name, email, phone, role, profile_picture_url, id_document_url, created_at, dob, driver_license"
-      : "id, name, email, phone, role, profile_picture_url, id_document_url, created_at";
+      ? "id, name, email, phone, role, profile_picture_url, id_document_url, id_document_back_url, created_at, dob, driver_license"
+      : "id, name, email, phone, role, profile_picture_url, id_document_url, id_document_back_url, created_at";
     let query = supabase
       .from("customers")
       .select(columns, { count: "exact" })
@@ -117,6 +118,7 @@ export async function GET(req: NextRequest) {
         role: c.role || "customer",
         profilePictureUrl: c.profile_picture_url || null,
         idDocumentUrl: c.id_document_url || s?.idDocumentUrl || null,
+        idDocumentBackUrl: c.id_document_back_url || s?.idDocumentBackUrl || null,
         createdAt: c.created_at,
         trips: s?.trips ?? 0,
         lastTripDate: s?.lastTrip ?? null,
@@ -315,7 +317,7 @@ export async function PATCH(req: NextRequest) {
       .from("customers")
       .update(updateData)
       .eq("id", id)
-      .select("id, name, email, phone, role, profile_picture_url, id_document_url, created_at");
+      .select("id, name, email, phone, role, profile_picture_url, id_document_url, id_document_back_url, created_at");
 
     if (error) {
       logger.error("Customer update error:", error);
@@ -331,6 +333,7 @@ export async function PATCH(req: NextRequest) {
       role: row.role || "customer",
       profilePictureUrl: row.profile_picture_url || null,
       idDocumentUrl: row.id_document_url || null,
+      idDocumentBackUrl: row.id_document_back_url || null,
       createdAt: row.created_at,
     } : null;
 
