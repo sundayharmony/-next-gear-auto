@@ -5,6 +5,7 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { pdfSafe } from "@/lib/agreement/agreement-pdf";
 import { notarizationLabel } from "./municipal-guidance";
 import { findCourtByCode } from "./court-codes";
+import { CHECK_NOTICE_FOR_ADDRESS, courtMailingFor, type CourtMailing } from "./court-mailing";
 import { PLEA_FORM_LABEL, buildPleaFormPdf, pleaFormValues } from "./plea-form";
 import { logger } from "@/lib/utils/logger";
 import { countersignAgreementCopy } from "./agreement-countersign";
@@ -138,6 +139,25 @@ class Packet {
     });
     this.y -= lines.length * 14 + 4;
     this.page.drawLine({ start: { x: M, y: this.y + 1 }, end: { x: W - M, y: this.y + 1 }, thickness: 0.4, color: RULE });
+  }
+
+  /** "Mail to" block: the court's verified mailing address, or a pointer to the notice when unverified. */
+  mailTo(m: CourtMailing | null) {
+    const lines = m ? [m.court, ...m.lines] : [];
+    const h = m ? 12 + lines.length * 13 : 34;
+    this.y -= 10;
+    this.need(h + 6);
+    const top = this.y;
+    this.page.drawRectangle({ x: M, y: top - h, width: W - 2 * M, height: h, borderColor: NAVY, borderWidth: 0.8 });
+    this.page.drawText("MAIL TO", { x: M + 10, y: top - 15, size: 9, font: this.bold, color: NAVY });
+    if (m) {
+      lines.forEach((ln, i) => this.page.drawText(pdfSafe(ln), { x: M + 160, y: top - 15 - i * 13, size: 10, font: i === 0 ? this.bold : this.font, color: INK }));
+    } else {
+      for (const [i, ln] of this.wrap(CHECK_NOTICE_FOR_ADDRESS, 9.5, W - 2 * M - 170).entries()) {
+        this.page.drawText(ln, { x: M + 160, y: top - 15 - i * 12, size: 9.5, font: this.font, color: INK });
+      }
+    }
+    this.y = top - h - 4;
   }
 
   /** Embeds a JPG/PNG (sniffed from the bytes, not the file name); WebP is converted to PNG when possible. */
@@ -321,6 +341,7 @@ export async function buildDisputePacketPdf(d: PacketData, generatedAt = new Dat
   p.kv("Lessee (renter)", renterName, null);
   p.kv("Rental agreement no.", b?.id || t.booking_id, null);
   p.kv("Rental period", pickup && ret ? `${pickup} to ${ret}` : "", null);
+  p.mailTo(courtMailingFor(t.municipality, t.court_id));
   const contentsY = p.y;
 
   // Official NJ plea-by-mail form, prefilled from this ticket and placed right after the cover.
@@ -505,6 +526,16 @@ export async function buildStaffChecklistPdf(d: PacketData, generatedAt = new Da
     }
   }
   p.para("An editable copy is available from the Plea Form button on the ticket.", 9, MUTED);
+
+  p.sub("Mailing the packet");
+  const mail = courtMailingFor(t.municipality, t.court_id);
+  if (mail) {
+    p.para(`Mail to: ${[mail.court, ...mail.lines].join(", ")}.`, 10);
+    p.para(`Address source: ${mail.source}, checked ${mail.verified}. If the notice shows a different address, use the notice.`, 8.5, MUTED);
+  } else {
+    p.para(`No verified mailing address is on file for this court. ${CHECK_NOTICE_FOR_ADDRESS}`, 10, AMBER);
+  }
+  p.para("Call the court (or check its website) first: some NJ courts want plea-by-mail approved before you send it. Send it by certified mail with return receipt requested, and keep the receipt as proof it arrived on time.", 9.5);
 
   p.sub("Before filing");
   p.para("Sign the Statement of Lessor in the court packet. If the court requires notarization (N.J.S.A. 39:4-139.5), sign it in front of a notary. Any other municipal forms are not included and must be obtained from the court.", 9.5);
