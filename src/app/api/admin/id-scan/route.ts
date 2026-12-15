@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
-import { findFrontIdOnFile } from "@/lib/customers/id-on-file";
+import { findFrontIdOnFile, findIdPhotosForCustomers } from "@/lib/customers/id-on-file";
 import { regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
 import { readLicenseSummary } from "@/lib/customers/license-summary";
 import { logger } from "@/lib/utils/logger";
@@ -54,22 +54,13 @@ export async function GET(request: NextRequest) {
       .limit(2000);
     if (error) throw error;
 
-    const { data: bookingDocs } = await supabase
-      .from("bookings")
-      .select("customer_id, id_document_url, created_at")
-      .not("id_document_url", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(5000);
-    const latest = new Map<string, string>();
-    for (const b of bookingDocs || []) {
-      if (b.customer_id && b.id_document_url && !latest.has(b.customer_id)) latest.set(b.customer_id, b.id_document_url);
-    }
+    const photos = await findIdPhotosForCustomers(supabase, (customers || []).map((c) => c.id as string));
 
     const rows = [];
     for (const c of customers || []) {
       const dl = c.driver_license && typeof c.driver_license === "object" ? (c.driver_license as Record<string, unknown>) : {};
       if (typeof dl.number === "string" && dl.number.trim()) continue; // already has details
-      const front = (c.id_document_url && String(c.id_document_url).trim()) || latest.get(c.id) || null;
+      const front = photos.get(c.id)?.front ?? null;
       if (!front || !IMAGE.test(front)) continue;
       rows.push({ id: c.id, name: c.name, email: c.email, dob: c.dob ?? null, frontUrl: front, profileHasFront: Boolean(c.id_document_url) });
     }

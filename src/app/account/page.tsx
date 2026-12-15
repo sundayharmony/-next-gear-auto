@@ -666,7 +666,7 @@ export default function AccountPage() {
                   <p className="text-sm text-gray-500 mb-4">Documents uploaded during your bookings are stored here for easy access.</p>
 
                   {(() => {
-                    const latestIdDoc = bookings.find((b) => b.id_document_url)?.id_document_url;
+                    const latestIdDoc = user?.idDocumentUrl || bookings.find((b) => b.id_document_url)?.id_document_url;
                     const latestInsDoc = bookings.find((b) => b.insurance_proof_url)?.insurance_proof_url;
                     const hasAnyDoc = latestIdDoc || latestInsDoc;
 

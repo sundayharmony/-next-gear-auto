@@ -101,6 +101,9 @@ export interface Customer {
   idDocumentOnFile?: boolean;
   /** True when a back-of-license photo is already on the profile or an earlier booking. */
   idBackOnFile?: boolean;
+  /** The customer's own stored license photos (front / back), from the shared ID reader. */
+  idDocumentUrl?: string | null;
+  idDocumentBackUrl?: string | null;
   paymentMethods: PaymentMethod[];
   bookings: string[];
   createdAt: string;

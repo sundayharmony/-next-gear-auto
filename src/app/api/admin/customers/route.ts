@@ -1,3 +1,4 @@
+import { findIdPhotosForCustomers, type IdPhotos } from "@/lib/customers/id-on-file";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdmin, verifyAdminOrManager, verifyManagerWithPanelAccess } from "@/lib/auth/admin-check";
@@ -22,9 +23,9 @@ function chunk<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-type BookingSummary = { idDocumentUrl: string | null; idDocumentBackUrl: string | null; trips: number; lastTrip: string | null };
+type BookingSummary = { trips: number; lastTrip: string | null };
 
-/** Newest ID photo and trip count per customer, read in chunks so long id lists stay under URL limits. */
+/** Trip count and last trip per customer, read in chunks so long id lists stay under URL limits. */
 async function loadBookingSummaries(
   supabase: ReturnType<typeof getServiceSupabase>,
   customerIds: string[],
@@ -33,7 +34,7 @@ async function loadBookingSummaries(
   for (const ids of chunk(customerIds, IN_CHUNK)) {
     const { data, error } = await supabase
       .from("bookings")
-      .select("customer_id, id_document_url, id_document_back_url, pickup_date, status, created_at")
+      .select("customer_id, pickup_date, status, created_at")
       .in("customer_id", ids)
       .order("created_at", { ascending: false });
     if (error) {
@@ -43,9 +44,7 @@ async function loadBookingSummaries(
     for (const r of data || []) {
       const id = r.customer_id as string | null;
       if (!id) continue;
-      const cur = out.get(id) ?? { idDocumentUrl: null, idDocumentBackUrl: null, trips: 0, lastTrip: null };
-      if (!cur.idDocumentUrl && r.id_document_url) cur.idDocumentUrl = r.id_document_url as string;
-      if (!cur.idDocumentBackUrl && r.id_document_back_url) cur.idDocumentBackUrl = r.id_document_back_url as string;
+      const cur = out.get(id) ?? { trips: 0, lastTrip: null };
       if (r.status !== "cancelled") {
         cur.trips += 1;
         const pickup = typeof r.pickup_date === "string" ? r.pickup_date : null;
@@ -104,9 +103,10 @@ export async function GET(req: NextRequest) {
     }
 
     const rows = (data || []) as unknown as Record<string, unknown>[];
-    // Fall back to the newest ID photo on one of the customer's bookings (same as the profile page).
+    // ID photos come from the shared reader (profile first, then newest booking).
     const listedIds = rows.map((c) => c.id as string).filter(Boolean);
     const summaries = listedIds.length > 0 ? await loadBookingSummaries(supabase, listedIds) : new Map<string, BookingSummary>();
+    const idPhotos = listedIds.length > 0 ? await findIdPhotosForCustomers(supabase, listedIds) : new Map<string, IdPhotos>();
 
     const customers = rows.map((c) => {
       const s = summaries.get(c.id as string);
@@ -117,8 +117,8 @@ export async function GET(req: NextRequest) {
         phone: c.phone || "",
         role: c.role || "customer",
         profilePictureUrl: c.profile_picture_url || null,
-        idDocumentUrl: c.id_document_url || s?.idDocumentUrl || null,
-        idDocumentBackUrl: c.id_document_back_url || s?.idDocumentBackUrl || null,
+        idDocumentUrl: idPhotos.get(c.id as string)?.front ?? null,
+        idDocumentBackUrl: idPhotos.get(c.id as string)?.back ?? null,
         createdAt: c.created_at,
         trips: s?.trips ?? 0,
         lastTripDate: s?.lastTrip ?? null,

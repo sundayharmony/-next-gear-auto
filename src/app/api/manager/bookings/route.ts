@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
+import { withCustomerIdPhotos } from "@/lib/customers/id-on-file";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { getVehicleDisplayName } from "@/lib/types";
@@ -111,7 +112,7 @@ export async function GET(req: NextRequest) {
         }
         return row;
       });
-      return NextResponse.json({ success: true, data: enriched });
+      return NextResponse.json({ success: true, data: await withCustomerIdPhotos(supabase, enriched) });
     }
 
     let query = supabase.from("bookings").select("*, vehicles(year, make, model)");
@@ -186,7 +187,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true, data: enriched });
+    return NextResponse.json({ success: true, data: await withCustomerIdPhotos(supabase, enriched) });
   } catch (error) {
     logger.error("Manager bookings endpoint error:", error);
     return NextResponse.json({ success: false, message: "Failed to fetch manager bookings" }, { status: 500 });

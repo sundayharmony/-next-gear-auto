@@ -96,6 +96,7 @@ export default function CreateBookingForm({
   const [returnLocationId, setReturnLocationId] = useState("");
   const [differentDropoff, setDifferentDropoff] = useState(false);
   const [idDocument, setIdDocument] = useState<File | null>(null);
+  const [customerIdOnFile, setCustomerIdOnFile] = useState(false);
   const [idDocumentPreview, setIdDocumentPreview] = useState<string | null>(null);
   const idInputRef = useRef<HTMLInputElement>(null);
 
@@ -179,6 +180,7 @@ export default function CreateBookingForm({
       customerEmail: customer.email,
       customerPhone: customer.phone,
     }));
+    setCustomerIdOnFile(Boolean(customer.idOnFile));
     customerSearch.setShowDropdown(false);
     customerSearch.setSearchValue("");
   };
@@ -491,7 +493,7 @@ export default function CreateBookingForm({
               <Input
                 type="email"
                 value={form.customerEmail}
-                onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
+                onChange={(e) => { setForm({ ...form, customerEmail: e.target.value }); setCustomerIdOnFile(false); }}
                 placeholder="john@example.com"
                 className="focus-visible:outline-2 focus-visible:outline-purple-600"
               />
@@ -508,9 +510,16 @@ export default function CreateBookingForm({
                 className="focus-visible:outline-2 focus-visible:outline-purple-600"
               />
             </FormField>
-            {!isOwnerVariant ? (
+            {!isOwnerVariant && customerIdOnFile ? (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document <span className="text-gray-400 font-normal">(optional, skip if already on their profile)</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document</label>
+              <p className="flex items-center gap-2 px-3 py-2 rounded-lg border border-green-200 bg-green-50 text-sm text-green-700">
+                <FileText className="w-4 h-4 shrink-0" /> On file on their profile
+              </p>
+            </div>
+            ) : !isOwnerVariant ? (
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document <span className="text-gray-400 font-normal">(optional, saved to their profile)</span></label>
               <input
                 ref={idInputRef}
                 type="file"
