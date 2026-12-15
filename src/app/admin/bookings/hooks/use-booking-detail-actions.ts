@@ -437,7 +437,7 @@ export function useBookingDetailActions(options: UseBookingDetailActionsOptions)
       const data = await res.json();
       if (res.ok && data.success) {
         onSuccess(
-          "Old agreement cleared and new signing link sent to " +
+          "Signed copy saved and new signing link sent to " +
             (booking.customer_email || "customer")
         );
         onUpdateBooking({

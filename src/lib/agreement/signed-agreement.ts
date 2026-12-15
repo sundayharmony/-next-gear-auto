@@ -169,12 +169,15 @@ export async function getLatestAgreementSignatures(
 /**
  * Saves the currently stored signed PDF under `<booking>/original/` before it is replaced.
  * Returns false (and the caller must NOT overwrite) when the original cannot be preserved.
+ * With `always`, a new timestamped copy is saved even if an earlier one exists.
  */
-async function archiveOriginalSignedPdf(supabase: any, bookingId: string): Promise<boolean> {
-  const { data: existing } = await supabase.storage
-    .from("booking-documents")
-    .list(`${bookingId}/original`, { limit: 1 });
-  if (existing && existing.length > 0) return true; // already archived by an earlier run
+async function archiveOriginalSignedPdf(supabase: any, bookingId: string, always = false): Promise<boolean> {
+  if (!always) {
+    const { data: existing } = await supabase.storage
+      .from("booking-documents")
+      .list(`${bookingId}/original`, { limit: 1 });
+    if (existing && existing.length > 0) return true; // already archived by an earlier run
+  }
 
   const { data: blob, error: downloadError } = await supabase.storage
     .from("booking-documents")
@@ -190,6 +193,20 @@ async function archiveOriginalSignedPdf(supabase: any, bookingId: string): Promi
       upsert: false,
     });
   return !uploadError;
+}
+
+/**
+ * Before a booking's agreement is reset for re-signing: keeps a copy of the signed PDF under
+ * `<booking>/original/`. Returns "none" when there is no signed PDF, "archived" when it was saved,
+ * and "failed" when it exists but could not be saved (the caller must not reset then).
+ */
+export async function preserveSignedAgreementBeforeReset(
+  supabase: any,
+  bookingId: string,
+): Promise<"none" | "archived" | "failed"> {
+  const { data: files } = await supabase.storage.from("booking-documents").list(bookingId);
+  if (!files?.some((f: { name: string }) => f.name === "rental-agreement-signed.pdf")) return "none";
+  return (await archiveOriginalSignedPdf(supabase, bookingId, true)) ? "archived" : "failed";
 }
 
 export async function regenerateSignedAgreementForBooking(

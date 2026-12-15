@@ -6,6 +6,7 @@ import { sendBookingSignAgreement } from "@/lib/email/mailer";
 import { logger } from "@/lib/utils/logger";
 import { getVehicleDisplayName } from "@/lib/types";
 import { isManagerRole } from "@/lib/auth/roles";
+import { preserveSignedAgreementBeforeReset } from "@/lib/agreement/signed-agreement";
 
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminOrManager(req);
@@ -40,8 +41,16 @@ export async function POST(req: NextRequest) {
     }
 
     // If resetAgreement is true, clear the existing agreement so the customer
-    // can sign a fresh one from the link we're about to send.
+    // can sign a fresh one from the link we're about to send. The signed PDF is
+    // copied to "<booking>/original/" first, so re-signing never overwrites it.
     if (resetAgreement) {
+      const preserved = await preserveSignedAgreementBeforeReset(supabase, bookingId);
+      if (preserved === "failed") {
+        return NextResponse.json(
+          { success: false, message: "Could not save a copy of the signed agreement, so it was not reset" },
+          { status: 500 }
+        );
+      }
       const { error: resetError } = await supabase
         .from("bookings")
         .update({
@@ -58,6 +67,11 @@ export async function POST(req: NextRequest) {
           { status: 500 }
         );
       }
+      await supabase.from("booking_activity").insert({
+        booking_id: bookingId,
+        action: "agreement_reset_for_resigning",
+        details: { previous_signed_copy: preserved },
+      });
     }
 
     // Fetch the booking with vehicle info
