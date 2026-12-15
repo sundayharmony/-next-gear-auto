@@ -14,8 +14,6 @@ import {
 import { AdminCard, AdminSection } from "@/components/admin/admin-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
-import { formatDate } from "@/lib/utils/date-helpers";
 import type { CustomerBookingRow, CustomerStats } from "../customer-detail-types";
 import type { useCustomerDetail } from "../use-customer-detail";
 
@@ -38,10 +36,6 @@ export function CustomerDocumentsCard({
     | "safeLatestInsuranceHref"
     | "uploadingCustomerDoc"
     | "handleCustomerDocUpload"
-    | "selectedBookingForUpload"
-    | "setSelectedBookingForUpload"
-    | "uploadingDoc"
-    | "handleDocumentUpload"
     | "openCropModal"
   >;
 }) {
@@ -84,56 +78,6 @@ export function CustomerDocumentsCard({
             />
           </div>
         </div>
-
-        {bookings.length > 0 ? (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-2">
-            <p className="text-xs font-semibold text-gray-600">Upload insurance proof to a booking</p>
-            <div className="flex gap-2 flex-wrap">
-              <Select
-                value={detail.selectedBookingForUpload || ""}
-                onChange={(e) => detail.setSelectedBookingForUpload(e.target.value || null)}
-                className="min-w-[140px] flex-1"
-              >
-                <option value="">Select booking</option>
-                {bookings.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.vehicleName || "Vehicle"} — {formatDate(b.pickup_date)}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            {detail.selectedBookingForUpload ? (
-              <label className="block">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  onChange={(e) => void detail.handleDocumentUpload(e)}
-                  disabled={detail.uploadingDoc}
-                  className="hidden"
-                  id="doc-upload-input"
-                />
-                <Button
-                  type="button"
-                  onClick={() => document.getElementById("doc-upload-input")?.click()}
-                  disabled={detail.uploadingDoc}
-                  size="sm"
-                  variant="outline"
-                  className="w-full text-xs"
-                >
-                  {detail.uploadingDoc ? (
-                    <>
-                      <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="h-3 w-3 mr-1" /> Choose file
-                    </>
-                  )}
-                </Button>
-              </label>
-            ) : null}
-          </div>
-        ) : null}
 
         {detail.latestInsuranceUrl ? (
           <PreviewBlock

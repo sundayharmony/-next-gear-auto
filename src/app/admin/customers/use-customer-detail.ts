@@ -13,6 +13,7 @@ import { adminFetch } from "@/lib/utils/admin-fetch";
 import { isAllowedExternalHref } from "@/lib/utils/safe-url";
 import { safeDataImageSrc } from "@/lib/utils/validation";
 import { logger } from "@/lib/utils/logger";
+import { initialCrop, type CropRect, type FaceBox } from "@/lib/customers/profile-crop";
 import type { CustomerRow } from "./use-customers-data";
 import {
   computeCustomerStats,
@@ -49,28 +50,19 @@ export function useCustomerDetail({
   const [editEmail, setEditEmail] = useState("");
   const [editPhone, setEditPhone] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
-  const [uploadingDoc, setUploadingDoc] = useState(false);
   const [uploadingCustomerDoc, setUploadingCustomerDoc] = useState<"id_document" | "id_document_back" | null>(null);
-  const [selectedBookingForUpload, setSelectedBookingForUpload] = useState<string | null>(null);
-  const [uploadDocType, setUploadDocType] = useState<"id_document" | "id_document_back" | "insurance_proof">("insurance_proof");
   const [deletingCustomer, setDeletingCustomer] = useState(false);
   const [sendingPasswordLink, setSendingPasswordLink] = useState(false);
   const openCustomerRequestIdRef = useRef<number | null>(null);
 
   const [showCropModal, setShowCropModal] = useState(false);
   const [cropDataUrl, setCropDataUrl] = useState<string | null>(null);
-  const [cropPreview, setCropPreview] = useState<string | null>(null);
   const [savingProfilePic, setSavingProfilePic] = useState(false);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
-  const [cropPosition, setCropPosition] = useState({ x: 0, y: 0 });
-  const [cropSize, setCropSize] = useState(200);
-  const [isDraggingCrop, setIsDraggingCrop] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [cropStart, setCropStart] = useState<CropRect | null>(null);
   const [imageNaturalSize, setImageNaturalSize] = useState({ w: 0, h: 0 });
-  const [imageDisplaySize, setImageDisplaySize] = useState({ w: 0, h: 0 });
   const [cropLoading, setCropLoading] = useState(false);
   const [cropError, setCropError] = useState<string | null>(null);
-  const cropImageRef = useRef<HTMLImageElement>(null);
   const profileImageFileInputRef = useRef<HTMLInputElement>(null);
   const [cropSourceLabel, setCropSourceLabel] = useState("Driver License");
 
@@ -261,37 +253,6 @@ export function useCustomerDetail({
     setSendingPasswordLink(false);
   };
 
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!selectedBookingForUpload || !e.target.files?.[0]) return;
-    const file = e.target.files[0];
-    if (file.size > 10 * 1024 * 1024) {
-      onError("File size must not exceed 10MB");
-      return;
-    }
-    const formData = new FormData();
-    formData.append("bookingId", selectedBookingForUpload);
-    formData.append("type", uploadDocType);
-    formData.append("file", file);
-    setUploadingDoc(true);
-    try {
-      const res = await adminFetch("/api/bookings/upload", { method: "POST", body: formData });
-      if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
-      const data = await res.json();
-      if (data.success) {
-        onSuccess("Document uploaded successfully");
-        setSelectedBookingForUpload(null);
-        setUploadDocType("insurance_proof");
-        await loadCustomerData(customer);
-      } else {
-        onError("Failed to upload document: " + (data.error || "Unknown error"));
-      }
-    } catch (err) {
-      logger.error("Failed to upload document:", err);
-      onError("Error uploading document");
-    }
-    setUploadingDoc(false);
-  };
-
   const handleCustomerDocUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     side: "id_document" | "id_document_back" = "id_document",
@@ -343,68 +304,42 @@ export function useCustomerDetail({
 
   const initializeCropFromBlob = async (blob: Blob, sourceLabel: string) => {
     setCropSourceLabel(sourceLabel);
-    setCropPreview(null);
     setCropError(null);
-    setCropPosition({ x: 0, y: 0 });
-    setCropSize(200);
+    setCropStart(null);
+    setCropDataUrl(null);
     setImageNaturalSize({ w: 0, h: 0 });
-    setImageDisplaySize({ w: 0, h: 0 });
     setCropLoading(true);
     setShowCropModal(true);
     try {
       const dataUrl = await readBlobAsDataImageUrl(blob);
-      setCropDataUrl(dataUrl);
       const img = new Image();
       img.src = dataUrl;
       await new Promise<void>((resolve, reject) => {
         img.onload = () => resolve();
         img.onerror = () => reject(new Error("Image decode failed"));
       });
-      const natW = img.naturalWidth;
-      const natH = img.naturalHeight;
-      setImageNaturalSize({ w: natW, h: natH });
-      let faceFound = false;
+      const size = { w: img.naturalWidth, h: img.naturalHeight };
+      let face: FaceBox | null = null;
       if ("FaceDetector" in window) {
         try {
           const detector = new (window as Window & {
             FaceDetector: new () => {
-              detect: (img: HTMLImageElement) => Promise<
-                Array<{ boundingBox: { x: number; y: number; width: number; height: number } }>
-              >;
+              detect: (img: HTMLImageElement) => Promise<Array<{ boundingBox: FaceBox }>>;
             };
           }).FaceDetector();
           const faces = await detector.detect(img);
-          if (faces.length > 0) {
-            const face = faces[0].boundingBox;
-            const padding = Math.max(face.width, face.height) * 0.5;
-            const size = Math.max(face.width, face.height) + padding * 2;
-            const cx = face.x + face.width / 2;
-            const cy = face.y + face.height / 2;
-            const clampedSize = Math.min(size, natW, natH);
-            setCropPosition({
-              x: Math.max(0, Math.min(natW - clampedSize, cx - clampedSize / 2)),
-              y: Math.max(0, Math.min(natH - clampedSize, cy - clampedSize / 2)),
-            });
-            setCropSize(clampedSize);
-            faceFound = true;
-          }
+          face = faces[0]?.boundingBox ?? null;
         } catch {
           /* FaceDetector unavailable */
         }
       }
-      if (!faceFound) {
-        const heurSize = Math.min(natW * 0.4, natH * 0.7);
-        const isLicenseLike = sourceLabel.toLowerCase().includes("license");
-        setCropPosition({
-          x: isLicenseLike ? natW * 0.03 : Math.max(0, (natW - heurSize) / 2),
-          y: natH * 0.15,
-        });
-        setCropSize(heurSize);
-      }
-      setCropLoading(false);
+      setImageNaturalSize(size);
+      setCropStart(initialCrop(size, { face, license: sourceLabel.toLowerCase().includes("license") }));
+      setCropDataUrl(dataUrl);
     } catch (err) {
       logger.error("Failed to load image for cropping:", err);
       setCropError("Could not load this image for cropping. Try another file.");
+    } finally {
       setCropLoading(false);
     }
   };
@@ -463,113 +398,19 @@ export function useCustomerDetail({
     }
   };
 
-  const handleCropMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDraggingCrop(true);
-    const scaleX = imageDisplaySize.w / imageNaturalSize.w;
-    const scaleY = imageDisplaySize.h / imageNaturalSize.h;
-    setDragStart({
-      x: e.clientX - cropPosition.x * scaleX,
-      y: e.clientY - cropPosition.y * scaleY,
-    });
-  };
-
-  const handleCropMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (!isDraggingCrop || !imageNaturalSize.w || !imageDisplaySize.w) return;
-      const scaleX = imageDisplaySize.w / imageNaturalSize.w;
-      const scaleY = imageDisplaySize.h / imageNaturalSize.h;
-      const displayCropSize = cropSize * scaleX;
-      const displayX = e.clientX - dragStart.x;
-      const displayY = e.clientY - dragStart.y;
-      const clampedDisplayX = Math.max(0, Math.min(imageDisplaySize.w - displayCropSize, displayX));
-      const clampedDisplayY = Math.max(
-        0,
-        Math.min(imageDisplaySize.h - displayCropSize * (scaleY / scaleX), displayY)
-      );
-      setCropPosition({ x: clampedDisplayX / scaleX, y: clampedDisplayY / scaleY });
-    },
-    [isDraggingCrop, dragStart, cropSize, imageNaturalSize, imageDisplaySize]
-  );
-
-  const handleCropMouseUp = useCallback(() => setIsDraggingCrop(false), []);
-
-  useEffect(() => {
-    if (!isDraggingCrop) return;
-    window.addEventListener("mousemove", handleCropMouseMove);
-    window.addEventListener("mouseup", handleCropMouseUp);
-    return () => {
-      window.removeEventListener("mousemove", handleCropMouseMove);
-      window.removeEventListener("mouseup", handleCropMouseUp);
-    };
-  }, [isDraggingCrop, handleCropMouseMove, handleCropMouseUp]);
-
-  const generateCropPreview = () => {
-    if (!cropImageRef.current) {
-      setCropError("Image not loaded yet. Please wait.");
-      return;
-    }
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = 300;
-      canvas.height = 300;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        setCropError("Canvas not supported in this browser.");
-        return;
-      }
-      ctx.drawImage(
-        cropImageRef.current,
-        cropPosition.x,
-        cropPosition.y,
-        cropSize,
-        cropSize,
-        0,
-        0,
-        300,
-        300
-      );
-      setCropPreview(canvas.toDataURL("image/jpeg", 0.92));
-      setCropError(null);
-    } catch (err) {
-      logger.error("Canvas crop failed:", err);
-      setCropError("Failed to crop image. The image may have CORS restrictions.");
-    }
-  };
-
-  const adjustCropSize = (delta: number) => {
-    const newSize = Math.max(
-      80,
-      Math.min(Math.min(imageNaturalSize.w, imageNaturalSize.h), cropSize + delta)
-    );
-    setCropSize(newSize);
-    setCropPosition((prev) => ({
-      x: Math.max(0, Math.min(imageNaturalSize.w - newSize, prev.x - delta / 2)),
-      y: Math.max(0, Math.min(imageNaturalSize.h - newSize, prev.y - delta / 2)),
-    }));
-  };
-
   const closeCropModal = () => {
     setShowCropModal(false);
-    setCropPreview(null);
     setCropError(null);
     setCropDataUrl(null);
+    setCropStart(null);
   };
 
-  const saveProfilePicture = async () => {
-    if (!cropPreview) return;
+  /** Saves the cropped square (a JPEG blob made by the cropper) as the profile photo. */
+  const saveProfilePicture = async (cropped: Blob) => {
     setSavingProfilePic(true);
     try {
-      const [header, base64Data] = cropPreview.split(",");
-      const mimeMatch = header.match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
-      const byteString = atob(base64Data);
-      const ab = new ArrayBuffer(byteString.length);
-      const ia = new Uint8Array(ab);
-      for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
       const formData = new FormData();
-      formData.append("file", new Blob([ab], { type: mime }), `profile_${customer.id}.jpg`);
+      formData.append("file", cropped, `profile_${customer.id}.jpg`);
       formData.append("customerId", customer.id);
       const uploadRes = await adminFetch("/api/admin/profile-picture", { method: "POST", body: formData });
       if (!uploadRes.ok) throw new Error(`HTTP ${uploadRes.status}`);
@@ -591,14 +432,6 @@ export function useCustomerDetail({
       setCropError("Network error saving profile picture. Please try again.");
     } finally {
       setSavingProfilePic(false);
-    }
-  };
-
-  const handleCropImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.target as HTMLImageElement;
-    setImageDisplaySize({ w: img.clientWidth, h: img.clientHeight });
-    if (!imageNaturalSize.w) {
-      setImageNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
     }
   };
 
@@ -625,12 +458,7 @@ export function useCustomerDetail({
     editPhone,
     setEditPhone,
     savingEdit,
-    uploadingDoc,
     uploadingCustomerDoc,
-    selectedBookingForUpload,
-    setSelectedBookingForUpload,
-    uploadDocType,
-    setUploadDocType,
     deletingCustomer,
     sendingPasswordLink,
     profilePictureUrl,
@@ -640,28 +468,19 @@ export function useCustomerDetail({
     cropSourceLabel,
     cropError,
     cropLoading,
-    cropImageRef,
-    cropPosition,
-    cropSize,
     imageNaturalSize,
-    imageDisplaySize,
-    cropPreview,
+    cropStart,
     savingProfilePic,
     startEditingCustomer,
     cancelCustomerEdit,
     saveCustomerEdit,
     deleteCustomer,
     sendPasswordLink,
-    handleDocumentUpload,
     handleCustomerDocUpload,
     openCropModal,
     handleProfileImageFileSelected,
     removeProfilePicture,
-    handleCropMouseDown,
-    generateCropPreview,
-    adjustCropSize,
     closeCropModal,
     saveProfilePicture,
-    handleCropImageLoad,
   };
 }
