@@ -11,10 +11,12 @@ import {
   matchTickets,
   pagesToPdf,
   readAllPages,
+  readerMode,
   rowFromMatch,
   saveRow,
   type ImportRow,
   type LoadedUpload,
+  type ReaderMode,
 } from "./ticket-import-client";
 import { TicketImportRow } from "./ticket-import-row";
 
@@ -42,6 +44,7 @@ export function TicketImportPanel({
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [mode, setMode] = useState<ReaderMode>("free");
   const upload = useRef<LoadedUpload | null>(null);
 
   const start = async (files: File[]) => {
@@ -50,9 +53,10 @@ export function TicketImportPanel({
     setWarning(null);
     setPhase("reading");
     try {
-      const loaded = await loadUploads(files);
+      const [loaded, m] = await Promise.all([loadUploads(files), readerMode()]);
       upload.current = loaded;
-      const { group, failedPages } = await readAllPages(loaded, (done, total) => setProgress({ done, total }));
+      setMode(m);
+      const { group, failedPages, unreadableRows } = await readAllPages(loaded, m, (done, total) => setProgress({ done, total }));
       if (!group.tickets.length) throw new Error("No ticket numbers were found in the upload.");
       const matches = await matchTickets(group.tickets);
       const byKey = new Map(matches.map((m) => [m.key, m]));
@@ -60,6 +64,7 @@ export function TicketImportPanel({
       const notes = [
         failedPages.length ? `Pages ${failedPages.join(", ")} could not be read; upload them again or add those tickets by hand.` : "",
         group.unrecognizedPages.length ? `Pages ${group.unrecognizedPages.join(", ")} had no ticket on them and were skipped.` : "",
+        unreadableRows ? `${unreadableRows} table row${unreadableRows > 1 ? "s" : ""} could not be read (usually crossed out by hand); check the scan for those.` : "",
       ].filter(Boolean);
       setWarning(notes.join(" ") || null);
       setPhase("review");
@@ -155,7 +160,7 @@ export function TicketImportPanel({
             <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
             {phase === "reading"
               ? progress.total
-                ? `Reading page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}… (about 20 seconds per few pages)`
+                ? `Reading page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}… (${mode === "free" ? "a few seconds per page" : "about 20 seconds per few pages"})`
                 : "Opening the upload…"
               : `Saving ticket ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`}
           </div>

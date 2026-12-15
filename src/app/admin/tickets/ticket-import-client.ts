@@ -95,11 +95,26 @@ export async function pagesToPdf(upload: LoadedUpload, pages: number[]): Promise
   return out.save({ updateFieldAppearances: false });
 }
 
-/** Reads every page with Claude, a few pages per request, four requests at a time. */
+export type ReaderMode = "claude" | "free";
+
+/** Claude when ANTHROPIC_API_KEY is set on the server, otherwise the free in-browser reader. */
+export async function readerMode(): Promise<ReaderMode> {
+  const res = await adminFetch("/api/admin/tickets/import/extract");
+  const j = await res.json().catch(() => null);
+  return j?.configured ? "claude" : "free";
+}
+
+/** Reads every page: with Claude (a few pages per request) or the free OCR reader. */
 export async function readAllPages(
   upload: LoadedUpload,
+  mode: ReaderMode,
   onProgress: (done: number, total: number) => void,
-): Promise<{ group: GroupResult; failedPages: number[] }> {
+): Promise<{ group: GroupResult; failedPages: number[]; unreadableRows: number }> {
+  if (mode === "free") {
+    const { readPagesFree } = await import("./ticket-ocr-browser");
+    const r = await readPagesFree(upload, onProgress);
+    return { group: groupNoticePages(r.pages), failedPages: r.failedPages, unreadableRows: r.unreadableRows };
+  }
   const single: { page: number; bytes: Uint8Array }[] = [];
   for (let p = 1; p <= upload.pageCount; p++) single.push({ page: p, bytes: await pagesToPdf(upload, [p]) });
 
@@ -143,7 +158,7 @@ export async function readAllPages(
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (notConfigured) throw new Error(notConfigured);
-  return { group: groupNoticePages(pages), failedPages: failedPages.sort((a, b) => a - b) };
+  return { group: groupNoticePages(pages), failedPages: failedPages.sort((a, b) => a - b), unreadableRows: 0 };
 }
 
 export interface MatchResult {
@@ -175,6 +190,8 @@ export async function matchTickets(tickets: ImportedTicket[]): Promise<MatchResu
 }
 
 export function rowFromMatch(ticket: ImportedTicket, m: MatchResult): ImportRow {
+  // A misread plate that matched a fleet car is replaced by that car's real plate.
+  if (m.match.vehiclePlate && m.match.vehiclePlate !== ticket.plate) ticket = { ...ticket, plate: m.match.vehiclePlate };
   const linked = Boolean(m.existing?.booking_id || m.existing?.blocked_date_id);
   return {
     ticket,

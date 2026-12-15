@@ -44,6 +44,8 @@ export interface TripMatch {
   /** Human sentence explaining the result. */
   message: string;
   vehicleId: string | null;
+  /** The fleet vehicle's plate when the plate on the notice was matched to one. */
+  vehiclePlate?: string;
   match: TripCandidate | null;
   /** Equally good options when status is ambiguous / no_plate / unknown_plate. */
   candidates: TripCandidate[];
@@ -79,23 +81,42 @@ function timeFits(t: TripCandidate, date: string, time: string | null): boolean 
   return true;
 }
 
-/** Fleet vehicle for a plate; tolerates one misread character (scan OCR). */
+/** Characters scans confuse, folded together so "XS!CI0" and "XSLC10" compare equal. */
+function foldPlate(p: string): string {
+  return normalizePlate(p.replace(/[!|]/g, "1"))
+    .replace(/[OQD]/g, "0").replace(/[ILT]/g, "1").replace(/S/g, "5").replace(/Z/g, "2").replace(/B/g, "8").replace(/G/g, "6").replace(/[UV]/g, "V");
+}
+
+function editDistance(a: string, b: string): number {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+
+/**
+ * Fleet vehicle for a plate. Exact first; then allows scan misreads (look-alike characters,
+ * plus up to one more wrong or extra character) when exactly one fleet plate is that close.
+ */
 export function findVehicleByPlate(
   plate: string,
   vehicles: FleetVehicle[],
 ): { vehicle: FleetVehicle; exact: boolean } | null {
   const p = normalizePlate(plate);
-  if (!p) return null;
+  if (p.length < 4) return null;
   const exact = vehicles.find((v) => normalizePlate(v.plate) === p);
   if (exact) return { vehicle: exact, exact: true };
-  const close = vehicles.filter((v) => {
-    const q = normalizePlate(v.plate);
-    if (q.length !== p.length) return false;
-    let diff = 0;
-    for (let i = 0; i < q.length; i++) if (q[i] !== p[i]) diff++;
-    return diff === 1;
-  });
-  return close.length === 1 ? { vehicle: close[0], exact: false } : null;
+  const fp = foldPlate(plate);
+  const scored = vehicles
+    .filter((v) => normalizePlate(v.plate))
+    .map((v) => ({ v, d: editDistance(fp, foldPlate(v.plate)) }))
+    .sort((a, b) => a.d - b.d);
+  const best = scored[0];
+  if (!best || best.d > (p.length >= 6 ? 2 : 1)) return null;
+  if (scored[1] && scored[1].d <= best.d) return null;
+  return { vehicle: best.v, exact: false };
 }
 
 const fmt = (t: TripCandidate) => `${t.label} (${t.start} → ${t.end})`;
@@ -138,6 +159,7 @@ export function matchTicketToTrip(
   }
 
   const vehicle = found.vehicle;
+  const vehiclePlate = normalizePlate(vehicle.plate);
   const plateNote = found.exact ? "" : ` (plate read as ${normalizePlate(ticket.plate)}, closest fleet plate ${normalizePlate(vehicle.plate)})`;
   const onCar = trips.filter((t) => t.vehicleId === vehicle.id);
   const hits = onCar.filter((t) => t.state === "live" && covers(t, date) && timeFits(t, date, time));
@@ -147,6 +169,7 @@ export function matchTicketToTrip(
       status: "matched",
       message: `Matched to ${fmt(hits[0])} on ${vehicle.name}${plateNote}.`,
       vehicleId: vehicle.id,
+      vehiclePlate,
       match: hits[0],
       candidates: [],
       nearMisses: [],
@@ -157,6 +180,7 @@ export function matchTicketToTrip(
       status: "ambiguous",
       message: `${hits.length} trips on ${vehicle.name} cover ${date}${time ? "" : " and the notice has no time"}; pick the right one${plateNote}.`,
       vehicleId: vehicle.id,
+      vehiclePlate,
       match: null,
       candidates: hits,
       nearMisses: [],
@@ -191,6 +215,7 @@ export function matchTicketToTrip(
     status: "no_trip",
     message: `No trip on ${vehicle.name} covers ${date}${time ? ` at ${time}` : ""}${plateNote}.`,
     vehicleId: vehicle.id,
+    vehiclePlate,
     match: null,
     candidates: [],
     nearMisses: nearMisses.slice(0, 5),

@@ -7,6 +7,13 @@ export const maxDuration = 300;
 
 const MAX_PAGES = 6;
 
+/** GET: whether the Claude reader is set up; without it the browser uses the free OCR reader. */
+export async function GET(req: NextRequest) {
+  const auth = await verifyAdmin(req);
+  if (!auth.authorized) return auth.response;
+  return NextResponse.json({ success: true, configured: noticeReaderConfigured() }, { headers: { "Cache-Control": "no-store" } });
+}
+
 /**
  * POST multipart: page_<n> = one-page PDF for page number n (1-based across the upload).
  * Returns what Claude read on each page. The browser splits the upload and sends a few

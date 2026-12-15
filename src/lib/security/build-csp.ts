@@ -12,7 +12,7 @@ export function buildContentSecurityPolicy(
   isDev: boolean,
   opts: { ocr?: boolean } = {},
 ): string {
-  // Only the admin ID-scan page loads the in-browser OCR library (pinned version, from jsDelivr).
+  // Only the admin ID-scan and Tickets pages load the in-browser OCR library (pinned version, from jsDelivr).
   // strict-dynamic is dropped there so the OCR worker's importScripts from that host is allowed.
   const ocr = opts.ocr === true;
   const scriptSrc = [
@@ -109,7 +109,10 @@ export function buildContentSecurityPolicy(
 /** HTML/document routes get nonce CSP; APIs and static assets do not. */
 /** Pages that may load the in-browser OCR library. */
 export function pageNeedsOcrCsp(pathname: string): boolean {
-  return pathname === "/admin/id-scan" || pathname.startsWith("/admin/id-scan/");
+  return (
+    pathname === "/admin/id-scan" || pathname.startsWith("/admin/id-scan/") ||
+    pathname === "/admin/tickets" || pathname.startsWith("/admin/tickets/")
+  );
 }
 
 export function shouldApplyDocumentCsp(pathname: string): boolean {
