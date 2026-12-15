@@ -130,3 +130,10 @@ test("the court name comes from the ticket's municipality before the court-code 
   assert.equal(pleaFormValues(packet({ ticket: { court_id: "0706", municipality: "East Orange" } })).text.muiCrt, "East Orange");
   assert.equal(pleaFormValues(packet({ ticket: { court_id: "0906", municipality: "" } })).text.muiCrt, "Jersey City");
 });
+
+test("charge comes from a code-and-description line in hand-entered notes", () => {
+  assert.equal(ticketCharge({ notes: "279 4TH AVE\n39:4-138E IMPROPER PARKING WITHIN 25 FT OF CROSSWALK\n" }), "N.J.S.A. 39:4-138E IMPROPER PARKING WITHIN 25 FT OF CROSSWALK");
+  assert.equal(ticketCharge({ notes: "60 PARKWAY DR\n23:1-3 FAILURE TO HAVE ANNUAL PARKING PERMIT" }), "23:1-3 FAILURE TO HAVE ANNUAL PARKING PERMIT");
+  assert.equal(ticketCharge({ notes: "FULTON VAN CLEEF ST\n332-31 STREET CLEANING\n" }), "332-31 STREET CLEANING");
+  assert.equal(ticketCharge({ notes: "Created from court notice scan (Dec 14). No trip on record for this date yet." }), "");
+});

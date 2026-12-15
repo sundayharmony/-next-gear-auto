@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { PDFArray, PDFCheckBox, PDFDocument, PDFName, PDFRef, PDFTextField } from "pdf-lib";
+import { PDFArray, PDFCheckBox, PDFDocument, PDFName, PDFRef, PDFTextField, StandardFonts } from "pdf-lib";
 import { CONTACT_INFO } from "@/lib/constants";
 import { pdfSafe } from "@/lib/agreement/agreement-pdf";
 import { findCourtByCode } from "./court-codes";
@@ -49,8 +49,12 @@ export function ticketCharge(ticket: Record<string, any>): string {
     .replace(/\s+at\s+\d{1,2}:\d{2}\s*(?:AM|PM)?\.?\s*$/i, "")
     .replace(/\.\s*$/, "")
     .trim();
-  const statute = /\b(39:\d+-\d+[A-Za-z0-9.()]*)/.exec(line || notes)?.[1] ?? "";
-  if (line) return statute && !/N\.?J\.?S\.?A/i.test(line) ? line.replace(statute, `N.J.S.A. ${statute}`) : line;
+  // Hand-entered tickets keep the code and description from the ticket on their own line,
+  // e.g. "39:4-138E IMPROPER PARKING WITHIN 25 FT OF CROSSWALK" or "332-31 STREET CLEANING".
+  const codeLine = line ? "" : lastMatch(/(?:^|\n)[ \t]*(\d{1,3}[:-]\d+[-A-Za-z0-9.():]*[ \t]+[A-Za-z][^\n]*?)[ \t]*(?=\n|$)/g, notes);
+  const text = line || codeLine;
+  const statute = /\b(39:\d+-\d+[A-Za-z0-9.()]*)/.exec(text || notes)?.[1] ?? "";
+  if (text) return statute && !/N\.?J\.?S\.?A/i.test(text) ? text.replace(statute, `N.J.S.A. ${statute}`) : text;
   return statute ? `N.J.S.A. ${statute}` : "";
 }
 
@@ -176,6 +180,7 @@ export async function buildPleaFormPdf(
   const doc = await PDFDocument.load(opts.template ?? (await loadPleaFormTemplate()));
   const form = doc.getForm();
   const values = pleaFormValues(d);
+  const helvetica = await doc.embedFont(StandardFonts.Helvetica);
   const signer = values.signer ? (d.signers ?? defaultSigners())[values.signer] : null;
   if (signer) {
     values.text.sigDt = easternDateTime(opts.signedAt ?? new Date()).date;
@@ -191,6 +196,13 @@ export async function buildPleaFormPdf(
     const text = name === "reasonNG" && safe ? `\n${safe}` : safe;
     field.setText(max ? text.slice(0, max) : text);
     if (name === "reasonNG") field.setFontSize(10);
+    if (name === "charge" && text) {
+      // One line: shrink long charges to fit the box instead of running past it.
+      const width = field.acroField.getWidgets()[0]?.getRectangle().width ?? 440;
+      let size = 12;
+      while (size > 6 && helvetica.widthOfTextAtSize(text, size) > width - 6) size -= 0.5;
+      field.setFontSize(size);
+    }
   }
   const plea = form.getFieldMaybe("plea");
   if (values.plea && plea instanceof PDFCheckBox) {
