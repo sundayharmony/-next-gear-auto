@@ -1,3 +1,4 @@
+import { findIdPhotosForCustomers, pickIdPhotos, type IdPhotos } from "@/lib/customers/id-on-file";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
@@ -47,20 +48,10 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // A customer's ID counts as "on file" when it is on this booking, on their profile,
-    // or on any of their other bookings (same fallback the customer profile page uses).
-    const customerIds = Array.from(
-      new Set((bookings || []).map((b) => b.customer_id).filter((id): id is string => Boolean(id))),
-    );
-    const customersWithId = new Set<string>();
-    if (customerIds.length > 0) {
-      const [{ data: profiles }, { data: idBookings }] = await Promise.all([
-        supabase.from("customers").select("id, id_document_url").in("id", customerIds).not("id_document_url", "is", null),
-        supabase.from("bookings").select("customer_id").in("customer_id", customerIds).not("id_document_url", "is", null),
-      ]);
-      for (const p of profiles || []) if (p.id) customersWithId.add(p.id as string);
-      for (const r of idBookings || []) if (r.customer_id) customersWithId.add(r.customer_id as string);
-    }
+    // ID photos are stored once per customer (profile, then their newest booking that has one);
+    // a photo on this booking only fills a side the customer has nothing for.
+    const customerIds = (bookings || []).map((b) => b.customer_id).filter((id): id is string => Boolean(id));
+    const idPhotos = customerIds.length > 0 ? await findIdPhotosForCustomers(supabase, customerIds) : new Map();
 
     const enriched = (bookings || []).map((b) => {
       const v = b.vehicles as unknown as { year: number; make: string; model: string } | null;
@@ -72,7 +63,7 @@ export async function GET(req: NextRequest) {
           ...rest,
           vehicleName: v ? getVehicleDisplayName(v) : "Unknown Vehicle",
           customerName: b.customer_name || "Guest",
-          customer_id_on_file: Boolean(b.id_document_url) || (b.customer_id ? customersWithId.has(b.customer_id) : false),
+          ...idPhotoFields(b, b.customer_id ? idPhotos.get(b.customer_id) : null),
         },
         canViewBookingFinancials(auth.role, b)
       );
@@ -89,4 +80,16 @@ export async function GET(req: NextRequest) {
       { status: 400 }
     );
   }
+}
+
+function idPhotoFields(
+  b: { id_document_url?: string | null; id_document_back_url?: string | null },
+  onFile: IdPhotos | null | undefined,
+) {
+  const picked = pickIdPhotos(b, onFile);
+  return {
+    customer_id_on_file: Boolean(picked.front),
+    customer_id_front_url: picked.front,
+    customer_id_back_url: picked.back,
+  };
 }

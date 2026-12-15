@@ -510,7 +510,7 @@ export default function CreateBookingForm({
             </FormField>
             {!isOwnerVariant ? (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document <span className="text-gray-400 font-normal">(optional)</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document <span className="text-gray-400 font-normal">(optional, skip if already on their profile)</span></label>
               <input
                 ref={idInputRef}
                 type="file"
