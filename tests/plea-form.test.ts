@@ -78,3 +78,49 @@ test("bundled NJ form fills, stays editable, and flattens for the packet", async
     for (const ref of annots?.asArray() ?? []) assert.ok(!(ref instanceof PDFRef) || flat.context.lookup(ref), "no dangling annotation refs");
   }
 });
+
+// ── Charge, personal defendant and Section 4 signature ──────────────────────
+import { addressedToOwner, ticketAddressee, ticketCharge } from "../src/lib/disputes/plea-form";
+import { defaultSigners } from "../src/lib/disputes/signers";
+
+const PNG_1PX = new Uint8Array(Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"));
+
+test("charge comes from the notice reader's Violation line, or a statute in the notes", () => {
+  assert.equal(ticketCharge({ notes: "Violation: 39:4-138D at 2:15 PM.\nNotice dated Jul 8, 2026." }), "N.J.S.A. 39:4-138D");
+  assert.equal(ticketCharge({ notes: "Violation: 39:4-135 Parking prohibited." }), "N.J.S.A. 39:4-135 Parking prohibited");
+  assert.equal(ticketCharge({ notes: "ticket was for 39:4-138(e) near hydrant" }), "N.J.S.A. 39:4-138(e)");
+  assert.equal(ticketCharge({ notes: "Charge: Street cleaning" }), "Street cleaning");
+  assert.equal(ticketCharge({ notes: "" }), "");
+  assert.equal(pleaFormValues(packet({ ticket: { notes: "Violation: 39:4-138D at 9:00 AM." } })).text.charge, "N.J.S.A. 39:4-138D");
+});
+
+test("a notice addressed to the owner personally makes them the defendant", () => {
+  const notes = "Notice dated Jul 8, 2026: Failure To Appear Notice. Addressed to MC Cesar.";
+  assert.equal(ticketAddressee({ notes }), "MC Cesar");
+  assert.equal(addressedToOwner("MC Cesar", "MC Cesar"), true);
+  assert.equal(addressedToOwner("Next Gear Auto LI", "MC Cesar"), false);
+  assert.equal(addressedToOwner("", "MC Cesar"), false);
+  const v = pleaFormValues(packet({ ticket: { notes } }));
+  assert.equal(v.defendant, "owner");
+  assert.equal(v.signer, "owner");
+  assert.deepEqual([v.text.defNameFirst, v.text.defNameLast], ["MC", "Cesar"]);
+  assert.match(v.text.reasonNG, /MC Cesar is the registered owner/);
+  assert.equal(pleaFormValues(packet()).signer, "business");
+});
+
+test("Section 4 is dated and signed only when the plea is filled in", async () => {
+  const at = new Date("2026-12-15T15:00:00Z");
+  const read = async (bytes: Uint8Array) => {
+    const f = (await PDFDocument.load(bytes)).getForm();
+    return [f.getTextField("sigDt").getText() ?? "", f.getTextField("sigDef").getText() ?? ""];
+  };
+  assert.deepEqual(await read(await buildPleaFormPdf(packet(), { flatten: false, signedAt: at })), ["12/15/2026", `s/ ${BUSINESS_DEFENDANT}`]);
+  // A drawn signature replaces the typed name.
+  const signers = defaultSigners();
+  signers.business.image = PNG_1PX;
+  assert.deepEqual(await read(await buildPleaFormPdf({ ...packet(), signers }, { flatten: false, signedAt: at })), ["12/15/2026", "s/"]);
+  // Outside the rental (no plea) and moving violations stay unsigned.
+  assert.deepEqual(await read(await buildPleaFormPdf(packet({ ticket: { violation_date: "2026-08-01" } }), { flatten: false, signedAt: at })), ["", "s/"]);
+  assert.deepEqual(await read(await buildPleaFormPdf(packet({ ticket: { ticket_type: "traffic" } }), { flatten: false, signedAt: at })), ["", "s/"]);
+});

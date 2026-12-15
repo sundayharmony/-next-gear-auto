@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { AdminPageHeader, AdminPageBody, AdminCard } from "@/components/admin/admin-shell";
 import { Button } from "@/components/ui/button";
+import { SignaturesCard } from "./signatures-card";
 
 interface RunResult {
   totalSigned?: number;
@@ -51,11 +52,12 @@ export default function AdminAgreementsPage() {
     <>
     <AdminPageHeader
       title="Agreements"
-      subtitle="Re-issue previously signed rental agreements in the current format."
+      subtitle="Saved signatures for court paperwork, and re-issuing signed rental agreements."
       backHref="/admin"
       backLabel="Back to dashboard"
     />
     <AdminPageBody narrow>
+      <SignaturesCard />
       <AdminCard>
         <h2 className="text-base font-semibold text-gray-900">Re-issue signed agreements</h2>
         <p className="mt-1 text-sm text-gray-600">

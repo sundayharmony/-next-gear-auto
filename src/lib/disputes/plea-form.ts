@@ -5,6 +5,7 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { pdfSafe } from "@/lib/agreement/agreement-pdf";
 import { findCourtByCode } from "./court-codes";
 import type { PacketData } from "./packet-data";
+import { defaultSigners, easternDateTime, isPng, type Signer, type SignerKind } from "./signers";
 
 /**
  * NJ Courts "Plea by Mail" form (CN 10715, revised 06/13/2022), bundled from
@@ -19,11 +20,54 @@ export const BUSINESS_DEFENDANT = "Next Gear Auto LLC";
 export const PLEA_NOT_GUILTY = "1";
 
 export interface PleaFormValues {
-  /** Who the form is filled out for: the owner (parking) or the renter (moving violation). */
-  defendant: "business" | "renter";
+  /**
+   * Who the form is filled out for: the company or the owner personally (parking, by who the
+   * notice is addressed to), or the renter (moving violation).
+   */
+  defendant: "business" | "owner" | "renter";
   text: Record<string, string>;
   /** On-value for the "plea" box, or null to leave the plea for the signer to choose. */
   plea: string | null;
+  /** Whose saved signature signs Section 4, or null to leave it for a person to sign. */
+  signer: SignerKind | null;
+}
+
+const lastMatch = (re: RegExp, text: string): string => {
+  let out = "";
+  for (const m of text.matchAll(re)) out = m[1];
+  return out.trim();
+};
+
+/**
+ * The charge for the form's Charge line, from the ticket notes. The notice reader writes
+ * "Violation: 39:4-138D <description> at 2:15 PM."; hand-written notes are searched for a
+ * "Violation:" / "Charge:" line or an N.J.S.A. statute number.
+ */
+export function ticketCharge(ticket: Record<string, any>): string {
+  const notes = String(ticket.notes || "");
+  const line = lastMatch(/(?:^|\n)\s*(?:violation|charge)\s*:\s*([^\n]+)/gi, notes)
+    .replace(/\s+at\s+\d{1,2}:\d{2}\s*(?:AM|PM)?\.?\s*$/i, "")
+    .replace(/\.\s*$/, "")
+    .trim();
+  const statute = /\b(39:\d+-\d+[A-Za-z0-9.()]*)/.exec(line || notes)?.[1] ?? "";
+  if (line) return statute && !/N\.?J\.?S\.?A/i.test(line) ? line.replace(statute, `N.J.S.A. ${statute}`) : line;
+  return statute ? `N.J.S.A. ${statute}` : "";
+}
+
+/** Who the court notice is mailed to, as the notice reader recorded it ("Addressed to X."). */
+export function ticketAddressee(ticket: Record<string, any>): string {
+  return lastMatch(/Addressed to ([^\n]+?)\.?[ \t]*$/gm, String(ticket.notes || ""));
+}
+
+/**
+ * True when the notice is addressed to the owner personally rather than the company:
+ * the addressee is not Next Gear and shares the owner's last name.
+ */
+export function addressedToOwner(addressee: string, ownerName: string): boolean {
+  const a = addressee.toLowerCase();
+  if (!a || /gear|llc|auto/.test(a)) return false;
+  const last = ownerName.trim().split(/\s+/).pop()?.toLowerCase() ?? "";
+  return last.length > 1 && a.split(/[^a-z]+/).includes(last);
 }
 
 /** Splits a full name into first / middle initial / last for the form's three boxes. */
@@ -47,7 +91,9 @@ const day = (v: unknown) => (v ? String(v).slice(0, 10) : "");
 export function pleaFormValues(d: PacketData): PleaFormValues {
   const t = d.ticket, b = d.booking, v = d.vehicle, id = d.identity;
   const court = findCourtByCode(t.court_id);
+  const charge = ticketCharge(t);
   const text: Record<string, string> = {
+    ...(charge ? { charge } : {}),
     muiCrt: court?.municipality || String(t.municipality || "").replace(/\s+municipal court$/i, ""),
     courtid: String(t.court_id || ""),
     prefix: String(t.prefix || ""),
@@ -68,13 +114,16 @@ export function pleaFormValues(d: PacketData): PleaFormValues {
       phone: d.customer?.phone || b?.customer_phone || "",
       email: d.customer?.email || b?.customer_email || "",
     });
-    return { defendant: "renter", text, plea: null };
+    return { defendant: "renter", text, plea: null, signer: null };
   }
 
+  const owner = (d.signers ?? defaultSigners()).owner;
+  const personal = addressedToOwner(ticketAddressee(t), owner.name);
+  const n = splitName(owner.name);
   Object.assign(text, {
-    defNameFirst: "",
-    defNameMI: "",
-    defNameLast: BUSINESS_DEFENDANT,
+    defNameFirst: personal ? n.first : "",
+    defNameMI: personal ? n.mi : "",
+    defNameLast: personal ? n.last : BUSINESS_DEFENDANT,
     addrStr: CONTACT_INFO.address,
     addrCity: CONTACT_INFO.city,
     addrSt: CONTACT_INFO.state,
@@ -86,7 +135,9 @@ export function pleaFormValues(d: PacketData): PleaFormValues {
   const vd = day(t.violation_date);
   const pickup = day(b?.pickup_date), ret = day(b?.return_date);
   const inside = !!(vd && pickup && ret && vd >= pickup && vd <= ret);
-  if (!inside || !renterName) return { defendant: "business", text, plea: null };
+  const defendant = personal ? "owner" : "business";
+  // Section 4 is signed only once the form is complete: plea chosen and facts filled in.
+  if (!inside || !renterName) return { defendant, text, plea: null, signer: null };
 
   const vehicle = [v?.year, v?.make, v?.model].filter(Boolean).join(" ");
   const plate = t.license_plate || v?.license_plate;
@@ -95,13 +146,16 @@ export function pleaFormValues(d: PacketData): PleaFormValues {
   const license = id?.licenseNumber ? `driver's license ${id.licenseNumber}${id.licenseState ? ` (${id.licenseState})` : ""}` : "";
   const lessee = [renterName, address, license].filter(Boolean).join(", ");
   const period = [b?.pickup_date && `${pickup}${b.pickup_time ? ` ${b.pickup_time}` : ""}`, b?.return_date && `${ret}${b.return_time ? ` ${b.return_time}` : ""}`].join(" to ");
+  const ownerLine = personal
+    ? `${owner.name} is the registered owner of the vehicle${vehicleBits ? ` (${vehicleBits})` : ""}, which is rented out by ${BUSINESS_DEFENDANT} as lessor. `
+    : `${BUSINESS_DEFENDANT} is the registered owner and lessor of the vehicle${vehicleBits ? ` (${vehicleBits})` : ""}. `;
   text.reasonNG =
-    `${BUSINESS_DEFENDANT} is the registered owner and lessor of the vehicle${vehicleBits ? ` (${vehicleBits})` : ""}. ` +
+    ownerLine +
     `On ${vd}, the date of this violation, the vehicle was leased to and in the possession of ${lessee} ` +
     `under written rental agreement no. ${b?.id} for the rental period ${period}. ` +
     `Under N.J.S.A. 39:4-139.5 the lessee is responsible for this parking offense. ` +
     `The signed Statement of Lessor, the rental agreement and the lessee's identification are attached.`;
-  return { defendant: "business", text, plea: PLEA_NOT_GUILTY };
+  return { defendant, text, plea: PLEA_NOT_GUILTY, signer: defendant };
 }
 
 export async function loadPleaFormTemplate(): Promise<Uint8Array> {
@@ -113,10 +167,19 @@ export async function loadPleaFormTemplate(): Promise<Uint8Array> {
  * lose their form fields); flatten=false keeps it editable so staff can change the plea or add
  * the charge in a PDF reader.
  */
-export async function buildPleaFormPdf(d: PacketData, opts: { flatten: boolean; template?: Uint8Array }): Promise<Uint8Array> {
+export async function buildPleaFormPdf(
+  d: PacketData,
+  opts: { flatten: boolean; template?: Uint8Array; signedAt?: Date },
+): Promise<Uint8Array> {
   const doc = await PDFDocument.load(opts.template ?? (await loadPleaFormTemplate()));
   const form = doc.getForm();
   const values = pleaFormValues(d);
+  const signer = values.signer ? (d.signers ?? defaultSigners())[values.signer] : null;
+  if (signer) {
+    values.text.sigDt = easternDateTime(opts.signedAt ?? new Date()).date;
+    // The field already reads "s/": add the typed e-signature after it when none has been drawn.
+    if (!isPng(signer.image)) values.text.sigDef = `s/ ${signer.name}`;
+  }
   for (const [name, value] of Object.entries(values.text)) {
     const field = form.getFieldMaybe(name);
     if (!(field instanceof PDFTextField)) continue;
@@ -137,6 +200,7 @@ export async function buildPleaFormPdf(d: PacketData, opts: { flatten: boolean; 
       for (const w of widgets) w.setAppearanceState(w.getOnValue() === on ? on : PDFName.of("Off"));
     }
   }
+  if (signer && isPng(signer.image)) await drawSignatureOverField(doc, form.getFieldMaybe("sigDef"), signer);
   if (opts.flatten) {
     // The Clear / Print buttons only make sense on screen.
     for (const name of ["formSafeClear", "formPrint"]) {
@@ -147,6 +211,22 @@ export async function buildPleaFormPdf(d: PacketData, opts: { flatten: boolean; 
     pruneDanglingAnnots(doc);
   }
   return doc.save();
+}
+
+/** Draws the saved signature image on the Section 4 signature line, after the printed "s/". */
+async function drawSignatureOverField(doc: PDFDocument, field: unknown, signer: Signer) {
+  if (!(field instanceof PDFTextField) || !signer.image) return;
+  const widget = field.acroField.getWidgets()[0];
+  if (!widget) return;
+  const r = widget.getRectangle();
+  const pageRef = widget.P();
+  const page = doc.getPages().find((p) => p.ref === pageRef) ?? doc.getPage(2);
+  const img = await doc.embedPng(signer.image);
+  const left = r.x + 14; // clear of the "s/"
+  const maxW = Math.min(r.width - 16, 200), maxH = r.height + 14;
+  const s = Math.min(maxW / img.width, maxH / img.height);
+  const w = img.width * s, h = img.height * s;
+  page.drawImage(img, { x: left, y: r.y + 1, width: w, height: h });
 }
 
 /** pdf-lib's flatten() can leave page /Annots pointing at the widgets it deleted; drop those refs. */
