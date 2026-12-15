@@ -8,6 +8,7 @@ import {
 import { buildAgreementBookingContext } from "@/lib/agreement/agreement-booking-context";
 import { getVehicleDisplayName } from "@/lib/types";
 import { logger } from "@/lib/utils/logger";
+import { loadSignerImage } from "@/lib/disputes/signers";
 
 export type { AgreementRenterIdentity, AgreementSignatureData };
 
@@ -100,6 +101,7 @@ export async function buildSignedAgreementPdfBytes(
   signedAtIso: string,
   renter?: AgreementRenterIdentity | null,
   reissuedAtIso?: string | null,
+  countersignatureImage?: Uint8Array | null,
 ): Promise<Uint8Array> {
   return buildAgreementPdf({
     booking,
@@ -109,6 +111,7 @@ export async function buildSignedAgreementPdfBytes(
     signatures,
     signedAtIso,
     reissuedAtIso,
+    countersignatureImage,
   });
 }
 
@@ -216,6 +219,7 @@ export async function regenerateSignedAgreementForBooking(
     booking.agreement_signed_at ?? new Date().toISOString(),
     renter,
     options.reissue ? new Date().toISOString() : null,
+    await loadSignerImage(supabase, "business"),
   );
   const agreementUrl = await uploadSignedAgreementPdf(supabase, booking.id, pdfBytes);
 

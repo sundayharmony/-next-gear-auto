@@ -7,6 +7,7 @@ import {
   computeAgreementContentHash,
 } from "@/lib/agreement/agreement-version";
 import { logger } from "@/lib/utils/logger";
+import { loadSignerImage } from "@/lib/disputes/signers";
 import {
   type AgreementSignatureData,
   buildSignedAgreementPdfBytes,
@@ -211,6 +212,9 @@ export async function completeAgreementSigning(
     signatures,
     signedAtIso,
     renter,
+    null,
+    // Next Gear Auto's drawn signature countersigns; typed script when none is saved.
+    await loadSignerImage(supabase, "business"),
   );
   const agreementUrl = await uploadSignedAgreementPdf(supabase, bookingId, signedPdfBytes);
 

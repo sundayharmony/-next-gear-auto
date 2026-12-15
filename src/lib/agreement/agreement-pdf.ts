@@ -100,6 +100,8 @@ export interface AgreementPdfInput {
   signedAtIso?: string | null;
   /** Set when an older signed agreement is re-issued in the current format. */
   reissuedAtIso?: string | null;
+  /** Next Gear Auto's drawn signature (Admin > Agreements). Falls back to the image file, then script. */
+  countersignatureImage?: Uint8Array | null;
 }
 
 // ── Layout constants ─────────────────────────────────────────────────────────
@@ -225,7 +227,14 @@ class AgreementPdfBuilder {
     const logoBytes = await fs.readFile(path.join(process.cwd(), "public", "images", "logo.png"));
     this.logo = await this.doc.embedPng(logoBytes);
     this.script = await this.doc.embedFont(StandardFonts.TimesRomanBoldItalic);
-    if (this.input.signedAtIso) {
+    if (this.input.signedAtIso && this.input.countersignatureImage) {
+      try {
+        this.ownerSig = await this.doc.embedPng(this.input.countersignatureImage);
+      } catch {
+        this.ownerSig = null; // unreadable image: fall through to the file or typed signature
+      }
+    }
+    if (this.input.signedAtIso && !this.ownerSig) {
       try {
         const sigBytes = await fs.readFile(
           path.join(process.cwd(), "public", "images", AGREEMENT_COUNTERSIGNATURE_IMAGE),

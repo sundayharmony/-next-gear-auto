@@ -19,8 +19,9 @@ export const BYO_INSURANCE_SUMMARY =
 
 /**
  * Lessor countersignature. Every signed agreement is countersigned automatically for Next Gear Auto,
- * dated and timed to the renter's signature. If `public/images/owner-signature.png` exists it is used
- * as the signature image; otherwise the signer's name is drawn as a typed electronic signature.
+ * dated and timed to the renter's signature. The signature drawn in Admin > Agreements is used when
+ * saved; otherwise `public/images/owner-signature.png` if it exists; otherwise the name is drawn as
+ * a typed electronic signature.
  */
 export const AGREEMENT_COUNTERSIGNER = {
   /** Person signing for the company. Empty means the company name alone is used. */

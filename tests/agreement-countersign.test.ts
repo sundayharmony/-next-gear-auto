@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 import { buildAgreementPdf } from "../src/lib/agreement/agreement-pdf";
 import { countersignAgreementCopy, findCountersignRow } from "../src/lib/disputes/agreement-countersign";
 import { defaultSigners } from "../src/lib/disputes/signers";
@@ -33,4 +33,17 @@ test("an agreement countersigned at signing is left unchanged", async () => {
   assert.ok(row);
   assert.equal(row.signed, true);
   assert.equal(await countersignAgreementCopy(signed, defaultSigners().business, new Date()), signed);
+});
+
+test("a signed agreement uses Next Gear Auto's drawn signature when one is saved", async () => {
+  const png = new Uint8Array(Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"));
+  const images = async (bytes: Uint8Array) => {
+    const doc = await PDFDocument.load(bytes);
+    return doc.context.enumerateIndirectObjects().filter(([, o]) => String((o as any).dict?.get?.(PDFName.of("Subtype")) ?? "") === "/Image").length;
+  };
+  const at = "2026-09-14T23:13:00Z";
+  const typed = await buildAgreementPdf({ booking, vehicle: null, context, signedAtIso: at });
+  const drawn = await buildAgreementPdf({ booking, vehicle: null, context, signedAtIso: at, countersignatureImage: png });
+  assert.ok((await images(drawn)) > (await images(typed)));
 });
