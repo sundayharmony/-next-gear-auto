@@ -26,7 +26,6 @@ import { statusColors, formatStatusLabel } from "@/lib/utils/status-colors";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 import { isAllowedExternalHref } from "@/lib/utils/safe-url";
 import { LicenseReaderPanel } from "./LicenseReaderPanel";
-import { DetailIdPhotos } from "./DetailIdPhotos";
 import { isAgreementComplete } from "@/lib/agreement/agreement-complete";
 import { UNINSURED_DRIVER_FEE_USD } from "@/lib/agreement/agreement-policy";
 import { hadLegacyCoverageExtra } from "@/lib/extras-policy";
@@ -232,18 +231,13 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
         )}
       </div>
 
-      <DetailIdPhotos
-        frontUrl={booking.customer_id_front_url ?? booking.id_document_url}
-        backUrl={booking.customer_id_back_url ?? booking.id_document_back_url}
-        saving={saving}
-        onUpload={handleDocumentUpload}
-      />
-
       <LicenseReaderPanel
         bookingId={booking.id}
         frontUrl={booking.customer_id_front_url ?? booking.id_document_url}
         backUrl={booking.customer_id_back_url ?? booking.id_document_back_url}
         agreementSigned={Boolean(booking.rental_agreement_url)}
+        uploading={saving}
+        onUpload={handleDocumentUpload}
       />
 
       {/* Vehicle */}

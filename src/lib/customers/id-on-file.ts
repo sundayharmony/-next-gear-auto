@@ -132,3 +132,55 @@ export async function customerIdForBooking(
   const { data } = await supabase.from("customers").select("id").ilike("email", escaped).limit(1);
   return (data?.[0]?.id as string | undefined) ?? null;
 }
+
+type BookingIdRow = {
+  customer_id?: string | null;
+  customer_email?: string | null;
+  id_document_url?: string | null;
+  id_document_back_url?: string | null;
+};
+
+/**
+ * Adds the customer's stored ID to each booking row (customer_id_on_file, customer_id_front_url,
+ * customer_id_back_url) so staff screens never ask for a license the customer already has on file.
+ * Bookings without a customer_id are matched to a customer by email.
+ */
+export async function withCustomerIdPhotos<T extends object>(
+  supabase: any,
+  input: T[],
+): Promise<Array<T & { customer_id_on_file: boolean; customer_id_front_url: string | null; customer_id_back_url: string | null }>> {
+  const rows = input as Array<T & BookingIdRow>;
+  const byEmail = new Map<string, string>();
+  const emails = Array.from(
+    new Set(
+      rows
+        .filter((r) => !r.customer_id && r.customer_email)
+        .flatMap((r) => {
+          const raw = String(r.customer_email).trim();
+          return [raw, raw.toLowerCase()];
+        })
+        .filter(Boolean),
+    ),
+  );
+  for (let i = 0; i < emails.length; i += 100) {
+    const slice = emails.slice(i, i + 100);
+    const { data } = await supabase.from("customers").select("id, email").in("email", slice);
+    for (const c of data || []) {
+      if (c?.id && c?.email) byEmail.set(String(c.email).trim().toLowerCase(), c.id);
+    }
+  }
+  const customerOf = (r: BookingIdRow) =>
+    r.customer_id || (r.customer_email ? byEmail.get(String(r.customer_email).trim().toLowerCase()) : undefined) || null;
+  const ids = rows.map(customerOf).filter((id): id is string => Boolean(id));
+  const photos = ids.length > 0 ? await findIdPhotosForCustomers(supabase, ids) : new Map<string, IdPhotos>();
+  return rows.map((r) => {
+    const id = customerOf(r);
+    const picked = pickIdPhotos(r, id ? photos.get(id) : null);
+    return {
+      ...r,
+      customer_id_on_file: Boolean(picked.front),
+      customer_id_front_url: picked.front,
+      customer_id_back_url: picked.back,
+    };
+  });
+}

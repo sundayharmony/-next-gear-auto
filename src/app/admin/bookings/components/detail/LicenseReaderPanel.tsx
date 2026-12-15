@@ -14,6 +14,9 @@ interface Props {
   frontUrl?: string | null;
   backUrl?: string | null;
   agreementSigned: boolean;
+  /** Uploads a license photo; it is saved to the customer's profile for every booking. */
+  onUpload?: (e: React.ChangeEvent<HTMLInputElement>, docType: "id_document" | "id_document_back") => void;
+  uploading?: boolean;
 }
 
 interface FormState {
@@ -60,7 +63,7 @@ function normalizeName(v: string) {
  * and save them to the customer's profile. Nothing is saved until staff press Confirm, and a
  * signed agreement is rebuilt afterwards so the PDF prints the confirmed details.
  */
-export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSigned }: Props) {
+export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSigned, onUpload, uploading = false }: Props) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [saved, setSaved] = useState<FormState | null>(null);
   const [customerName, setCustomerName] = useState<string>("");
@@ -68,6 +71,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
   const [front, setFront] = useState<string | null>(frontUrl ?? null);
   const [back, setBack] = useState<string | null>(backUrl ?? null);
   const [busy, setBusy] = useState<"read" | "save" | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "warn" | "error"; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -75,6 +79,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
     try {
       const res = await adminFetch(`/api/admin/license-identity?bookingId=${encodeURIComponent(bookingId)}`);
       const data = await res.json();
+      setLoaded(true);
       if (!res.ok || !data.success) return;
       setCustomerName(data.customerName ?? "");
       setFront(data.frontUrl ?? null);
@@ -194,7 +199,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
     licenseName && customerName && !normalizeName(customerName).includes(normalizeName(licenseName.split(" ").slice(-1)[0] ?? ""));
   const dirty = !saved || JSON.stringify(saved) !== JSON.stringify(form);
 
-  const photo = (url: string | null, label: string) => {
+  const photo = (url: string | null, label: string, docType: "id_document" | "id_document_back") => {
     const href = url ? isAllowedExternalHref(url) : null;
     return (
       <div className="space-y-1">
@@ -210,9 +215,25 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
           </a>
         ) : (
           <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-gray-400">
-            Not uploaded
+            {loaded ? "Not on file" : "Loading..."}
           </div>
         )}
+        {onUpload && loaded ? (
+          <label className="inline-flex cursor-pointer items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
+            <input
+              type="file"
+              accept="image/*,.pdf"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => {
+                onUpload(e, docType);
+                e.target.value = "";
+              }}
+            />
+            <Upload className="h-3 w-3" />
+            {href ? "Replace" : `Upload ${label.toLowerCase()}`}
+          </label>
+        ) : null}
       </div>
     );
   };
@@ -221,7 +242,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
     <div className="space-y-3">
       <h3 className="flex items-center gap-2 text-sm font-semibold">
         <ScanLine className="h-4 w-4" />
-        License details
+        Driver&apos;s license
         {saved && (
           <span className="inline-flex items-center gap-1 text-xs font-normal text-green-700">
             <Check className="h-3 w-3" /> On customer profile
@@ -229,9 +250,12 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
         )}
       </h3>
 
+      <p className="text-xs text-gray-500">
+        Saved on the customer&apos;s profile and used for all their bookings.
+      </p>
       <div className="grid grid-cols-2 gap-2">
-        {photo(front, "Front")}
-        {photo(back, "Back")}
+        {photo(front, "Front", "id_document")}
+        {photo(back, "Back", "id_document_back")}
       </div>
 
       <div className="flex flex-wrap gap-2">
