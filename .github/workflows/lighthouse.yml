@@ -51,7 +51,7 @@ jobs:
       #   cumulative-layout-shift   maxNumericValue 0.10
       #   first-contentful-paint    maxNumericValue 2500 ms
       - name: Run Lighthouse
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           urls: |
             http://127.0.0.1:3000/
