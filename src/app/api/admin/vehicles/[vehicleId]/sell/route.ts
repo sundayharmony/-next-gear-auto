@@ -5,7 +5,7 @@ import { generateBillOfSalePdf } from "@/lib/vehicle-sale/bill-of-sale-pdf";
 import { hasBlockingBookingsForSale, SALE_BLOCKING_STATUSES } from "@/lib/vehicle-sale/guards";
 import type { SellVehicleRequestBody, VehicleSaleRecord } from "@/lib/vehicle-sale/types";
 import { logger } from "@/lib/utils/logger";
-import { isYyyyMmDd } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd, isYyyyMmDd } from "@/lib/utils/booking-dates";
 
 const BUCKET = "vehicle-sales";
 const SIGNED_URL_TTL_SEC = 3600;
@@ -167,7 +167,7 @@ export async function POST(
     return NextResponse.json({ success: false, message: "Vehicle not found" }, { status: 404 });
   }
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = getBusinessTodayYyyyMmDd();
   const { data: openBookings, error: bookingsErr } = await supabase
     .from("bookings")
     .select("id, status, return_date")

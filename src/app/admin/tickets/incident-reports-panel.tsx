@@ -26,6 +26,7 @@ import { RecordsHubSubnav } from "./records-hub-subnav";
 import { RecordsHubChip, RecordsHubChipGroup, RecordsHubHeroStats, RecordsHubRecordRow } from "./records-hub-list";
 import { IncidentDetailView, IncidentFormFields } from "./incident-detail-panel";
 import { displayDocumentNumber } from "@/lib/documents/short-document-number";
+import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
 
 export type IncidentRecord = {
   id: string;
@@ -95,7 +96,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [occurredAt, setOccurredAt] = useState(new Date().toISOString().split("T")[0]);
+  const [occurredAt, setOccurredAt] = useState(() => formatYyyyMmDdLocal(new Date()));
   const [status, setStatus] = useState("open");
   const [notes, setNotes] = useState("");
   const [vehicleId, setVehicleId] = useState("");
@@ -163,7 +164,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
   const resetForm = () => {
     setTitle("");
     setDescription("");
-    setOccurredAt(new Date().toISOString().split("T")[0]);
+    setOccurredAt(formatYyyyMmDdLocal(new Date()));
     setStatus("open");
     setNotes("");
     setVehicleId("");

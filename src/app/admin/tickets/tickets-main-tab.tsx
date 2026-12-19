@@ -39,6 +39,7 @@ import { RecordsHubSubnav } from "./records-hub-subnav";
 import { RecordsHubChip, RecordsHubChipGroup, RecordsHubHeroStats, RecordsHubRecordRow } from "./records-hub-list";
 import type { TuroTripOption } from "@/components/admin/trip-association-select";
 import type { TripAssociation } from "@/lib/documents/trip-association";
+import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
 import {
   draftsFromLineItems,
   draftsToLineItems,
@@ -56,7 +57,7 @@ const emptyForm = (): TicketFormState => ({
   licensePlate: "",
   // Almost every ticket a rental fleet receives is a parking ticket mailed to the owner.
   ticketType: "parking",
-  violationDate: new Date().toISOString().split("T")[0],
+  violationDate: formatYyyyMmDdLocal(new Date()),
   state: "NJ",
   municipality: "",
   courtId: "",
