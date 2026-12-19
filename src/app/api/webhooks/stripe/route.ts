@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { sendBookingConfirmationWithAgreement, sendAdminNewBooking } from "@/lib/email/mailer";
 import { logger } from "@/lib/utils/logger";
-import { sumBookingPaymentAmounts } from "@/lib/bookings/payments";
+import { isCheckoutSessionPaid, sumBookingPaymentAmounts } from "@/lib/bookings/payments";
 import { getVehicleDisplayName } from "@/lib/types";
 import { redeemBookingPromo } from "@/lib/promo-codes/promo-integrity";
 
@@ -51,6 +51,12 @@ export async function POST(request: Request) {
         const isBalancePayment =
           session.metadata?.purpose === "invoice" ||
           session.metadata?.extension === "true";
+
+        if (bookingId && !isCheckoutSessionPaid(session)) {
+          // Never confirm a booking or record a payment before the money has settled.
+          logger.warn(`Checkout session ${session.id} completed with payment_status=${session.payment_status}; not recording payment.`);
+          return NextResponse.json({ received: true });
+        }
 
         if (bookingId) {
           // Idempotency: skip if this session was already processed
