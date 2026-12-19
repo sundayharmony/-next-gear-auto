@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { validatePassword, PASSWORD_REQUIREMENTS } from "@/lib/auth/password-policy";
 import { checkAuthRateLimit, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
 import { logger } from "@/lib/utils/logger";
-import { validatePasswordToken } from "@/lib/auth/password-token";
+import { validateAccountLinkToken } from "@/lib/auth/password-token";
 import { setAuthCookies } from "@/lib/auth/jwt";
 import { CUSTOMER_CAPABILITIES_SELECT, resolveCustomerRoles } from "@/lib/auth/customer-capabilities";
 import { issueCustomerTokens } from "@/lib/auth/issue-customer-tokens";
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     // Validate the cryptographic token if provided (new flow)
     if (token) {
-      const tokenEmail = validatePasswordToken(token);
+      const tokenEmail = validateAccountLinkToken(token);
       if (!tokenEmail || tokenEmail !== email.toLowerCase().trim()) {
         return NextResponse.json(
           { success: false, message: "Invalid or expired link. Please request a new one." },
