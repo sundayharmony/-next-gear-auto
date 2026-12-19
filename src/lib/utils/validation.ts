@@ -226,7 +226,7 @@ export function parseLocalDate(dateStr: string): Date {
   return new Date(dateStr.includes("T") ? dateStr : dateStr + "T00:00:00");
 }
 
-/** Get today's date as YYYY-MM-DD string */
+/** Get today's date (New Jersey business day) as YYYY-MM-DD string */
 export function todayDateString(): string {
-  return new Date().toISOString().split("T")[0];
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 }

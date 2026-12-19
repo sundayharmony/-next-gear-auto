@@ -10,6 +10,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { PAYMENT_METHODS } from "@/lib/types";
 import { StaffCenterModal } from "@/components/staff/staff-overlay";
+import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
 
 export interface VehicleSaleSummary {
   id: string;
@@ -29,7 +30,7 @@ interface SellVehicleDialogProps {
 }
 
 function todayIso(): string {
-  return new Date().toISOString().split("T")[0];
+  return formatYyyyMmDdLocal(new Date());
 }
 
 export function SellVehicleDialog({

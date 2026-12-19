@@ -1,5 +1,6 @@
 import { fetchActiveTuroBlockedRows } from "@/lib/admin/turo-blocked-fetch";
 import { getVehicleDisplayName } from "@/lib/types";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import {
   canManageBooking,
   canViewBookingFinancials,
@@ -129,7 +130,7 @@ export async function fetchBookingsByVehicle(
   const page = Math.max(1, query.page || 1);
   const limit = Math.min(100, Math.max(1, query.limit || 25));
   const offset = (page - 1) * limit;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getBusinessTodayYyyyMmDd();
 
   let dbQuery = supabase
     .from("bookings")

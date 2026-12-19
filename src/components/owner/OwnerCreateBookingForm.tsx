@@ -9,7 +9,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { adminFetch } from "@/lib/utils/admin-fetch";
-import { isYyyyMmDd, isoDateOrderingOk } from "@/lib/utils/booking-dates";
+import { formatYyyyMmDdLocal, isYyyyMmDd, isoDateOrderingOk } from "@/lib/utils/booking-dates";
 import { calculatePricing, calculateRentalHours } from "@/lib/utils/price-calculator";
 import { isValidEmailFormat } from "@/lib/utils/validation";
 import type { Location } from "@/lib/types";
@@ -166,7 +166,7 @@ export function OwnerCreateBookingForm({
     }
   };
 
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = formatYyyyMmDdLocal(new Date());
 
   return (
     <AdminCard padding="none" className="relative overflow-hidden shadow-lg">

@@ -34,6 +34,7 @@ const CreateBookingForm = dynamic(() => import("./components/CreateBookingForm")
 });
 import type { BookingRow } from "./types";
 import type { BookingsPageConfig } from "./config";
+import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
 
 interface SharedBookingsPageProps {
   config: BookingsPageConfig;
@@ -288,7 +289,7 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
       "Payment Method": b.payment_method || "stripe",
       "Created Date": formatDate(b.created_at),
     }));
-    exportToCSV(exportData, `bookings-export-${new Date().toISOString().split("T")[0]}`);
+    exportToCSV(exportData, `bookings-export-${formatYyyyMmDdLocal(new Date())}`);
   }, [bookings, config.capabilities.canExportCsv]);
 
   const handleSelectBooking = useCallback((booking: BookingRow) => {

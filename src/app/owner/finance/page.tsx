@@ -21,6 +21,7 @@ import { PayoutStatusBadge, OwnerBookingDetailModal } from "@/components/owner/o
 import { formatCurrency, formatDate } from "@/lib/utils/date-helpers";
 import { exportToCSV } from "@/lib/utils/csv-export";
 import type { OwnerBooking, OwnerBookingStatus } from "@/lib/types";
+import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
 
 export default function OwnerFinancePage() {
   const { bookings, vehicles, loading } = useOwnerData();
@@ -75,7 +76,7 @@ export default function OwnerFinancePage() {
       "Payout Status": b.payoutStatus,
       "Payout Date": b.payoutDate ?? "",
     }));
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = formatYyyyMmDdLocal(new Date());
     exportToCSV(rows, `owner-revenue-profit-${stamp}`);
   };
 
