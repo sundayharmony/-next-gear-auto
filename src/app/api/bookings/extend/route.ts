@@ -5,6 +5,7 @@ import { logger } from "@/lib/utils/logger";
 import { sendBookingExtended } from "@/lib/email/mailer";
 import { getVehicleDisplayName } from "@/lib/types";
 import { checkBookingOverlap } from "@/lib/utils/booking-overlap";
+import { isYyyyMmDd } from "@/lib/utils/booking-dates";
 import { isRecurringLongTermBooking } from "@/lib/bookings/recurring-payments";
 import { getEffectiveReturnDate } from "@/lib/utils/recurring-booking";
 import { regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate newReturnDate format
-    if (!newReturnDate || !/^\d{4}-\d{2}-\d{2}$/.test(newReturnDate)) {
+    if (!isYyyyMmDd(newReturnDate)) {
       return NextResponse.json(
         { success: false, message: "newReturnDate must be in YYYY-MM-DD format" },
         { status: 400 }
@@ -359,15 +360,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 13. Record extension payment (if amount > 0)
-    if (extensionAmount > 0) {
-      await supabase.from("booking_payments").insert({
-        booking_id: bookingId,
-        amount: extensionAmount,
-        method: "stripe",
-        note: `Trip extension: ${extensionDays} day${extensionDays > 1 ? "s" : ""} (${originalReturnDate} → ${newReturnDate})`,
-      });
-    }
+    // 13. No booking_payments row here: the customer has only been sent a payment
+    // link. The Stripe webhook records the payment (note stripe_session:<id>) once
+    // it is actually paid; recording it now counted unpaid extensions as paid and
+    // counted paid ones twice.
 
     // 14. Send extension email to customer
     try {
