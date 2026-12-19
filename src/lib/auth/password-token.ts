@@ -4,7 +4,7 @@
  * Tokens encode: email + timestamp + random bytes, signed with JWT_SECRET.
  * They expire after TOKEN_EXPIRY_HOURS (default: 48h).
  */
-import { createHmac, timingSafeEqual, randomBytes } from "crypto";
+import { createHmac, timingSafeEqual, randomBytes, scryptSync } from "crypto";
 
 const TOKEN_EXPIRY_HOURS = 48;
 
@@ -21,7 +21,8 @@ function getSecret(): string {
  * working once the password changes (single use), without storing anything.
  */
 export function passwordFingerprint(passwordHash: string): string {
-  return createHmac("sha256", getSecret()).update(`pw:${passwordHash}`).digest("hex").slice(0, 16);
+  // scrypt (not a plain HMAC) so the fingerprint is a slow, keyed derivation of the hash.
+  return scryptSync(passwordHash, `pw:${getSecret()}`, 8).toString("hex");
 }
 
 /**
