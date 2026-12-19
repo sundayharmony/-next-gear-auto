@@ -392,8 +392,8 @@ export default function CreateBookingForm({
     <div
       className={
         embeddedInSheet
-          ? "sticky top-0 z-10 shrink-0 bg-gradient-to-r from-purple-600 to-indigo-600 px-4 sm:px-6 py-4"
-          : "bg-gradient-to-r from-purple-600 to-indigo-600 px-4 sm:px-6 py-4 rounded-t-xl"
+          ? "sticky top-0 z-10 shrink-0 bg-gradient-to-r from-violet-600 to-indigo-600 px-4 sm:px-6 py-4"
+          : "bg-gradient-to-r from-violet-600 to-indigo-600 px-4 sm:px-6 py-4 rounded-t-xl"
       }
     >
       <div className="flex items-center justify-between mb-3">
@@ -428,7 +428,7 @@ export default function CreateBookingForm({
         type="submit"
         form={embeddedInSheet ? "create-booking-form" : undefined}
         disabled={loading}
-        className="bg-purple-600 hover:bg-purple-700 text-white px-6 shadow-sm shadow-purple-200 min-h-[44px]"
+        className="bg-violet-600 hover:bg-violet-700 text-white px-6 shadow-sm shadow-violet-200 min-h-[44px]"
       >
         {loading ? (
           <span className="flex items-center gap-2">
@@ -473,9 +473,9 @@ export default function CreateBookingForm({
 
           {!isOwnerVariant && (
           <div className="relative flex items-center gap-3 py-1">
-            <div className="flex-1 border-t border-gray-200" />
-            <span className="text-xs text-gray-400 font-medium">or enter details manually</span>
-            <div className="flex-1 border-t border-gray-200" />
+            <div className="flex-1 border-t border-hairline" />
+            <span className="text-xs text-ink-dim/75 font-medium">or enter details manually</span>
+            <div className="flex-1 border-t border-hairline" />
           </div>
           )}
 
@@ -486,7 +486,7 @@ export default function CreateBookingForm({
                 value={form.customerName}
                 onChange={(e) => setForm({ ...form, customerName: e.target.value })}
                 placeholder="John Doe"
-                className="focus-visible:outline-2 focus-visible:outline-purple-600"
+                className="focus-visible:outline-2 focus-visible:outline-violet-600"
               />
             </FormField>
             <FormField label="Email Address" required>
@@ -495,7 +495,7 @@ export default function CreateBookingForm({
                 value={form.customerEmail}
                 onChange={(e) => { setForm({ ...form, customerEmail: e.target.value }); setCustomerIdOnFile(false); }}
                 placeholder="john@example.com"
-                className="focus-visible:outline-2 focus-visible:outline-purple-600"
+                className="focus-visible:outline-2 focus-visible:outline-violet-600"
               />
             </FormField>
           </div>
@@ -507,19 +507,19 @@ export default function CreateBookingForm({
                 value={form.customerPhone}
                 onChange={(e) => setForm({ ...form, customerPhone: e.target.value })}
                 placeholder="+1 (555) 123-4567"
-                className="focus-visible:outline-2 focus-visible:outline-purple-600"
+                className="focus-visible:outline-2 focus-visible:outline-violet-600"
               />
             </FormField>
             {!isOwnerVariant && customerIdOnFile ? (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">ID Document</label>
               <p className="flex items-center gap-2 px-3 py-2 rounded-lg border border-green-200 bg-green-50 text-sm text-green-700">
                 <FileText className="w-4 h-4 shrink-0" /> On file on their profile
               </p>
             </div>
             ) : !isOwnerVariant ? (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">ID Document <span className="text-gray-400 font-normal">(optional, saved to their profile)</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">ID Document <span className="text-ink-dim/75 font-normal">(optional, saved to their profile)</span></label>
               <input
                 ref={idInputRef}
                 type="file"
@@ -529,15 +529,15 @@ export default function CreateBookingForm({
               />
               {idDocumentPreview ? (
                 <div className="relative inline-block">
-                  <img src={idDocumentPreview} alt="ID preview" className="h-[38px] w-auto rounded-lg border border-gray-200 object-cover" />
+                  <img src={idDocumentPreview} alt="ID preview" className="h-[38px] w-auto rounded-lg border border-hairline object-cover" />
                   <button type="button" onClick={() => { setIdDocument(null); setIdDocumentPreview(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow hover:bg-red-600">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
               ) : idDocument ? (
-                <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
-                  <FileText className="w-4 h-4 text-gray-400 shrink-0" />
-                  <span className="text-sm text-gray-700 truncate flex-1">{idDocument.name}</span>
+                <div className="flex items-center gap-2 px-3 py-2 bg-fill-subtle rounded-lg border border-hairline">
+                  <FileText className="w-4 h-4 text-ink-dim/75 shrink-0" />
+                  <span className="text-sm text-ink-muted truncate flex-1">{idDocument.name}</span>
                   <button type="button" onClick={() => { setIdDocument(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="text-red-500 hover:text-red-700">
                     <X className="w-4 h-4" />
                   </button>
@@ -546,7 +546,7 @@ export default function CreateBookingForm({
                 <button
                   type="button"
                   onClick={() => idInputRef.current?.click()}
-                  className="flex items-center gap-2 px-3 py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50/50 transition-colors w-full"
+                  className="flex items-center gap-2 px-3 py-2 border border-dashed border-hairline-strong rounded-lg text-sm text-ink-dim hover:border-violet-400 hover:text-violet-600 hover:bg-violet-50/50 transition-colors w-full"
                 >
                   <Upload className="w-4 h-4" />
                   Upload license, passport, or ID
@@ -575,17 +575,17 @@ export default function CreateBookingForm({
 
           {/* Selected vehicle preview card */}
           {selectedVehicle && (
-            <div className="flex items-center gap-4 p-3 bg-purple-50 border border-purple-100 rounded-xl">
-              <div className="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 shrink-0">
+            <div className="flex items-center gap-4 p-3 bg-violet-50 border border-violet-100 rounded-xl">
+              <div className="w-12 h-12 rounded-lg bg-violet-100 flex items-center justify-center text-violet-600 shrink-0">
                 <Car className="w-6 h-6" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm text-gray-900">{selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}</p>
-                <p className="text-xs text-gray-600">{selectedVehicle.year} &middot; {selectedVehicle.isAvailable ? "Available" : "Unavailable"}</p>
+                <p className="font-semibold text-sm text-ink">{selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}</p>
+                <p className="text-xs text-ink-muted">{selectedVehicle.year} &middot; {selectedVehicle.isAvailable ? "Available" : "Unavailable"}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-lg font-bold text-purple-600">${selectedVehicle.dailyRate}</p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-wide">per day</p>
+                <p className="text-lg font-bold text-violet-600">${selectedVehicle.dailyRate}</p>
+                <p className="text-[10px] text-ink-dim uppercase tracking-wide">per day</p>
               </div>
             </div>
           )}
@@ -604,14 +604,14 @@ export default function CreateBookingForm({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Pickup Date <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Pickup Date <span className="text-red-500">*</span></label>
               <DatePicker
                 value={form.pickupDate}
                 onChange={(val) => setForm({ ...form, pickupDate: val })}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Pickup Time <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Pickup Time <span className="text-red-500">*</span></label>
               <Select
                 value={form.pickupTime}
                 onChange={(e) => setForm({ ...form, pickupTime: e.target.value })}
@@ -622,14 +622,14 @@ export default function CreateBookingForm({
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Return Date <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Return Date <span className="text-red-500">*</span></label>
               <DatePicker
                 value={form.returnDate}
                 onChange={(val) => setForm({ ...form, returnDate: val })}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Return Time <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Return Time <span className="text-red-500">*</span></label>
               <Select
                 value={form.returnTime}
                 onChange={(e) => setForm({ ...form, returnTime: e.target.value })}
@@ -669,8 +669,8 @@ export default function CreateBookingForm({
                 }}
               />
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={differentDropoff} onChange={(e) => { setDifferentDropoff(e.target.checked); if (!e.target.checked) setReturnLocationId(pickupLocationId); }} className="rounded border-gray-300 text-purple-600 focus:ring-purple-500" />
-                <span className="text-xs text-gray-600">Different dropoff location</span>
+                <input type="checkbox" checked={differentDropoff} onChange={(e) => { setDifferentDropoff(e.target.checked); if (!e.target.checked) setReturnLocationId(pickupLocationId); }} className="rounded border-hairline-strong text-violet-600 focus:ring-violet-500" />
+                <span className="text-xs text-ink-muted">Different dropoff location</span>
               </label>
               {differentDropoff && (
                 <LocationCombobox
@@ -700,24 +700,24 @@ export default function CreateBookingForm({
                   onClick={() => toggleExtra(extra.id)}
                   className={`p-3.5 border-2 rounded-xl text-left transition-all ${
                     isSelected
-                      ? "border-purple-500 bg-purple-50 shadow-sm shadow-purple-100"
-                      : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
+                      ? "border-violet-500 bg-violet-50 shadow-sm shadow-violet-100"
+                      : "border-hairline bg-white hover:border-hairline-strong hover:shadow-sm"
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
                     <div
                       className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
-                        isSelected ? "bg-purple-500 border-purple-500" : "border-gray-300"
+                        isSelected ? "bg-violet-500 border-violet-500" : "border-hairline-strong"
                       }`}
                     >
                       {isSelected && <Check className="w-3 h-3 text-white" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium text-sm text-gray-900">
+                      <div className="font-medium text-sm text-ink">
                         {extra.name}
                       </div>
-                      <div className="text-xs text-gray-500 mt-0.5">{extra.description}</div>
-                      <div className="text-xs font-semibold text-purple-600 mt-1">
+                      <div className="text-xs text-ink-dim mt-0.5">{extra.description}</div>
+                      <div className="text-xs font-semibold text-violet-600 mt-1">
                         ${extra.pricePerDay}
                         {extra.billingType === "per-day" && "/day"}
                         {extra.billingType === "per-day-capped" && ` (max $${extra.maxPrice})`}
@@ -737,31 +737,31 @@ export default function CreateBookingForm({
 
           {/* Price breakdown summary */}
           {selectedVehicle && previewPricing && !manualPriceOverride && (
-            <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm">
-              <div className="flex justify-between text-gray-600">
+            <div className="bg-fill-subtle rounded-xl p-4 space-y-2 text-sm">
+              <div className="flex justify-between text-ink-muted">
                 <span>${previewPricing.hourlyRate.toFixed(2)}/hour &times; {previewPricing.baseHours} hour{previewPricing.baseHours !== 1 ? "s" : ""}</span>
                 <span>${previewPricing.baseTotal.toFixed(2)}</span>
               </div>
               {previewPricing.extrasTotal > 0 && (
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-ink-muted">
                   <span>Extras & add-ons</span>
                   <span>${previewPricing.extrasTotal.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-ink-muted">
                 <span>Tax (8%)</span>
                 <span>${previewPricing.tax.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between font-bold text-gray-900 pt-2 border-t border-gray-200">
+              <div className="flex justify-between font-bold text-ink pt-2 border-t border-hairline">
                 <span>Estimated Total (rounded to 0/5 cents)</span>
-                <span className="text-purple-600">${previewPricing.total.toFixed(2)}</span>
+                <span className="text-violet-600">${previewPricing.total.toFixed(2)}</span>
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">
                 {form.isRecurringLongTerm
                   ? form.periodType === "daily"
                     ? "Daily Rate ($)"
@@ -787,7 +787,7 @@ export default function CreateBookingForm({
                     type="button"
                     onClick={restoreAutoPrice}
                     title="Recalculate from daily rate"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-purple-500 hover:text-purple-700 hover:bg-purple-50 rounded-md transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-violet-500 hover:text-violet-700 hover:bg-violet-50 rounded-md transition-colors"
                   >
                     <Calculator className="w-4 h-4" />
                   </button>
@@ -798,7 +798,7 @@ export default function CreateBookingForm({
               )}
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Amount Paid ($)</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Amount Paid ($)</label>
               <Input
                 type="number"
                 step="0.01"
@@ -810,7 +810,7 @@ export default function CreateBookingForm({
                 }}
                 placeholder="0.00"
               />
-              <p className="text-[10px] text-gray-500 mt-1">
+              <p className="text-[10px] text-ink-dim mt-1">
                 {form.deposit === 0 && form.totalPrice > 0
                   ? "No payment recorded"
                   : form.deposit > 0 && form.deposit < form.totalPrice
@@ -821,7 +821,7 @@ export default function CreateBookingForm({
               </p>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Payment Method</label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Payment Method</label>
               <Select
                 value={form.paymentMethod}
                 onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
@@ -848,7 +848,7 @@ export default function CreateBookingForm({
             subtitle="Enable for day-to-day or week-to-week long-term renters"
           />
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-ink-muted">
             <input
               type="checkbox"
               checked={form.isRecurringLongTerm}
@@ -859,14 +859,14 @@ export default function CreateBookingForm({
                   weeklyDueDay: e.target.checked ? form.weeklyDueDay : "",
                 })
               }
-              className="rounded border-gray-300 accent-purple-600"
+              className="rounded border-hairline-strong accent-violet-600"
             />
             Mark this booking as recurring long-term
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">
                 Period type{" "}
                 {form.isRecurringLongTerm ? <span className="text-red-500">*</span> : null}
               </label>
@@ -891,7 +891,7 @@ export default function CreateBookingForm({
             </div>
             {form.periodType === "weekly" ? (
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">
                   Weekly Due Day{" "}
                   {form.isRecurringLongTerm ? <span className="text-red-500">*</span> : null}
                 </label>
@@ -922,7 +922,7 @@ export default function CreateBookingForm({
       <div className="flex flex-col h-full min-h-0 max-h-[92dvh] md:max-h-none md:h-full">
         {header}
         {formBody}
-        <div className="sticky bottom-0 shrink-0 border-t border-gray-200 bg-white px-4 py-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 shrink-0 border-t border-hairline glass-bar px-4 py-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {actionButtons}
         </div>
       </div>
@@ -930,7 +930,7 @@ export default function CreateBookingForm({
   }
 
   return (
-    <Card className="border-purple-200">
+    <Card className="border-violet-200">
       {header}
       {formBody}
     </Card>

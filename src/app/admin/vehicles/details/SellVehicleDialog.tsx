@@ -104,30 +104,30 @@ export function SellVehicleDialog({
   return (
     <StaffCenterModal onClose={onClose} ariaLabel="Sell vehicle" className="max-w-lg max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
-          <h2 id="sell-vehicle-title" className="text-lg font-semibold text-gray-900">
+          <h2 id="sell-vehicle-title" className="text-lg font-semibold text-ink">
             Sell vehicle
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-800"
+            className="text-ink-dim hover:text-ink"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="text-sm text-ink-muted mb-4">
           A bill of sale PDF will be generated and stored. The vehicle will be unpublished and marked unavailable.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-gray-700">Buyer name *</label>
+            <label className="text-sm font-medium text-ink-muted">Buyer name *</label>
             <Input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required className="mt-1" />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Buyer address *</label>
+            <label className="text-sm font-medium text-ink-muted">Buyer address *</label>
             <Textarea
               value={buyerAddress}
               onChange={(e) => setBuyerAddress(e.target.value)}
@@ -138,11 +138,11 @@ export function SellVehicleDialog({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium text-gray-700">Phone</label>
+              <label className="text-sm font-medium text-ink-muted">Phone</label>
               <Input value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Email</label>
+              <label className="text-sm font-medium text-ink-muted">Email</label>
               <Input
                 type="email"
                 value={buyerEmail}
@@ -153,11 +153,11 @@ export function SellVehicleDialog({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium text-gray-700">Sale date *</label>
+              <label className="text-sm font-medium text-ink-muted">Sale date *</label>
               <DatePicker value={saleDate} onChange={setSaleDate} className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Sale price *</label>
+              <label className="text-sm font-medium text-ink-muted">Sale price *</label>
               <Input
                 type="number"
                 min="0.01"
@@ -171,7 +171,7 @@ export function SellVehicleDialog({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium text-gray-700">Odometer</label>
+              <label className="text-sm font-medium text-ink-muted">Odometer</label>
               <Input
                 type="number"
                 min="0"
@@ -181,7 +181,7 @@ export function SellVehicleDialog({
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Payment method</label>
+              <label className="text-sm font-medium text-ink-muted">Payment method</label>
               <Select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
@@ -196,11 +196,11 @@ export function SellVehicleDialog({
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Notes</label>
+            <label className="text-sm font-medium text-ink-muted">Notes</label>
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="mt-1" />
           </div>
 
-          <label className="flex items-start gap-2 text-sm text-gray-700">
+          <label className="flex items-start gap-2 text-sm text-ink-muted">
             <input
               type="checkbox"
               checked={confirmed}

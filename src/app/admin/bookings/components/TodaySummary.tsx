@@ -39,7 +39,7 @@ function SummaryCard({ icon: Icon, title, tone, items, emptyText, onSelectBookin
     <section
       aria-label={title}
       className={cn(
-        "rounded-xl border border-gray-200/80 border-l-4 bg-white p-3.5 shadow-sm sm:p-4",
+        "rounded-xl border-l-4 surface p-3.5 sm:p-4",
         t.bar
       )}
     >
@@ -47,7 +47,7 @@ function SummaryCard({ icon: Icon, title, tone, items, emptyText, onSelectBookin
         <span className={cn("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", t.icon)}>
           <Icon className="h-4 w-4" />
         </span>
-        <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-700">{title}</h3>
+        <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-muted">{title}</h3>
         <span className={cn("text-xl font-bold tabular-nums", items.length ? t.count : "text-gray-300")}>
           {items.length}
         </span>
@@ -59,18 +59,18 @@ function SummaryCard({ icon: Icon, title, tone, items, emptyText, onSelectBookin
               <button
                 type="button"
                 onClick={() => onSelectBooking(booking)}
-                className="flex w-full min-w-0 items-baseline gap-1.5 rounded-md px-1.5 py-1 text-left text-xs hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="flex w-full min-w-0 items-baseline gap-1.5 rounded-md px-1.5 py-1 text-left text-xs hover:bg-fill-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                 aria-label={`View booking for ${booking.customer_name}`}
               >
-                <span className="truncate font-medium text-gray-900">{booking.customer_name || "Customer"}</span>
-                <span className="truncate text-gray-500">{booking.vehicleName}</span>
+                <span className="truncate font-medium text-ink">{booking.customer_name || "Customer"}</span>
+                <span className="truncate text-ink-dim">{booking.vehicleName}</span>
               </button>
             </li>
           ))}
-          {moreCount > 0 && <li className="px-1.5 text-xs font-medium text-gray-500">+{moreCount} more</li>}
+          {moreCount > 0 && <li className="px-1.5 text-xs font-medium text-ink-dim">+{moreCount} more</li>}
         </ul>
       ) : (
-        <p className="mt-2.5 px-1.5 text-xs text-gray-400">{emptyText}</p>
+        <p className="mt-2.5 px-1.5 text-xs text-ink-dim/75">{emptyText}</p>
       )}
     </section>
   );

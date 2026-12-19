@@ -63,9 +63,9 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
       {/* Booking ID & Status */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs text-gray-500 font-mono mb-1">Booking ID</p>
+          <p className="text-xs text-ink-dim font-mono mb-1">Booking ID</p>
           <p className="font-mono text-sm">{booking.id}</p>
-          <p className="text-[10px] text-gray-400 uppercase tracking-wide mt-1">
+          <p className="text-[10px] text-ink-dim/75 uppercase tracking-wide mt-1">
             Origin: {booking.origin_channel === "manager_panel" ? "Manager Panel" : booking.origin_channel === "owner_panel" ? "Owner Panel" : booking.origin_channel === "admin_panel" ? "Admin Panel" : booking.origin_channel === "public_checkout" ? "Public Checkout" : "Unknown"}
           </p>
         </div>
@@ -78,7 +78,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
 
       {/* Status Tracker */}
       {booking.status !== "cancelled" && (
-        <div className="py-3 sm:py-4 border-y border-gray-200 overflow-x-auto">
+        <div className="py-3 sm:py-4 border-y border-hairline overflow-x-auto">
           <div className="flex items-center justify-between min-w-0">
             {STATUS_STEPS.map((step, idx) => {
               const isCompleted = idx < currentStatusIndex;
@@ -103,7 +103,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
                         isCompleted
                           ? "bg-green-500"
                           : isCurrent
-                          ? "bg-purple-600"
+                          ? "bg-violet-600"
                           : isLocked
                           ? "bg-amber-400"
                           : "bg-gray-300"
@@ -144,8 +144,8 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
               <span className="text-amber-800">Move to &quot;{pendingStatus}&quot;?</span>
               <div className="ml-auto flex gap-1.5">
-                <button onClick={() => { updateStatus(pendingStatus); setPendingStatus(null); }} className="px-3 py-1 bg-purple-600 text-white rounded text-xs font-medium hover:bg-purple-700">Yes</button>
-                <button onClick={() => setPendingStatus(null)} className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-xs font-medium hover:bg-gray-300">No</button>
+                <button onClick={() => { updateStatus(pendingStatus); setPendingStatus(null); }} className="px-3 py-1 bg-violet-600 text-white rounded text-xs font-medium hover:bg-violet-700">Yes</button>
+                <button onClick={() => setPendingStatus(null)} className="px-3 py-1 bg-fill-strong text-ink-muted rounded text-xs font-medium hover:bg-gray-300">No</button>
               </div>
             </div>
           )}
@@ -206,9 +206,9 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
             <p>
               <span className="font-medium">{booking.customer_name}</span>
             </p>
-            <p className="text-gray-600">{booking.customer_email}</p>
+            <p className="text-ink-muted">{booking.customer_email}</p>
             {booking.customer_phone && (
-              <p className="text-gray-600">{booking.customer_phone}</p>
+              <p className="text-ink-muted">{booking.customer_phone}</p>
             )}
             <div className="flex gap-2 pt-2">
               {booking.customer_id && (
@@ -258,10 +258,10 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
             ))}
           </Select>
         ) : (
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-muted">
             <Link
               href={getStaffVehicleDetailsHref(booking.vehicle_id, panelBase)}
-              className="hover:text-purple-700 hover:underline"
+              className="hover:text-violet-700 hover:underline"
             >
               {vehicleLabel}
             </Link>
@@ -279,7 +279,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                   Pickup Date
                 </label>
                 <DatePicker
@@ -293,7 +293,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                   Pickup Time
                 </label>
                 <Select
@@ -314,7 +314,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
                 </Select>
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                   Return Date
                 </label>
                 <DatePicker
@@ -328,7 +328,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                   Return Time
                 </label>
                 <Select
@@ -353,7 +353,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
             {locations.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 flex items-center gap-1">
                     <MapPin className="w-3 h-3" /> Pickup Location
                   </label>
                   <Select
@@ -367,7 +367,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 flex items-center gap-1">
                     <MapPin className="w-3 h-3" /> Dropoff Location
                   </label>
                   <Select
@@ -387,19 +387,19 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
           <>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-500 text-xs mb-1">Pickup</p>
+                <p className="text-ink-dim text-xs mb-1">Pickup</p>
                 <p className="font-medium">{booking.pickup_date ? formatDate(booking.pickup_date) : "—"}</p>
                 {booking.pickup_time && (
-                  <p className="text-gray-600 text-xs">
+                  <p className="text-ink-muted text-xs">
                     {formatTime(booking.pickup_time)}
                   </p>
                 )}
               </div>
               <div>
-                <p className="text-gray-500 text-xs mb-1">Return</p>
+                <p className="text-ink-dim text-xs mb-1">Return</p>
                 <p className="font-medium">{displayReturnDate ? formatDate(displayReturnDate) : "—"}</p>
                 {booking.return_time && (
-                  <p className="text-gray-600 text-xs">
+                  <p className="text-ink-muted text-xs">
                     {formatTime(booking.return_time)}
                   </p>
                 )}
@@ -407,13 +407,13 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
             </div>
             {(booking.pickup_location_name || booking.return_location_name) && (
               <div className="flex items-center justify-between py-2">
-                <span className="flex items-center gap-1.5 text-sm text-gray-500">
+                <span className="flex items-center gap-1.5 text-sm text-ink-dim">
                   <MapPin className="w-3.5 h-3.5" /> Location
                 </span>
                 <div className="text-right">
-                  <span className="text-sm font-medium text-gray-900">{booking.pickup_location_name || "—"}</span>
+                  <span className="text-sm font-medium text-ink">{booking.pickup_location_name || "—"}</span>
                   {booking.return_location_name && booking.return_location_name !== booking.pickup_location_name && (
-                    <span className="text-xs text-gray-500 block">Return: {booking.return_location_name}</span>
+                    <span className="text-xs text-ink-dim block">Return: {booking.return_location_name}</span>
                   )}
                 </div>
               </div>
@@ -437,7 +437,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
                   key={extra.id}
                   className="flex justify-between text-sm border-l-2 border-blue-200 pl-3 py-1"
                 >
-                  <span className="text-gray-700">{extra.name}</span>
+                  <span className="text-ink-muted">{extra.name}</span>
                   <span className="font-medium">
                     ${typeof extra.pricePerDay === 'number' ? extra.pricePerDay : '0'}/day
                   </span>
@@ -468,7 +468,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
             </a>
           </div>
         ) : hadLegacyCoverageExtra(booking.extras) ? (
-          <Badge className="bg-gray-100 text-gray-700">
+          <Badge className="bg-fill text-ink-muted">
             NextGearAuto coverage purchased (older booking; no longer offered)
           </Badge>
         ) : (

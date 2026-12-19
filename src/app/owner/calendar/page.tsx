@@ -76,7 +76,7 @@ export default function OwnerCalendarPage() {
         subtitle="Turo trips for your vehicles"
         actions={
           <Link href="/owner/bookings/create">
-            <Button size="sm" className="gap-1 bg-white text-purple-700 hover:bg-purple-50">
+            <Button size="sm" className="gap-1 bg-white text-violet-700 hover:bg-violet-50">
               <Plus className="h-4 w-4" />
               New booking
             </Button>
@@ -124,11 +124,11 @@ export default function OwnerCalendarPage() {
                 <div
                   className={cn(
                     "min-h-[72px] rounded-lg border p-1 align-top",
-                    inMonth ? "border-gray-200 bg-white" : "border-transparent bg-gray-50/60",
-                    isToday && "ring-2 ring-purple-400"
+                    inMonth ? "border-hairline bg-white" : "border-transparent bg-fill-subtle",
+                    isToday && "ring-2 ring-violet-400"
                   )}
                 >
-                  <div className={cn("mb-0.5 text-right text-[11px]", inMonth ? "text-gray-600" : "text-gray-300")}>
+                  <div className={cn("mb-0.5 text-right text-[11px]", inMonth ? "text-ink-muted" : "text-gray-300")}>
                     {date.getDate()}
                   </div>
                   <div className="space-y-0.5">
@@ -137,16 +137,16 @@ export default function OwnerCalendarPage() {
                         key={b.id}
                         type="button"
                         onClick={() => setSelected(b)}
-                        className="flex w-full items-center gap-1 truncate rounded bg-gray-50 px-1 py-0.5 text-left text-[10px] hover:bg-purple-50"
+                        className="flex w-full items-center gap-1 truncate rounded bg-fill-subtle px-1 py-0.5 text-left text-[10px] hover:bg-violet-50"
                       >
                         <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", eventDotClass(b))} />
-                        <span className="truncate text-gray-700">
+                        <span className="truncate text-ink-muted">
                           {isOwnerTuroBooking(b) ? `${b.vehicleName} (Turo)` : b.vehicleName}
                         </span>
                       </button>
                     ))}
                     {dayBookings.length > 2 && (
-                      <span className="block px-1 text-[10px] text-gray-400">+{dayBookings.length - 2} more</span>
+                      <span className="block px-1 text-[10px] text-ink-dim/75">+{dayBookings.length - 2} more</span>
                     )}
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export default function OwnerCalendarPage() {
         </AdminCard>
 
         <div className="hidden space-y-2 sm:block">
-          <h2 className="text-base font-semibold text-gray-900">All trips</h2>
+          <h2 className="text-base font-semibold text-ink">All trips</h2>
           {(bookings || []).length === 0 ? (
             <AdminEmptyState title="No Turo trips yet." />
           ) : (
@@ -168,19 +168,19 @@ export default function OwnerCalendarPage() {
                 className={cn(adminListItemClass, "flex w-full items-center justify-between gap-3 text-left")}
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-gray-900">
+                  <p className="truncate font-medium text-ink">
                     {b.vehicleName}
                     {isOwnerTuroBooking(b) && (
                       <span className="ml-1.5 text-xs font-normal text-teal-700">Turo</span>
                     )}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-dim">
                     {isOwnerTuroBooking(b) ? b.customerName : formatDate(b.pickupDate)} · {formatDate(b.pickupDate)} → {formatDate(b.returnDate)}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   {b.grossRevenue > 0 && (
-                    <span className="font-semibold tabular-nums text-gray-900">{formatCurrency(b.ownerPayout)}</span>
+                    <span className="font-semibold tabular-nums text-ink">{formatCurrency(b.ownerPayout)}</span>
                   )}
                   {isOwnerTuroBooking(b) ? (
                     <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-800">

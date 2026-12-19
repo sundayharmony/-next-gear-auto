@@ -51,10 +51,10 @@ interface AdminEmptyStateProps {
 
 export function AdminEmptyState({ title, description, action }: AdminEmptyStateProps) {
   return (
-    <div className="rounded-xl border border-gray-200/80 bg-white shadow-sm px-6 py-10 text-center">
+    <div className="rounded-xl surface px-6 py-10 text-center">
       <Inbox className="mx-auto h-8 w-8 text-gray-300" />
-      <h3 className="mt-3 text-sm font-semibold text-gray-900">{title}</h3>
-      {description ? <p className="mt-1 text-sm text-gray-500">{description}</p> : null}
+      <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>
+      {description ? <p className="mt-1 text-sm text-ink-dim">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );

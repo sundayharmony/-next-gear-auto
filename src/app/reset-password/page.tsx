@@ -31,7 +31,7 @@ function ResetPasswordForm() {
   const [success, setSuccess] = useState(false);
 
   const passwordStrength = (pw: string): { label: string; color: string; width: string } => {
-    if (pw.length === 0) return { label: "", color: "bg-gray-200", width: "w-0" };
+    if (pw.length === 0) return { label: "", color: "bg-fill-strong", width: "w-0" };
     if (pw.length < 12) return { label: "Too short (min 12)", color: "bg-red-500", width: "w-1/4" };
     const hasUpper = /[A-Z]/.test(pw);
     const hasLower = /[a-z]/.test(pw);
@@ -107,32 +107,32 @@ function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-12">
+      <div className="flex min-h-[80vh] items-center justify-center bg-fill-subtle px-4 py-12">
         <div className="w-full max-w-md text-center">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
             <CheckCircle className="h-8 w-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Password Reset!</h2>
-          <p className="mt-2 text-gray-500">Your new password is saved. Redirecting you now...</p>
+          <h2 className="text-2xl font-bold text-ink">Password Reset!</h2>
+          <p className="mt-2 text-ink-dim">Your new password is saved. Redirecting you now...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="flex min-h-[80vh] items-center justify-center bg-fill-subtle px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
             <img src="/images/logo.png" alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
-          <p className="mt-2 text-gray-500">Choose a new password for your account</p>
+          <p className="mt-2 text-ink-dim">Choose a new password for your account</p>
         </div>
 
         <Card>
           <CardContent className="p-6">
-            <div className="mb-4 rounded-lg border border-purple-200 bg-purple-50 p-3">
-              <p className="text-sm text-purple-700">
+            <div className="mb-4 rounded-lg border border-violet-200 bg-violet-50 p-3">
+              <p className="text-sm text-violet-700">
                 Resetting password for <strong>{email}</strong>
               </p>
             </div>
@@ -145,23 +145,23 @@ function ResetPasswordForm() {
               )}
 
               <div>
-                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink-muted">
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter a new password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10 focus-visible:ring-2 focus-visible:ring-purple-500"
+                    className="pl-10 pr-10 focus-visible:ring-2 focus-visible:ring-violet-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-gray-400 outline-none hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-purple-500"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-ink-dim/75 outline-none hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -169,20 +169,20 @@ function ResetPasswordForm() {
                 </div>
                 {password && (
                   <div className="mt-2" aria-live="polite">
-                    <div className="h-1.5 w-full rounded-full bg-gray-200">
+                    <div className="h-1.5 w-full rounded-full bg-fill-strong">
                       <div className={`h-1.5 rounded-full transition-all duration-300 ${strength.color} ${strength.width}`} />
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">Password strength: {strength.label}</p>
+                    <p className="mt-1 text-xs text-ink-dim">Password strength: {strength.label}</p>
                   </div>
                 )}
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-ink-muted">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input
                     id="confirmPassword"
                     type="password"
@@ -206,9 +206,9 @@ function ResetPasswordForm() {
           </CardContent>
         </Card>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <p className="mt-6 text-center text-sm text-ink-dim">
           Remember your password?{" "}
-          <Link href="/login" className="font-medium text-purple-600 hover:text-purple-700">
+          <Link href="/login" className="font-medium text-violet-600 hover:text-violet-700">
             Sign in
           </Link>
         </p>
@@ -222,7 +222,7 @@ export default function ResetPasswordPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[80vh] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-600 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-600 border-t-transparent" />
         </div>
       }
     >

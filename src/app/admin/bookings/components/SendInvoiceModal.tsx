@@ -231,8 +231,8 @@ export function SendInvoiceModal({
       onClick={() => setTab(id)}
       className={`flex-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
         tab === id
-          ? "bg-purple-600 text-white shadow-sm"
-          : "text-gray-600 hover:bg-purple-50 hover:text-purple-800"
+          ? "bg-violet-600 text-white shadow-sm"
+          : "text-ink-muted hover:bg-violet-50 hover:text-violet-800"
       }`}
     >
       {label}
@@ -249,16 +249,16 @@ export function SendInvoiceModal({
       }}
       className="max-w-lg max-h-[90vh] flex flex-col"
     >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 shrink-0">
-          <h2 id="send-invoice-title" className="font-semibold text-gray-900 flex items-center gap-2">
-            <Mail className="w-5 h-5 text-purple-600" />
+        <div className="flex items-center justify-between px-4 py-3 border-b border-hairline shrink-0">
+          <h2 id="send-invoice-title" className="font-semibold text-ink flex items-center gap-2">
+            <Mail className="w-5 h-5 text-violet-600" />
             Send Invoice
           </h2>
           <button
             type="button"
             onClick={onClose}
             disabled={sending}
-            className="p-1 rounded hover:bg-gray-100 text-gray-500"
+            className="p-1 rounded hover:bg-fill text-ink-dim"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -266,7 +266,7 @@ export function SendInvoiceModal({
         </div>
 
         <div className="px-4 pt-3 shrink-0" role="tablist" aria-label="Invoice modal sections">
-          <div className="flex gap-1 p-1 bg-gray-100 rounded-lg">
+          <div className="flex gap-1 p-1 bg-fill rounded-lg">
             {tabBtn("edit", "Edit")}
             {tabBtn("preview", "Preview")}
           </div>
@@ -274,22 +274,22 @@ export function SendInvoiceModal({
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
           {loadingPreview && (
-            <p className="text-sm text-gray-500 py-6 text-center">Loading invoice preview…</p>
+            <p className="text-sm text-ink-dim py-6 text-center">Loading invoice preview…</p>
           )}
           {previewError && (
             <p className="text-sm text-red-600 py-4">{previewError}</p>
           )}
           {preview && !loadingPreview && tab === "edit" && (
             <>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-ink-muted">
                 <p>
-                  To: <span className="font-medium text-gray-900">{preview.customerEmail}</span>
+                  To: <span className="font-medium text-ink">{preview.customerEmail}</span>
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">{preview.customerName}</p>
+                <p className="text-xs text-ink-dim mt-0.5">{preview.customerName}</p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5">
                   Payment due date
                 </label>
                 <DatePicker
@@ -298,20 +298,20 @@ export function SendInvoiceModal({
                   min={preview.invoiceDate}
                   placeholder="Select due date"
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-ink-dim mt-1">
                   Shown on the invoice. If a balance is due, the email also includes a Stripe pay link (valid 24 hours).
                 </p>
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-2">
                   Booking charges
                 </p>
-                <ul className="border border-gray-200 rounded-lg divide-y divide-gray-100 text-sm">
+                <ul className="border border-hairline rounded-lg divide-y divide-hairline text-sm">
                   {preview.lineItems.map((item, i) => (
                     <li key={i} className="flex justify-between gap-3 px-3 py-2">
-                      <span className="text-gray-700">{item.label}</span>
-                      <span className={item.isCredit ? "text-green-700 shrink-0" : "text-gray-900 shrink-0"}>
+                      <span className="text-ink-muted">{item.label}</span>
+                      <span className={item.isCredit ? "text-green-700 shrink-0" : "text-ink shrink-0"}>
                         {item.isCredit ? "−" : ""}
                         {fmt(item.amount)}
                       </span>
@@ -322,20 +322,20 @@ export function SendInvoiceModal({
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  <p className="text-xs font-semibold text-ink-muted uppercase tracking-wide">
                     Additional line items
                   </p>
                   <button
                     type="button"
                     onClick={addLine}
                     disabled={drafts.length >= MAX_ADDITIONAL_INVOICE_LINES}
-                    className="text-xs text-purple-700 hover:text-purple-900 font-medium flex items-center gap-1 disabled:opacity-50"
+                    className="text-xs text-violet-700 hover:text-violet-900 font-medium flex items-center gap-1 disabled:opacity-50"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add line
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-ink-dim mb-2">
                   Optional charges or credits added to this invoice only (booking record is not changed).
                 </p>
                 <div className="space-y-2">
@@ -356,19 +356,19 @@ export function SendInvoiceModal({
                         placeholder="0.00"
                         className="w-24 text-sm"
                       />
-                      <label className="flex items-center gap-1 text-xs text-gray-600 shrink-0 pt-2">
+                      <label className="flex items-center gap-1 text-xs text-ink-muted shrink-0 pt-2">
                         <input
                           type="checkbox"
                           checked={row.isCredit}
                           onChange={(e) => updateLine(row.id, { isCredit: e.target.checked })}
-                          className="rounded border-gray-300"
+                          className="rounded border-hairline-strong"
                         />
                         Credit
                       </label>
                       <button
                         type="button"
                         onClick={() => removeLine(row.id)}
-                        className="p-2 text-gray-400 hover:text-red-600 shrink-0"
+                        className="p-2 text-ink-dim/75 hover:text-red-600 shrink-0"
                         aria-label="Remove line"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -379,9 +379,9 @@ export function SendInvoiceModal({
               </div>
 
               {totals && (
-                <div className="rounded-lg bg-purple-50 border border-purple-100 px-3 py-2.5 text-sm space-y-1">
+                <div className="rounded-lg bg-violet-50 border border-violet-100 px-3 py-2.5 text-sm space-y-1">
                   {totals.balanceDue > 0 && (
-                    <div className="flex justify-between text-purple-900 font-medium pb-1 border-b border-purple-200">
+                    <div className="flex justify-between text-violet-900 font-medium pb-1 border-b border-violet-200">
                       <span>Payment due by</span>
                       <span>
                         {new Date(`${dueDate}T00:00:00`).toLocaleDateString("en-US", {
@@ -392,15 +392,15 @@ export function SendInvoiceModal({
                       </span>
                     </div>
                   )}
-                  <div className="flex justify-between text-gray-700">
+                  <div className="flex justify-between text-ink-muted">
                     <span>Charges total</span>
                     <span className="font-medium">{fmt(totals.chargesTotal)}</span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-ink-muted">
                     <span>Payments received</span>
                     <span>−{fmt(preview.amountPaid)}</span>
                   </div>
-                  <div className="flex justify-between font-semibold text-purple-900 pt-1 border-t border-purple-200">
+                  <div className="flex justify-between font-semibold text-violet-900 pt-1 border-t border-violet-200">
                     <span>Balance due on invoice</span>
                     <span>{fmt(totals.balanceDue)}</span>
                   </div>
@@ -411,17 +411,17 @@ export function SendInvoiceModal({
 
           {preview && !loadingPreview && tab === "preview" && (
             <div className="space-y-2">
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-dim">
                 Email preview (includes additional line items). PDF attachment is not shown here.
               </p>
               {loadingHtml && (
-                <p className="text-sm text-gray-500 py-8 text-center">Rendering preview…</p>
+                <p className="text-sm text-ink-dim py-8 text-center">Rendering preview…</p>
               )}
               {htmlError && !loadingHtml && (
                 <p className="text-sm text-red-600 py-4">{htmlError}</p>
               )}
               {!loadingHtml && !htmlError && htmlPreview && (
-                <div className="border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
+                <div className="border border-hairline rounded-lg overflow-hidden bg-fill-subtle">
                   <iframe
                     title="Invoice email preview"
                     srcDoc={htmlPreview}
@@ -434,13 +434,13 @@ export function SendInvoiceModal({
           )}
         </div>
 
-        <div className="flex gap-2 px-4 py-3 border-t border-gray-200 shrink-0">
+        <div className="flex gap-2 px-4 py-3 border-t border-hairline shrink-0">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={sending}>
             Cancel
           </Button>
           <Button
             type="button"
-            className="flex-1 bg-purple-600 hover:bg-purple-700"
+            className="flex-1 bg-violet-600 hover:bg-violet-700"
             onClick={handleSend}
             disabled={sending || loadingPreview || !preview || !!previewError || !dueDate}
           >

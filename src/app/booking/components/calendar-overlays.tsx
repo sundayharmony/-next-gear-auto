@@ -69,18 +69,18 @@ export function CalendarOverlay({
       panelClassName="bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl max-w-sm w-full mx-4 shadow-2xl p-6 animate-in outline-none"
     >
         <div className="flex items-center justify-between mb-6">
-          <button onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-gray-100 rounded-lg transition">
+          <button onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-fill rounded-lg transition">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h3 className="text-lg font-semibold text-gray-900" aria-live="polite">{monthYear}</h3>
-          <button onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1))} aria-label="Next month" className="p-2 hover:bg-gray-100 rounded-lg transition">
+          <h3 className="text-lg font-semibold text-ink" aria-live="polite">{monthYear}</h3>
+          <button onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1))} aria-label="Next month" className="p-2 hover:bg-fill rounded-lg transition">
             <ArrowRight className="h-5 w-5" />
           </button>
         </div>
 
         <div className="grid grid-cols-7 gap-2 mb-4">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-            <div key={day} className="text-center text-xs font-semibold text-gray-500 h-11 flex items-center justify-center">
+            <div key={day} className="text-center text-xs font-semibold text-ink-dim h-11 flex items-center justify-center">
               {day}
             </div>
           ))}
@@ -98,8 +98,8 @@ export function CalendarOverlay({
                 disabled={isDisabled}
                 className={cn(
                   "h-11 w-11 rounded-lg font-medium transition flex items-center justify-center text-sm",
-                  isDisabled ? "text-gray-300 cursor-not-allowed" : "text-gray-900 hover:bg-gray-100",
-                  isSelected ? "bg-purple-600 text-white font-semibold hover:bg-purple-700" : ""
+                  isDisabled ? "text-gray-300 cursor-not-allowed" : "text-ink hover:bg-fill",
+                  isSelected ? "bg-violet-600 text-white font-semibold hover:bg-violet-700" : ""
                 )}
               >
                 {day ? day.getDate() : ""}
@@ -157,27 +157,27 @@ export function BirthdayCalendarOverlay({
       panelClassName="bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl max-w-sm w-full mx-4 shadow-2xl p-6 animate-in outline-none"
     >
         <div className="flex items-center justify-center gap-3 mb-2">
-          <button onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear() - 1, dobViewDate.getMonth()))} className="px-2 py-1 text-xs font-medium text-purple-600 hover:bg-purple-50 rounded-lg transition">
+          <button onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear() - 1, dobViewDate.getMonth()))} className="px-2 py-1 text-xs font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition">
             ‹‹ Year
           </button>
-          <span className="text-sm font-bold text-gray-900 min-w-[3rem] text-center">{dobViewDate.getFullYear()}</span>
+          <span className="text-sm font-bold text-ink min-w-[3rem] text-center">{dobViewDate.getFullYear()}</span>
           <button
             onClick={() => {
               const next = new Date(dobViewDate.getFullYear() + 1, dobViewDate.getMonth());
               if (next <= maxDate) setDobViewDate(next);
             }}
             disabled={new Date(dobViewDate.getFullYear() + 1, dobViewDate.getMonth()) > maxDate}
-            className="px-2 py-1 text-xs font-medium text-purple-600 hover:bg-purple-50 rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="px-2 py-1 text-xs font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Year ››
           </button>
         </div>
 
         <div className="flex items-center justify-between mb-6">
-          <button onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-gray-100 rounded-lg transition">
+          <button onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-fill rounded-lg transition">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h3 className="text-lg font-semibold text-gray-900">{monthYear}</h3>
+          <h3 className="text-lg font-semibold text-ink">{monthYear}</h3>
           <button
             onClick={() => {
               const next = new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() + 1);
@@ -185,7 +185,7 @@ export function BirthdayCalendarOverlay({
             }}
             disabled={new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() + 1) > maxDate}
             aria-label="Next month"
-            className="p-2 hover:bg-gray-100 rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="p-2 hover:bg-fill rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ArrowRight className="h-5 w-5" />
           </button>
@@ -193,7 +193,7 @@ export function BirthdayCalendarOverlay({
 
         <div className="grid grid-cols-7 gap-2 mb-4">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-            <div key={day} className="text-center text-xs font-semibold text-gray-500 h-11 flex items-center justify-center">
+            <div key={day} className="text-center text-xs font-semibold text-ink-dim h-11 flex items-center justify-center">
               {day}
             </div>
           ))}
@@ -211,8 +211,8 @@ export function BirthdayCalendarOverlay({
                 disabled={isDisabled}
                 className={cn(
                   "h-11 w-11 rounded-lg font-medium transition flex items-center justify-center text-sm",
-                  isDisabled ? "text-gray-300 cursor-not-allowed" : "text-gray-900 hover:bg-gray-100",
-                  isSelected ? "bg-purple-600 text-white font-semibold hover:bg-purple-700" : ""
+                  isDisabled ? "text-gray-300 cursor-not-allowed" : "text-ink hover:bg-fill",
+                  isSelected ? "bg-violet-600 text-white font-semibold hover:bg-violet-700" : ""
                 )}
               >
                 {day ? day.getDate() : ""}
@@ -221,7 +221,7 @@ export function BirthdayCalendarOverlay({
           })}
         </div>
 
-        <p className="text-xs text-gray-400 text-center mt-4">Must be 18 years or older</p>
+        <p className="text-xs text-ink-dim/75 text-center mt-4">Must be 18 years or older</p>
     </BookingPickerOverlay>
   );
 }

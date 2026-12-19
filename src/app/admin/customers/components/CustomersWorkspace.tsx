@@ -72,7 +72,7 @@ export function CustomersWorkspace({
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(300px,360px)_1fr] xl:items-stretch">
       <div
         className={cn(
-          "flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden xl:h-[calc(100dvh-12rem)] xl:min-h-[560px]",
+          "flex flex-col rounded-xl surface overflow-hidden xl:h-[calc(100dvh-12rem)] xl:min-h-[560px]",
           !showListOnMobile && "max-xl:hidden"
         )}
       >
@@ -101,7 +101,7 @@ export function CustomersWorkspace({
         />
       </div>
 
-      <div className="hidden xl:flex xl:h-[calc(100dvh-12rem)] xl:min-h-[560px] flex-col rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+      <div className="hidden xl:flex xl:h-[calc(100dvh-12rem)] xl:min-h-[560px] flex-col rounded-xl surface overflow-hidden">
         {selectedCustomer ? (
           <CustomerDetailPanel
             key={selectedCustomer.id}
@@ -117,7 +117,7 @@ export function CustomersWorkspace({
             showBack={false}
           />
         ) : (
-          <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-gray-500">
+          <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-ink-dim">
             Select a customer to see their profile, license details, documents and trips.
           </div>
         )}

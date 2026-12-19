@@ -1,18 +1,14 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Car, Shield, Clock, DollarSign, Star, ArrowRight, Users, Luggage, Fuel, Settings2, Lock, BadgeCheck, MapPin } from "lucide-react";
+import { Car, Shield, Clock, DollarSign, Star, ArrowRight, Lock, BadgeCheck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { PageContainer } from "@/components/layout/page-container";
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { Section, SectionHeading } from "@/components/ui/section";
+import { IconWell } from "@/components/ui/icon-well";
+import { VehicleCard } from "@/components/public/vehicle-card";
 import { HomeReviews } from "@/components/home/home-reviews";
 import { fetchPublicReviews, fetchPublicReviewAggregate } from "@/lib/reviews/public-reviews";
-import {
-  vehicleThumbnailSizes,
-  VEHICLE_THUMBNAIL_WIDTH,
-} from "@/lib/admin/vehicle-images";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { generateLocalBusinessSchema } from "@/lib/utils/schema-generators";
 import { logger } from "@/lib/utils/logger";
@@ -108,217 +104,150 @@ export default async function HomePage() {
         )}
       </script>
 
-      {/* Hero Section */}
-      <section className="page-hero page-hero--home relative text-white">
-        <div className="absolute inset-0 bg-[url('/images/hero-pattern.svg')] opacity-10" />
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      {/* Hero: violet glass panel floating on the ambient backdrop */}
+      <section className="page-hero page-hero--home">
+        <div className="mx-auto max-w-7xl px-5 pb-8 pt-14 sm:px-10 sm:pb-10 sm:pt-24 lg:px-14">
           <div className="max-w-2xl">
-            <Badge className="mb-4 bg-purple-500/20 page-hero-subtitle border border-purple-400/30">
-              Trusted Local Rentals
-            </Badge>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Your Journey{" "}
-              <span className="text-purple-300">Starts Here</span>
+            <p className="text-sm font-medium text-white/80">Car rentals in Jersey City, NJ</p>
+            <h1 className="mt-3 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+              Your journey starts here.
             </h1>
-            <p className="mt-4 text-lg page-hero-subtitle sm:text-xl">
-              Premium vehicles at competitive prices. From compact cars to powerful trucks,
-              find the perfect ride for any occasion.
+            <p className="mt-5 max-w-xl text-lg page-hero-subtitle sm:text-xl">
+              Clean, well-kept cars from $35 a day, from compact cars to trucks. Pick one and
+              book online in minutes.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link href="/fleet">
-                <Button size="lg" className="bg-white text-purple-900 hover:bg-gray-100">
-                  View Our Fleet
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/booking">
-                <Button size="lg" variant="outline" className="border-white/60 text-white hover:bg-white/10">
-                  Book Now
-                </Button>
-              </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="bg-white text-violet-ink shadow-[0_8px_24px_-10px_rgba(20,8,48,0.6)] hover:bg-white/90">
+                <Link href="/booking">Book a car</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="page-hero-btn-outline border">
+                <Link href="/fleet">
+                  See the fleet
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </Button>
             </div>
           </div>
 
-          {/* Quick stats */}
-          <div className="mt-16 grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-4">
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-white/20 bg-white/15 sm:mt-20 sm:grid-cols-4">
             {[
-              { label: "Vehicles", value: "6+", icon: Car },
-              { label: "Happy Customers", value: "100+", icon: Users },
-              { label: "Years in Business", value: "1.5", icon: Shield },
-              { label: "Starting at", value: "$35/day", icon: DollarSign },
+              { label: "Vehicles", value: "6+" },
+              { label: "Happy customers", value: "100+" },
+              { label: "Years in business", value: "1.5" },
+              { label: "Starting at", value: "$35/day" },
             ].map((stat) => (
-              <div key={stat.label} className="rounded-xl bg-white/10 p-4 backdrop-blur-sm">
-                <stat.icon className="h-6 w-6 text-purple-300 mb-2" />
-                <div className="text-2xl font-bold">{stat.value}</div>
-                <div className="text-sm page-hero-subtitle">{stat.label}</div>
+              <div key={stat.label} className="bg-white/[0.06] px-4 py-4 sm:px-5">
+                <dt className="text-xs text-white/75 sm:text-sm">{stat.label}</dt>
+                <dd className="mt-1 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{stat.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* Featured Fleet */}
-      <PageContainer className="py-16">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-gray-900">Our Fleet</h2>
-          <p className="mt-2 text-gray-500">Choose from our well-maintained selection of vehicles</p>
-        </div>
-        {vehiclesFetchError && (
-          <div className="mb-8 rounded-lg bg-red-50 border border-red-200 p-4">
-            <p className="text-red-700 font-medium">{vehiclesFetchError}</p>
-          </div>
-        )}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.isArray(featuredVehicles) && featuredVehicles.length > 0 ? (
-            featuredVehicles.map((vehicle) => {
-              const specs = vehicle.specs as Record<string, any>;
-              return (
-                <Link key={vehicle.id} href={`/fleet/${vehicle.id}`}>
-                  <Card className="group h-full card-hover transition-shadow">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl bg-gradient-to-br from-purple-50 to-gray-100">
-                      {vehicle.images?.[0] ? (
-                        <Image
-                          src={vehicle.images[0]}
-                          alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
-                          width={VEHICLE_THUMBNAIL_WIDTH}
-                          height={Math.round(VEHICLE_THUMBNAIL_WIDTH * 0.75)}
-                          sizes={vehicleThumbnailSizes("grid")}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <Car className="h-20 w-20 text-purple-300/70 transition-all duration-300 group-hover:text-purple-400 group-hover:scale-110" />
-                        </div>
-                      )}
-                      <Badge className="absolute top-3 left-3" variant="default">
-                        {vehicle.category}
-                      </Badge>
-                    </div>
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold text-gray-900">{vehicle.year} {vehicle.make} {vehicle.model}</h3>
-                      <div className="mt-2 grid grid-cols-2 gap-x-1 sm:gap-x-3 gap-y-1 text-xs text-gray-500">
-                        <span className="flex items-center gap-1">
-                          <Users className="h-3 w-3 text-purple-400" /> {specs?.passengers ?? "—"} seats
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Luggage className="h-3 w-3 text-purple-400" /> {specs?.luggage ?? "—"} bags
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Fuel className="h-3 w-3 text-purple-400" /> {specs?.fuelType || "Gas"}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Settings2 className="h-3 w-3 text-purple-400" /> {specs?.transmission || "Auto"}
-                        </span>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <div>
-                          <span className="text-lg font-bold text-purple-600">${vehicle.daily_rate ? vehicle.daily_rate.toFixed(2) : "0.00"}</span>
-                          <span className="text-sm text-gray-500">/day</span>
-                        </div>
-                        <Button size="sm" variant="outline" aria-label={`View details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>Details</Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              );
-            })
-          ) : (
-            <div className="col-span-full py-12 text-center">
-              <Car className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-              <p className="text-gray-600 font-medium">No vehicles available at the moment</p>
-              <p className="text-sm text-gray-500 mt-1">Check back soon or visit our full fleet listing</p>
-            </div>
-          )}
-        </div>
-        <div className="mt-8 text-center">
-          <Link href="/fleet">
-            <Button variant="outline" size="lg">
-              View All Vehicles <ArrowRight className="h-4 w-4" />
+      {/* Featured fleet */}
+      <Section>
+        <SectionHeading
+          title="The fleet"
+          description="Every car is inspected and cleaned between rentals."
+          action={
+            <Button asChild variant="glass">
+              <Link href="/fleet">
+                All vehicles <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </Button>
-          </Link>
-        </div>
-      </PageContainer>
-
-      {/* Why Choose Us */}
-      <section className="bg-purple-50 py-16">
-        <PageContainer>
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-gray-900">Why Choose NextGearAuto</h2>
-            <p className="mt-2 text-gray-500">Everything you need for a great rental experience</p>
-          </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: DollarSign, title: "Competitive Pricing", desc: "Transparent daily rates with no hidden fees. What you see is what you pay." },
-              { icon: Shield, title: "Well-Maintained Fleet", desc: "Every vehicle is thoroughly inspected and cleaned between rentals." },
-              { icon: Clock, title: "Easy Booking", desc: "Book online in minutes with our simple 7-step process. Instant confirmation." },
-              { icon: Star, title: "Local Expertise", desc: "Friendly, knowledgeable staff ready to help you find the perfect vehicle." },
-            ].map((item) => (
-              <Card key={item.title} className="border-0 bg-white p-6 text-center shadow-sm card-hover transition-shadow">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
-                  <item.icon className="h-6 w-6 text-purple-600" />
-                </div>
-                <h3 className="font-semibold text-gray-900">{item.title}</h3>
-                <p className="mt-2 text-sm text-gray-500">{item.desc}</p>
-              </Card>
+          }
+        />
+        {vehiclesFetchError && (
+          <GlassPanel padding="sm" className="mb-8 text-sm font-medium text-red-700">
+            {vehiclesFetchError}
+          </GlassPanel>
+        )}
+        {featuredVehicles.length > 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredVehicles.map((vehicle, index) => (
+              <VehicleCard
+                key={vehicle.id}
+                priority={index < 2}
+                vehicle={{
+                  id: vehicle.id,
+                  year: vehicle.year,
+                  make: vehicle.make,
+                  model: vehicle.model,
+                  category: vehicle.category,
+                  imageSrc: vehicle.images?.[0],
+                  dailyRate: Number(vehicle.daily_rate) || 0,
+                  specs: vehicle.specs,
+                }}
+              />
             ))}
           </div>
-        </PageContainer>
-      </section>
+        ) : (
+          <GlassPanel padding="lg" className="text-center">
+            <Car className="mx-auto mb-3 h-10 w-10 text-violet/50" aria-hidden />
+            <p className="font-medium text-ink">No cars are listed right now.</p>
+            <p className="mt-1 text-sm text-ink-dim">Check back soon, or call us to ask about availability.</p>
+          </GlassPanel>
+        )}
+      </Section>
 
-      {/* Testimonials */}
-      <PageContainer className="py-16">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-gray-900">What Our Customers Say</h2>
-          <p className="mt-2 text-gray-500">Real reviews from real renters</p>
+      {/* Why rent with us */}
+      <Section className="pt-0 sm:pt-0">
+        <SectionHeading title="Renting made simple" description="What you get with every Next Gear rental." />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { icon: DollarSign, title: "Clear pricing", desc: "Daily rates with no hidden fees. What you see is what you pay." },
+            { icon: Shield, title: "Well-kept cars", desc: "Every vehicle is inspected and cleaned between rentals." },
+            { icon: Clock, title: "Book in minutes", desc: "Pick your dates, sign online and get instant confirmation." },
+            { icon: Star, title: "Local and friendly", desc: "A Jersey City team that answers the phone and helps you choose." },
+          ].map((item) => (
+            <GlassPanel key={item.title}>
+              <IconWell icon={item.icon} />
+              <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.02em] text-ink">{item.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{item.desc}</p>
+            </GlassPanel>
+          ))}
         </div>
+      </Section>
+
+      {/* Reviews */}
+      <Section className="pt-0 sm:pt-0">
+        <SectionHeading title="What renters say" description="Reviews from people who rented with us." />
         <HomeReviews reviews={homeReviews} />
-      </PageContainer>
+      </Section>
 
-      {/* Trust Badges */}
-      <section className="border-y border-gray-100 bg-gray-50 py-8">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:gap-8 text-sm text-gray-500">
-            <div className="flex items-center gap-2">
-              <Lock className="h-5 w-5 text-green-600" />
-              <span>Secure Payments via Stripe</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-purple-600" />
-              <span>Fully Insured Vehicles</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <BadgeCheck className="h-5 w-5 text-blue-600" />
-              <span>Licensed &amp; Registered</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-red-500" />
-              <span>Locally Owned in Jersey City</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Trust */}
+      <div className="px-4 sm:px-6 lg:px-8">
+        <GlassPanel padding="sm" className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-ink-muted">
+          {[
+            { icon: Lock, label: "Secure payments with Stripe" },
+            { icon: Shield, label: "Fully insured vehicles" },
+            { icon: BadgeCheck, label: "Licensed and registered" },
+            { icon: MapPin, label: "Locally owned in Jersey City" },
+          ].map((item) => (
+            <span key={item.label} className="flex items-center gap-2">
+              <item.icon className="h-4 w-4 text-violet" aria-hidden />
+              {item.label}
+            </span>
+          ))}
+        </GlassPanel>
+      </div>
 
-      {/* CTA */}
-      <section className="bg-gradient-to-r from-purple-600 to-purple-800 py-16 text-white">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <h2 className="text-3xl font-bold">Ready to Hit the Road?</h2>
-          <p className="mt-3 text-lg text-purple-100">
-            Browse our fleet and book your perfect vehicle in minutes.
-          </p>
-          <div className="mt-8 flex justify-center gap-4">
-            <Link href="/fleet">
-              <Button size="lg" className="bg-white text-purple-900 hover:bg-gray-100">
-                View Fleet
-              </Button>
-            </Link>
-            <Link href="/booking">
-              <Button size="lg" variant="outline" className="border-white/60 text-white hover:bg-white/10">
-                Book Now
-              </Button>
-            </Link>
+      {/* Closing call to action */}
+      <Section>
+        <GlassPanel material="tint" radius="sheet" padding="lg" className="text-center">
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Ready to hit the road?</h2>
+          <p className="mx-auto mt-3 max-w-md text-lg text-white/85">Pick a car and book it in a few minutes.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="bg-white text-violet-ink hover:bg-white/90">
+              <Link href="/booking">Book a car</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="page-hero-btn-outline border">
+              <Link href="/fleet">See the fleet</Link>
+            </Button>
           </div>
-        </div>
-      </section>
+        </GlassPanel>
+      </Section>
     </>
   );
 }

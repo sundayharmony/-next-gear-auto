@@ -58,7 +58,7 @@ export function MessageComposer({
   return (
     <div
       className={cn(
-        "mt-auto flex shrink-0 flex-col gap-2 border-t border-gray-200 p-3",
+        "mt-auto flex shrink-0 flex-col gap-2 border-t border-hairline p-3",
         "pb-[calc(0.75rem+env(safe-area-inset-bottom,0px)+12px)] lg:pb-3"
       )}
     >
@@ -77,13 +77,13 @@ export function MessageComposer({
         uploading={uploadingAttachments}
         onRemove={onRemoveAttachment}
       />
-      <div className="flex items-center justify-end gap-2 text-[11px] text-gray-500">
+      <div className="flex items-center justify-end gap-2 text-[11px] text-ink-dim">
         <div className="flex items-center gap-2">
           {composer.trim().length > 0 && (
             <button
               type="button"
               onClick={() => onComposerChange("")}
-              className="rounded px-1.5 py-0.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              className="rounded px-1.5 py-0.5 text-ink-muted hover:bg-fill hover:text-ink"
             >
               Clear draft
             </button>
@@ -110,7 +110,7 @@ export function MessageComposer({
             className={cn(
               "min-h-[44px] max-h-[160px] w-full flex-1 overflow-y-auto rounded-md border border-input bg-background px-3 py-2 text-sm",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              (!serverMessagingOn || !selectedThreadId) && "cursor-not-allowed bg-gray-100 text-gray-500"
+              (!serverMessagingOn || !selectedThreadId) && "cursor-not-allowed bg-fill text-ink-dim"
             )}
             onInput={(e) => {
               const editor = e.currentTarget as HTMLDivElement;

@@ -83,7 +83,7 @@ export function LicenseEditForm({
           </div>
         ))}
       </div>
-      <p className="text-xs text-gray-500">Enter at least a license number or date of birth. Signed agreements are reprinted with these details.</p>
+      <p className="text-xs text-ink-dim">Enter at least a license number or date of birth. Signed agreements are reprinted with these details.</p>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={saving || !canSave}>
           {saving ? "Saving…" : "Save and update agreements"}

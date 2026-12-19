@@ -89,44 +89,44 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                 {/* Mobile: Card-based */}
                 <div className="space-y-2.5 sm:hidden">
                   {monthlyProfitData.map((month) => (
-                    <div key={month.date} className="bg-gray-50 rounded-xl p-3.5">
+                    <div key={month.date} className="bg-fill-subtle rounded-xl p-3.5">
                       <div className="flex items-center justify-between mb-2">
-                        <p className="font-semibold text-gray-900 text-sm">{month.month}</p>
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${month.revenue > 0 && month.profit >= 0 ? "bg-green-100 text-green-700" : month.revenue > 0 ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-500"}`}>
+                        <p className="font-semibold text-ink text-sm">{month.month}</p>
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${month.revenue > 0 && month.profit >= 0 ? "bg-green-100 text-green-700" : month.revenue > 0 ? "bg-red-100 text-red-700" : "bg-fill text-ink-dim"}`}>
                           {month.revenue > 0 ? (Number.isFinite(month.profit / month.revenue) ? ((month.profit / month.revenue) * 100).toFixed(1) : "0") : "0"}%
                         </span>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-white rounded-lg py-1.5">
                           <p className="text-sm font-bold text-green-600">${month.revenue.toLocaleString()}</p>
-                          <p className="text-[10px] text-gray-400">Revenue</p>
+                          <p className="text-[10px] text-ink-dim/75">Revenue</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
                           <p className="text-sm font-bold text-red-500">${month.expenses.toLocaleString()}</p>
-                          <p className="text-[10px] text-gray-400">Expenses</p>
+                          <p className="text-[10px] text-ink-dim/75">Expenses</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
-                          <p className={`text-sm font-bold ${month.profit >= 0 ? "text-purple-600" : "text-red-600"}`}>${month.profit.toLocaleString()}</p>
-                          <p className="text-[10px] text-gray-400">Profit</p>
+                          <p className={`text-sm font-bold ${month.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>${month.profit.toLocaleString()}</p>
+                          <p className="text-[10px] text-ink-dim/75">Profit</p>
                         </div>
                       </div>
                     </div>
                   ))}
                   {/* Total row */}
-                  <div className="bg-purple-50 border border-purple-100 rounded-xl p-3.5">
-                    <p className="text-xs font-semibold text-purple-700 mb-2">Total</p>
+                  <div className="bg-violet-50 border border-violet-100 rounded-xl p-3.5">
+                    <p className="text-xs font-semibold text-violet-700 mb-2">Total</p>
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div>
                         <p className="text-sm font-bold text-green-600">{fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.revenue, 0))}</p>
-                        <p className="text-[10px] text-gray-500">Revenue</p>
+                        <p className="text-[10px] text-ink-dim">Revenue</p>
                       </div>
                       <div>
                         <p className="text-sm font-bold text-red-500">{fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.expenses, 0))}</p>
-                        <p className="text-[10px] text-gray-500">Expenses</p>
+                        <p className="text-[10px] text-ink-dim">Expenses</p>
                       </div>
                       <div>
-                        <p className={`text-sm font-bold ${summaryData.netProfit >= 0 ? "text-purple-600" : "text-red-600"}`}>{fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.profit, 0))}</p>
-                        <p className="text-[10px] text-gray-500">Profit</p>
+                        <p className={`text-sm font-bold ${summaryData.netProfit >= 0 ? "text-violet-600" : "text-red-600"}`}>{fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.profit, 0))}</p>
+                        <p className="text-[10px] text-ink-dim">Profit</p>
                       </div>
                     </div>
                   </div>
@@ -135,18 +135,18 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                 <div className="hidden sm:block overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200">
-                        <th scope="col" className="text-left py-3 px-4 font-semibold text-gray-700">Month</th>
-                        <th scope="col" className="text-right py-3 px-4 font-semibold text-gray-700">Revenue</th>
-                        <th scope="col" className="text-right py-3 px-4 font-semibold text-gray-700">Expenses</th>
-                        <th scope="col" className="text-right py-3 px-4 font-semibold text-gray-700">Profit</th>
-                        <th scope="col" className="text-right py-3 px-4 font-semibold text-gray-700">Margin %</th>
+                      <tr className="border-b border-hairline">
+                        <th scope="col" className="text-left py-3 px-4 font-semibold text-ink-muted">Month</th>
+                        <th scope="col" className="text-right py-3 px-4 font-semibold text-ink-muted">Revenue</th>
+                        <th scope="col" className="text-right py-3 px-4 font-semibold text-ink-muted">Expenses</th>
+                        <th scope="col" className="text-right py-3 px-4 font-semibold text-ink-muted">Profit</th>
+                        <th scope="col" className="text-right py-3 px-4 font-semibold text-ink-muted">Margin %</th>
                       </tr>
                     </thead>
                     <tbody>
                       {monthlyProfitData.map((month) => (
-                        <tr key={month.date} className="border-b border-gray-100 hover:bg-gray-50">
-                          <td className="py-3 px-4 text-gray-700">{month.month}</td>
+                        <tr key={month.date} className="border-b border-hairline hover:bg-fill-subtle">
+                          <td className="py-3 px-4 text-ink-muted">{month.month}</td>
                           <td className="py-3 px-4 text-right text-green-600 font-medium">
                             ${month.revenue.toLocaleString()}
                           </td>
@@ -155,7 +155,7 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                           </td>
                           <td
                             className={`py-3 px-4 text-right font-semibold ${
-                              month.profit >= 0 ? "text-purple-600" : "text-red-600"
+                              month.profit >= 0 ? "text-violet-600" : "text-red-600"
                             }`}
                           >
                             ${month.profit.toLocaleString()}
@@ -166,7 +166,7 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                                 ? "text-green-600"
                                 : month.revenue > 0 && month.profit < 0
                                 ? "text-red-600"
-                                : "text-gray-500"
+                                : "text-ink-dim"
                             }`}
                           >
                             {month.revenue > 0 ? (Number.isFinite(month.profit / month.revenue) ? ((month.profit / month.revenue) * 100).toFixed(1) : "0") : "0"}%
@@ -175,15 +175,15 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t-2 border-gray-300 bg-gray-50 font-bold">
-                        <td className="py-3 px-4 text-gray-900">Total</td>
+                      <tr className="border-t-2 border-hairline-strong bg-fill-subtle font-bold">
+                        <td className="py-3 px-4 text-ink">Total</td>
                         <td className="py-3 px-4 text-right text-green-600">
                           {fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.revenue, 0))}
                         </td>
                         <td className="py-3 px-4 text-right text-red-600">
                           {fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.expenses, 0))}
                         </td>
-                        <td className={`py-3 px-4 text-right ${summaryData.netProfit >= 0 ? "text-purple-600" : "text-red-600"}`}>
+                        <td className={`py-3 px-4 text-right ${summaryData.netProfit >= 0 ? "text-violet-600" : "text-red-600"}`}>
                           {fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.profit, 0))}
                         </td>
                         <td className={`py-3 px-4 text-right ${summaryData.profitMargin >= 0 ? "text-green-600" : "text-red-600"}`}>

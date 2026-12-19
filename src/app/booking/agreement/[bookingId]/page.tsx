@@ -160,7 +160,7 @@ export default function AgreementSigningPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
       </div>
     );
   }
@@ -170,8 +170,8 @@ export default function AgreementSigningPage() {
       <PageContainer className="py-16">
         <div className="mx-auto max-w-lg text-center">
           <AlertCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Error</h2>
-          <p className="text-gray-500 mb-6">{error}</p>
+          <h2 className="text-xl font-bold text-ink mb-2">Error</h2>
+          <p className="text-ink-dim mb-6">{error}</p>
           <Link href="/account">
             <Button>Go to My Bookings</Button>
           </Link>
@@ -196,9 +196,9 @@ export default function AgreementSigningPage() {
           <div className="mx-auto max-w-lg">
             <Card>
               <CardContent className="p-6 text-center">
-                <FileText className="mx-auto h-10 w-10 text-purple-500 mb-3" />
+                <FileText className="mx-auto h-10 w-10 text-violet-500 mb-3" />
                 <h3 className="text-lg font-semibold mb-2">Signed Rental Agreement</h3>
-                <p className="text-sm text-gray-500 mb-4">Booking: {bookingId}</p>
+                <p className="text-sm text-ink-dim mb-4">Booking: {bookingId}</p>
                 {signedUrl && (
                   <a
                     href={signedUrl}
@@ -235,12 +235,12 @@ export default function AgreementSigningPage() {
         <div className="mx-auto max-w-5xl px-4">
           <Link
             href={`/booking/success?booking_id=${bookingId}`}
-            className="inline-flex items-center gap-1 text-sm text-purple-300 hover:text-white mb-3 transition-colors"
+            className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-white mb-3 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to booking
           </Link>
           <div className="flex items-center gap-3">
-            <PenLine className="h-8 w-8 text-purple-300" />
+            <PenLine className="h-8 w-8 text-violet-300" />
             <div>
               <h1 className="text-3xl font-bold">Sign Rental Agreement</h1>
               <p className="mt-1 page-hero-subtitle">

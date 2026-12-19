@@ -130,19 +130,19 @@ export default function FAQPage() {
       </section>
 
       {/* Quick links */}
-      <div className="border-b border-gray-200 bg-white sticky top-[64px] z-30">
+      <div className="border-b border-hairline bg-white sticky top-[64px] z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex gap-6 overflow-x-auto py-3 text-sm">
-            <a href="#general" className="flex items-center gap-1.5 whitespace-nowrap text-gray-600 hover:text-purple-600 font-medium">
+            <a href="#general" className="flex items-center gap-1.5 whitespace-nowrap text-ink-muted hover:text-violet-600 font-medium">
               <HelpCircle className="h-4 w-4" /> General
             </a>
-            <a href="#pricing" className="flex items-center gap-1.5 whitespace-nowrap text-gray-600 hover:text-purple-600 font-medium">
+            <a href="#pricing" className="flex items-center gap-1.5 whitespace-nowrap text-ink-muted hover:text-violet-600 font-medium">
               <CreditCard className="h-4 w-4" /> Pricing
             </a>
-            <a href="#cancellation" className="flex items-center gap-1.5 whitespace-nowrap text-gray-600 hover:text-purple-600 font-medium">
+            <a href="#cancellation" className="flex items-center gap-1.5 whitespace-nowrap text-ink-muted hover:text-violet-600 font-medium">
               <FileText className="h-4 w-4" /> Cancellation
             </a>
-            <a href="#insurance" className="flex items-center gap-1.5 whitespace-nowrap text-gray-600 hover:text-purple-600 font-medium">
+            <a href="#insurance" className="flex items-center gap-1.5 whitespace-nowrap text-ink-muted hover:text-violet-600 font-medium">
               <Shield className="h-4 w-4" /> Insurance & Add-Ons
             </a>
           </div>
@@ -154,10 +154,10 @@ export default function FAQPage() {
           {/* General */}
           <section id="general">
             <div className="flex items-center gap-2 mb-6">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100">
-                <HelpCircle className="h-4 w-4 text-purple-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100">
+                <HelpCircle className="h-4 w-4 text-violet-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900">General Questions</h2>
+              <h2 className="text-2xl font-bold text-ink">General Questions</h2>
             </div>
             <FAQAccordion items={generalFaqs} />
           </section>
@@ -165,10 +165,10 @@ export default function FAQPage() {
           {/* Pricing */}
           <section id="pricing">
             <div className="flex items-center gap-2 mb-6">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100">
-                <CreditCard className="h-4 w-4 text-purple-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100">
+                <CreditCard className="h-4 w-4 text-violet-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900">Pricing & Payments</h2>
+              <h2 className="text-2xl font-bold text-ink">Pricing & Payments</h2>
             </div>
             <FAQAccordion items={pricingFaqs} />
           </section>
@@ -176,31 +176,31 @@ export default function FAQPage() {
           {/* Cancellation */}
           <section id="cancellation">
             <div className="flex items-center gap-2 mb-6">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100">
-                <FileText className="h-4 w-4 text-purple-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100">
+                <FileText className="h-4 w-4 text-violet-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900">Cancellation & Modifications</h2>
+              <h2 className="text-2xl font-bold text-ink">Cancellation & Modifications</h2>
             </div>
             <FAQAccordion items={cancellationFaqs} />
 
             {/* Policy summary card */}
-            <Card className="mt-6 border-purple-200 bg-purple-50">
+            <Card className="mt-6 border-violet-200 bg-violet-50">
               <CardContent className="p-5">
-                <h3 className="font-semibold text-gray-900 mb-3">Cancellation Policy Summary</h3>
+                <h3 className="font-semibold text-ink mb-3">Cancellation Policy Summary</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-purple-200">
-                        <th className="pb-2 text-left font-medium text-gray-700">Timing</th>
-                        <th className="pb-2 text-left font-medium text-gray-700">Refund Status</th>
+                      <tr className="border-b border-violet-200">
+                        <th className="pb-2 text-left font-medium text-ink-muted">Timing</th>
+                        <th className="pb-2 text-left font-medium text-ink-muted">Refund Status</th>
                       </tr>
                     </thead>
-                    <tbody className="text-gray-600">
-                      <tr className="border-b border-purple-100">
+                    <tbody className="text-ink-muted">
+                      <tr className="border-b border-violet-100">
                         <td className="py-2">24+ hours before</td>
                         <td className="py-2 text-green-600 font-medium">Full refund</td>
                       </tr>
-                      <tr className="border-b border-purple-100">
+                      <tr className="border-b border-violet-100">
                         <td className="py-2">Less than 24 hours</td>
                         <td className="py-2 text-red-600 font-medium">No refund</td>
                       </tr>
@@ -218,10 +218,10 @@ export default function FAQPage() {
           {/* Insurance */}
           <section id="insurance">
             <div className="flex items-center gap-2 mb-6">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100">
-                <Shield className="h-4 w-4 text-purple-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100">
+                <Shield className="h-4 w-4 text-violet-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900">Insurance & Add-Ons</h2>
+              <h2 className="text-2xl font-bold text-ink">Insurance & Add-Ons</h2>
             </div>
             <FAQAccordion items={insuranceFaqs} />
           </section>
@@ -229,9 +229,9 @@ export default function FAQPage() {
 
         {/* CTA */}
         <div className="mt-16 text-center">
-          <Card className="mx-auto max-w-2xl bg-gray-50 border-0 p-8">
-            <h3 className="text-xl font-bold text-gray-900">Still Have Questions?</h3>
-            <p className="mt-2 text-gray-500">Our team is happy to help with anything not covered here.</p>
+          <Card className="mx-auto max-w-2xl bg-fill-subtle border-0 p-8">
+            <h3 className="text-xl font-bold text-ink">Still Have Questions?</h3>
+            <p className="mt-2 text-ink-dim">Our team is happy to help with anything not covered here.</p>
             <div className="mt-6 flex justify-center gap-4">
               <Link href="/location">
                 <Button>Contact Us <ArrowRight className="h-4 w-4" /></Button>

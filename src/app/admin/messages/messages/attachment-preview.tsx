@@ -28,7 +28,7 @@ export function PendingAttachmentsPreview({
         <div
           key={p.url}
           className={cn(
-            "relative flex shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-100",
+            "relative flex shrink-0 overflow-hidden rounded-md border border-hairline bg-fill",
             isImageAttachmentUrl(p.url) ? "h-16 w-16" : "h-16 max-w-[200px] min-w-[120px] items-center px-2"
           )}
         >
@@ -37,8 +37,8 @@ export function PendingAttachmentsPreview({
             <img src={p.url} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex w-full items-center gap-1.5 px-1">
-              <FileText className="h-4 w-4 shrink-0 text-gray-600" aria-hidden />
-              <span className="truncate text-xs text-gray-800" title={p.name}>
+              <FileText className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
+              <span className="truncate text-xs text-ink" title={p.name}>
                 {p.name}
               </span>
             </div>
@@ -113,7 +113,7 @@ export function MessageAttachments({
                   "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                   isOwn
                     ? "border-white/30 bg-white/10 text-white hover:bg-white/15"
-                    : "border-gray-200 bg-white text-gray-900 hover:bg-gray-50"
+                    : "border-hairline bg-white text-ink hover:bg-fill-subtle"
                 )}
               >
                 <FileText className="h-4 w-4 shrink-0 opacity-90" aria-hidden />

@@ -1,0 +1,90 @@
+/* ═══ Next Gear Auto design tokens ═══
+   One source for colour, glass, radius and shadow. Every component and utility reads
+   these variables, so the dark staff theme only has to swap values here.
+   The same values are documented in the Claude Design system "Next Gear Auto". */
+
+:root {
+  /* Ink — text on glass */
+  --ng-ink: #1c1530;
+  --ng-ink-muted: #4a4462;
+  --ng-ink-dim: #6b6582;
+
+  /* Brand violet (logo purple) */
+  --ng-violet: #7c3aed;
+  --ng-violet-strong: #6d28d9;
+  --ng-violet-ink: #5b21b6;
+  --ng-violet-wash: rgba(124, 58, 237, 0.1);
+  --ng-violet-glass: rgba(109, 40, 217, 0.84);
+
+  /* Ground + ambient light behind the glass */
+  --ng-ground: #eeebf7;
+  --ng-aurora-1: rgba(167, 139, 250, 0.62);
+  --ng-aurora-2: rgba(125, 211, 252, 0.5);
+  --ng-aurora-3: rgba(240, 171, 252, 0.45);
+  --ng-aurora-4: rgba(165, 180, 252, 0.55);
+
+  /* Glass materials (thin → thick) */
+  --ng-glass-thin: rgba(255, 255, 255, 0.42);
+  --ng-glass: rgba(255, 255, 255, 0.62);
+  --ng-glass-thick: rgba(255, 255, 255, 0.84);
+  --ng-glass-edge: rgba(255, 255, 255, 0.78);
+  --ng-glass-hover: rgba(255, 255, 255, 0.78);
+  --ng-hairline: rgba(28, 21, 48, 0.09);
+  --ng-hairline-strong: rgba(28, 21, 48, 0.14);
+  /* Neutral fills for wells, chips and pressed states */
+  --ng-fill-subtle: rgba(255, 255, 255, 0.45);
+  --ng-fill: rgba(28, 21, 48, 0.05);
+  --ng-fill-strong: rgba(28, 21, 48, 0.09);
+  --ng-blur: saturate(180%) blur(24px);
+  --ng-blur-thin: saturate(160%) blur(14px);
+  --ng-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* Depth */
+  --ng-shadow-sm: 0 1px 2px rgba(28, 21, 48, 0.05), 0 4px 14px -8px rgba(46, 16, 101, 0.16);
+  --ng-shadow: 0 1px 2px rgba(28, 21, 48, 0.05), 0 14px 36px -16px rgba(46, 16, 101, 0.24);
+  --ng-shadow-lg: 0 2px 6px rgba(28, 21, 48, 0.06), 0 28px 64px -24px rgba(46, 16, 101, 0.34);
+
+  /* Shape */
+  --ng-radius-control: 12px;
+  --ng-radius-card: 20px;
+  --ng-radius-sheet: 28px;
+
+  /* Motion */
+  --ng-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ng-duration: 220ms;
+}
+
+/* Dark staff theme (toggle in Admin / Manager). Same glass, smoked. */
+html.admin-dark {
+  --ng-ink: #f1effa;
+  --ng-ink-muted: #c3bfd6;
+  --ng-ink-dim: #9d98b4;
+
+  --ng-violet: #8b5cf6;
+  --ng-violet-strong: #7c3aed;
+  --ng-violet-ink: #c4b5fd;
+  --ng-violet-wash: rgba(139, 92, 246, 0.18);
+  --ng-violet-glass: rgba(91, 33, 182, 0.72);
+
+  --ng-ground: #08070d;
+  --ng-aurora-1: rgba(124, 58, 237, 0.28);
+  --ng-aurora-2: rgba(14, 116, 144, 0.2);
+  --ng-aurora-3: rgba(162, 28, 175, 0.16);
+  --ng-aurora-4: rgba(49, 46, 129, 0.3);
+
+  --ng-glass-thin: rgba(30, 27, 44, 0.42);
+  --ng-glass: rgba(26, 24, 38, 0.66);
+  --ng-glass-thick: rgba(22, 20, 32, 0.86);
+  --ng-glass-edge: rgba(255, 255, 255, 0.08);
+  --ng-glass-hover: rgba(40, 36, 58, 0.74);
+  --ng-hairline: rgba(255, 255, 255, 0.08);
+  --ng-hairline-strong: rgba(255, 255, 255, 0.14);
+  --ng-fill-subtle: rgba(255, 255, 255, 0.03);
+  --ng-fill: rgba(255, 255, 255, 0.07);
+  --ng-fill-strong: rgba(255, 255, 255, 0.12);
+  --ng-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --ng-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --ng-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px -18px rgba(0, 0, 0, 0.8);
+  --ng-shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.5), 0 30px 70px -24px rgba(0, 0, 0, 0.9);
+}

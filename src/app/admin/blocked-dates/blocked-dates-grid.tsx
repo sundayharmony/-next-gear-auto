@@ -52,18 +52,18 @@ export function BlockedDatesGrid({
   if (loading) {
     return (
       <div className="text-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-purple-600 mx-auto mb-2" />
-        <p className="text-sm text-gray-500">Loading blocked dates...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-violet-600 mx-auto mb-2" />
+        <p className="text-sm text-ink-dim">Loading blocked dates...</p>
       </div>
     );
   }
 
   if (blocks.length === 0) {
     return (
-      <div className="text-center py-12 border-2 border-dashed border-gray-200 rounded-xl">
+      <div className="text-center py-12 border-2 border-dashed border-hairline rounded-xl">
         <ShieldBan className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-        <h3 className="text-lg font-semibold text-gray-700">No blocked dates</h3>
-        <p className="text-sm text-gray-400 mt-1">
+        <h3 className="text-lg font-semibold text-ink-muted">No blocked dates</h3>
+        <p className="text-sm text-ink-dim/75 mt-1">
           Block dates manually or paste a Turo email to sync bookings.
         </p>
       </div>
@@ -88,35 +88,35 @@ export function BlockedDatesGrid({
             onClick={() => onSelectDetail(block)}
             className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${
               isPast
-                ? "bg-gray-50 border-gray-200 opacity-60"
+                ? "bg-fill-subtle border-hairline opacity-60"
                 : block.is_extension
                 ? "bg-blue-50/40 border-blue-200 hover:border-blue-300"
-                : "bg-white border-gray-200 hover:border-purple-200"
+                : "bg-white border-hairline hover:border-violet-200"
             }`}
           >
             <div className="flex items-center gap-4 min-w-0 flex-1">
               <div className="flex-shrink-0">
                 <Car
-                  className={`h-5 w-5 ${block.is_extension ? "text-blue-400" : "text-gray-400"}`}
+                  className={`h-5 w-5 ${block.is_extension ? "text-blue-400" : "text-ink-dim/75"}`}
                 />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+                <p className="text-sm font-medium text-ink truncate">
                   <Link
                     href={getStaffVehicleDetailsHref(block.vehicle_id, pathname)}
                     onClick={(e) => e.stopPropagation()}
-                    className="hover:text-purple-700 hover:underline"
+                    className="hover:text-violet-700 hover:underline"
                   >
                     {getVehicleName(block.vehicle_id)}
                   </Link>
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-ink-dim mt-0.5">
                   {formatBlockedDateShort(block.start_date)}
                   {block.pickup_time ? ` ${formatBlockedTime(block.pickup_time)}` : ""}
                   {" → "}
                   {formatBlockedDate(block.end_date)}
                   {block.return_time ? ` ${formatBlockedTime(block.return_time)}` : ""}
-                  <span className="text-gray-400 ml-1">
+                  <span className="text-ink-dim/75 ml-1">
                     ({dayCount} day{dayCount !== 1 ? "s" : ""})
                   </span>
                 </p>
@@ -129,7 +129,7 @@ export function BlockedDatesGrid({
                   const locationLabel = displayBlockedDateLocation(block.location);
                   if (!locationLabel && block.earnings == null) return null;
                   return (
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-ink-dim/75 mt-0.5">
                       {locationLabel && <span>{locationLabel}</span>}
                       {locationLabel && block.earnings != null && <span className="mx-1">·</span>}
                       {block.earnings != null && (
@@ -146,7 +146,7 @@ export function BlockedDatesGrid({
             <div className="flex items-center gap-3 flex-shrink-0 ml-3">
               {block.reason && (
                 <span
-                  className="text-xs text-gray-500 max-w-[200px] truncate hidden sm:inline"
+                  className="text-xs text-ink-dim max-w-[200px] truncate hidden sm:inline"
                   title={block.reason}
                 >
                   {block.reason}
@@ -183,7 +183,7 @@ export function BlockedDatesGrid({
                 className={
                   block.source === "turo-email"
                     ? "text-blue-600 border-blue-200 bg-blue-50 text-[10px]"
-                    : "text-gray-600 border-gray-200 bg-gray-50 text-[10px]"
+                    : "text-ink-muted border-hairline bg-fill-subtle text-[10px]"
                 }
               >
                 {block.source === "turo-email" ? "Turo" : "Manual"}
@@ -194,7 +194,7 @@ export function BlockedDatesGrid({
                   onStartEdit(block);
                 }}
                 disabled={!!editingId}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-purple-600 hover:bg-purple-50 transition-colors disabled:opacity-50"
+                className="p-1.5 rounded-lg text-ink-dim/75 hover:text-violet-600 hover:bg-violet-50 transition-colors disabled:opacity-50"
                 aria-label="Edit block"
               >
                 <Pencil className="h-4 w-4" />
@@ -206,7 +206,7 @@ export function BlockedDatesGrid({
                     onMarkCancelled(block.id);
                   }}
                   disabled={cancellingId === block.id}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg text-ink-dim/75 hover:text-amber-600 hover:bg-amber-50 transition-colors disabled:opacity-50"
                   aria-label="Mark Turo trip cancelled"
                   title="Mark as cancelled (hides from calendar)"
                 >
@@ -223,7 +223,7 @@ export function BlockedDatesGrid({
                   onDelete(block.id);
                 }}
                 disabled={deletingId === block.id}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                className="p-1.5 rounded-lg text-ink-dim/75 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
                 aria-label="Remove block"
               >
                 {deletingId === block.id ? (

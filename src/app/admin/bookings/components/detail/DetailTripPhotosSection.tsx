@@ -61,15 +61,15 @@ export function DetailTripPhotosSection({ ctx }: { ctx: BookingDetailContext }) 
 
   const phases: { id: TripPhase; title: string }[] = [{ id: "before", title: "Check-in (before trip)" }, { id: "after", title: "Check-out (after trip)" }];
   return (
-    <div className="space-y-3 border-t border-gray-200 pt-4">
+    <div className="space-y-3 border-t border-hairline pt-4">
       <h3 className="text-sm font-semibold flex items-center gap-2"><Camera className="w-4 h-4" />Trip photos</h3>
-      {!data ? <p className="text-xs text-gray-500">Loading…</p> : (
+      {!data ? <p className="text-xs text-ink-dim">Loading…</p> : (
         <>
           {phases.map(({ id, title }) => {
             const st = data.status[id];
             const photos = data.photos.filter((p) => p.phase === id);
             return (
-              <div key={id} className="rounded-lg border border-gray-200 p-3 space-y-2">
+              <div key={id} className="rounded-lg border border-hairline p-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-medium">{title}</p>
                   <span className={`text-xs font-semibold ${st.complete ? "text-green-700" : st.waived ? "text-amber-700" : "text-red-700"}`}>
@@ -82,13 +82,13 @@ export function DetailTripPhotosSection({ ctx }: { ctx: BookingDetailContext }) 
                       <a key={p.slot} href={p.url} target="_blank" rel="noopener noreferrer" className="block">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.url} alt={slotLabel(p.slot)} className="h-16 w-full rounded object-cover" loading="lazy" />
-                        <span className="block truncate text-[10px] text-gray-500">{slotLabel(p.slot)}</span>
+                        <span className="block truncate text-[10px] text-ink-dim">{slotLabel(p.slot)}</span>
                       </a>
                     ))}
                   </div>
                 )}
                 {st.missing.length > 0 && (
-                  <p className="text-xs text-gray-500">Missing: {st.missing.map(slotLabel).join(", ")}</p>
+                  <p className="text-xs text-ink-dim">Missing: {st.missing.map(slotLabel).join(", ")}</p>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => email(id)}><Mail className="w-3 h-3 mr-1" />Email link</Button>
@@ -107,8 +107,8 @@ export function DetailTripPhotosSection({ ctx }: { ctx: BookingDetailContext }) 
             );
           })}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void staffUpload(f); }} />
-          {busy && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
-          {msg && <p className="text-xs text-gray-600">{msg}</p>}
+          {busy && <Loader2 className="w-4 h-4 animate-spin text-ink-dim/75" />}
+          {msg && <p className="text-xs text-ink-muted">{msg}</p>}
         </>
       )}
     </div>

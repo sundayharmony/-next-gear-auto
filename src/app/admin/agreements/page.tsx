@@ -59,8 +59,8 @@ export default function AdminAgreementsPage() {
     <AdminPageBody narrow>
       <SignaturesCard />
       <AdminCard>
-        <h2 className="text-base font-semibold text-gray-900">Re-issue signed agreements</h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <h2 className="text-base font-semibold text-ink">Re-issue signed agreements</h2>
+        <p className="mt-1 text-sm text-ink-muted">
           Rebuilds previously signed agreements in the current format using each customer&apos;s original
           signature. The original PDF is saved first (in the same storage folder, under
           &quot;original&quot;) and the new copy is marked as re-issued. Contracts without a stored signature
@@ -80,7 +80,7 @@ export default function AdminAgreementsPage() {
 
       {last?.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{last.error}</p>}
       {last && !last.error && (
-        <div role="status" className="rounded-xl border border-gray-200/80 bg-white px-4 py-3 text-sm text-gray-800 shadow-sm">
+        <div role="status" className="rounded-xl surface px-4 py-3 text-sm text-ink">
           <p>Signed agreements on file: {last.totalSigned}</p>
           <p>Waiting to be re-issued: {last.remaining}</p>
           <p>Cannot be re-issued (no stored signature): {last.withoutStoredSignature}</p>
@@ -89,7 +89,7 @@ export default function AdminAgreementsPage() {
               This run: {last.reissued} re-issued, {last.skipped} skipped, {last.failed} failed.
             </p>
           )}
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-ink-dim">
             Session total: {totals.reissued} re-issued, {totals.skipped} skipped, {totals.failed} failed. Skipped
             contracts (the original could not be saved first) are left unchanged. Keep pressing the button
             until &quot;Waiting&quot; reaches 0.

@@ -50,12 +50,12 @@ export function ThreadList({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-lg border border-gray-200 bg-white p-3 space-y-3",
+        "flex flex-col rounded-lg surface p-3 space-y-3",
         !showThreadList && "hidden",
         "lg:flex"
       )}
     >
-      <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+      <div className="flex items-center gap-2 text-sm font-semibold text-ink">
         <MessageSquare className="h-4 w-4 shrink-0" /> Threads
       </div>
       <Input
@@ -99,11 +99,11 @@ export function ThreadList({
         </Button>
       </div>
       <div className="space-y-2">
-        {loading && <p className="text-xs text-gray-500">Loading threads...</p>}
+        {loading && <p className="text-xs text-ink-dim">Loading threads...</p>}
         {!loading && serverMessagingOn && filteredThreads.length === 0 && (
-          <p className="text-xs text-gray-500">{threads.length === 0 ? "No threads yet." : "No matching threads."}</p>
+          <p className="text-xs text-ink-dim">{threads.length === 0 ? "No threads yet." : "No matching threads."}</p>
         )}
-        {!loading && !serverMessagingOn && <p className="text-xs text-gray-500">Messaging is disabled.</p>}
+        {!loading && !serverMessagingOn && <p className="text-xs text-ink-dim">Messaging is disabled.</p>}
         {filteredThreads.map((t) => (
           <button
             key={t.id}
@@ -111,20 +111,20 @@ export function ThreadList({
             onClick={() => onOpenThread(t.id)}
             className={cn(
               "w-full rounded-md border px-3 py-2 text-left transition-colors",
-              selectedThreadId === t.id ? "border-purple-400 bg-purple-50 ring-1 ring-purple-200" : "border-gray-200 bg-white hover:bg-gray-50"
+              selectedThreadId === t.id ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-hairline bg-white hover:bg-fill-subtle"
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-start gap-2">
-                <span className="mt-0.5 shrink-0 text-purple-600" aria-hidden>
+                <span className="mt-0.5 shrink-0 text-violet-600" aria-hidden>
                   {t.thread_type === "channel" ? <Hash className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-ink truncate">
                     {t.display_title || t.title || (t.thread_type === "dm" ? "Direct message" : "Channel")}
                   </p>
                   {t.last_message && (
-                    <p className="text-xs text-gray-500 truncate mt-0.5">
+                    <p className="text-xs text-ink-dim truncate mt-0.5">
                       {t.last_message.preview ?? t.last_message.body}
                     </p>
                   )}
@@ -132,10 +132,10 @@ export function ThreadList({
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 {t.last_message && (
-                  <span className="text-[10px] text-gray-400 whitespace-nowrap">{formatShortTime(t.last_message.created_at)}</span>
+                  <span className="text-[10px] text-ink-dim/75 whitespace-nowrap">{formatShortTime(t.last_message.created_at)}</span>
                 )}
                 {t.unread_count > 0 && (
-                  <span className="rounded-full bg-purple-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                     {t.unread_count}
                   </span>
                 )}

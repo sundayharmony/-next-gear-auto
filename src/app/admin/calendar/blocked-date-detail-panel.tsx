@@ -21,11 +21,11 @@ export function BlockedDateDetailPanel({
 }: BlockedDateDetailPanelProps) {
   return (
     <StaffSidePanel onClose={onClose} ariaLabel="Blocked trip details">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Blocked Trip Details</h2>
+        <div className="sticky top-0 glass-bar border-b border-hairline p-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-ink">Blocked Trip Details</h2>
           <button
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 -mr-2"
+            className="p-2 text-ink-dim/75 hover:text-ink-muted -mr-2"
             aria-label="Close blocked trip details"
           >
             <X className="h-5 w-5" />
@@ -33,7 +33,7 @@ export function BlockedDateDetailPanel({
         </div>
         <div className="p-5 space-y-4">
           <div>
-            <p className="text-xs text-gray-500">Vehicle</p>
+            <p className="text-xs text-ink-dim">Vehicle</p>
             <p className="font-semibold">
               {vehicle
                 ? `${vehicle.year} ${vehicle.make} ${vehicle.model}`
@@ -42,32 +42,32 @@ export function BlockedDateDetailPanel({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-gray-500">Pickup</p>
+              <p className="text-xs text-ink-dim">Pickup</p>
               <p className="font-medium">{formatDate(blocked.start_date)}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 {blocked.pickup_time ? formatTime(blocked.pickup_time) : "Time not provided"}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">Return</p>
+              <p className="text-xs text-ink-dim">Return</p>
               <p className="font-medium">{formatDate(blocked.end_date)}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 {blocked.return_time ? formatTime(blocked.return_time) : "Time not provided"}
               </p>
             </div>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Driver</p>
+            <p className="text-xs text-ink-dim">Driver</p>
             <p className="font-medium">
               {getTuroDriverFromReason(blocked.reason) || "Unknown"}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Pickup Location</p>
+            <p className="text-xs text-ink-dim">Pickup Location</p>
             <p className="font-medium">{displayBlockedDateLocation(blocked.location) || "Not available"}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Earnings</p>
+            <p className="text-xs text-ink-dim">Earnings</p>
             <p className="font-medium">
               {blocked.earnings != null
                 ? `$${Number(blocked.earnings).toFixed(2)}`
@@ -84,7 +84,7 @@ export function BlockedDateDetailPanel({
           )}
           {blocked.reason && (
             <div>
-              <p className="text-xs text-gray-500">Notes</p>
+              <p className="text-xs text-ink-dim">Notes</p>
               <p className="font-medium">{blocked.reason}</p>
             </div>
           )}

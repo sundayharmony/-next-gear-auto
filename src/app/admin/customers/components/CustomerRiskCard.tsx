@@ -23,15 +23,15 @@ export function CustomerRiskCard({
       <AdminCard>
         <div className="space-y-3 text-sm">
           <div className="flex justify-between items-center">
-            <span className="text-gray-600">Cancellation rate</span>
+            <span className="text-ink-muted">Cancellation rate</span>
             <span className={`font-bold ${textColor}`}>{pct}%</span>
           </div>
-          <div className="w-full bg-gray-100 rounded-full h-2">
+          <div className="w-full bg-fill rounded-full h-2">
             <div className={`h-2 rounded-full ${barColor}`} style={{ width: `${Math.min(100, pct)}%` }} />
           </div>
           <div className="flex justify-between items-center pt-1">
-            <span className="text-gray-600">No-shows</span>
-            <span className="font-bold text-gray-900">{noShows}</span>
+            <span className="text-ink-muted">No-shows</span>
+            <span className="font-bold text-ink">{noShows}</span>
           </div>
         </div>
       </AdminCard>

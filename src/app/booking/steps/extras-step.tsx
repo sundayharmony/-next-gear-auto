@@ -39,12 +39,12 @@ export function ExtrasStep({
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-gray-900">Your Insurance</h2>
-        <div className="rounded-lg border border-purple-200 bg-purple-50 p-4">
+        <h2 className="text-xl font-semibold text-ink">Your Insurance</h2>
+        <div className="rounded-lg border border-violet-200 bg-violet-50 p-4">
           <div className="flex items-start gap-3">
-            <Shield className="mt-0.5 h-5 w-5 flex-shrink-0 text-purple-600" />
-            <div className="text-sm text-gray-700">
-              <p className="font-medium text-gray-900">Bring your own auto insurance policy.</p>
+            <Shield className="mt-0.5 h-5 w-5 flex-shrink-0 text-violet-600" />
+            <div className="text-sm text-ink-muted">
+              <p className="font-medium text-ink">Bring your own auto insurance policy.</p>
               <p className="mt-1">
                 We don&apos;t sell insurance. Upload your proof of insurance (insurance card or declarations
                 page). Without proof, a flat ${UNINSURED_DRIVER_FEE_USD} uninsured driver fee applies and you pay out of
@@ -74,9 +74,9 @@ export function ExtrasStep({
           </div>
         ) : (
           <>
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-purple-300 bg-white px-4 py-3 transition-colors hover:border-purple-500 hover:bg-purple-50">
-              <Upload className="h-4 w-4 text-purple-500" />
-              <span className="text-sm font-medium text-purple-600">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-violet-300 bg-white px-4 py-3 transition-colors hover:border-violet-500 hover:bg-violet-50">
+              <Upload className="h-4 w-4 text-violet-500" />
+              <span className="text-sm font-medium text-violet-600">
                 {uploadingInsuranceProof ? "Uploading..." : "Upload Proof of Insurance"}
               </span>
               <input
@@ -116,14 +116,14 @@ export function ExtrasStep({
             </label>
             {insuranceUploadError && <p className="text-xs text-red-600">{insuranceUploadError}</p>}
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-white p-3">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg surface p-3">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-gray-300"
+                className="mt-0.5 h-4 w-4 rounded border-hairline-strong"
                 checked={uninsuredAck}
                 onChange={(e) => setUninsuredAck(e.target.checked)}
               />
-              <span className="text-sm text-gray-700">
+              <span className="text-sm text-ink-muted">
                 I don&apos;t have proof of insurance right now. I understand a ${UNINSURED_DRIVER_FEE_USD} uninsured driver fee
                 applies and that I will pay out of pocket for any and all damage to the vehicle.
               </span>
@@ -134,15 +134,15 @@ export function ExtrasStep({
 
       {localExtras.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold text-gray-900">Add-On Extras</h2>
-          <p className="text-sm text-gray-500">Enhance your rental with optional extras.</p>
+          <h2 className="text-xl font-semibold text-ink">Add-On Extras</h2>
+          <p className="text-sm text-ink-dim">Enhance your rental with optional extras.</p>
           <div className="grid grid-cols-1 gap-3">
             {localExtras.map((extra) => (
               <Card
                 key={extra.id}
                 className={cn(
                   "cursor-pointer transition-all",
-                  extra.selected ? "bg-purple-50 ring-2 ring-purple-600" : "hover:shadow-sm",
+                  extra.selected ? "bg-violet-50 ring-2 ring-violet-600" : "hover:shadow-sm",
                 )}
                 onClick={() => onToggleExtra(extra.id)}
               >
@@ -151,19 +151,19 @@ export function ExtrasStep({
                     <div
                       className={cn(
                         "flex h-5 w-5 items-center justify-center rounded border-2 transition-colors",
-                        extra.selected ? "border-purple-600 bg-purple-600" : "border-gray-300",
+                        extra.selected ? "border-violet-600 bg-violet-600" : "border-hairline-strong",
                       )}
                     >
                       {extra.selected && <Check className="h-3 w-3 text-white" />}
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900">{extra.name}</h3>
-                      <p className="text-xs text-gray-500">{extra.description}</p>
+                      <h3 className="font-medium text-ink">{extra.name}</h3>
+                      <p className="text-xs text-ink-dim">{extra.description}</p>
                     </div>
                   </div>
                   <div className="ml-4 shrink-0 text-right">
-                    <div className="font-semibold text-gray-900">${extra.pricePerDay}/day</div>
-                    {extra.maxPrice && <div className="text-xs text-gray-400">max ${extra.maxPrice}</div>}
+                    <div className="font-semibold text-ink">${extra.pricePerDay}/day</div>
+                    {extra.maxPrice && <div className="text-xs text-ink-dim/75">max ${extra.maxPrice}</div>}
                   </div>
                 </CardContent>
               </Card>

@@ -85,8 +85,8 @@ export const REGISTRATION_BADGE_CLASS: Record<RegistrationState, string> = {
   ok: "border-green-200 bg-green-50 text-green-700",
   expiring: "border-amber-200 bg-amber-50 text-amber-800",
   expired: "border-red-200 bg-red-50 text-red-700",
-  "no-date": "border-gray-200 bg-gray-50 text-gray-600",
-  missing: "border-gray-200 bg-gray-50 text-gray-600",
+  "no-date": "border-hairline bg-fill-subtle text-ink-muted",
+  missing: "border-hairline bg-fill-subtle text-ink-muted",
 };
 
 export interface RegistrationRowLike {

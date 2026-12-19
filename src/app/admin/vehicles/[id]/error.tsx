@@ -11,7 +11,7 @@ export default function AdminVehicleDetailsError({
       <button
         type="button"
         onClick={reset}
-        className="rounded bg-purple-600 px-3 py-1.5 text-white text-sm hover:bg-purple-700"
+        className="rounded bg-violet-600 px-3 py-1.5 text-white text-sm hover:bg-violet-700"
       >
         Retry
       </button>

@@ -74,15 +74,15 @@ export default function ManagerDashboardPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Link href="/manager/bookings" className="block h-full">
-                <AdminCard hover className="h-full cursor-pointer hover:border-purple-200/80">
-                  <h3 className="text-base font-semibold text-gray-900">Manage Bookings</h3>
-                  <p className="mt-1 text-sm text-gray-500">Create and monitor manager-origin bookings.</p>
+                <AdminCard hover className="h-full cursor-pointer hover:border-violet-200/80">
+                  <h3 className="text-base font-semibold text-ink">Manage Bookings</h3>
+                  <p className="mt-1 text-sm text-ink-dim">Create and monitor manager-origin bookings.</p>
                 </AdminCard>
               </Link>
               <Link href="/manager/analytics" className="block h-full">
-                <AdminCard hover className="h-full cursor-pointer hover:border-purple-200/80">
-                  <h3 className="text-base font-semibold text-gray-900">Operational Analytics</h3>
-                  <p className="mt-1 text-sm text-gray-500">Status and utilization insights without finance metrics.</p>
+                <AdminCard hover className="h-full cursor-pointer hover:border-violet-200/80">
+                  <h3 className="text-base font-semibold text-ink">Operational Analytics</h3>
+                  <p className="mt-1 text-sm text-ink-dim">Status and utilization insights without finance metrics.</p>
                 </AdminCard>
               </Link>
             </div>

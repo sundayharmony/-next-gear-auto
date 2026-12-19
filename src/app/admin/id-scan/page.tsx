@@ -204,7 +204,7 @@ export default function AdminIdScanPage() {
       backLabel="Back to customers"
     />
     <AdminPageBody narrow>
-      <p className="rounded-xl border border-gray-200/80 bg-white p-4 text-sm text-gray-600 shadow-sm">
+      <p className="rounded-xl surface p-4 text-sm text-ink-muted">
         Reads each customer&apos;s front photo with a free text reader that runs in this browser tab. It makes
         suggestions only: compare each result to the photo, fix anything wrong, then press Save. Nothing is
         saved until you confirm it. Accuracy depends on photo quality, so check license numbers and dates carefully.
@@ -212,7 +212,7 @@ export default function AdminIdScanPage() {
       {loadError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>}
       {!rows && !loadError && (
         <div className="space-y-3" role="status" aria-label="Loading customers to scan">
-          {[0, 1].map((i) => <div key={i} className="h-36 animate-pulse rounded-xl border border-gray-200/80 bg-white" />)}
+          {[0, 1].map((i) => <div key={i} className="h-36 animate-pulse rounded-xl surface" />)}
         </div>
       )}
       {rows && rows.length === 0 && (
@@ -224,11 +224,11 @@ export default function AdminIdScanPage() {
       {rows && rows.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={batchRunning || remaining === 0} onClick={scanAll}
-            className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50">
+            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50">
             {batchRunning ? "Scanning…" : "Scan all"}
           </button>
-          {batchRunning && <button type="button" onClick={() => { stopRef.current = true; }} className="rounded-lg border border-gray-300 px-4 py-2 text-sm">Stop</button>}
-          <span className="text-sm text-gray-600">{remaining} of {rows.length} still need details</span>
+          {batchRunning && <button type="button" onClick={() => { stopRef.current = true; }} className="rounded-lg border border-hairline-strong px-4 py-2 text-sm">Stop</button>}
+          <span className="text-sm text-ink-muted">{remaining} of {rows.length} still need details</span>
         </div>
       )}
       <ul className="space-y-4">
@@ -236,30 +236,30 @@ export default function AdminIdScanPage() {
           const st = state[row.id] ?? { fields: EMPTY, status: "idle" as const };
           const shown = st.status !== "idle" && st.status !== "scanning" && st.status !== "error";
           return (
-            <li key={row.id} className="rounded-xl border border-gray-200/80 bg-white p-4 shadow-sm">
+            <li key={row.id} className="rounded-xl surface p-4">
               <div className="flex flex-wrap items-start gap-4">
                 {st.cropping ? (
                   <CropBox url={row.frontUrl} initial={st.crop} onDone={(crop) => patch(row.id, { crop, cropping: false })} onCancel={() => patch(row.id, { cropping: false })} />
                 ) : (
                   <a href={row.frontUrl} target="_blank" rel="noopener noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={row.frontUrl} alt={`ID for ${row.name}`} className="h-28 w-44 rounded border border-gray-200 object-cover" loading="lazy" />
+                    <img src={row.frontUrl} alt={`ID for ${row.name}`} className="h-28 w-44 rounded border border-hairline object-cover" loading="lazy" />
                   </a>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-gray-900">{row.name}</p>
-                  <p className="text-xs text-gray-500">{row.email}</p>
+                  <p className="font-medium text-ink">{row.name}</p>
+                  <p className="text-xs text-ink-dim">{row.email}</p>
                   <div className="mt-2 flex items-center gap-3">
                     <button type="button" disabled={st.status === "scanning" || st.status === "saving" || st.status === "saved"} onClick={() => scan(row)}
-                      className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50">
+                      className="rounded-lg border border-hairline-strong px-3 py-1.5 text-sm disabled:opacity-50">
                       {st.status === "scanning" ? "Scanning…" : shown ? "Scan again" : "Scan"}
                     </button>
                     {!st.cropping && st.status !== "saved" && (
-                      <button type="button" onClick={() => patch(row.id, { cropping: true })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+                      <button type="button" onClick={() => patch(row.id, { cropping: true })} className="rounded-lg border border-hairline-strong px-3 py-1.5 text-sm">
                         {st.crop ? "Re-crop" : "Crop"}
                       </button>
                     )}
-                    {st.crop && !st.cropping && <span className="text-xs text-gray-500">Custom crop set</span>}
+                    {st.crop && !st.cropping && <span className="text-xs text-ink-dim">Custom crop set</span>}
                     {st.message && <span className={`text-xs ${st.status === "saved" ? "text-green-700" : "text-red-600"}`}>{st.message}</span>}
                   </div>
                 </div>
@@ -279,17 +279,17 @@ export default function AdminIdScanPage() {
                   ))}
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {LABELS.map(([key, label]) => (
-                      <label key={key} className="text-xs text-gray-600">
+                      <label key={key} className="text-xs text-ink-muted">
                         {label}
                         <input value={st.fields[key]} disabled={st.status === "saved"} onChange={(e) => setField(row.id, key, e.target.value)}
-                          className={`mt-0.5 w-full rounded border px-2 py-1 text-sm text-gray-900 ${st.fields[key] ? "border-gray-300" : "border-amber-400 bg-amber-50"}`} />
+                          className={`mt-0.5 w-full rounded border px-2 py-1 text-sm text-ink ${st.fields[key] ? "border-hairline-strong" : "border-amber-400 bg-amber-50"}`} />
                       </label>
                     ))}
                   </div>
                   {st.raw && (
-                    <details className="text-xs text-gray-500">
+                    <details className="text-xs text-ink-dim">
                       <summary className="cursor-pointer">Text the scanner read</summary>
-                      <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2">{st.raw}</pre>
+                      <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-fill-subtle p-2">{st.raw}</pre>
                     </details>
                   )}
                   {st.status !== "saved" && (
@@ -320,7 +320,7 @@ function CropBox({ url, initial, onDone, onCancel }: { url: string; initial?: Cr
   };
   return (
     <div className="w-72">
-      <div ref={box} className="relative touch-none select-none overflow-hidden rounded border border-gray-300"
+      <div ref={box} className="relative touch-none select-none overflow-hidden rounded border border-hairline-strong"
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); start.current = pos(e); setRect(null); }}
         onPointerMove={(e) => {
           if (!start.current) return;
@@ -332,10 +332,10 @@ function CropBox({ url, initial, onDone, onCancel }: { url: string; initial?: Cr
         <img src={url} alt="Drag to select the card" className="block w-full" draggable={false} />
         {rect && <div className="pointer-events-none absolute border-2 border-violet-600 bg-violet-500/10" style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }} />}
       </div>
-      <p className="mt-1 text-xs text-gray-500">Drag a box around the card.</p>
+      <p className="mt-1 text-xs text-ink-dim">Drag a box around the card.</p>
       <div className="mt-1 flex gap-2">
         <button type="button" disabled={!rect || rect.w < 0.1 || rect.h < 0.1} onClick={() => rect && onDone(rect)} className="rounded bg-violet-700 px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">Use crop</button>
-        <button type="button" onClick={onCancel} className="rounded border border-gray-300 px-3 py-1 text-xs">Cancel</button>
+        <button type="button" onClick={onCancel} className="rounded border border-hairline-strong px-3 py-1 text-xs">Cancel</button>
       </div>
     </div>
   );

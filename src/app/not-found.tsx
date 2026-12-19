@@ -17,16 +17,16 @@ export default function NotFound() {
       <div className="text-center max-w-lg">
         {/* 404 Graphic */}
         <div className="relative mx-auto mb-8">
-          <span className="text-[10rem] font-black leading-none text-purple-100 select-none">
+          <span className="text-[10rem] font-black leading-none text-violet-100 select-none">
             404
           </span>
-          <Car className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20 text-purple-500" />
+          <Car className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20 text-violet-500" />
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold text-ink sm:text-3xl">
           Wrong Turn!
         </h1>
-        <p className="mt-3 text-gray-500">
+        <p className="mt-3 text-ink-dim">
           Looks like this road doesn&apos;t lead anywhere. The page you&apos;re looking for
           may have been moved or no longer exists.
         </p>
@@ -35,24 +35,24 @@ export default function NotFound() {
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Link
             href="/fleet"
-            className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 p-4 transition-all hover:border-purple-300 hover:bg-purple-50"
+            className="flex flex-col items-center gap-2 rounded-xl border border-hairline p-4 transition-all hover:border-violet-300 hover:bg-violet-50"
           >
-            <Car className="h-6 w-6 text-purple-600" />
-            <span className="text-sm font-medium text-gray-700">Browse Fleet</span>
+            <Car className="h-6 w-6 text-violet-600" />
+            <span className="text-sm font-medium text-ink-muted">Browse Fleet</span>
           </Link>
           <Link
             href="/booking"
-            className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 p-4 transition-all hover:border-purple-300 hover:bg-purple-50"
+            className="flex flex-col items-center gap-2 rounded-xl border border-hairline p-4 transition-all hover:border-violet-300 hover:bg-violet-50"
           >
-            <Search className="h-6 w-6 text-purple-600" />
-            <span className="text-sm font-medium text-gray-700">Book a Car</span>
+            <Search className="h-6 w-6 text-violet-600" />
+            <span className="text-sm font-medium text-ink-muted">Book a Car</span>
           </Link>
           <Link
             href="/instagram"
-            className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 p-4 transition-all hover:border-purple-300 hover:bg-purple-50"
+            className="flex flex-col items-center gap-2 rounded-xl border border-hairline p-4 transition-all hover:border-violet-300 hover:bg-violet-50"
           >
-            <Instagram className="h-6 w-6 text-purple-600" />
-            <span className="text-sm font-medium text-gray-700">Follow Us</span>
+            <Instagram className="h-6 w-6 text-violet-600" />
+            <span className="text-sm font-medium text-ink-muted">Follow Us</span>
           </Link>
         </div>
 

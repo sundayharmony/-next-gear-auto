@@ -27,18 +27,18 @@ export function DetailAgreementSection({ ctx }: DetailAgreementSectionProps) {
   } = ctx;
 
   return (
-    <div className="space-y-2 border-t border-gray-200 pt-4">
+    <div className="space-y-2 border-t border-hairline pt-4">
       <h3 className="text-sm font-semibold flex items-center gap-2">
         <FileText className="w-4 h-4" />
         Rental Agreement
       </h3>
       {booking.signed_name ? (
         <div className="space-y-2 text-sm">
-          <p className="text-gray-700">
+          <p className="text-ink-muted">
             Signed by: <span className="italic">{booking.signed_name}</span>
           </p>
           {isAgreementComplete(booking) && booking.agreement_signed_at && (
-            <p className="text-gray-600 text-xs">
+            <p className="text-ink-muted text-xs">
               {formatDate(booking.agreement_signed_at)}
             </p>
           )}
@@ -56,7 +56,7 @@ export function DetailAgreementSection({ ctx }: DetailAgreementSectionProps) {
           {recurringMeta.isRecurringLongTerm &&
             isAgreementComplete(booking) &&
             booking.rental_agreement_url && (
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-ink-muted">
                 Signed PDF includes the weekly recurring supplement. For the full
                 layout, use Week-to-Week Contract.
               </p>
@@ -65,7 +65,7 @@ export function DetailAgreementSection({ ctx }: DetailAgreementSectionProps) {
             <button
               onClick={handleResendAgreement}
               disabled={resendingAgreement}
-              className="mt-1 text-xs text-purple-600 hover:text-purple-800 flex items-center gap-1 disabled:opacity-50"
+              className="mt-1 text-xs text-violet-600 hover:text-violet-800 flex items-center gap-1 disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${resendingAgreement ? "animate-spin" : ""}`} />
               {resendingAgreement ? "Sending..." : "Reset & Resend Agreement"}
@@ -74,19 +74,19 @@ export function DetailAgreementSection({ ctx }: DetailAgreementSectionProps) {
         </div>
       ) : (
         <div className="space-y-2">
-          <p className="text-sm text-gray-500">Not yet signed</p>
+          <p className="text-sm text-ink-dim">Not yet signed</p>
           {showInPersonSign && (
             <Button
               size="sm"
               onClick={onStartInPersonSign}
-              className="w-full bg-purple-600 hover:bg-purple-700 text-white text-xs min-h-10"
+              className="w-full bg-violet-600 hover:bg-violet-700 text-white text-xs min-h-10"
             >
               <PenLine className="w-3 h-3 mr-1" />
               Sign in person
             </Button>
           )}
           {showInPersonSign && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-dim">
               Review agreement with customer on this device
             </p>
           )}

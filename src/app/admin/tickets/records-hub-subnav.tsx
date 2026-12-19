@@ -26,7 +26,7 @@ export function RecordsHubSubnav({ panelBase }: { panelBase: string }) {
 
   return (
     <nav
-      className="sticky top-0 z-20 -mx-3 px-3 py-2 mb-4 bg-white/95 border-b border-gray-200 backdrop-blur-sm sm:mx-0 sm:rounded-lg sm:border sm:px-2 lg:static lg:mb-6"
+      className="sticky top-0 z-20 -mx-3 px-3 py-2 mb-4 glass-bar border-b border-hairline sm:mx-0 sm:rounded-lg sm:border sm:px-2 lg:static lg:mb-6"
       aria-label="Billing sections"
     >
       <div className="flex gap-1 overflow-x-auto no-scrollbar">
@@ -40,8 +40,8 @@ export function RecordsHubSubnav({ panelBase }: { panelBase: string }) {
               className={cn(
                 "shrink-0 px-4 py-2.5 text-sm font-medium rounded-md transition-colors min-h-[44px] flex items-center",
                 isActive
-                  ? "bg-purple-600 text-white shadow-sm"
-                  : "text-gray-700 bg-gray-100 hover:bg-gray-200"
+                  ? "bg-violet-600 text-white shadow-sm"
+                  : "text-ink-muted bg-fill hover:bg-fill-strong"
               )}
             >
               <span className="sm:hidden">{tab.short}</span>

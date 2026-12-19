@@ -121,7 +121,7 @@ export function MonthGrid({
           <Button onClick={onPreviousMonth} variant="outline" size="sm">
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <h2 className="text-lg font-semibold text-gray-900 min-w-48 text-center select-none">
+          <h2 className="text-lg font-semibold text-ink min-w-48 text-center select-none">
             {currentMonth.toLocaleDateString("en-US", {
               month: "long",
               year: "numeric",
@@ -135,11 +135,11 @@ export function MonthGrid({
         {/* Calendar Grid */}
         <div className="mb-6">
           {/* Day Headers */}
-          <div className="grid grid-cols-7 gap-px mb-px bg-gray-200 rounded-lg overflow-hidden">
+          <div className="grid grid-cols-7 gap-px mb-px bg-fill-strong rounded-lg overflow-hidden">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, i) => (
               <div
                 key={day}
-                className="bg-purple-50 p-1.5 sm:p-3 text-center font-semibold text-[10px] sm:text-xs text-gray-700"
+                className="bg-violet-50 p-1.5 sm:p-3 text-center font-semibold text-[10px] sm:text-xs text-ink-muted"
               >
                 <span className="sm:hidden">{["S","M","T","W","T","F","S"][i]}</span>
                 <span className="hidden sm:inline">{day}</span>
@@ -148,7 +148,7 @@ export function MonthGrid({
           </div>
 
           {/* Calendar Days */}
-          <div className="grid grid-cols-7 gap-px bg-gray-200 p-px rounded-lg overflow-hidden">
+          <div className="grid grid-cols-7 gap-px bg-fill-strong p-px rounded-lg overflow-hidden">
             {calendarDays.map((day, index) => {
               const dateKey =
                 day && getLocalYmd(new Date(year, month, day));
@@ -164,14 +164,14 @@ export function MonthGrid({
                   className={`min-h-11 sm:min-h-24 p-1 sm:p-2 cursor-pointer transition-colors ${
                     day
                       ? isSelected
-                        ? "bg-purple-100 border-2 border-purple-600"
-                        : "bg-white hover:bg-gray-50"
-                      : "bg-gray-50"
+                        ? "bg-violet-100 border-2 border-violet-600"
+                        : "bg-white hover:bg-fill-subtle"
+                      : "bg-fill-subtle"
                   }`}
                 >
                   {day && (
                     <>
-                      <div className={`font-semibold text-xs sm:text-sm mb-0.5 sm:mb-1 text-center sm:text-left ${isToday ? "text-purple-600" : "text-gray-900"}`}>
+                      <div className={`font-semibold text-xs sm:text-sm mb-0.5 sm:mb-1 text-center sm:text-left ${isToday ? "text-violet-600" : "text-ink"}`}>
                         {day}
                       </div>
                       {/* Mobile: dot indicators */}
@@ -190,8 +190,8 @@ export function MonthGrid({
                             ))
                           ) : (
                             <>
-                              <div className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                              <span className="text-[9px] text-purple-600 font-bold ml-0.5">{dayBookings.length}</span>
+                              <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                              <span className="text-[9px] text-violet-600 font-bold ml-0.5">{dayBookings.length}</span>
                             </>
                           )}
                           {dayBlocked.length > 0 && (
@@ -211,12 +211,12 @@ export function MonthGrid({
                           </div>
                         ))}
                         {dayBookings.length > 2 && (
-                          <div className="text-xs text-gray-600 px-1">
+                          <div className="text-xs text-ink-muted px-1">
                             +{dayBookings.length - 2} more
                           </div>
                         )}
                         {dayBlocked.length > 0 && (
-                          <div className="text-[10px] text-gray-600 px-1 truncate">
+                          <div className="text-[10px] text-ink-muted px-1 truncate">
                             Blocked ({dayBlocked.length})
                           </div>
                         )}
@@ -231,9 +231,9 @@ export function MonthGrid({
 
         {/* Selected Day Details */}
         {selectedDay && (selectedDayBookings.length > 0 || selectedDayBlocked.length > 0) && (
-          <div className="border-t border-gray-200 pt-6">
+          <div className="border-t border-hairline pt-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-lg font-semibold text-ink">
                 Bookings for{" "}
                 {new Date(selectedDay + "T00:00:00").toLocaleDateString("en-US", {
                   weekday: "long",
@@ -245,9 +245,9 @@ export function MonthGrid({
               <button
                 onClick={() => onSelectDay(null)}
                 aria-label="Clear selected day"
-                className="p-1 hover:bg-gray-100 rounded"
+                className="p-1 hover:bg-fill rounded"
               >
-                <X className="w-4 h-4 text-gray-600" />
+                <X className="w-4 h-4 text-ink-muted" />
               </button>
             </div>
 
@@ -256,25 +256,25 @@ export function MonthGrid({
                 <button
                   key={booking.id}
                   onClick={() => onBookingClick(booking)}
-                  className={`w-full text-left rounded-2xl sm:rounded-lg border ${statusBorderColors[booking.status] || "border-gray-200"} ${statusBgColors[booking.status] || "bg-gray-50"} p-4 hover:shadow-sm active:scale-[0.98] transition-all`}
+                  className={`w-full text-left rounded-2xl sm:rounded-lg border ${statusBorderColors[booking.status] || "border-hairline"} ${statusBgColors[booking.status] || "bg-fill-subtle"} p-4 hover:shadow-sm active:scale-[0.98] transition-all`}
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="min-w-0">
-                      <div className="font-semibold text-gray-900 truncate">
+                      <div className="font-semibold text-ink truncate">
                         {booking.customer_name || "Unknown"}
                       </div>
-                      <div className="text-xs sm:text-sm text-gray-500 truncate">
+                      <div className="text-xs sm:text-sm text-ink-dim truncate">
                         <Link
                           href={getStaffVehicleDetailsHref(booking.vehicle_id, panelConfig.panelBase)}
                           onClick={(e) => e.stopPropagation()}
-                          className="hover:text-purple-700 hover:underline"
+                          className="hover:text-violet-700 hover:underline"
                         >
                           {booking.vehicleName || "Unknown Vehicle"}
                         </Link>
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0 ml-3">
-                      <span className="text-sm font-bold text-gray-900">
+                      <span className="text-sm font-bold text-ink">
                         ${(booking.total_price ?? 0).toFixed(0)}
                       </span>
                       <Badge className={statusColors[booking.status || "pending"]}>
@@ -282,12 +282,12 @@ export function MonthGrid({
                       </Badge>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-600 mt-2">
+                  <div className="flex items-center gap-2 text-xs text-ink-muted mt-2">
                     <span>{formatDate(getCalendarPickupDateKey(booking))}</span>
-                    <span className="font-bold text-purple-600">{formatTime(booking.pickup_time)}</span>
-                    <span className="text-gray-400">→</span>
+                    <span className="font-bold text-violet-600">{formatTime(booking.pickup_time)}</span>
+                    <span className="text-ink-dim/75">→</span>
                     <span>{formatDate(getCalendarReturnDateKey(booking))}</span>
-                    <span className="font-bold text-purple-600">{formatTime(booking.return_time)}</span>
+                    <span className="font-bold text-violet-600">{formatTime(booking.return_time)}</span>
                   </div>
                 </button>
               ))}
@@ -295,24 +295,24 @@ export function MonthGrid({
                 <button
                   key={`blocked-${block.id}`}
                   onClick={() => onBlockedDateClick(block)}
-                  className="w-full text-left rounded-2xl sm:rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4"
+                  className="w-full text-left rounded-2xl sm:rounded-lg border border-dashed border-hairline-strong bg-fill-subtle p-4"
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="min-w-0">
-                      <div className="font-semibold text-gray-800 truncate">
+                      <div className="font-semibold text-ink truncate">
                         {block.source === "turo-email" ? "Turo Block" : "Blocked Date"}
                       </div>
-                      <div className="text-xs sm:text-sm text-gray-500 truncate">
+                      <div className="text-xs sm:text-sm text-ink-dim truncate">
                         {block.reason || "Unavailable"}
                       </div>
                     </div>
-                    <Badge className="bg-gray-200 text-gray-700">
+                    <Badge className="bg-fill-strong text-ink-muted">
                       blocked
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-600 mt-2">
+                  <div className="flex items-center gap-2 text-xs text-ink-muted mt-2">
                     <span>{formatDate(block.start_date)}</span>
-                    <span className="text-gray-400">→</span>
+                    <span className="text-ink-dim/75">→</span>
                     <span>{formatDate(block.end_date)}</span>
                   </div>
                 </button>
@@ -322,9 +322,9 @@ export function MonthGrid({
         )}
 
         {selectedDay && selectedDayBookings.length === 0 && selectedDayBlocked.length === 0 && (
-          <div className="border-t border-gray-200 pt-6">
+          <div className="border-t border-hairline pt-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-lg font-semibold text-ink">
                 {new Date(selectedDay + "T00:00:00").toLocaleDateString("en-US", {
                   weekday: "long",
                   month: "short",
@@ -335,12 +335,12 @@ export function MonthGrid({
               <button
                 onClick={() => onSelectDay(null)}
                 aria-label="Clear selected day"
-                className="p-1 hover:bg-gray-100 rounded"
+                className="p-1 hover:bg-fill rounded"
               >
-                <X className="w-4 h-4 text-gray-600" />
+                <X className="w-4 h-4 text-ink-muted" />
               </button>
             </div>
-            <p className="text-gray-600 text-sm">No bookings for this day.</p>
+            <p className="text-ink-muted text-sm">No bookings for this day.</p>
           </div>
         )}
       </CardContent>

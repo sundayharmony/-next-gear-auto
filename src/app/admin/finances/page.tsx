@@ -164,13 +164,13 @@ export default function AdminFinancesPage() {
       />
 
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 sm:pt-6 lg:px-8">
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+        <div className="surface rounded-xl p-4 sm:p-5 flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex flex-col gap-1.5">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date Range</p>
+              <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider">Date Range</p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <Calendar className="h-4 w-4 text-gray-400 shrink-0 hidden sm:block" />
+                  <Calendar className="h-4 w-4 text-ink-dim/75 shrink-0 hidden sm:block" />
                   <DatePicker
                     value={draftDateRange.from}
                     onChange={(newFrom) => {
@@ -181,7 +181,7 @@ export default function AdminFinancesPage() {
                     }}
                     placeholder="Start date"
                   />
-                  <span className="text-gray-400 font-medium shrink-0">—</span>
+                  <span className="text-ink-dim/75 font-medium shrink-0">—</span>
                   <DatePicker
                     value={draftDateRange.to}
                     onChange={(newTo) => {
@@ -196,7 +196,7 @@ export default function AdminFinancesPage() {
                 {draftDirty && (
                   <button
                     onClick={() => setDateRange({ ...draftDateRange })}
-                    className="px-4 py-1.5 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors shrink-0 w-full sm:w-auto"
+                    className="px-4 py-1.5 text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors shrink-0 w-full sm:w-auto"
                   >
                     Apply
                   </button>
@@ -207,14 +207,14 @@ export default function AdminFinancesPage() {
                   setDraftDateRange(defaultDateRange);
                   setDateRange(defaultDateRange);
                 }}
-                className="text-xs text-purple-600 hover:text-purple-800 font-medium transition-colors self-start"
+                className="text-xs text-violet-600 hover:text-violet-800 font-medium transition-colors self-start"
               >
                 Reset YTD
               </button>
             </div>
           </div>
           <div className="w-full lg:overflow-visible overflow-x-auto scrollbar-hide -mx-1 px-1">
-            <div className="flex flex-wrap gap-1 bg-gray-100 rounded-lg p-1 w-full lg:w-auto" role="tablist">
+            <div className="flex flex-wrap gap-1 bg-fill rounded-lg p-1 w-full lg:w-auto" role="tablist">
               {FINANCE_TABS.map((tab, idx) => (
                 <button
                   key={tab}
@@ -234,10 +234,10 @@ export default function AdminFinancesPage() {
                       sibling?.focus();
                     }
                   }}
-                  className={`px-4 py-2 sm:px-4 sm:py-1.5 text-sm rounded-md transition-colors capitalize whitespace-nowrap focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-1 ${
+                  className={`px-4 py-2 sm:px-4 sm:py-1.5 text-sm rounded-md transition-colors capitalize whitespace-nowrap focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-1 ${
                     activeTab === tab
-                      ? "bg-white text-gray-900 font-semibold shadow-sm"
-                      : "text-gray-500 hover:text-gray-900 active:bg-gray-200"
+                      ? "bg-white text-ink font-semibold shadow-sm"
+                      : "text-ink-dim hover:text-ink active:bg-fill-strong"
                   }`}
                 >
                   {tab}

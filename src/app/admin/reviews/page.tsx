@@ -147,7 +147,7 @@ export default function AdminReviewsPage({
       approved: "bg-green-100 text-green-700",
       rejected: "bg-red-100 text-red-700",
     };
-    return <Badge className={`capitalize ${styles[status] || "bg-gray-100 text-gray-700"}`}>{status}</Badge>;
+    return <Badge className={`capitalize ${styles[status] || "bg-fill text-ink-muted"}`}>{status}</Badge>;
   };
 
   const renderStars = (rating: number) => (
@@ -175,7 +175,7 @@ export default function AdminReviewsPage({
         {/* Filters */}
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews by status">
-            <Filter className="h-4 w-4 text-gray-400" aria-hidden />
+            <Filter className="h-4 w-4 text-ink-dim/75" aria-hidden />
             {STATUS_OPTIONS.map((s) => (
               <button
                 key={s}
@@ -184,8 +184,8 @@ export default function AdminReviewsPage({
                 aria-pressed={filter === s}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   filter === s
-                    ? "bg-purple-600 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    ? "bg-violet-600 text-white"
+                    : "bg-fill text-ink-muted hover:bg-fill-strong"
                 }`}
               >
                 {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -201,8 +201,8 @@ export default function AdminReviewsPage({
         {loading ? (
           <Card className="p-8 text-center">
             <div className="flex flex-col items-center justify-center gap-3">
-              <Loader2 className="h-6 w-6 text-purple-600 animate-spin" />
-              <span className="text-gray-400">Loading reviews...</span>
+              <Loader2 className="h-6 w-6 text-violet-600 animate-spin" />
+              <span className="text-ink-dim/75">Loading reviews...</span>
             </div>
           </Card>
         ) : reviews.length === 0 ? (
@@ -217,12 +217,12 @@ export default function AdminReviewsPage({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-medium text-gray-900">{r.customerName || "Unknown"}</span>
+                      <span className="font-medium text-ink">{r.customerName || "Unknown"}</span>
                       {renderStars(r.rating || 0)}
                       {statusBadge(r.status || "pending")}
                     </div>
-                    <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{r.text ? String(r.text) : <span className="italic text-gray-400">No text</span>}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                    <p className="mt-1 whitespace-pre-line break-words text-sm text-ink-muted">{r.text ? String(r.text) : <span className="italic text-ink-dim/75">No text</span>}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-dim">
                       {r.vehicleId ? <span>{vehicleNames[r.vehicleId] || "Vehicle"}</span> : null}
                       {r.createdAt && (
                         <span title={new Date(r.createdAt).toLocaleString()}>

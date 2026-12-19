@@ -51,8 +51,8 @@ export function MaintenanceFormModal({
   onRemovePhoto,
 }: MaintenanceFormModalProps) {
   return (
-    <Card className="mb-6 border-purple-200" ref={formRef}>
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-4 sm:px-6 py-4 rounded-t-xl">
+    <Card className="mb-6 border-violet-200" ref={formRef}>
+      <div className="bg-gradient-to-r from-violet-600 to-indigo-600 px-4 sm:px-6 py-4 rounded-t-xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
@@ -75,15 +75,15 @@ export function MaintenanceFormModal({
 
       <CardContent className="p-4 sm:p-6 space-y-5 sm:space-y-6">
         <div>
-          <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 shrink-0">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-hairline mb-4">
+            <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center text-violet-600 shrink-0">
               <Wrench className="w-4 h-4" />
             </div>
-            <h4 className="text-sm font-semibold text-gray-900">Basic Information</h4>
+            <h4 className="text-sm font-semibold text-ink">Basic Information</h4>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
                 Vehicle <span className="text-red-500">*</span>
               </label>
               <Select
@@ -104,19 +104,19 @@ export function MaintenanceFormModal({
               </Select>
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
                 Title <span className="text-red-500">*</span>
               </label>
               <Input
                 value={newRecord.title || ""}
                 onChange={(e) => onRecordChange({ ...newRecord, title: e.target.value })}
                 placeholder="e.g. Oil Change, Brake Inspection"
-                className="focus-visible:outline-2 focus-visible:outline-purple-600"
+                className="focus-visible:outline-2 focus-visible:outline-violet-600"
               />
             </div>
           </div>
           <div className="mt-4">
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
               Description
             </label>
             <Textarea
@@ -129,15 +129,15 @@ export function MaintenanceFormModal({
         </div>
 
         <div>
-          <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100 mb-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-hairline mb-4">
             <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
               <Clock className="w-4 h-4" />
             </div>
-            <h4 className="text-sm font-semibold text-gray-900">Status & Schedule</h4>
+            <h4 className="text-sm font-semibold text-ink">Status & Schedule</h4>
           </div>
 
           <div className="mb-4">
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2 block">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-2 block">
               Status
             </label>
             <div className="flex gap-2">
@@ -153,7 +153,7 @@ export function MaintenanceFormModal({
                   className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium transition-all ${
                     newRecord.status === value
                       ? statusColors[value] + " shadow-sm"
-                      : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"
+                      : "bg-white border-hairline text-ink-dim hover:border-hairline-strong"
                   }`}
                 >
                   <StatusIcon className="w-3.5 h-3.5" />
@@ -165,11 +165,11 @@ export function MaintenanceFormModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block flex items-center gap-1">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block flex items-center gap-1">
                 <DollarSign className="w-3 h-3 text-green-500" /> Estimated Cost
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-dim/75 text-sm">$</span>
                 <Input
                   type="number"
                   value={newRecord.cost ?? ""}
@@ -187,7 +187,7 @@ export function MaintenanceFormModal({
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
                 Start Date
               </label>
               <DatePicker
@@ -196,7 +196,7 @@ export function MaintenanceFormModal({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
                 Completed Date
               </label>
               <DatePicker
@@ -208,7 +208,7 @@ export function MaintenanceFormModal({
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5 block">
+          <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
             Additional Notes
           </label>
           <Textarea
@@ -220,12 +220,12 @@ export function MaintenanceFormModal({
         </div>
 
         <div>
-          <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100 mb-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-hairline mb-4">
             <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 shrink-0">
               <Camera className="w-4 h-4" />
             </div>
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-semibold text-gray-900">Photos</h4>
+              <h4 className="text-sm font-semibold text-ink">Photos</h4>
               {newRecord.photoUrls.length > 0 && (
                 <Badge variant="secondary" className="text-xs">{newRecord.photoUrls.length}</Badge>
               )}
@@ -242,14 +242,14 @@ export function MaintenanceFormModal({
               />
             </div>
           ) : (
-            <div className="mb-3 p-6 border-2 border-dashed border-gray-200 rounded-xl text-center">
+            <div className="mb-3 p-6 border-2 border-dashed border-hairline rounded-xl text-center">
               <Camera className="h-8 w-8 text-gray-300 mx-auto mb-2" aria-hidden="true" />
-              <p className="text-xs text-gray-400">No photos yet — document the maintenance work</p>
+              <p className="text-xs text-ink-dim/75">No photos yet — document the maintenance work</p>
             </div>
           )}
 
           <label className="cursor-pointer inline-block">
-            <div className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-600 transition-colors">
+            <div className="flex items-center gap-2 rounded-lg border border-hairline px-4 py-2.5 text-sm font-medium text-ink-muted hover:bg-violet-50 hover:border-violet-300 hover:text-violet-600 transition-colors">
               <Upload className="h-4 w-4" />
               Upload Photo
             </div>
@@ -262,14 +262,14 @@ export function MaintenanceFormModal({
           </label>
         </div>
 
-        <div className="flex gap-3 justify-end pt-4 border-t border-gray-100">
+        <div className="flex gap-3 justify-end pt-4 border-t border-hairline">
           <Button variant="outline" onClick={onCancel} className="px-5">
             Cancel
           </Button>
           <Button
             onClick={onSave}
             disabled={saving || !newRecord.vehicleId || !newRecord.title}
-            className="bg-purple-600 hover:bg-purple-700 px-6 shadow-sm shadow-purple-200"
+            className="bg-violet-600 hover:bg-violet-700 px-6 shadow-sm shadow-violet-200"
           >
             {saving ? (
               <span className="flex items-center gap-2">

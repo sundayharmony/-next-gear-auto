@@ -64,9 +64,9 @@ function SignerEditor({ signer, onSaved }: { signer: SavedSigner; onSaved: () =>
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 p-4">
-      <h3 className="text-sm font-semibold text-gray-900">{copy.title}</h3>
-      <p className="mt-1 text-xs text-gray-600">{copy.help}</p>
+    <div className="rounded-xl border border-hairline p-4">
+      <h3 className="text-sm font-semibold text-ink">{copy.title}</h3>
+      <p className="mt-1 text-xs text-ink-muted">{copy.help}</p>
       {signer.kind === "owner" && (
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <div className="min-w-[200px] flex-1">
@@ -89,12 +89,12 @@ function SignerEditor({ signer, onSaved }: { signer: SavedSigner; onSaved: () =>
         </div>
       )}
       <div className="mt-3">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Saved signature</p>
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-dim">Saved signature</p>
         {signer.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={signer.image} alt={`${copy.title} signature`} className="h-16 rounded-lg border border-gray-200 bg-white px-2" />
+          <img src={signer.image} alt={`${copy.title} signature`} className="h-16 rounded-lg surface px-2" />
         ) : (
-          <p className="text-sm text-gray-500">None yet. Packets use &quot;{signer.name}&quot; as a typed signature.</p>
+          <p className="text-sm text-ink-dim">None yet. Packets use &quot;{signer.name}&quot; as a typed signature.</p>
         )}
       </div>
       <div className="mt-3">
@@ -141,13 +141,13 @@ export function SignaturesCard() {
 
   return (
     <AdminCard>
-      <h2 className="text-base font-semibold text-gray-900">Signatures</h2>
-      <p className="mt-1 text-sm text-gray-600">
+      <h2 className="text-base font-semibold text-ink">Signatures</h2>
+      <p className="mt-1 text-sm text-ink-muted">
         Draw each signature once with a mouse or finger. Dispute packets then sign and date the court plea form and
         countersign the rental agreement automatically.
       </p>
       {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {!signers && !error && <p className="mt-3 text-sm text-gray-500">Loading…</p>}
+      {!signers && !error && <p className="mt-3 text-sm text-ink-dim">Loading…</p>}
       <div className="mt-4 grid gap-4">
         {signers?.map((s) => (
           <SignerEditor key={`${s.kind}-${s.name}-${s.image?.length ?? 0}`} signer={s} onSaved={load} />

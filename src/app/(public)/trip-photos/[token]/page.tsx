@@ -78,7 +78,7 @@ export default function TripPhotosPage() {
   }
 
   if (error) return <Shell><p className="text-center text-red-600">{error}</p><Contact /></Shell>;
-  if (!info) return <Shell><p className="text-center text-gray-500">Loading…</p></Shell>;
+  if (!info) return <Shell><p className="text-center text-ink-dim">Loading…</p></Shell>;
 
   const state = info.phases[phase];
   const required = info.slots.filter((s) => s.required);
@@ -86,13 +86,13 @@ export default function TripPhotosPage() {
 
   return (
     <Shell>
-      <h1 className="text-2xl font-bold text-gray-900">Hi {info.booking.firstName}, trip photos</h1>
-      <p className="mt-1 text-sm text-gray-600">{info.booking.vehicleName}</p>
+      <h1 className="text-2xl font-bold text-ink">Hi {info.booking.firstName}, trip photos</h1>
+      <p className="mt-1 text-sm text-ink-muted">{info.booking.vehicleName}</p>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         {(["before", "after"] as Phase[]).map((p) => (
           <button key={p} type="button" onClick={() => setPhase(p)}
-            className={`rounded-lg border px-3 py-2 text-sm font-semibold ${phase === p ? "border-violet-700 bg-violet-700 text-white" : "border-gray-300 bg-white text-gray-700"}`}>
+            className={`rounded-lg border px-3 py-2 text-sm font-semibold ${phase === p ? "border-violet-700 bg-violet-700 text-white" : "border-hairline-strong bg-white text-ink-muted"}`}>
             {p === "before" ? "Before trip (pickup)" : "After trip (return)"}
             {info.phases[p].complete ? " ✓" : ""}
           </button>
@@ -100,34 +100,34 @@ export default function TripPhotosPage() {
       </div>
 
       {!state.open ? (
-        <p className="mt-6 rounded-lg bg-gray-100 p-4 text-sm text-gray-700">
+        <p className="mt-6 rounded-lg bg-fill p-4 text-sm text-ink-muted">
           {phase === "after" ? "Return photos open once your trip has started." : "Pickup photos are closed for this booking."}
         </p>
       ) : (
         <>
-          <p className="mt-4 text-sm text-gray-700">
+          <p className="mt-4 text-sm text-ink-muted">
             {phase === "before"
               ? "Before you drive off, take a photo of each angle below. This protects you from being charged for damage that was already there."
               : "When you return the car, take the same photos so we can confirm its condition."}{" "}
             Photos are needed before {phase === "before" ? "we can hand over the keys" : "we can complete your return"}.
           </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-200">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-fill-strong">
             <div className="h-full bg-violet-700 transition-all" style={{ width: `${(doneRequired / required.length) * 100}%` }} />
           </div>
-          <p className="mt-1 text-xs text-gray-500">{doneRequired} of {required.length} required photos</p>
+          <p className="mt-1 text-xs text-ink-dim">{doneRequired} of {required.length} required photos</p>
           {state.complete && <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-medium text-green-800">All required photos received. Thank you!</p>}
 
           <ul className="mt-4 space-y-3">
             {info.slots.map((s) => {
               const done = state.uploaded.includes(s.id);
               return (
-                <li key={s.id} className="rounded-lg border border-gray-200 bg-white p-3">
+                <li key={s.id} className="rounded-lg surface p-3">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-gray-900">
-                        {done ? "✓ " : ""}{s.label}{!s.required && <span className="ml-1 text-xs font-normal text-gray-400">optional</span>}
+                      <p className="text-sm font-semibold text-ink">
+                        {done ? "✓ " : ""}{s.label}{!s.required && <span className="ml-1 text-xs font-normal text-ink-dim/75">optional</span>}
                       </p>
-                      <p className="text-xs text-gray-500">{s.hint}</p>
+                      <p className="text-xs text-ink-dim">{s.hint}</p>
                     </div>
                     <button type="button" disabled={busy !== null} onClick={() => inputs.current[s.id]?.click()}
                       className="shrink-0 rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
@@ -153,5 +153,5 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function Contact() {
-  return <p className="mt-8 text-center text-xs text-gray-500">Need help? Call or text (551) 429-3472 or email contact@rentnextgearauto.com</p>;
+  return <p className="mt-8 text-center text-xs text-ink-dim">Need help? Call or text (551) 429-3472 or email contact@rentnextgearauto.com</p>;
 }

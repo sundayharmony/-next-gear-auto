@@ -54,7 +54,7 @@ export function Pagination({
 
   return (
     <nav aria-label="Pagination" className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 py-3">
-      <div className="flex items-center gap-2 text-sm text-gray-500">
+      <div className="flex items-center gap-2 text-sm text-ink-dim">
         <span>
           Showing {startItem}–{endItem} of {totalItems}
         </span>
@@ -64,7 +64,7 @@ export function Pagination({
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             aria-label="Rows per page"
             wrapperClassName="ml-2 w-auto"
-            className="h-9 min-w-[7.5rem] rounded-lg bg-white py-1.5 pl-3 text-sm"
+            className="h-9 min-w-[7.5rem] rounded-lg bg-white/70 py-1.5 pl-3 text-sm"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
@@ -79,7 +79,7 @@ export function Pagination({
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="p-2 sm:p-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-2 sm:p-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded hover:bg-fill disabled:opacity-30 disabled:cursor-not-allowed"
           aria-label="Previous page"
         >
           <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4" />
@@ -87,7 +87,7 @@ export function Pagination({
 
         {getPageNumbers().map((page, idx) =>
           page === "..." ? (
-            <span key={`dots-${idx}`} className="px-2 text-gray-400 text-sm">
+            <span key={`dots-${idx}`} className="px-2 text-ink-dim/75 text-sm">
               ...
             </span>
           ) : (
@@ -99,8 +99,8 @@ export function Pagination({
               className={cn(
                 "min-w-[40px] h-10 sm:min-w-[32px] sm:h-8 rounded text-sm font-medium",
                 page === currentPage
-                  ? "bg-purple-600 text-white"
-                  : "hover:bg-gray-100 text-gray-600"
+                  ? "bg-violet text-white"
+                  : "hover:bg-fill text-ink-muted"
               )}
             >
               {page}
@@ -111,7 +111,7 @@ export function Pagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="p-2 sm:p-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-2 sm:p-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded hover:bg-fill disabled:opacity-30 disabled:cursor-not-allowed"
           aria-label="Next page"
         >
           <ChevronRight className="w-5 h-5 sm:w-4 sm:h-4" />

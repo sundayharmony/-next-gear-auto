@@ -244,7 +244,7 @@ export function InvoicesPageClient({
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-            <Button size="sm" className="bg-white text-purple-900 hover:bg-purple-50" onClick={() => setCreating(true)}>
+            <Button size="sm" className="bg-white text-violet-900 hover:bg-violet-50" onClick={() => setCreating(true)}>
               <Plus className="h-4 w-4 mr-1" />
               New invoice
             </Button>
@@ -282,7 +282,7 @@ export function InvoicesPageClient({
                 ))}
               </RecordsHubChipGroup>
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-dim/75" />
                 <Input
                   placeholder="Search customer, email, invoice #…"
                   value={search}
@@ -293,7 +293,7 @@ export function InvoicesPageClient({
             </div>
 
             {loading ? (
-              <p className="py-8 text-center text-sm text-gray-500">Loading invoices…</p>
+              <p className="py-8 text-center text-sm text-ink-dim">Loading invoices…</p>
             ) : filtered.length === 0 ? (
               <AdminEmptyState
                 title="No invoices found"
@@ -318,7 +318,7 @@ export function InvoicesPageClient({
                     key={inv.id}
                     onClick={() => setSelectedId(inv.id)}
                     icon={<FileText className="h-5 w-5" />}
-                    iconClassName="bg-purple-100 text-purple-600"
+                    iconClassName="bg-violet-100 text-violet-600"
                     title={`#${displayDocumentNumber(inv.id)}`}
                     badges={
                       <Badge className={`text-xs border ${INVOICE_STATUS_COLORS[inv.paymentStatus]}`}>
@@ -342,11 +342,11 @@ export function InvoicesPageClient({
               </div>
             )}
             {isAdmin ? (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-dim">
                 Missing older invoices?{" "}
                 <button
                   type="button"
-                  className="text-purple-600 hover:underline disabled:opacity-50"
+                  className="text-violet-600 hover:underline disabled:opacity-50"
                   onClick={handleBackfill}
                   disabled={backfilling}
                 >

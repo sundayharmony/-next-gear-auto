@@ -4,21 +4,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-semibold tracking-[-0.01em] transition-[background-color,box-shadow,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-purple-600 text-white hover:bg-purple-700 shadow-sm",
-        secondary: "bg-purple-100 text-purple-900 hover:bg-purple-200",
-        outline: "border border-purple-300 bg-transparent text-purple-700 hover:bg-purple-50",
-        ghost: "text-purple-700 hover:bg-purple-50",
-        danger: "bg-red-600 text-white hover:bg-red-700",
-        link: "text-purple-600 underline-offset-4 hover:underline",
+        /** Violet fill with a glass highlight on the top edge. */
+        default:
+          "bg-violet text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-6px_rgba(109,40,217,0.6)] hover:bg-[var(--ng-violet-strong)]",
+        /** Frosted glass button: secondary actions on any surface. */
+        glass: "glass text-ink hover:bg-[var(--ng-glass-hover)]",
+        secondary: "bg-violet-wash text-violet-ink hover:bg-[rgba(124,58,237,0.16)]",
+        outline: "surface text-violet-ink hover:bg-[var(--ng-glass-hover)]",
+        ghost: "text-violet-ink hover:bg-violet-wash",
+        danger:
+          "bg-red-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_16px_-6px_rgba(220,38,38,0.55)] hover:bg-red-700",
+        link: "text-violet-ink underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-9 px-3 text-xs",
+        sm: "h-9 px-3.5 text-xs",
         default: "h-10 px-4 py-2",
-        lg: "h-12 px-6 text-base",
+        lg: "h-12 rounded-[14px] px-6 text-base",
         icon: "h-10 w-10",
       },
     },

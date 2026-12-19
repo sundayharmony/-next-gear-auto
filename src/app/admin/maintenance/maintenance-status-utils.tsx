@@ -9,7 +9,7 @@ export function getStatusBadgeColor(status: string) {
     case "completed":
       return "bg-green-100 text-green-800";
     default:
-      return "bg-gray-100 text-gray-800";
+      return "bg-fill text-ink";
   }
 }
 

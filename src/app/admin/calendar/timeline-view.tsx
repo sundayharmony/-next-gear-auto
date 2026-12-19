@@ -382,17 +382,17 @@ export function TimelineView({
     <Card className="min-w-0 shadow-sm overflow-hidden">
       <CardContent className="min-w-0 p-0">
         {/* Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-gray-200 bg-gray-50/80 px-4 py-3 sm:px-5 sm:py-4">
+        <div className="flex flex-col gap-3 border-b border-hairline bg-fill-subtle px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm">
+              <div className="inline-flex items-center rounded-lg surface p-0.5">
                 {onPrevious && (
                   <Button
                     type="button"
                     onClick={onPrevious}
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 hover:bg-gray-100"
+                    className="h-8 w-8 p-0 hover:bg-fill"
                     aria-label="Previous two weeks"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -403,7 +403,7 @@ export function TimelineView({
                   onClick={handleTodayClick}
                   variant="ghost"
                   size="sm"
-                  className="h-8 px-3 text-xs font-semibold hover:bg-purple-50 hover:text-purple-700"
+                  className="h-8 px-3 text-xs font-semibold hover:bg-violet-50 hover:text-violet-700"
                 >
                   Today
                 </Button>
@@ -413,14 +413,14 @@ export function TimelineView({
                     onClick={onNext}
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 hover:bg-gray-100"
+                    className="h-8 w-8 p-0 hover:bg-fill"
                     aria-label="Next two weeks"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 )}
               </div>
-              <span className="text-sm font-semibold text-gray-900 tabular-nums">{rangeLabel}</span>
+              <span className="text-sm font-semibold text-ink tabular-nums">{rangeLabel}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -430,14 +430,14 @@ export function TimelineView({
               <Badge variant="secondary" className="font-normal text-xs">
                 {activeVehicleCount}/{vehicles.length} vehicles in view
               </Badge>
-              <div className="hidden md:flex items-center gap-1.5 text-[11px] text-gray-500">
+              <div className="hidden md:flex items-center gap-1.5 text-[11px] text-ink-dim">
                 <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 Now
               </div>
             </div>
           </div>
 
-          <p className="flex items-center gap-1.5 text-[11px] text-gray-500">
+          <p className="flex items-center gap-1.5 text-[11px] text-ink-dim">
             <MousePointerClick className="h-3.5 w-3.5 shrink-0" />
             Scroll horizontally to pan dates · click any bar to open booking details
           </p>
@@ -463,7 +463,7 @@ export function TimelineView({
             </colgroup>
             <thead>
               <tr>
-                <th className="timeline-sticky-col sticky left-0 z-20 border-b-2 border-r border-gray-200 bg-gray-50 p-3 text-left text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                <th className="timeline-sticky-col sticky left-0 z-20 border-b-2 border-r border-hairline bg-fill-subtle p-3 text-left text-[10px] font-bold uppercase tracking-wider text-ink-dim">
                   Vehicle
                 </th>
                 {dateRange.map((date, i) => {
@@ -473,22 +473,22 @@ export function TimelineView({
                     <th
                       key={i}
                       data-day-index={i}
-                      className={`border-b-2 border-r border-gray-200 px-1 py-2 text-center text-xs font-medium relative ${
+                      className={`border-b-2 border-r border-hairline px-1 py-2 text-center text-xs font-medium relative ${
                         isDateToday
-                          ? "bg-purple-100/90 text-purple-900"
+                          ? "bg-violet-100/90 text-violet-900"
                           : weekend
-                          ? "bg-gray-100/80 text-gray-500"
-                          : "bg-gray-50 text-gray-600"
+                          ? "bg-gray-100/80 text-ink-dim"
+                          : "bg-fill-subtle text-ink-muted"
                       }`}
                     >
-                      <div className={`text-[10px] uppercase tracking-wide ${isDateToday ? "font-bold text-purple-700" : ""}`}>
+                      <div className={`text-[10px] uppercase tracking-wide ${isDateToday ? "font-bold text-violet-700" : ""}`}>
                         {date.toLocaleDateString("en-US", { weekday: "short" })}
                       </div>
-                      <div className={`text-base leading-tight ${isDateToday ? "font-extrabold text-purple-900" : "font-semibold"}`}>
+                      <div className={`text-base leading-tight ${isDateToday ? "font-extrabold text-violet-900" : "font-semibold"}`}>
                         {date.getDate()}
                       </div>
                       {(i === 0 || date.getDate() === 1 || date.getDay() === 0) && (
-                        <div className="text-[9px] font-medium text-gray-400">
+                        <div className="text-[9px] font-medium text-ink-dim/75">
                           {date.toLocaleDateString("en-US", { month: "short" })}
                         </div>
                       )}
@@ -513,22 +513,22 @@ export function TimelineView({
                     className={`group ${vehicleIdx % 2 === 0 ? "" : "bg-gray-50/40"}`}
                   >
                     <td
-                      className="timeline-sticky-col sticky left-0 z-10 border-b border-r border-gray-200 bg-white p-2.5 group-hover:bg-purple-50/40 transition-colors"
+                      className="timeline-sticky-col sticky left-0 z-10 border-b border-r border-hairline bg-white p-2.5 group-hover:bg-violet-50/40 transition-colors"
                       style={{ height: ROW_HEIGHT_PX }}
                     >
                       <div className="flex items-center justify-between gap-2 h-full">
                         <div className="min-w-0">
                           <Link
                             href={getStaffVehicleDetailsHref(vehicle.id, pathname)}
-                            className="text-sm font-semibold text-gray-900 truncate block hover:text-purple-700 hover:underline"
+                            className="text-sm font-semibold text-ink truncate block hover:text-violet-700 hover:underline"
                             onClick={(e) => e.stopPropagation()}
                           >
                             {vehicle.make} {vehicle.model}
                           </Link>
-                          <p className="text-[11px] text-gray-400">{vehicle.year}</p>
+                          <p className="text-[11px] text-ink-dim/75">{vehicle.year}</p>
                         </div>
                         {count > 0 && (
-                          <span className="flex-shrink-0 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">
+                          <span className="flex-shrink-0 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-violet-100 text-violet-700 text-[10px] font-bold">
                             {count}
                           </span>
                         )}
@@ -542,11 +542,11 @@ export function TimelineView({
                       return (
                         <td
                           key={dateIdx}
-                          className={`border-b border-r border-gray-100 p-0 relative ${
+                          className={`border-b border-r border-hairline p-0 relative ${
                             isDateToday
-                              ? "bg-purple-50/30"
+                              ? "bg-violet-50/30"
                               : weekend
-                              ? "bg-gray-50/50"
+                              ? "bg-fill-subtle"
                               : ""
                           }`}
                           style={{ height: ROW_HEIGHT_PX }}
@@ -588,7 +588,7 @@ export function TimelineView({
                                     onBookingClick(booking);
                                   }
                                 }}
-                                className={`timeline-booking-bar absolute top-2 bottom-2 border-l-4 ${accent} ${statusBgColors[status]} border ${statusBorderColors[status]} ${roundLeft} ${roundRight} px-2 flex items-center gap-1.5 overflow-hidden cursor-pointer hover:brightness-[0.97] hover:shadow-lg hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-1 transition-all duration-150 z-[5]`}
+                                className={`timeline-booking-bar absolute top-2 bottom-2 border-l-4 ${accent} ${statusBgColors[status]} border ${statusBorderColors[status]} ${roundLeft} ${roundRight} px-2 flex items-center gap-1.5 overflow-hidden cursor-pointer hover:brightness-[0.97] hover:shadow-lg hover:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-1 transition-all duration-150 z-[5]`}
                                 style={{
                                   left: `calc(${trimStart * 100}%)`,
                                   width: `calc(${preciseSpan * 100}% - 4px)`,
@@ -596,28 +596,28 @@ export function TimelineView({
                                 title={bookingBarTitle(booking, pickupDate, returnDate, daysTotal)}
                               >
                                 {extendsLeft && (
-                                  <ChevronLeft className="w-3 h-3 text-gray-600 flex-shrink-0 -ml-0.5" aria-hidden />
+                                  <ChevronLeft className="w-3 h-3 text-ink-muted flex-shrink-0 -ml-0.5" aria-hidden />
                                 )}
-                                <span className="text-xs font-bold text-gray-900 truncate min-w-0">
+                                <span className="text-xs font-bold text-ink truncate min-w-0">
                                   {bookingDisplayName(booking)}
                                 </span>
                                 {showMeta && (
                                   <>
-                                    <span className="text-[10px] font-medium text-gray-700 truncate hidden sm:inline">
+                                    <span className="text-[10px] font-medium text-ink-muted truncate hidden sm:inline">
                                       {formatStatusLabel(status)}
                                     </span>
                                     {fullDaySpan >= 1 && (
-                                      <span className="text-[10px] text-gray-600 shrink-0">{daysTotal}d</span>
+                                      <span className="text-[10px] text-ink-muted shrink-0">{daysTotal}d</span>
                                     )}
                                     {preciseSpan >= 1.4 && (
-                                      <span className="text-[10px] font-semibold text-gray-800 shrink-0 hidden md:inline">
+                                      <span className="text-[10px] font-semibold text-ink shrink-0 hidden md:inline">
                                         ${(booking.total_price ?? 0).toFixed(0)}
                                       </span>
                                     )}
                                   </>
                                 )}
                                 {extendsRight && (
-                                  <ChevronRight className="w-3 h-3 text-gray-600 flex-shrink-0 ml-auto" aria-hidden />
+                                  <ChevronRight className="w-3 h-3 text-ink-muted flex-shrink-0 ml-auto" aria-hidden />
                                 )}
                               </div>
                             );
@@ -668,7 +668,7 @@ export function TimelineView({
                                   }}
                                   title={bd.reason || `Blocked (${bd.source}) — click for details`}
                                 >
-                                  <span className="text-[10px] text-gray-600 font-semibold truncate">
+                                  <span className="text-[10px] text-ink-muted font-semibold truncate">
                                     {bd.source === "turo-email" ? "Turo" : "Blocked"}
                                   </span>
                                 </div>
@@ -683,11 +683,11 @@ export function TimelineView({
               {vehicles.length === 0 && (
                 <tr>
                   <td colSpan={days + 1} className="text-center py-16">
-                    <div className="text-gray-400 mb-2">
+                    <div className="text-ink-dim/75 mb-2">
                       <Calendar className="w-10 h-10 mx-auto opacity-50" />
                     </div>
-                    <p className="text-gray-500 text-sm font-medium">No vehicles found</p>
-                    <p className="text-gray-400 text-xs mt-1">Add vehicles in Fleet Management</p>
+                    <p className="text-ink-dim text-sm font-medium">No vehicles found</p>
+                    <p className="text-ink-dim/75 text-xs mt-1">Add vehicles in Fleet Management</p>
                   </td>
                 </tr>
               )}
@@ -695,19 +695,19 @@ export function TimelineView({
           </table>
         </div>
 
-        <div className="border-t border-gray-200 bg-gray-50/60 px-4 py-3 sm:px-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <span className="text-gray-400 font-semibold uppercase tracking-wider text-[10px]">Legend</span>
+        <div className="border-t border-hairline bg-fill-subtle px-4 py-3 sm:px-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <span className="text-ink-dim/75 font-semibold uppercase tracking-wider text-[10px]">Legend</span>
           {(["pending_approval", "pending", "confirmed", "active", "completed", "no-show"] as const).map((status) => (
             <div key={status} className="flex items-center gap-1.5">
               <div
                 className={`w-3 h-3 rounded-sm border-l-2 ${STATUS_ACCENT[status]} ${statusBgColors[status]} border ${statusBorderColors[status]}`}
               />
-              <span className="capitalize text-gray-600">{status === "no-show" ? "No-show" : status === "pending_approval" ? "Pending Approval" : status}</span>
+              <span className="capitalize text-ink-muted">{status === "no-show" ? "No-show" : status === "pending_approval" ? "Pending Approval" : status}</span>
             </div>
           ))}
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded-sm bg-gray-200/80 border border-dashed border-gray-400" />
-            <span className="text-gray-600">Manual block</span>
+            <span className="text-ink-muted">Manual block</span>
           </div>
         </div>
       </CardContent>

@@ -46,7 +46,7 @@ export function DetailNotesSection({ ctx }: DetailNotesSectionProps) {
         <div className="space-y-2">
         <button
           onClick={() => setShowNotes(!showNotes)}
-          className="w-full flex items-center justify-between text-sm font-semibold hover:bg-gray-50 p-2 rounded"
+          className="w-full flex items-center justify-between text-sm font-semibold hover:bg-fill-subtle p-2 rounded"
         >
           <span className="flex items-center gap-2">
             <StickyNote className="w-4 h-4" />
@@ -88,31 +88,31 @@ export function DetailNotesSection({ ctx }: DetailNotesSectionProps) {
           Managers never see this toggle (capability is false for them) and
           cannot set it via the API (server rejects the field for managers). */}
       {canManageManagerFinancialAccess && (
-        <div className="space-y-2 border-t border-gray-200 pt-4">
+        <div className="space-y-2 border-t border-hairline pt-4">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <Shield className="w-4 h-4" />
             Manager Access Settings
           </h3>
-          <label className="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 cursor-pointer">
+          <label className="flex items-start gap-3 rounded-lg border border-hairline bg-fill-subtle p-3 cursor-pointer">
             <input
               type="checkbox"
               checked={booking.manager_financial_access === true}
               disabled={financialAccessSaving}
               onChange={(e) => handleToggleManagerFinancialAccess(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+              className="mt-0.5 h-4 w-4 rounded border-hairline-strong text-violet-600 focus:ring-violet-500"
             />
             <span className="text-sm">
-              <span className="font-medium text-gray-900">
+              <span className="font-medium text-ink">
                 Allow manager to view financial details for this booking
               </span>
-              <span className="block text-xs text-gray-500 mt-0.5">
+              <span className="block text-xs text-ink-dim mt-0.5">
                 Applies to this booking only. When off, managers can view the
                 booking but never its pricing, payments, or payment status.
               </span>
             </span>
           </label>
           {financialAccessSaving && (
-            <p className="text-xs text-gray-500 flex items-center gap-1 pl-2">
+            <p className="text-xs text-ink-dim flex items-center gap-1 pl-2">
               <RefreshCw className="w-3 h-3 animate-spin" />
               Saving…
             </p>
@@ -122,10 +122,10 @@ export function DetailNotesSection({ ctx }: DetailNotesSectionProps) {
 
       {/* Activity Timeline */}
       {canViewActivityTimeline && (
-        <div className="space-y-2 border-t border-gray-200 pt-4">
+        <div className="space-y-2 border-t border-hairline pt-4">
         <button
           onClick={() => setShowActivity(!showActivity)}
-          className="w-full flex items-center justify-between text-sm font-semibold hover:bg-gray-50 p-2 rounded"
+          className="w-full flex items-center justify-between text-sm font-semibold hover:bg-fill-subtle p-2 rounded"
         >
           <span className="flex items-center gap-2">
             <RefreshCw className="w-4 h-4" />
@@ -143,21 +143,21 @@ export function DetailNotesSection({ ctx }: DetailNotesSectionProps) {
               activityLog.map((entry) => (
                 <div
                   key={entry.id}
-                  className="border-l-2 border-gray-300 pl-3 py-2"
+                  className="border-l-2 border-hairline-strong pl-3 py-2"
                 >
-                  <p className="text-gray-500">
+                  <p className="text-ink-dim">
                     {formatTime(entry.created_at)}
                   </p>
-                  <p className="font-medium text-gray-700">
+                  <p className="font-medium text-ink-muted">
                     {entry.action}
                   </p>
                   {entry.performed_by && (
-                    <p className="text-gray-500">by {entry.performed_by}</p>
+                    <p className="text-ink-dim">by {entry.performed_by}</p>
                   )}
                 </div>
               ))
             ) : (
-              <p className="text-gray-500">No activity recorded</p>
+              <p className="text-ink-dim">No activity recorded</p>
             )}
           </div>
         )}

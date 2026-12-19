@@ -4,7 +4,7 @@ export const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-700",
   confirmed: "bg-green-100 text-green-700",
   active: "bg-blue-100 text-blue-700",
-  completed: "bg-gray-100 text-gray-600",
+  completed: "bg-fill text-ink-muted",
   cancelled: "bg-red-100 text-red-700",
   "no-show": "bg-orange-100 text-orange-700",
 };
@@ -15,7 +15,7 @@ export const statusBgColors: Record<string, string> = {
   pending: "bg-yellow-100",
   confirmed: "bg-green-100",
   active: "bg-blue-100",
-  completed: "bg-gray-100",
+  completed: "bg-fill",
   cancelled: "bg-red-100",
   "no-show": "bg-orange-100",
 };

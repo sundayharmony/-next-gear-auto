@@ -10,13 +10,13 @@ export function BookingFormSectionHeader({
   subtitle?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+    <div className="flex items-center gap-3 pb-3 border-b border-hairline">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
         <Icon className="h-4 w-4" />
       </div>
       <div>
-        <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-        {subtitle ? <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p> : null}
+        <h3 className="text-sm font-semibold text-ink">{title}</h3>
+        {subtitle ? <p className="mt-0.5 text-xs text-ink-dim">{subtitle}</p> : null}
       </div>
     </div>
   );

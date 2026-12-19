@@ -80,12 +80,12 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                 <div>
                   <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">Monthly Payment</p>
                   <p className="text-2xl font-bold mt-1">${financingInfo.monthlyPayment.toLocaleString()}/mo</p>
-                  <p className="text-gray-400 text-xs mt-1">{financingInfo.paymentsProcessed} payments made</p>
+                  <p className="text-ink-dim/75 text-xs mt-1">{financingInfo.paymentsProcessed} payments made</p>
                 </div>
                 <div>
                   <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">Paid So Far</p>
                   <p className="text-2xl font-bold mt-1">${financingInfo.totalPaid.toLocaleString()}</p>
-                  <p className="text-gray-400 text-xs mt-1">${financingInfo.remainingBalance.toLocaleString()} remaining</p>
+                  <p className="text-ink-dim/75 text-xs mt-1">${financingInfo.remainingBalance.toLocaleString()} remaining</p>
                 </div>
               </>
             )}
@@ -113,12 +113,12 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
         >
           <AdminCard>
             {trips.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-6">No trips found in this date range</p>
+              <p className="text-sm text-ink-dim text-center py-6">No trips found in this date range</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-left text-gray-500">
+                    <tr className="border-b text-left text-ink-dim">
                       <th scope="col" className="pb-2 font-medium">Trip</th>
                       <th scope="col" className="pb-2 font-medium">Pickup</th>
                       <th scope="col" className="pb-2 font-medium">Return</th>
@@ -130,14 +130,14 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                     {trips
                       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
                       .map((trip) => (
-                        <tr key={`${trip.kind}:${trip.id}`} className="text-gray-700">
+                        <tr key={`${trip.kind}:${trip.id}`} className="text-ink-muted">
                           <td className="py-2.5">
                             <div className="flex items-center gap-2 min-w-0">
                               <Badge
                                 className={
                                   trip.kind === "turo"
                                     ? "bg-teal-100 text-teal-800 shrink-0"
-                                    : "bg-gray-100 text-gray-700 shrink-0"
+                                    : "bg-fill text-ink-muted shrink-0"
                                 }
                               >
                                 {trip.kind === "turo" ? "Turo" : "Website"}
@@ -167,7 +167,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
         <AdminSection title="Expense Breakdown">
           <AdminCard>
             {Object.keys(catBreakdown).length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-6">No expenses recorded</p>
+              <p className="text-sm text-ink-dim text-center py-6">No expenses recorded</p>
             ) : (
               <div className="space-y-2">
                 {Object.entries(catBreakdown)
@@ -188,7 +188,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                             <span className="font-medium capitalize">{cat}</span>
                             <span className="font-semibold">${amount.toLocaleString()}</span>
                           </div>
-                          <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                          <div className="h-1.5 bg-fill rounded-full overflow-hidden">
                             <div
                               className="h-full rounded-full transition-all"
                               style={{
@@ -209,7 +209,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
         <AdminSection title="Expense History" description={`${vExpenses.length} records`}>
           <AdminCard>
             {vExpenses.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-6">No expenses</p>
+              <p className="text-sm text-ink-dim text-center py-6">No expenses</p>
             ) : (
               <div className="space-y-2">
                 {vExpenses
@@ -225,12 +225,12 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium capitalize">{exp.category}</p>
                         {exp.description && (
-                          <p className="text-xs text-gray-500 truncate">{exp.description}</p>
+                          <p className="text-xs text-ink-dim truncate">{exp.description}</p>
                         )}
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-sm font-semibold">${exp.amount.toLocaleString()}</p>
-                        <p className="text-xs text-gray-500">{formatDate(exp.date)}</p>
+                        <p className="text-xs text-ink-dim">{formatDate(exp.date)}</p>
                       </div>
                     </div>
                   ))}

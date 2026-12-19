@@ -32,7 +32,7 @@ const STATUS_COLORS: Record<string, string> = {
   open: "bg-red-100 text-red-700",
   in_review: "bg-amber-100 text-amber-800",
   resolved: "bg-green-100 text-green-700",
-  closed: "bg-gray-100 text-gray-600",
+  closed: "bg-fill text-ink-muted",
 };
 
 type IncidentFormProps = {
@@ -92,15 +92,15 @@ export function IncidentFormFields(props: IncidentFormProps) {
     <AdminCard className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Title *</label>
+          <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Front bumper damage" />
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Occurred *</label>
+          <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Occurred *</label>
           <DatePicker value={occurredAt} onChange={setOccurredAt} />
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Status</label>
+          <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Status</label>
           <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="open">Open</option>
             <option value="in_review">In review</option>
@@ -109,7 +109,7 @@ export function IncidentFormFields(props: IncidentFormProps) {
           </Select>
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Vehicle</label>
+          <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Vehicle</label>
           <Select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
             <option value="">Select vehicle</option>
             {vehicles.map((v) => (
@@ -120,7 +120,7 @@ export function IncidentFormFields(props: IncidentFormProps) {
           </Select>
         </div>
         <div className="sm:col-span-2">
-          <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Associated trip</label>
+          <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Associated trip</label>
           <TripAssociationSelect
             value={trip}
             onChange={(next) => {
@@ -136,12 +136,12 @@ export function IncidentFormFields(props: IncidentFormProps) {
         </div>
       </div>
       <div>
-        <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Description</label>
+        <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Description</label>
         <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
       <DocumentLineItemsEditor drafts={lineDrafts} onChange={onLineDraftsChange} />
       <div>
-        <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Internal notes</label>
+        <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Internal notes</label>
         <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
       <div className="flex flex-wrap gap-2">
@@ -222,40 +222,40 @@ export function IncidentDetailView({
         </div>
 
         <AdminCard className="space-y-4">
-          <div className="text-center pb-2 border-b border-gray-200">
+          <div className="text-center pb-2 border-b border-hairline">
             <img src="/images/logo.png" alt="NextGearAuto" className="mx-auto mb-3 h-auto w-56 max-w-full" />
-            <p className="text-sm text-gray-600">Next Gear Auto LLC</p>
+            <p className="text-sm text-ink-muted">Next Gear Auto LLC</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-900">{incident.title}</h2>
-            <Badge className="bg-purple-100 text-purple-800 font-mono">#{displayDocumentNumber(incident.id)}</Badge>
+            <h2 className="text-lg font-semibold text-ink">{incident.title}</h2>
+            <Badge className="bg-violet-100 text-violet-800 font-mono">#{displayDocumentNumber(incident.id)}</Badge>
             <Badge className={STATUS_COLORS[incident.status] || STATUS_COLORS.open}>{incident.status}</Badge>
           </div>
-          <p className="text-sm text-gray-600 whitespace-pre-wrap">{incident.description || "No description"}</p>
+          <p className="text-sm text-ink-muted whitespace-pre-wrap">{incident.description || "No description"}</p>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-gray-500">Occurred</dt>
-              <dd className="font-medium text-gray-900">{formatDate(incident.occurredAt)}</dd>
+              <dt className="text-ink-dim">Occurred</dt>
+              <dd className="font-medium text-ink">{formatDate(incident.occurredAt)}</dd>
             </div>
             {vehicleLabel ? (
               <div>
-                <dt className="text-gray-500">Vehicle</dt>
-                <dd className="font-medium text-gray-900">{vehicleLabel}</dd>
+                <dt className="text-ink-dim">Vehicle</dt>
+                <dd className="font-medium text-ink">{vehicleLabel}</dd>
               </div>
             ) : null}
             {customerLabel ? (
               <div>
-                <dt className="text-gray-500">Customer</dt>
-                <dd className="font-medium text-gray-900">{customerLabel}</dd>
+                <dt className="text-ink-dim">Customer</dt>
+                <dd className="font-medium text-ink">{customerLabel}</dd>
               </div>
             ) : null}
             {incident.bookingId ? (
               <div>
-                <dt className="text-gray-500">Booking</dt>
+                <dt className="text-ink-dim">Booking</dt>
                 <dd>
                   <Link
                     href={`${bookingsHref}?highlight=${incident.bookingId}`}
-                    className="text-purple-600 hover:underline font-mono text-xs"
+                    className="text-violet-600 hover:underline font-mono text-xs"
                   >
                     {incident.bookingId}
                   </Link>
@@ -266,11 +266,11 @@ export function IncidentDetailView({
 
           {incident.lineItems.length > 0 ? (
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-500 mb-2">Line items</p>
-              <div className="hidden lg:block overflow-x-auto border border-gray-200 rounded-lg">
+              <p className="text-xs font-semibold uppercase text-ink-dim mb-2">Line items</p>
+              <div className="hidden lg:block overflow-x-auto border border-hairline rounded-lg">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gray-50 text-left text-xs text-gray-500 uppercase border-b">
+                    <tr className="bg-fill-subtle text-left text-xs text-ink-dim uppercase border-b">
                       <th className="px-3 py-2">Title</th>
                       <th className="px-3 py-2">Description</th>
                       <th className="px-3 py-2 text-right">Rate</th>
@@ -282,7 +282,7 @@ export function IncidentDetailView({
                     {incident.lineItems.map((line, i) => (
                       <tr key={i} className="border-b last:border-0">
                         <td className="px-3 py-2 font-medium">{line.title}</td>
-                        <td className="px-3 py-2 text-gray-600">{line.description || "—"}</td>
+                        <td className="px-3 py-2 text-ink-muted">{line.description || "—"}</td>
                         <td className="px-3 py-2 text-right">${line.unitPrice.toFixed(2)}</td>
                         <td className="px-3 py-2 text-right">{line.quantity}</td>
                         <td className="px-3 py-2 text-right font-medium">
@@ -295,23 +295,23 @@ export function IncidentDetailView({
               </div>
               <ul className="lg:hidden space-y-2 text-sm">
                 {incident.lineItems.map((line, i) => (
-                  <li key={i} className="rounded border border-gray-200 p-2">
+                  <li key={i} className="rounded border border-hairline p-2">
                     <p className="font-medium">{line.title}</p>
-                    {line.description ? <p className="text-gray-600">{line.description}</p> : null}
-                    <p className="text-gray-700 mt-1">
+                    {line.description ? <p className="text-ink-muted">{line.description}</p> : null}
+                    <p className="text-ink-muted mt-1">
                       ${line.unitPrice.toFixed(2)} × {line.quantity}
                     </p>
                   </li>
                 ))}
               </ul>
-              <p className="text-sm font-semibold text-gray-900 mt-2 text-right">Total: ${lineTotal.toFixed(2)}</p>
+              <p className="text-sm font-semibold text-ink mt-2 text-right">Total: ${lineTotal.toFixed(2)}</p>
             </div>
           ) : null}
 
           {incident.notes ? (
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-500 mb-1">Internal notes</p>
-              <p className="text-sm text-gray-700 whitespace-pre-wrap">{incident.notes}</p>
+              <p className="text-xs font-semibold uppercase text-ink-dim mb-1">Internal notes</p>
+              <p className="text-sm text-ink-muted whitespace-pre-wrap">{incident.notes}</p>
             </div>
           ) : null}
         </AdminCard>

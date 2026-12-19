@@ -40,7 +40,7 @@ export function VehicleFilters({
     <>
       <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center">
         <div className="flex-1 relative">
-          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-ink-dim/75" />
           <Input
             placeholder="Search by make, model, color, plate, or VIN..."
             value={searchQuery}
@@ -52,14 +52,14 @@ export function VehicleFilters({
             <button
               onClick={() => onSearchChange("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-gray-400" />
+          <Filter className="h-4 w-4 text-ink-dim/75" />
           <Select
             value={filterCategory}
             onChange={(e) => onCategoryChange(e.target.value as VehicleCategory | "")}
@@ -86,7 +86,7 @@ export function VehicleFilters({
       </div>
 
       {(searchQuery || filterCategory) && (
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-ink-dim mb-4">
           Showing {filteredCount} of {totalCount} vehicle{totalCount !== 1 ? "s" : ""}
           {searchQuery && <> matching &ldquo;{searchQuery}&rdquo;</>}
           {filterCategory && (

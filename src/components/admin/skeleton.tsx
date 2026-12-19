@@ -29,7 +29,7 @@ export function DashboardSkeleton() {
         {/* Stat cards */}
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-gray-100 bg-white p-4">
+            <div key={i} className="rounded-xl surface p-4">
               <div className="flex items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-lg" />
                 <div className="flex-1 space-y-2">
@@ -45,7 +45,7 @@ export function DashboardSkeleton() {
         <div className="space-y-2.5">
           <Skeleton className="h-5 w-32" />
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-gray-100 bg-white p-4 space-y-3">
+            <div key={i} className="rounded-xl surface p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-2 flex-1">
                   <Skeleton className="h-4 w-36" />
@@ -85,7 +85,7 @@ export function ListSkeleton({ rows = 6 }: { rows?: number }) {
       {/* List items */}
       <div className="space-y-2">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="rounded-xl border border-gray-100 bg-white p-4">
+          <div key={i} className="rounded-xl surface p-4">
             <div className="flex items-center justify-between">
               <div className="space-y-2 flex-1">
                 <Skeleton className="h-4 w-40" />

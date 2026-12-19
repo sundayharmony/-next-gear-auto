@@ -118,36 +118,36 @@ export function ReviewStep({
     <div className="space-y-4">
       <Card>
         <CardContent className="p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Booking Summary</h2>
+          <h2 className="text-xl font-semibold text-ink mb-4">Booking Summary</h2>
           {selectedVehicle && (
             <div className="space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Vehicle</span>
-                <span className="font-medium text-gray-900">
+                <span className="text-ink-dim">Vehicle</span>
+                <span className="font-medium text-ink">
                   {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}
                 </span>
               </div>
               <div>
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Pick-up</span>
-                  <span className="text-lg font-bold text-gray-900">{formatDate(pickupDate)}</span>
+                  <span className="text-ink-dim">Pick-up</span>
+                  <span className="text-lg font-bold text-ink">{formatDate(pickupDate)}</span>
                 </div>
                 {pickupTime && (
                   <div className="flex justify-between">
                     <span></span>
-                    <span className="text-xl font-bold text-purple-600">{formatTime24To12(pickupTime)}</span>
+                    <span className="text-xl font-bold text-violet-600">{formatTime24To12(pickupTime)}</span>
                   </div>
                 )}
               </div>
               <div>
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Return</span>
-                  <span className="text-lg font-bold text-gray-900">{formatDate(returnDate)}</span>
+                  <span className="text-ink-dim">Return</span>
+                  <span className="text-lg font-bold text-ink">{formatDate(returnDate)}</span>
                 </div>
                 {returnTime && (
                   <div className="flex justify-between">
                     <span></span>
-                    <span className="text-xl font-bold text-purple-600">{formatTime24To12(returnTime)}</span>
+                    <span className="text-xl font-bold text-violet-600">{formatTime24To12(returnTime)}</span>
                   </div>
                 )}
               </div>
@@ -155,20 +155,20 @@ export function ReviewStep({
                 <div className="border-t pt-3 space-y-2">
                   {pickupLocationName && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 flex items-center gap-1">
+                      <span className="text-ink-dim flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" />
                         Pickup Location
                       </span>
-                      <span className="font-medium text-gray-900">{pickupLocationName}</span>
+                      <span className="font-medium text-ink">{pickupLocationName}</span>
                     </div>
                   )}
                   {returnLocationName && returnLocationName !== pickupLocationName && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 flex items-center gap-1">
+                      <span className="text-ink-dim flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" />
                         Dropoff Location
                       </span>
-                      <span className="font-medium text-gray-900">{returnLocationName}</span>
+                      <span className="font-medium text-ink">{returnLocationName}</span>
                     </div>
                   )}
                 </div>
@@ -177,7 +177,7 @@ export function ReviewStep({
                 <>
                   <div className="border-t pt-3 space-y-1">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">
+                      <span className="text-ink-dim">
                         Base ({pricing.baseHours} hour{pricing.baseHours !== 1 ? "s" : ""} @ $
                         {pricing.hourlyRate.toFixed(2)}/hr)
                       </span>
@@ -185,7 +185,7 @@ export function ReviewStep({
                     </div>
                     {pricing.extras.map((e) => (
                       <div key={e.name} className="flex justify-between text-sm">
-                        <span className="text-gray-500">{e.name}</span>
+                        <span className="text-ink-dim">{e.name}</span>
                         <span>${e.total.toFixed(2)}</span>
                       </div>
                     ))}
@@ -197,7 +197,7 @@ export function ReviewStep({
                     )}
                     {pricing.setupFee > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Setup fee</span>
+                        <span className="text-ink-dim">Setup fee</span>
                         <span>${pricing.setupFee.toFixed(2)}</span>
                       </div>
                     )}
@@ -218,12 +218,12 @@ export function ReviewStep({
                     )}
                     {locationSurcharge > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">Location Surcharge</span>
+                        <span className="text-ink-dim">Location Surcharge</span>
                         <span>${locationSurcharge.toFixed(2)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Tax</span>
+                      <span className="text-ink-dim">Tax</span>
                       <span>${pricing.tax.toFixed(2)}</span>
                     </div>
                   </div>
@@ -234,11 +234,11 @@ export function ReviewStep({
                   )}
                   <div className="border-t pt-3 flex justify-between font-semibold text-lg">
                     <span>Total</span>
-                    <span className="text-purple-600">${checkoutTotal.toFixed(2)}</span>
+                    <span className="text-violet-600">${checkoutTotal.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-sm text-gray-500">
+                  <div className="flex justify-between text-sm text-ink-dim">
                     <span>Total Due</span>
-                    <span className="text-purple-600">${checkoutTotal.toFixed(2)}</span>
+                    <span className="text-violet-600">${checkoutTotal.toFixed(2)}</span>
                   </div>
                 </>
               )}
@@ -249,8 +249,8 @@ export function ReviewStep({
 
       <Card>
         <CardContent className="p-6">
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <Tag className="h-4 w-4 text-purple-600" />
+          <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
+            <Tag className="h-4 w-4 text-violet-600" />
             Promo Code
           </h3>
           {promoCode ? (
@@ -297,9 +297,9 @@ export function ReviewStep({
       {isAuthenticated && creditBalance > 0 && (
         <Card>
           <CardContent className="p-6">
-            <h3 className="font-semibold text-gray-900 mb-3">Account Credit</h3>
-            <p className="text-sm text-gray-600 mb-3">
-              Available balance: <span className="font-semibold text-gray-900">${creditBalance.toFixed(2)}</span>
+            <h3 className="font-semibold text-ink mb-3">Account Credit</h3>
+            <p className="text-sm text-ink-muted mb-3">
+              Available balance: <span className="font-semibold text-ink">${creditBalance.toFixed(2)}</span>
             </p>
             {creditApplied > 0 ? (
               <div className="flex items-center justify-between rounded-lg bg-green-50 border border-green-200 p-3">
@@ -331,11 +331,11 @@ export function ReviewStep({
 
       <Card>
         <CardContent className="p-6">
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <PenLine className="h-4 w-4 text-purple-600" />
+          <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
+            <PenLine className="h-4 w-4 text-violet-600" />
             Rental Agreement
           </h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-ink-dim mb-4">
             Read each page of the agreement, acknowledge the terms, draw your signature once, and apply
             it to the contract before continuing to payment.
           </p>

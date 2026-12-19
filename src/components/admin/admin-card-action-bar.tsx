@@ -19,7 +19,7 @@ export function AdminCardActionBar({
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-2 border-t border-gray-100 px-3 py-2.5 sm:grid-cols-4 sm:px-4",
+        "grid grid-cols-2 gap-2 border-t border-hairline px-3 py-2.5 sm:grid-cols-4 sm:px-4",
         className
       )}
     >

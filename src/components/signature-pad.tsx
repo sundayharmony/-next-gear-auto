@@ -176,14 +176,14 @@ export function SignaturePad({
         {label}. {isInitials ? "Draw initials" : "Draw signature"}. Use mouse or touch.
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-gray-600">{label}</span>
+        <span className="text-xs font-medium text-ink-muted">{label}</span>
         {hasContent && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={clearSignature}
-            className="h-6 px-2 text-xs text-gray-400 hover:text-red-500"
+            className="h-6 px-2 text-xs text-ink-dim/75 hover:text-red-500"
           >
             <Eraser className="h-3 w-3 mr-1" /> Clear
           </Button>
@@ -191,7 +191,7 @@ export function SignaturePad({
       </div>
       <div
         className={`relative rounded-lg border-2 w-full max-w-[min(400px,calc(100vw-3rem))] ${
-          hasContent ? "border-solid border-purple-300 bg-white" : "border-dashed border-gray-300 bg-gray-50"
+          hasContent ? "border-solid border-violet-300 bg-white" : "border-dashed border-hairline-strong bg-fill-subtle"
         } transition-colors`}
       >
         <canvas
@@ -212,7 +212,7 @@ export function SignaturePad({
         />
         {!hasContent && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-ink-dim/75">
               {isInitials ? "Initial here" : "Sign here"}
             </span>
           </div>

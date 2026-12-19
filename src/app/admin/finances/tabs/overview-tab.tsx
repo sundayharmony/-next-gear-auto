@@ -102,14 +102,14 @@ export function OverviewTab({
             </div>
 
             {/* Cash Flow Chart */}
-            <Card className="cursor-pointer hover:shadow-lg hover:border-purple-200 transition-all admin-card-press rounded-2xl" onClick={() => setActiveTab("expenses")}>
+            <Card className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all admin-card-press rounded-2xl" onClick={() => setActiveTab("expenses")}>
               <CardContent className="p-4 sm:p-5">
                 <SectionHeader
                   title="Cash Flow"
                   subtitle="Monthly income vs. expenses — click for details"
                 />
                 {cashFlowData.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim/75">
                     <BarChart3 className="h-8 w-8 mb-2" />
                     <p className="text-sm">No data for the selected date range</p>
                   </div>
@@ -138,11 +138,11 @@ export function OverviewTab({
             {/* Daily Revenue + Expense Breakdown side by side */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Daily revenue */}
-              <Card className="cursor-pointer hover:shadow-lg hover:border-purple-200 transition-all admin-card-press rounded-2xl" onClick={() => setShowDailyRevenue(true)}>
+              <Card className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all admin-card-press rounded-2xl" onClick={() => setShowDailyRevenue(true)}>
                 <CardContent className="p-4 sm:p-5">
                   <SectionHeader title="Daily Revenue" subtitle={`Last ${Math.min(30, dailyEarningsData.length)} days — click for full breakdown`} />
                   {dailyEarningsData.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+                    <div className="flex flex-col items-center justify-center py-12 text-ink-dim/75">
                       <DollarSign className="h-8 w-8 mb-2" />
                       <p className="text-sm">No revenue data for the selected date range</p>
                     </div>
@@ -180,14 +180,14 @@ export function OverviewTab({
               </Card>
 
               {/* Expense categories */}
-              <Card className="cursor-pointer hover:shadow-lg hover:border-purple-200 transition-all admin-card-press rounded-2xl" onClick={() => setActiveTab("expenses")}>
+              <Card className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all admin-card-press rounded-2xl" onClick={() => setActiveTab("expenses")}>
                 <CardContent className="p-4 sm:p-5">
                   <SectionHeader
                     title="Expense Categories"
                     subtitle={`${fmtCurrency(summaryData.totalExpenses)} total — tap for details`}
                   />
                   {expenseCategoryData.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-10 text-gray-400">
+                    <div className="flex flex-col items-center justify-center py-10 text-ink-dim/75">
                       <Receipt className="h-8 w-8 mb-2" />
                       <p className="text-sm">No expenses recorded</p>
                     </div>
@@ -233,7 +233,7 @@ export function OverviewTab({
                                 {CATEGORY_ICONS[cat.key] || <MoreHorizontal className="h-3 w-3" />}
                               </div>
                               <span className="flex-1 truncate font-medium">{cat.name}</span>
-                              <span className="text-gray-500 text-xs">{pct}%</span>
+                              <span className="text-ink-dim text-xs">{pct}%</span>
                               <span className="font-semibold tabular-nums">{fmtCurrency(cat.value)}</span>
                             </div>
                           );
@@ -253,7 +253,7 @@ export function OverviewTab({
                   subtitle="Ranked by profit — tap to view details"
                 />
                 {vehicleAnalytics.length === 0 ? (
-                  <p className="text-sm text-gray-500 text-center py-8">No vehicles found</p>
+                  <p className="text-sm text-ink-dim text-center py-8">No vehicles found</p>
                 ) : (
                   <>
                     {/* Mobile: Card-based view */}
@@ -262,7 +262,7 @@ export function OverviewTab({
                         <div
                           key={v.id}
                           onClick={() => setSelectedVehicleId(v.id)}
-                          className="bg-gray-50 rounded-xl p-3.5 cursor-pointer active:bg-purple-50 transition-colors admin-card-press"
+                          className="bg-fill-subtle rounded-xl p-3.5 cursor-pointer active:bg-violet-50 transition-colors admin-card-press"
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedVehicleId(v.id); } }}
@@ -270,33 +270,33 @@ export function OverviewTab({
                         >
                           <div className="flex items-center justify-between mb-2.5">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${idx === 0 ? "bg-yellow-100 text-yellow-700" : idx === 1 ? "bg-gray-200 text-gray-600" : idx === 2 ? "bg-orange-100 text-orange-700" : "bg-gray-100 text-gray-400"}`}>
+                              <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${idx === 0 ? "bg-yellow-100 text-yellow-700" : idx === 1 ? "bg-fill-strong text-ink-muted" : idx === 2 ? "bg-orange-100 text-orange-700" : "bg-fill text-ink-dim/75"}`}>
                                 {idx + 1}
                               </span>
-                              <p className="font-semibold text-gray-900 text-sm truncate">{v.name}</p>
+                              <p className="font-semibold text-ink text-sm truncate">{v.name}</p>
                             </div>
-                            <span className="text-xs text-gray-500 shrink-0">{v.bookings} bookings</span>
+                            <span className="text-xs text-ink-dim shrink-0">{v.bookings} bookings</span>
                           </div>
                           <div className="grid grid-cols-3 gap-2 text-center">
                             <div className="bg-white rounded-lg py-1.5">
                               <p className="text-sm font-bold text-green-600">${v.revenue.toLocaleString()}</p>
-                              <p className="text-[10px] text-gray-400">Revenue</p>
+                              <p className="text-[10px] text-ink-dim/75">Revenue</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
                               <p className="text-sm font-bold text-red-500">${v.expenses.toLocaleString()}</p>
-                              <p className="text-[10px] text-gray-400">Expenses</p>
+                              <p className="text-[10px] text-ink-dim/75">Expenses</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
-                              <p className={`text-sm font-bold ${v.profit >= 0 ? "text-purple-600" : "text-red-600"}`}>${v.profit.toLocaleString()}</p>
-                              <p className="text-[10px] text-gray-400">Profit</p>
+                              <p className={`text-sm font-bold ${v.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>${v.profit.toLocaleString()}</p>
+                              <p className="text-[10px] text-ink-dim/75">Profit</p>
                             </div>
                           </div>
                           <div className="mt-2.5">
-                            <div className="flex justify-between text-[10px] text-gray-500 mb-1">
+                            <div className="flex justify-between text-[10px] text-ink-dim mb-1">
                               <span>Occupancy</span>
                               <span className="font-medium">{v.occupancy.toFixed(0)}%</span>
                             </div>
-                            <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                            <div className="h-1.5 bg-fill-strong rounded-full overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${v.occupancy >= 60 ? "bg-green-500" : v.occupancy >= 30 ? "bg-amber-500" : "bg-red-400"}`}
                                 style={{ width: `${v.occupancy}%` }}
@@ -306,20 +306,20 @@ export function OverviewTab({
                         </div>
                       ))}
                       {/* Fleet total card */}
-                      <div className="bg-purple-50 border border-purple-100 rounded-xl p-3.5">
-                        <p className="text-xs font-semibold text-purple-700 mb-2">Fleet Total</p>
+                      <div className="bg-violet-50 border border-violet-100 rounded-xl p-3.5">
+                        <p className="text-xs font-semibold text-violet-700 mb-2">Fleet Total</p>
                         <div className="grid grid-cols-3 gap-2 text-center">
                           <div>
                             <p className="text-sm font-bold text-green-600">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.revenue, 0))}</p>
-                            <p className="text-[10px] text-gray-500">Revenue</p>
+                            <p className="text-[10px] text-ink-dim">Revenue</p>
                           </div>
                           <div>
                             <p className="text-sm font-bold text-red-500">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.expenses, 0))}</p>
-                            <p className="text-[10px] text-gray-500">Expenses</p>
+                            <p className="text-[10px] text-ink-dim">Expenses</p>
                           </div>
                           <div>
-                            <p className={`text-sm font-bold ${vehicleAnalytics.reduce((s, v) => s + v.profit, 0) >= 0 ? "text-purple-600" : "text-red-600"}`}>{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.profit, 0))}</p>
-                            <p className="text-[10px] text-gray-500">Profit</p>
+                            <p className={`text-sm font-bold ${vehicleAnalytics.reduce((s, v) => s + v.profit, 0) >= 0 ? "text-violet-600" : "text-red-600"}`}>{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.profit, 0))}</p>
+                            <p className="text-[10px] text-ink-dim">Profit</p>
                           </div>
                         </div>
                       </div>
@@ -328,7 +328,7 @@ export function OverviewTab({
                     <div className="hidden sm:block overflow-x-auto mt-1">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b-2 border-gray-200 text-left text-gray-500 text-xs uppercase tracking-wider">
+                          <tr className="border-b-2 border-hairline text-left text-ink-dim text-xs uppercase tracking-wider">
                             <th scope="col" className="pb-3 pl-3 font-semibold w-10">#</th>
                             <th scope="col" className="pb-3 font-semibold">Vehicle</th>
                             <th scope="col" className="pb-3 font-semibold text-center">Bookings</th>
@@ -338,7 +338,7 @@ export function OverviewTab({
                             <th scope="col" className="pb-3 pr-3 font-semibold text-right w-44">Occupancy</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-hairline">
                           {vehicleAnalytics.map((v, idx) => (
                             <tr
                               key={v.id}
@@ -347,18 +347,18 @@ export function OverviewTab({
                               tabIndex={0}
                               role="button"
                               aria-label={`View details for ${v.name}`}
-                              className="cursor-pointer hover:bg-purple-50 transition-colors focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-inset group"
+                              className="cursor-pointer hover:bg-violet-50 transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-inset group"
                             >
                               <td className="py-3.5 pl-3">
                                 <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                                   idx === 0 ? "bg-yellow-100 text-yellow-700" :
-                                  idx === 1 ? "bg-gray-200 text-gray-600" :
+                                  idx === 1 ? "bg-fill-strong text-ink-muted" :
                                   idx === 2 ? "bg-orange-100 text-orange-700" :
-                                  "bg-gray-100 text-gray-400"
+                                  "bg-fill text-ink-dim/75"
                                 }`}>{idx + 1}</span>
                               </td>
-                              <td className="py-3.5 font-semibold text-gray-900 group-hover:text-purple-700 transition-colors">{v.name}</td>
-                              <td className="py-3.5 text-center text-gray-600">{v.bookings}</td>
+                              <td className="py-3.5 font-semibold text-ink group-hover:text-violet-700 transition-colors">{v.name}</td>
+                              <td className="py-3.5 text-center text-ink-muted">{v.bookings}</td>
                               <td className="py-3.5 text-right text-green-600 font-semibold">${v.revenue.toLocaleString()}</td>
                               <td className="py-3.5 text-right text-red-500 font-medium">${v.expenses.toLocaleString()}</td>
                               <td className={`py-3.5 text-right font-bold ${v.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
@@ -366,35 +366,35 @@ export function OverviewTab({
                               </td>
                               <td className="py-3.5 pr-3 text-right">
                                 <div className="flex items-center justify-end gap-2.5">
-                                  <div className="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">
+                                  <div className="w-24 h-2 bg-fill rounded-full overflow-hidden">
                                     <div
                                       className={`h-full rounded-full transition-all ${
                                         v.occupancy >= 60 ? "bg-green-500" :
                                         v.occupancy >= 30 ? "bg-amber-500" :
-                                        v.occupancy > 0 ? "bg-red-400" : "bg-gray-200"
+                                        v.occupancy > 0 ? "bg-red-400" : "bg-fill-strong"
                                       }`}
                                       style={{ width: `${v.occupancy}%` }}
                                     />
                                   </div>
-                                  <span className="text-xs font-medium text-gray-500 w-10 text-right">{v.occupancy.toFixed(0)}%</span>
+                                  <span className="text-xs font-medium text-ink-dim w-10 text-right">{v.occupancy.toFixed(0)}%</span>
                                 </div>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                         <tfoot>
-                          <tr className="border-t-2 border-purple-200 bg-purple-50 font-bold">
+                          <tr className="border-t-2 border-violet-200 bg-violet-50 font-bold">
                             <td className="py-3.5 pl-3">
-                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">∑</span>
+                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-100 text-violet-600 text-xs font-bold">∑</span>
                             </td>
-                            <td className="py-3.5 text-purple-900 font-bold">Fleet Total</td>
-                            <td className="py-3.5 text-center text-purple-700">{vehicleAnalytics.reduce((s, v) => s + v.bookings, 0)}</td>
+                            <td className="py-3.5 text-violet-900 font-bold">Fleet Total</td>
+                            <td className="py-3.5 text-center text-violet-700">{vehicleAnalytics.reduce((s, v) => s + v.bookings, 0)}</td>
                             <td className="py-3.5 text-right text-green-600 font-bold">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.revenue, 0))}</td>
                             <td className="py-3.5 text-right text-red-500 font-bold">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.expenses, 0))}</td>
                             <td className={`py-3.5 text-right font-bold ${vehicleAnalytics.reduce((s, v) => s + v.profit, 0) >= 0 ? "text-green-600" : "text-red-600"}`}>
                               {fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.profit, 0))}
                             </td>
-                            <td className="py-3.5 pr-3 text-right text-xs font-semibold text-purple-600">
+                            <td className="py-3.5 pr-3 text-right text-xs font-semibold text-violet-600">
                               {vehicleAnalytics.length > 0 ? (vehicleAnalytics.reduce((s, v) => s + v.occupancy, 0) / vehicleAnalytics.length).toFixed(0) : 0}% avg
                             </td>
                           </tr>

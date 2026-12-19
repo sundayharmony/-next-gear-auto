@@ -136,7 +136,7 @@ export function WeekToWeekContractPageClient() {
   if (loading) {
     return (
       <PageContainer className="py-16">
-        <div className="mx-auto max-w-xl text-center text-gray-500">Loading contract...</div>
+        <div className="mx-auto max-w-xl text-center text-ink-dim">Loading contract...</div>
       </PageContainer>
     );
   }
@@ -159,11 +159,11 @@ export function WeekToWeekContractPageClient() {
     <>
       <section className="page-hero page-hero--xl text-white">
         <div className="mx-auto max-w-5xl px-4 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-500/20">
-            <FileText className="h-6 w-6 text-purple-200" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20">
+            <FileText className="h-6 w-6 text-violet-200" />
           </div>
           <h1 className="text-3xl font-bold sm:text-4xl">Week-to-Week Long-Term Contract</h1>
-          <p className="mx-auto mt-3 max-w-3xl text-purple-100">
+          <p className="mx-auto mt-3 max-w-3xl text-violet-100">
             Generated from booking <span className="font-semibold">{booking.id}</span> for recurring long-term rental terms.
             Admin or manager login is required to open this page.
           </p>
@@ -174,7 +174,7 @@ export function WeekToWeekContractPageClient() {
         <div className="mx-auto max-w-4xl space-y-4">
           <Card>
             <CardContent className="p-4 sm:p-6">
-              <p className="mb-4 text-sm text-gray-600">
+              <p className="mb-4 text-sm text-ink-muted">
                 This contract is prefilled from the selected booking and stays aligned with the
                 booking schedule. When the rental agreement is signed or regenerated (including
                 after extending a recurring period), the stored PDF at{" "}

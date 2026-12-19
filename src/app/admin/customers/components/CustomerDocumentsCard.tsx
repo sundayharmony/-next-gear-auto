@@ -55,9 +55,9 @@ export function CustomerDocumentsCard({
           />
         </div>
 
-        <div className="mt-4 pt-4 border-t border-gray-100">
-          <p className="text-xs font-semibold text-gray-600">Driver&apos;s license</p>
-          <p className="text-xs text-gray-400 mb-3">Saved once on the profile and reused for every booking.</p>
+        <div className="mt-4 pt-4 border-t border-hairline">
+          <p className="text-xs font-semibold text-ink-muted">Driver&apos;s license</p>
+          <p className="text-xs text-ink-dim/75 mb-3">Saved once on the profile and reused for every booking.</p>
           <div className="grid grid-cols-2 gap-3">
             <IdSlot
               side="id_document"
@@ -116,16 +116,16 @@ function DocRow({
       <AlertCircle className="h-3 w-3 mr-1" /> Pending
     </Badge>
   ) : na ? (
-    <Badge className="bg-gray-100 text-gray-500">N/A</Badge>
+    <Badge className="bg-fill text-ink-dim">N/A</Badge>
   ) : (
-    <Badge className="bg-gray-100 text-gray-500">
+    <Badge className="bg-fill text-ink-dim">
       <XCircle className="h-3 w-3 mr-1" /> Missing
     </Badge>
   );
 
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="flex items-center gap-2 text-sm text-gray-600">
+      <span className="flex items-center gap-2 text-sm text-ink-muted">
         <Icon className="h-4 w-4 shrink-0" />
         {label}
       </span>
@@ -152,16 +152,16 @@ function PreviewBlock({
   onCrop: () => void;
 }) {
   return (
-    <div className="mt-4 pt-4 border-t border-gray-100">
+    <div className="mt-4 pt-4 border-t border-hairline">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs text-gray-400">{label}</p>
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs text-purple-600" onClick={onCrop}>
+        <p className="text-xs text-ink-dim/75">{label}</p>
+        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs text-violet-600" onClick={onCrop}>
           <Crop className="h-3 w-3 mr-1" /> Crop profile pic
         </Button>
       </div>
       <a href={href ?? "#"} target="_blank" rel="noopener noreferrer" className="block rounded-lg border overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={label} className="w-full max-h-40 object-contain bg-gray-50" />
+        <img src={src} alt={label} className="w-full max-h-40 object-contain bg-fill-subtle" />
       </a>
     </div>
   );
@@ -190,24 +190,24 @@ function IdSlot({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-ink-dim">{label}</p>
         {onCrop ? (
-          <Button type="button" variant="ghost" size="sm" className="h-6 px-1 text-xs text-purple-600" onClick={onCrop}>
+          <Button type="button" variant="ghost" size="sm" className="h-6 px-1 text-xs text-violet-600" onClick={onCrop}>
             <Crop className="h-3 w-3 mr-1" /> Crop profile pic
           </Button>
         ) : null}
       </div>
       {url ? (
-        <a href={href ?? "#"} target="_blank" rel="noopener noreferrer" className="block rounded-lg border overflow-hidden bg-gray-50">
+        <a href={href ?? "#"} target="_blank" rel="noopener noreferrer" className="block rounded-lg border overflow-hidden bg-fill-subtle">
           {isPdf ? (
-            <span className="flex h-32 items-center justify-center text-xs text-purple-600">View PDF</span>
+            <span className="flex h-32 items-center justify-center text-xs text-violet-600">View PDF</span>
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={url} alt={`License ${label.toLowerCase()}`} className="w-full h-32 object-contain" />
           )}
         </a>
       ) : (
-        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-xs text-gray-400">
+        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-xs text-ink-dim/75">
           Not on file
         </div>
       )}

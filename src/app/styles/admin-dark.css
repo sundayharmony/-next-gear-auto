@@ -1,0 +1,458 @@
+/* ═══ Dark staff theme ═══
+   The tokens in tokens.css do most of the work (smoked glass over a dim aurora).
+   The overrides below remap the Tailwind greys that older screens still use.
+   New markup should use the surface / glass utilities and ng-* colours instead. */
+
+html.admin-dark {
+  background-color: var(--ng-ground) !important;
+}
+
+/* Body stays transparent so the dimmed ambient light (body::before) shows. */
+html.admin-dark body {
+  background-color: transparent !important;
+}
+
+.admin-dark {
+  color: #e2e8f0;
+}
+
+/* Backgrounds — true black base with dark gray cards */
+.admin-dark .bg-white { background-color: var(--ng-glass) !important; }
+.admin-dark .bg-gray-50 { background-color: rgba(255, 255, 255, 0.03) !important; }
+.admin-dark .bg-gray-100 { background-color: var(--ng-glass-thin) !important; }
+.admin-dark .bg-gray-200 { background-color: #222222 !important; }
+
+/* Text colors */
+.admin-dark .text-black { color: #f1f5f9 !important; }
+.admin-dark .text-gray-900 { color: #f1f5f9 !important; }
+.admin-dark .text-gray-800 { color: #e2e8f0 !important; }
+.admin-dark .text-gray-700 { color: #cbd5e1 !important; }
+.admin-dark .text-gray-600 { color: #94a3b8 !important; }
+.admin-dark .text-gray-500 { color: #94a3b8 !important; }
+.admin-dark .text-gray-400 { color: #94a3b8 !important; }
+
+/* Borders */
+.admin-dark .border-gray-200 { border-color: #222222 !important; }
+.admin-dark .border-gray-100 { border-color: #1a1a1a !important; }
+.admin-dark .border-gray-300 { border-color: #333333 !important; }
+
+/* Divide */
+.admin-dark .divide-gray-200 > :not(:last-child) { border-color: #222222 !important; }
+.admin-dark .divide-gray-100 > :not(:last-child) { border-color: #1a1a1a !important; }
+
+/* ── Form inputs (dark mode) ── */
+.admin-dark input,
+.admin-dark textarea,
+.admin-dark select,
+.admin-dark .nga-select-trigger {
+  background-color: #1a1a1a !important;
+  color: #e2e8f0 !important;
+  border-color: #2a2a2a !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+.admin-dark input:hover:not(:disabled):not(:focus),
+.admin-dark textarea:hover:not(:disabled):not(:focus),
+.admin-dark select:hover:not(:disabled):not(:focus),
+.admin-dark .nga-select-trigger:hover:not(:disabled):not(:focus) {
+  border-color: #7c3aed !important;
+  background-color: #1e1e1e !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(124, 58, 237, 0.1) !important;
+}
+.admin-dark input:focus,
+.admin-dark textarea:focus,
+.admin-dark select:focus,
+.admin-dark .nga-select-trigger:focus,
+.admin-dark .nga-select-trigger[data-state="open"] {
+  border-color: #8b5cf6 !important;
+  background-color: #15131f !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+.admin-dark input:disabled,
+.admin-dark textarea:disabled,
+.admin-dark select:disabled,
+.admin-dark .nga-select-trigger:disabled {
+  background-color: #0d0d0d !important;
+  color: #555555 !important;
+  border-color: #1a1a1a !important;
+  box-shadow: none !important;
+}
+.admin-dark input::placeholder,
+.admin-dark textarea::placeholder {
+  color: #94a3b8 !important;
+}
+/* Labels */
+.admin-dark label,
+.admin-dark .nga-label {
+  color: #94a3b8 !important;
+}
+/* Select chevron */
+.admin-dark .nga-select-chevron,
+.admin-dark select + svg {
+  color: #555555 !important;
+}
+.admin-dark select:hover + svg,
+.admin-dark select:hover + .nga-select-chevron,
+.admin-dark .nga-select-trigger:hover .nga-select-chevron,
+.admin-dark .nga-select-trigger[data-state="open"] .nga-select-chevron {
+  color: #8b5cf6 !important;
+}
+/* Dropdown list (Select popover) */
+.admin-dark .nga-select-content {
+  background-color: #141414 !important;
+  border-color: #2a2a2a !important;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7) !important;
+}
+.admin-dark .nga-select-item { color: #cbd5e1 !important; }
+.admin-dark .nga-select-item[data-highlighted] {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+  color: #e9d5ff !important;
+}
+.admin-dark .nga-select-item[data-state="checked"] { color: #c4b5fd !important; }
+.admin-dark .nga-select-group { color: #64748b !important; }
+
+/* Cards and panels */
+.admin-dark .bg-white\/80 { background-color: rgba(17, 17, 17, 0.85) !important; }
+.admin-dark .bg-white\/95 { background-color: rgba(17, 17, 17, 0.95) !important; }
+.admin-dark .bg-gray-50\/80 { background-color: rgba(0, 0, 0, 0.8) !important; }
+
+/* Shadow adjustments */
+.admin-dark .shadow-sm,
+.admin-dark .shadow,
+.admin-dark .shadow-md,
+.admin-dark .shadow-lg,
+.admin-dark .shadow-xl,
+.admin-dark .shadow-2xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Ring colors */
+.admin-dark .ring-white { --tw-ring-color: #15131f !important; }
+
+/* Hover states */
+.admin-dark .hover\:bg-gray-50:hover { background-color: #1a1a1a !important; }
+.admin-dark .hover\:bg-gray-100:hover { background-color: #1a1a1a !important; }
+.admin-dark .hover\:bg-gray-200:hover { background-color: #222222 !important; }
+
+/* Purple tints in dark mode */
+.admin-dark .bg-violet-50 { background-color: rgba(124, 58, 237, 0.12) !important; }
+.admin-dark .bg-violet-100 { background-color: rgba(124, 58, 237, 0.2) !important; }
+.admin-dark .hover\:bg-violet-50:hover { background-color: rgba(124, 58, 237, 0.18) !important; }
+.admin-dark .border-violet-200 { border-color: rgba(124, 58, 237, 0.3) !important; }
+
+/* Yellow/warning tints */
+.admin-dark .bg-yellow-50 { background-color: rgba(234, 179, 8, 0.1) !important; }
+.admin-dark .border-yellow-200 { border-color: rgba(234, 179, 8, 0.25) !important; }
+
+/* Green tints */
+.admin-dark .bg-green-50 { background-color: rgba(34, 197, 94, 0.1) !important; }
+.admin-dark .border-green-200 { border-color: rgba(34, 197, 94, 0.25) !important; }
+
+/* Red tints */
+.admin-dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.1) !important; }
+.admin-dark .border-red-200 { border-color: rgba(239, 68, 68, 0.25) !important; }
+
+/* Blue tints */
+.admin-dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.1) !important; }
+.admin-dark .border-blue-200 { border-color: rgba(59, 130, 246, 0.25) !important; }
+
+/* Table striping */
+.admin-dark tr:nth-child(even) { background-color: rgba(17, 17, 17, 0.6); }
+.admin-dark thead { background-color: #15131f !important; }
+
+/* Page scrollbar in dark mode */
+html:has(.admin-dark) {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+html:has(.admin-dark)::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+}
+
+/* Bottom tab bar & header glass effect */
+.admin-dark .bg-white\/80,
+.admin-dark [class*="bg-white/80"] { background-color: rgba(0, 0, 0, 0.85) !important; }
+.admin-dark .bg-white\/85,
+.admin-dark [class*="bg-white/85"] { background-color: rgba(0, 0, 0, 0.88) !important; }
+
+/* Border opacity variants */
+.admin-dark .border-gray-200\/50 { border-color: rgba(34, 34, 34, 0.7) !important; }
+.admin-dark .border-gray-100\/50 { border-color: rgba(26, 26, 26, 0.7) !important; }
+
+/* Notification dropdown */
+.admin-dark .bg-white\/95 { background-color: rgba(17, 17, 17, 0.97) !important; }
+
+/* Active states */
+.admin-dark .active\:bg-gray-200:active { background-color: #2a2a2a !important; }
+.admin-dark .active\:bg-gray-300:active { background-color: #2a2a2a !important; }
+.admin-dark .active\:bg-violet-100:active { background-color: rgba(124, 58, 237, 0.25) !important; }
+
+/* Disabled/muted states */
+.admin-dark .bg-gray-50\/50 { background-color: rgba(17, 17, 17, 0.85) !important; }
+.admin-dark .bg-gray-50\/40 { background-color: #15131f !important; }
+.admin-dark .bg-gray-50\/30 { background-color: #0f0f0f !important; }
+.admin-dark .bg-gray-50\/60 { background-color: #141414 !important; }
+.admin-dark .hover\:bg-violet-50\/25:hover { background-color: rgba(124, 58, 237, 0.12) !important; }
+.admin-dark .hover\:bg-violet-50\/50:hover { background-color: rgba(124, 58, 237, 0.1) !important; }
+.admin-dark .text-gray-300 { color: #cbd5e1 !important; }
+
+/* Status badge text (light-mode greens/ambers on dark cards) */
+.admin-dark .text-green-800,
+.admin-dark .text-green-700 { color: #86efac !important; }
+.admin-dark .bg-green-100 { background-color: rgba(34, 197, 94, 0.18) !important; }
+.admin-dark .text-amber-900,
+.admin-dark .text-amber-800,
+.admin-dark .text-amber-700 { color: #fcd34d !important; }
+.admin-dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.18) !important; }
+.admin-dark .text-red-700,
+.admin-dark .text-red-800 { color: #fca5a5 !important; }
+.admin-dark .hover\:bg-red-50:hover { background-color: rgba(239, 68, 68, 0.12) !important; }
+.admin-dark .text-blue-700,
+.admin-dark .text-blue-800 { color: #93c5fd !important; }
+.admin-dark .bg-blue-100 { background-color: rgba(59, 130, 246, 0.18) !important; }
+
+/* Outline / ghost buttons */
+.admin-dark .border-violet-300 { border-color: rgba(124, 58, 237, 0.45) !important; }
+.admin-dark .hover\:bg-violet-50:hover { background-color: rgba(124, 58, 237, 0.12) !important; }
+
+/* Shared admin list rows */
+.admin-dark .admin-list-item {
+  background-color: var(--ng-glass-thin) !important;
+  border-color: #2a2a2a !important;
+}
+.admin-dark .admin-list-item:hover {
+  background-color: #161616 !important;
+  border-color: rgba(124, 58, 237, 0.35) !important;
+}
+
+/* Badge and status chip backgrounds */
+.admin-dark .bg-gray-100\/80 { background-color: rgba(17, 17, 17, 0.8) !important; }
+
+/* Focus ring */
+.admin-dark .ring-gray-900 { --tw-ring-color: #08070d !important; }
+
+/* Desktop main content area */
+.admin-dark main { background-color: transparent; }
+
+/* Amber/orange tints */
+.admin-dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.1) !important; }
+.admin-dark .bg-amber-50\/50 { background-color: rgba(245, 158, 11, 0.08) !important; }
+.admin-dark .border-amber-400 { border-color: rgba(245, 158, 11, 0.4) !important; }
+.admin-dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.3) !important; }
+
+/* Owner availability calendar tints */
+.admin-dark .bg-green-50\/50 { background-color: rgba(34, 197, 94, 0.07) !important; }
+.admin-dark .border-green-100 { border-color: rgba(34, 197, 94, 0.2) !important; }
+.admin-dark .border-gray-200\/80 { border-color: rgba(34, 34, 34, 0.9) !important; }
+
+/* More dropdown menu items */
+.admin-dark .hover\:text-gray-600:hover { color: #cbd5e1 !important; }
+
+/* Card shadows become darker */
+.admin-dark [class*="shadow-"] { --tw-shadow: 0 1px 3px 0 rgba(0,0,0,0.6), 0 1px 2px -1px rgba(0,0,0,0.6) !important; }
+
+/* ═══ Additional Dark Mode Overrides ═══ */
+
+/* Skeleton shimmer */
+.admin-dark .bg-gray-200\/70 { background-color: rgba(34, 34, 34, 0.7) !important; }
+
+/* Glass/overlay opacity variants */
+.admin-dark .bg-white\/90 { background-color: rgba(17, 17, 17, 0.9) !important; }
+.admin-dark .bg-white\/20 { background-color: rgba(255, 255, 255, 0.08) !important; }
+.admin-dark .bg-white\/10 { background-color: rgba(255, 255, 255, 0.06) !important; }
+
+/* Pagination active button — avoid invisible dark-on-dark */
+.admin-dark .bg-gray-900.text-white { background-color: #7C3AED !important; }
+
+/* Modal & dialog ring offset */
+.admin-dark .ring-offset-white { --tw-ring-offset-color: #15131f !important; }
+
+/* Text colors for toast-like accents */
+.admin-dark .text-green-900 { color: #4ade80 !important; }
+.admin-dark .text-red-900 { color: #f87171 !important; }
+.admin-dark .text-amber-900 { color: #fbbf24 !important; }
+.admin-dark .text-violet-900 { color: #c084fc !important; }
+
+/* Border opacity variants missed */
+.admin-dark .border-gray-100\/50 { border-color: rgba(26, 26, 26, 0.7) !important; }
+
+/* Hover gray for mobile header buttons */
+.admin-dark .hover\:bg-gray-200:hover { background-color: #222222 !important; }
+
+/* Disabled button states */
+.admin-dark .disabled\:opacity-30:disabled { opacity: 0.2 !important; }
+
+/* ═══ Dashboard & page color tints ═══ */
+
+/* Emerald */
+.admin-dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.1) !important; }
+.admin-dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.15) !important; }
+
+/* Indigo */
+.admin-dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.15) !important; }
+.admin-dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.1) !important; }
+
+/* Sky */
+.admin-dark .bg-sky-100 { background-color: rgba(14, 165, 233, 0.15) !important; }
+.admin-dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.1) !important; }
+
+/* Orange */
+.admin-dark .bg-orange-100 { background-color: rgba(249, 115, 22, 0.15) !important; }
+.admin-dark .bg-orange-50 { background-color: rgba(249, 115, 22, 0.1) !important; }
+
+/* Amber 100 (dashboard management card) */
+.admin-dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.15) !important; }
+
+/* Pink / Rose (if used in reviews/ratings) */
+.admin-dark .bg-pink-50 { background-color: rgba(236, 72, 153, 0.1) !important; }
+.admin-dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.1) !important; }
+
+/* Stronger purple variants */
+.admin-dark .bg-violet-100 { background-color: rgba(124, 58, 237, 0.2) !important; }
+
+/* Focus ring offset default */
+.admin-dark [class*="ring-offset-"] { --tw-ring-offset-color: #15131f !important; }
+
+/* ═══ Colored text readable on dark backgrounds ═══ */
+/* -700 variants are too dark on black; lighten to -400 equivalents */
+.admin-dark .text-green-700 { color: #4ade80 !important; }
+.admin-dark .text-red-700 { color: #f87171 !important; }
+.admin-dark .text-blue-700 { color: #60a5fa !important; }
+.admin-dark .text-yellow-700 { color: #facc15 !important; }
+.admin-dark .text-amber-700 { color: #fbbf24 !important; }
+.admin-dark .text-violet-700 { color: #a78bfa !important; }
+.admin-dark .text-indigo-700 { color: #818cf8 !important; }
+.admin-dark .text-sky-700 { color: #38bdf8 !important; }
+.admin-dark .text-emerald-700 { color: #34d399 !important; }
+.admin-dark .text-orange-700 { color: #fb923c !important; }
+.admin-dark .text-pink-700 { color: #f472b6 !important; }
+
+/* -600 colored text (used for status icons/accents) */
+.admin-dark .text-green-600 { color: #22c55e !important; }
+.admin-dark .text-blue-600 { color: #3b82f6 !important; }
+.admin-dark .text-yellow-600 { color: #eab308 !important; }
+.admin-dark .text-emerald-600 { color: #10b981 !important; }
+
+/* ═══ Vehicle Profitability table dark mode ═══ */
+.admin-dark .text-yellow-700 { color: #facc15 !important; }
+.admin-dark .bg-yellow-100 { background-color: rgba(234, 179, 8, 0.15) !important; }
+.admin-dark .text-orange-700 { color: #fb923c !important; }
+.admin-dark .bg-gray-200.text-gray-600 { background-color: rgba(156, 163, 175, 0.15) !important; }
+.admin-dark .text-violet-900 { color: #c084fc !important; }
+.admin-dark .text-violet-700 { color: #a78bfa !important; }
+.admin-dark .border-violet-200 { border-color: rgba(124, 58, 237, 0.3) !important; }
+.admin-dark .border-gray-200 { border-color: #222222 !important; }
+.admin-dark .divide-gray-100 > :not(:first-child) { border-color: #1a1a1a !important; }
+
+/* ═══ Calendar / Timeline dark mode ═══ */
+
+/* Fractional opacity backgrounds that CSS class selectors miss */
+.admin-dark .bg-gray-50\/30 { background-color: rgba(255, 255, 255, 0.03) !important; }
+.admin-dark .bg-gray-50\/60 { background-color: rgba(255, 255, 255, 0.04) !important; }
+.admin-dark .bg-violet-50\/40 { background-color: rgba(124, 58, 237, 0.1) !important; }
+.admin-dark .bg-violet-50\/50 { background-color: rgba(124, 58, 237, 0.08) !important; }
+.admin-dark .group:hover .group-hover\:bg-violet-50\/50 { background-color: rgba(124, 58, 237, 0.1) !important; }
+
+/* Timeline table grid — stronger borders for readability */
+.admin-dark table { border-color: #2a2a2a !important; }
+.admin-dark th { background-color: #0d0d0d !important; border-color: #2a2a2a !important; }
+.admin-dark td { border-color: #1e1e1e !important; }
+
+/* Sticky vehicle name column */
+.admin-dark td.sticky { background-color: #15131f !important; }
+.admin-dark .group:hover td.sticky { background-color: rgba(124, 58, 237, 0.08) !important; }
+
+/* Timeline nav button group */
+.admin-dark .bg-gray-100.rounded-lg { background-color: #1a1a1a !important; }
+.admin-dark .hover\:bg-white:hover { background-color: #2a2a2a !important; }
+
+/* Today column header */
+.admin-dark th.bg-violet-100 { background-color: rgba(124, 58, 237, 0.25) !important; }
+.admin-dark .text-violet-900 { color: #c084fc !important; }
+
+/* Weekend column headers */
+.admin-dark th.bg-gray-100 { background-color: #15131f !important; }
+
+/* Booking bars — boost contrast on dark backgrounds */
+.admin-dark .bg-yellow-100 { background-color: rgba(234, 179, 8, 0.2) !important; }
+.admin-dark .bg-green-100 { background-color: rgba(34, 197, 94, 0.2) !important; }
+.admin-dark .bg-blue-100 { background-color: rgba(59, 130, 246, 0.2) !important; }
+.admin-dark .bg-orange-100 { background-color: rgba(249, 115, 22, 0.2) !important; }
+.admin-dark .border-yellow-400 { border-color: rgba(234, 179, 8, 0.5) !important; }
+.admin-dark .border-green-400 { border-color: rgba(34, 197, 94, 0.5) !important; }
+.admin-dark .border-blue-400 { border-color: rgba(59, 130, 246, 0.5) !important; }
+.admin-dark .border-orange-400 { border-color: rgba(249, 115, 22, 0.5) !important; }
+.admin-dark .border-gray-400 { border-color: rgba(156, 163, 175, 0.4) !important; }
+.admin-dark .border-red-400 { border-color: rgba(239, 68, 68, 0.5) !important; }
+.admin-dark .bg-red-100 { background-color: rgba(239, 68, 68, 0.2) !important; }
+
+/* Timeline v2 — sticky column, toolbar, booking bars */
+.admin-dark .timeline-sticky-col { background-color: #15131f !important; }
+.admin-dark th.timeline-sticky-col { background-color: #0d0d0d !important; }
+.admin-dark .group:hover .timeline-sticky-col { background-color: rgba(124, 58, 237, 0.08) !important; }
+.admin-dark .bg-gray-50\/80 { background-color: rgba(255, 255, 255, 0.04) !important; }
+.admin-dark .bg-gray-50\/60 { background-color: rgba(255, 255, 255, 0.03) !important; }
+.admin-dark th.bg-violet-100\/90 { background-color: rgba(124, 58, 237, 0.28) !important; }
+.admin-dark th.bg-gray-100\/80 { background-color: #15131f !important; }
+.admin-dark .timeline-booking-bar { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.admin-dark .timeline-booking-bar:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.admin-dark .timeline-booking-bar .text-gray-900 { color: #f1f5f9 !important; }
+.admin-dark .timeline-booking-bar .text-gray-700 { color: #cbd5e1 !important; }
+.admin-dark .timeline-booking-bar .text-gray-600 { color: #94a3b8 !important; }
+.admin-dark .timeline-booking-bar .text-gray-800 { color: #e2e8f0 !important; }
+.admin-dark .bg-gray-200\/70 { background-color: rgba(100, 100, 100, 0.28) !important; }
+.admin-dark .border-l-amber-500 { border-left-color: #f59e0b !important; }
+.admin-dark .border-l-emerald-500 { border-left-color: #10b981 !important; }
+.admin-dark .border-l-blue-500 { border-left-color: #3b82f6 !important; }
+.admin-dark .border-l-slate-400 { border-left-color: #94a3b8 !important; }
+.admin-dark .border-l-orange-500 { border-left-color: #f97316 !important; }
+.admin-dark .border-l-red-500 { border-left-color: #ef4444 !important; }
+.admin-dark .border-l-gray-400 { border-left-color: #9ca3af !important; }
+
+/* Booking bar text */
+.admin-dark .text-gray-800.truncate { color: #e2e8f0 !important; }
+
+/* Blocked date bars */
+.admin-dark .bg-gray-300\/50 { background-color: rgba(100, 100, 100, 0.2) !important; }
+.admin-dark .border-dashed.border-gray-400 { border-color: rgba(156, 163, 175, 0.35) !important; }
+
+/* Legend border */
+.admin-dark .border-gray-100 { border-color: #1a1a1a !important; }
+
+/* Calendar view (monthly grid) */
+.admin-dark .gap-px.bg-gray-200 { background-color: #222222 !important; }
+.admin-dark .hover\:bg-gray-50:hover { background-color: #1a1a1a !important; }
+.admin-dark .border-2.border-violet-600 { border-color: #8b5cf6 !important; }
+
+/* Booking detail slide panel */
+.admin-dark .bg-white.shadow-xl { background-color: var(--ng-glass-thick) !important; }
+.admin-dark .bg-white.shadow-xl .border-b { border-color: #222222 !important; }
+.admin-dark .bg-gray-50.cursor-pointer { background-color: #0d0d0d !important; }
+.admin-dark .hover\:bg-gray-100.hover\:border-violet-300:hover { background-color: #1a1a1a !important; border-color: rgba(124, 58, 237, 0.4) !important; }
+
+/* Purple booking count badge */
+.admin-dark .bg-violet-100.text-violet-700 { background-color: rgba(124, 58, 237, 0.25) !important; color: #c084fc !important; }
+
+/* ═══ Mobile Agenda View (dark mode) ═══ */
+
+/* Date strip container */
+.admin-dark .bg-white.rounded-2xl { background-color: var(--ng-glass) !important; }
+.admin-dark .border-gray-200\/60 { border-color: rgba(34, 34, 34, 0.8) !important; }
+
+/* Date strip unselected + today highlight */
+.admin-dark .hover\:bg-gray-50:hover { background-color: #1a1a1a !important; }
+.admin-dark .bg-violet-50.text-violet-700 { background-color: rgba(124, 58, 237, 0.12) !important; }
+
+/* Selected date button — keep purple-600 as-is */
+.admin-dark .shadow-purple-200 { --tw-shadow-color: rgba(124, 58, 237, 0.15) !important; }
+
+/* Booking card backgrounds — status colors already covered above */
+/* Blocked date card */
+.admin-dark .bg-gray-50.rounded-2xl { background-color: #0d0d0d !important; }
+.admin-dark .border-dashed.border-gray-300 { border-color: #333333 !important; }
+
+/* Calendar mobile dot colors inherit from bg utility — no override needed */
+/* Status badge pills in agenda cards */
+.admin-dark .bg-yellow-100.text-yellow-700 { background-color: rgba(234, 179, 8, 0.15) !important; color: #facc15 !important; }
+.admin-dark .bg-green-100.text-green-700 { background-color: rgba(34, 197, 94, 0.15) !important; color: #4ade80 !important; }
+.admin-dark .bg-blue-100.text-blue-700 { background-color: rgba(59, 130, 246, 0.15) !important; color: #60a5fa !important; }
+.admin-dark .bg-orange-100.text-orange-700 { background-color: rgba(249, 115, 22, 0.15) !important; color: #fb923c !important; }
+

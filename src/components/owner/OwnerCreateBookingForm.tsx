@@ -170,10 +170,10 @@ export function OwnerCreateBookingForm({
 
   return (
     <AdminCard padding="none" className="relative overflow-hidden shadow-lg">
-      <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-4 py-3 sm:px-6">
+      <div className="flex items-center justify-between border-b border-hairline bg-fill-subtle px-4 py-3 sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">New reservation</h2>
-          <p className="text-xs text-gray-500">Book a guest on one of your vehicles</p>
+          <h2 className="text-lg font-semibold text-ink">New reservation</h2>
+          <p className="text-xs text-ink-dim">Book a guest on one of your vehicles</p>
         </div>
         <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close">
           <X className="h-5 w-5" />
@@ -215,8 +215,8 @@ export function OwnerCreateBookingForm({
             </Select>
           </div>
           {estimatedTotal > 0 && (
-            <p className="text-sm text-gray-600">
-              Estimated total: <span className="font-semibold text-gray-900">${estimatedTotal.toFixed(2)}</span>
+            <p className="text-sm text-ink-muted">
+              Estimated total: <span className="font-semibold text-ink">${estimatedTotal.toFixed(2)}</span>
             </p>
           )}
         </section>
@@ -233,7 +233,7 @@ export function OwnerCreateBookingForm({
         <section className="space-y-4">
           <BookingFormSectionHeader icon={MapPin} title="Pickup location" />
           {locationsLoading ? (
-            <p className="text-sm text-gray-500">Loading locations…</p>
+            <p className="text-sm text-ink-dim">Loading locations…</p>
           ) : locations.length === 0 ? (
             <p className="text-sm text-amber-700">No active locations configured — contact admin.</p>
           ) : (
@@ -258,7 +258,7 @@ export function OwnerCreateBookingForm({
           />
         </section>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-hairline pt-4 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
             Cancel
           </Button>

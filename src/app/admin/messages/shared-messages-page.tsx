@@ -565,18 +565,18 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
 
           <div
             className={cn(
-              "flex flex-col rounded-lg border border-gray-200 bg-white max-lg:min-h-0 lg:min-h-[420px]",
+              "flex flex-col rounded-lg surface max-lg:min-h-0 lg:min-h-[420px]",
               !showConversation && "hidden",
               "lg:flex"
             )}
           >
-            <div className="flex shrink-0 items-center gap-2 border-b border-gray-200 px-3 py-2">
+            <div className="flex shrink-0 items-center gap-2 border-b border-hairline px-3 py-2">
               {isNarrow && mobileTab === "chat" && (
                 <Button type="button" variant="ghost" size="sm" className="-ml-1 h-8 px-2" onClick={backToThreads} aria-label="Back to threads">
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
               )}
-              <p className="text-sm font-semibold text-gray-900 truncate">{threadHeaderTitle}</p>
+              <p className="text-sm font-semibold text-ink truncate">{threadHeaderTitle}</p>
             </div>
 
             <div
@@ -587,14 +587,14 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
                 shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 80;
               }}
             >
-              {!selectedThreadId && <p className="text-sm text-gray-500">Choose or create a thread to start messaging.</p>}
+              {!selectedThreadId && <p className="text-sm text-ink-dim">Choose or create a thread to start messaging.</p>}
               {selectedThreadId && messagesLoading && (
                 <div className="flex justify-center py-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-600" aria-hidden />
+                  <Loader2 className="h-8 w-8 animate-spin text-violet-600" aria-hidden />
                   <span className="sr-only">Loading messages</span>
                 </div>
               )}
-              {selectedThreadId && !messagesLoading && messages.length === 0 && <p className="text-sm text-gray-500">No messages yet.</p>}
+              {selectedThreadId && !messagesLoading && messages.length === 0 && <p className="text-sm text-ink-dim">No messages yet.</p>}
               {selectedThreadId &&
                 !messagesLoading &&
                 messages.map((m) => {
@@ -608,10 +608,10 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
                       <div
                         className={cn(
                           "relative max-w-[min(100%,28rem)] rounded-2xl px-3 py-2 shadow-sm",
-                          isOwn ? "bg-purple-600 text-white" : "border border-gray-200 bg-gray-50 text-gray-900"
+                          isOwn ? "bg-violet-600 text-white" : "border border-hairline bg-fill-subtle text-ink"
                         )}
                       >
-                        <div className={cn("flex items-start justify-between gap-2", isOwn ? "text-purple-100" : "text-gray-500")}>
+                        <div className={cn("flex items-start justify-between gap-2", isOwn ? "text-violet-100" : "text-ink-dim")}>
                           <p className="text-[11px] mb-1">
                             {m.sender_role} · {formatMessageDetailTime(m.created_at)}
                           </p>
@@ -635,7 +635,7 @@ export function SharedMessagesPage({ panelPath, panelTitle }: { panelPath: "/adm
                         </div>
                         <MessageAttachments urls={attachmentUrls} isOwn={isOwn} showText={showText} />
                         {showText && (
-                          <p className={cn("text-sm whitespace-pre-wrap break-words pr-1", isOwn ? "text-white" : "text-gray-900")}>
+                          <p className={cn("text-sm whitespace-pre-wrap break-words pr-1", isOwn ? "text-white" : "text-ink")}>
                             {formattedLines.map((line, lineIdx) => (
                               <span key={`${m.id}-line-${lineIdx}`}>
                                 {line.map((run, runIdx) => (

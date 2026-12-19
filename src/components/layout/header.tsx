@@ -49,48 +49,37 @@ export function Header() {
     };
   }, [isMobileMenuOpen]);
 
+  // Return focus to the menu button when the menu closes (not on first render).
+  const wasMenuOpen = useRef(false);
   useEffect(() => {
-    if (!isMobileMenuOpen && menuButtonRef.current) {
-      menuButtonRef.current.focus();
+    if (wasMenuOpen.current && !isMobileMenuOpen) {
+      menuButtonRef.current?.focus();
     }
+    wasMenuOpen.current = isMobileMenuOpen;
   }, [isMobileMenuOpen]);
 
   return (
     <header className="site-header">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-purple-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-md"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-violet focus:text-white focus:px-4 focus:py-2 focus:rounded-md"
       >
         Skip to main content
       </a>
-      <div className="site-header-ribbon">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs sm:px-6 lg:px-8">
-          <a
-            href={`tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`}
-            className="flex items-center gap-2"
-          >
-            <Phone className="h-3 w-3" />
-            <span>{CONTACT_INFO.phone}</span>
-          </a>
-          <div className="hidden sm:block text-purple-100/90">
-            {CONTACT_INFO.hours.weekday} Mon-Fri
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="site-logo flex items-center" aria-label="Next Gear Auto home">
-            <img src="/images/logo.png" alt="Next Gear Auto" className="h-12 w-auto" />
+      <div className="site-header-bar">
+      <div className="px-3 sm:px-4">
+        <div className="flex h-14 items-center justify-between gap-3 sm:h-16">
+          <Link href="/" className="site-logo flex shrink-0 items-center" aria-label="Next Gear Auto home">
+            <img src="/images/logo.png" alt="Next Gear Auto" className="h-10 w-auto sm:h-11" />
           </Link>
 
-          <nav className="hidden md:flex md:items-center md:gap-1">
+          <nav className="hidden md:flex md:items-center md:gap-0.5" aria-label="Main">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "nav-link rounded-lg px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-purple-500/40",
+                  "nav-link px-3 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-violet/40",
                   pathname === item.href && "nav-link--active"
                 )}
               >
@@ -99,7 +88,14 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <a
+              href={`tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`}
+              className="site-header-icon-btn hidden items-center gap-2 px-3 py-2 text-sm font-medium lg:inline-flex"
+            >
+              <Phone className="h-4 w-4" aria-hidden />
+              {CONTACT_INFO.phone}
+            </a>
             <Link href="/booking" className="sm:hidden">
               <Button size="sm" className="h-9 px-3 text-xs">Book</Button>
             </Link>
@@ -111,7 +107,7 @@ export function Header() {
                 <div className="hidden sm:flex items-center gap-2">
                   {panelLinks.map((panelLink) => (
                     <Link key={panelLink.href} href={panelLink.href}>
-                      <Button variant="outline" size="sm">
+                      <Button variant="glass" size="sm">
                         {panelLink.staff ? (
                           <Shield className="h-3.5 w-3.5 mr-1" />
                         ) : (
@@ -122,7 +118,7 @@ export function Header() {
                     </Link>
                   ))}
                   <Button
-                    variant="outline"
+                    variant="glass"
                     size="sm"
                     onClick={async () => {
                       setLoggingOut(true);
@@ -137,14 +133,14 @@ export function Header() {
                 </div>
               ) : (
                 <Link href="/login" className="hidden sm:block">
-                  <Button variant="outline" size="sm">
+                  <Button variant="glass" size="sm">
                     Sign In
                   </Button>
                 </Link>
               ))}
             <button
               ref={menuButtonRef}
-              className="site-header-icon-btn rounded-lg p-3 md:hidden"
+              className="site-header-icon-btn p-2.5 md:hidden"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle menu"
               aria-expanded={isMobileMenuOpen}
@@ -156,16 +152,8 @@ export function Header() {
       </div>
 
       {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-30 md:hidden bg-purple-950/20 backdrop-blur-[2px]"
-          onClick={() => setIsMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {isMobileMenuOpen && (
         <nav
-          className="relative z-40 site-header-mobile-menu md:hidden mobile-menu-enter"
+          className="site-header-mobile-menu md:hidden mobile-menu-enter"
           aria-label="Mobile navigation"
         >
           <div className="space-y-2 px-4 py-3">
@@ -174,7 +162,7 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "nav-link block rounded-lg px-3 py-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-purple-500/40",
+                  "nav-link block px-3 py-3 text-[15px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-violet/40",
                   pathname === item.href && "nav-link--active"
                 )}
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -182,7 +170,14 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
-            <div className="flex gap-2 pt-3 border-t border-purple-100/80">
+            <a
+              href={`tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`}
+              className="nav-link flex items-center gap-2 px-3 py-3 text-[15px] font-medium"
+            >
+              <Phone className="h-4 w-4" aria-hidden />
+              Call {CONTACT_INFO.phone}
+            </a>
+            <div className="flex gap-2 border-t border-hairline pt-3">
               <Link href="/booking" className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
                 <Button className="w-full" size="sm">
                   Book Now
@@ -198,7 +193,7 @@ export function Header() {
                         className="flex-1"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        <Button variant="outline" className="w-full" size="sm">
+                        <Button variant="glass" className="w-full" size="sm">
                           {panelLink.staff ? (
                             <Shield className="h-3.5 w-3.5 mr-1" />
                           ) : (
@@ -211,7 +206,7 @@ export function Header() {
                   </>
                 ) : (
                   <Link href="/login" className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
-                    <Button variant="outline" className="w-full" size="sm">
+                    <Button variant="glass" className="w-full" size="sm">
                       Sign In
                     </Button>
                   </Link>
@@ -219,6 +214,15 @@ export function Header() {
             </div>
           </div>
         </nav>
+      )}
+      </div>
+
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 -z-10 bg-[rgba(20,12,40,0.12)] md:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
       )}
     </header>
   );

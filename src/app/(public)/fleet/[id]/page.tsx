@@ -235,13 +235,13 @@ export default async function VehicleDetailPage({ params }: PageProps) {
           />
           <div className="flex items-start justify-between">
             <div>
-              <Badge className="mb-2 bg-purple-500/20 page-hero-subtitle border border-purple-400/30">{vehicle.category}</Badge>
+              <Badge className="mb-2 bg-violet-500/20 page-hero-subtitle border border-violet-400/30">{vehicle.category}</Badge>
               <h1 className="text-3xl font-bold sm:text-4xl">{vehicleDisplayName}</h1>
               {avgRating && (
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-4 w-4 ${i < Math.floor(parseFloat(avgRating) || 0) ? "fill-amber-400 text-amber-400" : "text-gray-500"}`} aria-hidden="true" />
+                      <Star key={i} className={`h-4 w-4 ${i < Math.floor(parseFloat(avgRating) || 0) ? "fill-amber-400 text-amber-400" : "text-ink-dim"}`} aria-hidden="true" />
                     ))}
                   </div>
                   <span className="text-sm page-hero-subtitle">{avgRating}/5 ({vehicleReviews.length} reviews)</span>
@@ -273,24 +273,24 @@ export default async function VehicleDetailPage({ params }: PageProps) {
             {/* Description */}
             <Card>
               <CardContent className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-3">About This Vehicle</h2>
-                <p className="text-gray-600 leading-relaxed">{vehicle.description}</p>
+                <h2 className="text-xl font-semibold text-ink mb-3">About This Vehicle</h2>
+                <p className="text-ink-muted leading-relaxed">{vehicle.description}</p>
               </CardContent>
             </Card>
 
             {/* Specifications */}
             <Card>
               <CardContent className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Specifications</h2>
+                <h2 className="text-xl font-semibold text-ink mb-4">Specifications</h2>
                 <div className="grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-3">
                   {specRows.map((spec) => (
-                    <div key={spec.label} className="flex items-center gap-2 sm:gap-3 rounded-lg bg-gray-50 p-2 sm:p-3">
-                      <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100">
-                        <spec.icon className="h-5 w-5 text-purple-600" aria-hidden="true" />
+                    <div key={spec.label} className="flex items-center gap-2 sm:gap-3 rounded-lg bg-fill-subtle p-2 sm:p-3">
+                      <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-violet-100">
+                        <spec.icon className="h-5 w-5 text-violet-600" aria-hidden="true" />
                       </div>
                       <div>
-                        <div className="text-xs text-gray-500">{spec.label}</div>
-                        <div className="text-sm font-medium text-gray-900">{spec.value}</div>
+                        <div className="text-xs text-ink-dim">{spec.label}</div>
+                        <div className="text-sm font-medium text-ink">{spec.value}</div>
                       </div>
                     </div>
                   ))}
@@ -302,10 +302,10 @@ export default async function VehicleDetailPage({ params }: PageProps) {
             {vehicle.features && vehicle.features.length > 0 && (
               <Card>
                 <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Features</h2>
+                  <h2 className="text-xl font-semibold text-ink mb-4">Features</h2>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {vehicle.features.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 text-sm text-gray-600">
+                      <div key={feature} className="flex items-center gap-2 text-sm text-ink-muted">
                         <Check className="h-4 w-4 shrink-0 text-green-500" aria-hidden="true" />
                         {feature}
                       </div>
@@ -318,27 +318,27 @@ export default async function VehicleDetailPage({ params }: PageProps) {
             {/* Reviews */}
             <Card>
               <CardContent className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Customer Reviews</h2>
+                <h2 className="text-xl font-semibold text-ink mb-4">Customer Reviews</h2>
                 {vehicleReviews.length > 0 ? (
                   <div className="space-y-4">
                     {vehicleReviews.map((review) => (
-                      <div key={review.id} className="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                      <div key={review.id} className="border-b border-hairline pb-4 last:border-0 last:pb-0">
                         <div className="flex items-center gap-2 mb-2">
                           <div className="flex gap-0.5">
                             {Array.from({ length: review.rating ?? 0 }).map((_, i) => (
                               <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                             ))}
                           </div>
-                          <span className="text-sm font-medium text-gray-900">{review.customerName}</span>
+                          <span className="text-sm font-medium text-ink">{review.customerName}</span>
                         </div>
-                        <p className="text-sm text-gray-600">{review.text}</p>
+                        <p className="text-sm text-ink-muted">{review.text}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <p className="text-gray-500 mb-2">No reviews yet</p>
-                    <p className="text-sm text-gray-500">Be the first to review this vehicle and help other travelers make informed decisions.</p>
+                    <p className="text-ink-dim mb-2">No reviews yet</p>
+                    <p className="text-sm text-ink-dim">Be the first to review this vehicle and help other travelers make informed decisions.</p>
                   </div>
                 )}
               </CardContent>
@@ -350,15 +350,15 @@ export default async function VehicleDetailPage({ params }: PageProps) {
             {/* Pricing card */}
             <Card className="sticky top-20 sm:top-24">
               <CardContent className="p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Pricing</h2>
+                <h2 className="text-lg font-semibold text-ink mb-4">Pricing</h2>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-lg bg-purple-50 p-3">
-                    <span className="text-sm text-gray-600">Daily Rate</span>
-                    <span className="text-lg font-bold text-purple-600">${vehicle.daily_rate}</span>
+                  <div className="flex items-center justify-between rounded-lg bg-violet-50 p-3">
+                    <span className="text-sm text-ink-muted">Daily Rate</span>
+                    <span className="text-lg font-bold text-violet-600">${vehicle.daily_rate}</span>
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-lg border border-dashed border-gray-200 p-3 text-xs text-gray-500">
+                <div className="mt-4 rounded-lg border border-dashed border-hairline p-3 text-xs text-ink-dim">
                   Full payment required at booking. Tax (8%) calculated at checkout.
                 </div>
 
@@ -369,25 +369,25 @@ export default async function VehicleDetailPage({ params }: PageProps) {
                   </Button>
                 </Link>
 
-                <p className="mt-3 text-center text-xs text-gray-500">Free cancellation up to 24hrs before pickup</p>
+                <p className="mt-3 text-center text-xs text-ink-dim">Free cancellation up to 24hrs before pickup</p>
               </CardContent>
             </Card>
 
             {/* Add-ons preview */}
             <Card>
               <CardContent className="p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Available Add-Ons</h2>
+                <h2 className="text-lg font-semibold text-ink mb-4">Available Add-Ons</h2>
                 <div className="space-y-3">
                   {extras.filter(isSellableExtra).map((extra) => (
                     <div key={extra.id} className="flex items-start justify-between">
                       <div className="flex items-start gap-2">
-                        <Shield className="h-4 w-4 mt-0.5 text-purple-500" />
+                        <Shield className="h-4 w-4 mt-0.5 text-violet-500" />
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{extra.name}</div>
-                          <div className="text-xs text-gray-500">{extra.description}</div>
+                          <div className="text-sm font-medium text-ink">{extra.name}</div>
+                          <div className="text-xs text-ink-dim">{extra.description}</div>
                         </div>
                       </div>
-                      <div className="text-sm font-medium text-gray-700 whitespace-nowrap ml-2">${extra.pricePerDay}/day</div>
+                      <div className="text-sm font-medium text-ink-muted whitespace-nowrap ml-2">${extra.pricePerDay}/day</div>
                     </div>
                   ))}
                 </div>
@@ -399,9 +399,9 @@ export default async function VehicleDetailPage({ params }: PageProps) {
 
       {/* Similar Vehicles */}
       {similarVehicles.length > 0 && (
-        <section className="border-t border-gray-100 bg-gray-50">
+        <section className="border-t border-hairline bg-fill-subtle">
           <PageContainer className="py-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Similar Vehicles</h2>
+            <h2 className="text-2xl font-bold text-ink mb-6">Similar Vehicles</h2>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {similarVehicles.map((sv) => {
                 // Ensure sv has all required properties
@@ -411,7 +411,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
                 return (
                   <Link key={sv.id} href={`/fleet/${sv.id}`}>
                     <Card className="group h-full transition-shadow hover:shadow-md">
-                      <div className="aspect-[16/10] rounded-t-xl overflow-hidden bg-gradient-to-br from-purple-50 to-gray-100 flex items-center justify-center">
+                      <div className="aspect-[16/10] rounded-t-xl overflow-hidden bg-gradient-to-br from-violet-50 to-gray-100 flex items-center justify-center">
                         {sv.images && sv.images.length > 0 ? (
                           <img
                             src={sv.images[0]}
@@ -422,17 +422,17 @@ export default async function VehicleDetailPage({ params }: PageProps) {
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <Car className="h-16 w-16 text-purple-300/70 group-hover:text-purple-400 transition-colors" />
+                          <Car className="h-16 w-16 text-violet-300/70 group-hover:text-violet-400 transition-colors" />
                         )}
                       </div>
                       <CardContent className="p-5">
-                        <h3 className="font-semibold text-gray-900 group-hover:text-purple-600 transition-colors">{sv.year} {sv.make} {sv.model}</h3>
-                        <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
+                        <h3 className="font-semibold text-ink group-hover:text-violet-600 transition-colors">{sv.year} {sv.make} {sv.model}</h3>
+                        <div className="mt-2 flex items-center gap-3 text-xs text-ink-dim">
                           <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {sv.specs?.passengers ?? "N/A"}</span>
                           <span className="flex items-center gap-1"><Fuel className="h-3.5 w-3.5" /> {sv.specs?.mpg ?? "N/A"} mpg</span>
                         </div>
-                        <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3">
-                          <span className="text-xl font-bold text-purple-600">${sv.daily_rate}<span className="text-sm text-gray-500 font-normal">/day</span></span>
+                        <div className="mt-3 flex items-center justify-between border-t border-hairline pt-3">
+                          <span className="text-xl font-bold text-violet-600">${sv.daily_rate}<span className="text-sm text-ink-dim font-normal">/day</span></span>
                           <Button size="sm" variant="outline">View</Button>
                         </div>
                       </CardContent>
@@ -449,12 +449,12 @@ export default async function VehicleDetailPage({ params }: PageProps) {
       <div className="h-20 lg:hidden" aria-hidden="true" />
 
       {/* Sticky book bar — keeps price + Reserve in thumb reach (sidebar stacks far below on mobile) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_-8px_rgba(124,58,237,0.25)] backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline glass-bar px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_-8px_rgba(124,58,237,0.25)] backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="leading-tight">
-            <div className="text-xl font-bold text-purple-600">
+            <div className="text-xl font-bold text-violet-600">
               ${vehicle.daily_rate}
-              <span className="text-sm font-normal text-gray-500">/day</span>
+              <span className="text-sm font-normal text-ink-dim">/day</span>
             </div>
             {vehicle.is_available ? (
               <span className="text-xs font-medium text-green-600">Available now</span>

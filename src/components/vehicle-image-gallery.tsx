@@ -37,8 +37,8 @@ function GalleryImage({
 
   if (!isOptimizableVehicleImageUrl(src) || failed) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-gray-200">
-        <Car className="h-12 w-12 text-gray-400" aria-hidden />
+      <div className="flex h-full w-full items-center justify-center bg-fill-strong">
+        <Car className="h-12 w-12 text-ink-dim/75" aria-hidden />
       </div>
     );
   }
@@ -127,10 +127,10 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
         <div className="col-span-2 aspect-[16/9] rounded-lg bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center">
           <Car className="h-24 w-24 text-gray-200" />
         </div>
-        <div className="aspect-[16/9] rounded-lg bg-gray-100 flex items-center justify-center">
+        <div className="aspect-[16/9] rounded-lg bg-fill flex items-center justify-center">
           <Car className="h-12 w-12 text-gray-200" />
         </div>
-        <div className="aspect-[16/9] rounded-lg bg-gray-100 flex items-center justify-center">
+        <div className="aspect-[16/9] rounded-lg bg-fill flex items-center justify-center">
           <Car className="h-12 w-12 text-gray-200" />
         </div>
       </div>
@@ -156,7 +156,7 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
         {images.slice(1, 3).map((img, i) => (
           <div
             key={img}
-            className="relative aspect-[16/9] rounded-lg overflow-hidden bg-gray-100 cursor-pointer group"
+            className="relative aspect-[16/9] rounded-lg overflow-hidden bg-fill cursor-pointer group"
             onClick={() => openLightbox(i + 1)}
           >
             <GalleryImage
@@ -171,7 +171,7 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
           Array.from({ length: Math.max(0, 2 - (images.length - 1)) }).map((_, i) => (
             <div
               key={`placeholder-${i}`}
-              className="aspect-[16/9] rounded-lg bg-gray-100 flex items-center justify-center"
+              className="aspect-[16/9] rounded-lg bg-fill flex items-center justify-center"
             >
               <Car className="h-12 w-12 text-gray-200" />
             </div>
@@ -249,7 +249,7 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
                   onClick={(e) => { e.stopPropagation(); setActiveIndex(i); }}
                   aria-label={`View image ${i + 1} of ${images.length}`}
                   className={`relative h-12 w-16 rounded overflow-hidden border-2 transition-all ${
-                    i === activeIndex ? "border-purple-500 opacity-100" : "border-transparent opacity-60 hover:opacity-80"
+                    i === activeIndex ? "border-violet-500 opacity-100" : "border-transparent opacity-60 hover:opacity-80"
                   }`}
                 >
                   <GalleryImage

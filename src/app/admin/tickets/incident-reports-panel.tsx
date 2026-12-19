@@ -48,7 +48,7 @@ const STATUS_COLORS: Record<string, string> = {
   open: "bg-red-100 text-red-700",
   in_review: "bg-amber-100 text-amber-800",
   resolved: "bg-green-100 text-green-700",
-  closed: "bg-gray-100 text-gray-600",
+  closed: "bg-fill text-ink-muted",
 };
 
 function enrichIncident(
@@ -359,7 +359,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-            <Button size="sm" className="bg-white text-purple-900 hover:bg-purple-50" onClick={() => { resetForm(); setAdding(true); }}>
+            <Button size="sm" className="bg-white text-violet-900 hover:bg-violet-50" onClick={() => { resetForm(); setAdding(true); }}>
               <Plus className="h-4 w-4 mr-1" />
               New incident report
             </Button>
@@ -401,7 +401,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
 
         {adding && (
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">New incident report</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">New incident report</h2>
             <IncidentFormFields
               title={title}
               setTitle={setTitle}
@@ -432,14 +432,14 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
 
         {loading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
           </div>
         ) : incidents.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-12">No incident reports yet.</p>
+          <p className="text-sm text-ink-dim text-center py-12">No incident reports yet.</p>
         ) : (
           <div className="space-y-2">
             {incidents.filter((inc) => statusFilter === "all" || inc.status === statusFilter).length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-12">No incident reports match this filter.</p>
+              <p className="text-sm text-ink-dim text-center py-12">No incident reports match this filter.</p>
             ) : null}
             {incidents
               .filter((inc) => statusFilter === "all" || inc.status === statusFilter)
@@ -455,7 +455,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
                   title={inc.title}
                   badges={
                     <>
-                      <Badge className="text-xs bg-purple-100 text-purple-700">#{displayDocumentNumber(inc.id)}</Badge>
+                      <Badge className="text-xs bg-violet-100 text-violet-700">#{displayDocumentNumber(inc.id)}</Badge>
                       <Badge className={`text-xs border ${STATUS_COLORS[inc.status] || STATUS_COLORS.open}`}>
                         {inc.status.replace("_", " ")}
                       </Badge>
@@ -470,7 +470,7 @@ export function IncidentReportsPanel({ panelConfig }: { panelConfig: StaffPanelC
                   }
                   trailing={
                     estimate > 0 ? (
-                      <p className="text-lg font-bold text-gray-900">${estimate.toFixed(2)}</p>
+                      <p className="text-lg font-bold text-ink">${estimate.toFixed(2)}</p>
                     ) : null
                   }
                 />

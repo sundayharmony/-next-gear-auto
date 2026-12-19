@@ -32,7 +32,7 @@ export function TimePickerOverlay({
   return (
     <BookingPickerOverlay isOpen={isOpen} onClose={onClose} ariaLabel="Select time">
         <div className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Select Time</h3>
+          <h3 className="text-lg font-semibold text-ink mb-4">Select Time</h3>
         </div>
         <div ref={timeListRef} className="max-h-80 overflow-y-auto">
           {TIME_OPTIONS.map((opt) => (
@@ -46,8 +46,8 @@ export function TimePickerOverlay({
               className={cn(
                 "w-full px-6 py-4 text-left font-medium transition border-l-4",
                 opt.value === selectedTime
-                  ? "bg-purple-50 border-purple-600 text-purple-700 font-semibold"
-                  : "bg-white border-transparent text-gray-900 hover:bg-gray-50"
+                  ? "bg-violet-50 border-violet-600 text-violet-700 font-semibold"
+                  : "bg-white border-transparent text-ink hover:bg-fill-subtle"
               )}
             >
               {opt.display}

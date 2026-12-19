@@ -143,7 +143,7 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
       <section className="page-hero page-hero--lg text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-2">
-            <Instagram className="h-8 w-8 text-purple-300" />
+            <Instagram className="h-8 w-8 text-violet-300" />
             <h1 className="text-2xl sm:text-4xl font-bold">Follow the Ride</h1>
           </div>
           <p className="mt-2 text-lg page-hero-subtitle max-w-2xl">
@@ -153,7 +153,7 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
             href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
           >
             <Instagram className="h-4 w-4" />@{INSTAGRAM_HANDLE}
             <ExternalLink className="h-3.5 w-3.5" />
@@ -165,13 +165,13 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
         {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="aspect-square rounded-xl bg-gray-100 animate-pulse" />
+              <div key={i} className="aspect-square rounded-xl bg-fill animate-pulse" />
             ))}
           </div>
         ) : fetchError ? (
           <div className="text-center py-12">
             <Instagram className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-            <p className="text-gray-500">Unable to load posts right now. Please try again later.</p>
+            <p className="text-ink-dim">Unable to load posts right now. Please try again later.</p>
           </div>
         ) : posts.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
@@ -179,7 +179,7 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
               <button
                 key={post.id}
                 onClick={() => openPost(post)}
-                className="group relative aspect-square overflow-hidden rounded-xl bg-gray-100 block w-full text-left cursor-pointer"
+                className="group relative aspect-square overflow-hidden rounded-xl bg-fill block w-full text-left cursor-pointer"
                 aria-label={post.caption ? `View Instagram post: ${post.caption.substring(0, 60).trim()}${post.caption.length > 60 ? "..." : ""}` : "View Instagram post"}
               >
                 {post.thumbnail_url ? (
@@ -192,8 +192,8 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
                     unoptimized
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-purple-100 to-pink-100">
-                    <Instagram className="h-12 w-12 text-purple-300" />
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-100 to-pink-100">
+                    <Instagram className="h-12 w-12 text-violet-300" />
                   </div>
                 )}
                 {post.media_type === "video" && (
@@ -221,15 +221,15 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
           </div>
         ) : (
           <div className="text-center py-16">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-r from-pink-100 via-purple-100 to-indigo-100 mb-6">
-              <Instagram className="h-10 w-10 text-purple-500" />
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-r from-pink-100 via-violet-100 to-indigo-100 mb-6">
+              <Instagram className="h-10 w-10 text-violet-500" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon</h2>
-            <p className="text-gray-500 max-w-md mx-auto mb-6">
+            <h2 className="text-2xl font-bold text-ink mb-2">Coming Soon</h2>
+            <p className="text-ink-dim max-w-md mx-auto mb-6">
               We&apos;re connecting our Instagram feed. In the meantime, follow us for the latest updates.
             </p>
             <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noopener noreferrer">
-              <Button className="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:opacity-90">
+              <Button className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:opacity-90">
                 <Instagram className="h-4 w-4 mr-2" />
                 Follow @{INSTAGRAM_HANDLE}
               </Button>
@@ -240,7 +240,7 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
         {posts.length > 0 && (
           <div className="mt-12 text-center">
             <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:opacity-90">
+              <Button size="lg" className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:opacity-90">
                 <Instagram className="h-4 w-4 mr-2" />
                 See More on Instagram
                 <ArrowRight className="h-4 w-4 ml-2" />
@@ -268,8 +268,8 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
             {embedLoading && (
               <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/80 rounded-2xl" role="status" aria-live="polite" aria-label="Loading post">
                 <div className="flex flex-col items-center gap-3">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-500" aria-hidden="true" />
-                  <span className="text-sm text-gray-500">Loading post...</span>
+                  <Loader2 className="h-8 w-8 animate-spin text-violet-500" aria-hidden="true" />
+                  <span className="text-sm text-ink-dim">Loading post...</span>
                 </div>
               </div>
             )}
@@ -292,30 +292,30 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
                 }}
               >
                 <div style={{ padding: "16px" }}>
-                  <a href={activePost.url} target="_blank" rel="noopener noreferrer" className="text-sm text-purple-600 hover:text-purple-800">
+                  <a href={activePost.url} target="_blank" rel="noopener noreferrer" className="text-sm text-violet-600 hover:text-violet-800">
                     View on Instagram
                   </a>
                 </div>
               </blockquote>
             </div>
-            <div className="border-t border-gray-100 px-4 py-3 flex items-center justify-between">
-              <a href={activePost.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-600 hover:text-purple-800">
+            <div className="border-t border-hairline px-4 py-3 flex items-center justify-between">
+              <a href={activePost.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-violet-600 hover:text-violet-800">
                 <ExternalLink className="h-3.5 w-3.5" />
                 Open on Instagram
               </a>
-              <button onClick={closeModal} className="text-sm text-gray-600 hover:text-gray-800">Close</button>
+              <button onClick={closeModal} className="text-sm text-ink-muted hover:text-ink">Close</button>
             </div>
           </div>
         </div>
       )}
 
-      <section className="bg-gradient-to-r from-purple-600 to-purple-800 py-16 text-white">
+      <section className="bg-gradient-to-r from-violet-600 to-violet-800 py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center">
           <h2 className="text-3xl font-bold">Ready to Hit the Road?</h2>
-          <p className="mt-3 text-lg text-purple-100">Browse our fleet and book your next rental today.</p>
+          <p className="mt-3 text-lg text-violet-100">Browse our fleet and book your next rental today.</p>
           <div className="mt-8 flex justify-center gap-4">
             <Link href="/fleet">
-              <Button size="lg" className="bg-white text-purple-900 hover:bg-gray-100">
+              <Button size="lg" className="bg-white text-violet-900 hover:bg-fill">
                 View Our Fleet <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             </Link>

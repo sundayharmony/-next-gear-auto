@@ -21,7 +21,7 @@ export function CustomerTicketsCard({ tickets }: { tickets: CustomerTicketRow[] 
     >
       <AdminCard padding="sm">
         {tickets.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-4">No tickets for this customer</p>
+          <p className="text-sm text-ink-dim/75 text-center py-4">No tickets for this customer</p>
         ) : (
           <div className="space-y-2">
             {[...tickets]
@@ -34,12 +34,12 @@ export function CustomerTicketsCard({ tickets }: { tickets: CustomerTicketRow[] 
                       ? "bg-red-50 border-red-100"
                       : t.status === "paid"
                         ? "bg-green-50 border-green-100"
-                        : "bg-gray-50 border-gray-100"
+                        : "bg-fill-subtle border-hairline"
                   }`}
                 >
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      t.ticketType === "traffic" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600"
+                      t.ticketType === "traffic" ? "bg-blue-100 text-blue-600" : "bg-violet-100 text-violet-600"
                     }`}
                   >
                     <Ticket className="h-4 w-4" />
@@ -57,13 +57,13 @@ export function CustomerTicketsCard({ tickets }: { tickets: CustomerTicketRow[] 
                         {t.status}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500 mt-0.5 truncate">
+                    <p className="text-xs text-ink-dim mt-0.5 truncate">
                       {t.municipality}
                       {t.state ? `, ${t.state}` : ""} · {formatDate(t.violationDate)}
                       {t.vehicleName ? ` · ${t.vehicleName}` : ""}
                     </p>
                   </div>
-                  <p className={`font-bold shrink-0 ${t.status === "unpaid" ? "text-red-600" : "text-gray-600"}`}>
+                  <p className={`font-bold shrink-0 ${t.status === "unpaid" ? "text-red-600" : "text-ink-muted"}`}>
                     ${t.amountDue.toLocaleString()}
                   </p>
                 </div>

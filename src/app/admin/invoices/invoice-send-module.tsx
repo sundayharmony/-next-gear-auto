@@ -156,11 +156,11 @@ export function InvoiceSendModule({
   return (
     <>
       <div>
-        <label className="text-xs font-medium text-gray-700">Due date</label>
+        <label className="text-xs font-medium text-ink-muted">Due date</label>
         <DatePicker value={dueDate} onChange={setDueDate} className="mt-1" />
       </div>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-ink-dim">
         Only the lines below are billed. Trip balance is not added automatically.
       </p>
 

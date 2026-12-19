@@ -14,10 +14,10 @@ interface ToastProps {
 }
 
 const toastStyles: Record<ToastType, string> = {
-  success: "border-green-500 bg-green-50 text-green-900",
-  error: "border-red-500 bg-red-50 text-red-900",
-  warning: "border-amber-500 bg-amber-50 text-amber-900",
-  info: "border-purple-500 bg-purple-50 text-purple-900",
+  success: "text-green-900 [&_svg]:text-green-600",
+  error: "text-red-900 [&_svg]:text-red-600",
+  warning: "text-amber-900 [&_svg]:text-amber-600",
+  info: "text-ink [&_svg]:text-violet",
 };
 
 const toastIcons: Record<ToastType, string> = {
@@ -36,7 +36,7 @@ export function ToastNotification({ id, type, title, message, onDismiss }: Toast
   return (
     <div
       className={cn(
-        "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border-l-4 p-4 shadow-lg",
+        "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card glass-thick p-4",
         toastStyles[type]
       )}
       role="alert"

@@ -38,8 +38,8 @@ export function AgreementSignatureSlot({
         signed
           ? "border-green-400 bg-green-50/80"
           : highlighted
-            ? "border-purple-500 bg-purple-50 ring-2 ring-purple-200"
-            : "border-dashed border-purple-300 bg-purple-50/40 hover:border-purple-500 hover:bg-purple-50",
+            ? "border-violet-500 bg-violet-50 ring-2 ring-violet-200"
+            : "border-dashed border-violet-300 bg-violet-50/40 hover:border-violet-500 hover:bg-violet-50",
         disabled && "opacity-60 cursor-not-allowed",
         className,
       )}
@@ -60,7 +60,7 @@ export function AgreementSignatureSlot({
           )}
         />
       ) : (
-        <span className="flex items-center gap-1 px-2 text-[11px] font-medium text-purple-700">
+        <span className="flex items-center gap-1 px-2 text-[11px] font-medium text-violet-700">
           <PenLine className="h-3 w-3 shrink-0" />
           {isInitials ? "Tap to initial" : "Tap to sign"}
         </span>

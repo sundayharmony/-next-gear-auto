@@ -63,7 +63,7 @@ export function WeekToWeekContractViewer({
           <ArrowLeft className="mr-1 h-4 w-4" /> Previous
         </Button>
 
-        <p className="text-sm text-gray-500">Page {page} of 3</p>
+        <p className="text-sm text-ink-dim">Page {page} of 3</p>
 
         <Button onClick={() => setPage((p) => Math.min(3, p + 1))} disabled={page === 3}>
           Next <ArrowRight className="ml-1 h-4 w-4" />

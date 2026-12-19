@@ -63,7 +63,7 @@ export default function OwnerDashboardPage() {
       <AdminPageBody>
         {loading && !metrics ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" role="status" aria-label="Loading dashboard" />
+            <Loader2 className="h-8 w-8 animate-spin text-violet-600" role="status" aria-label="Loading dashboard" />
           </div>
         ) : (
           <>
@@ -74,8 +74,8 @@ export default function OwnerDashboardPage() {
               <AdminStatCard label="Lifetime Profit" value={formatCurrency(metrics?.lifetimeEarnings ?? 0)} icon={TrendingUp} iconClassName="text-emerald-600" iconBgClassName="bg-emerald-50" />
               <AdminStatCard label="Upcoming Bookings" value={metrics?.upcomingBookings ?? 0} icon={CalendarClock} iconClassName="text-indigo-600" iconBgClassName="bg-indigo-50" />
               <AdminStatCard label="Active Rentals" value={metrics?.activeRentals ?? 0} icon={Car} iconClassName="text-green-600" iconBgClassName="bg-green-50" />
-              <AdminStatCard label="Completed Rentals" value={metrics?.completedRentals ?? 0} icon={CheckCircle2} iconClassName="text-gray-600" iconBgClassName="bg-gray-100" />
-              <AdminStatCard label="Utilization Rate" value={`${metrics?.utilizationRate ?? 0}%`} icon={Gauge} iconClassName="text-purple-600" iconBgClassName="bg-purple-50" />
+              <AdminStatCard label="Completed Rentals" value={metrics?.completedRentals ?? 0} icon={CheckCircle2} iconClassName="text-ink-muted" iconBgClassName="bg-fill" />
+              <AdminStatCard label="Utilization Rate" value={`${metrics?.utilizationRate ?? 0}%`} icon={Gauge} iconClassName="text-violet-600" iconBgClassName="bg-violet-50" />
             </div>
 
             <AdminSection title="Monthly Revenue & Profit" description="Last 6 months. Revenue is after financing; profit is your share.">
@@ -109,11 +109,11 @@ export default function OwnerDashboardPage() {
                       className={cn(adminListItemClass, "flex w-full items-center justify-between gap-3 text-left")}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-gray-900">{b.vehicleName}</p>
-                        <p className="text-xs text-gray-500">{formatDate(b.pickupDate)} → {formatDate(b.returnDate)} · {b.rentalDays} days</p>
+                        <p className="truncate font-medium text-ink">{b.vehicleName}</p>
+                        <p className="text-xs text-ink-dim">{formatDate(b.pickupDate)} → {formatDate(b.returnDate)} · {b.rentalDays} days</p>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
-                        <span className="font-semibold tabular-nums text-gray-900">{formatCurrency(b.ownerPayout)}</span>
+                        <span className="font-semibold tabular-nums text-ink">{formatCurrency(b.ownerPayout)}</span>
                         <OwnerStatusBadge status={b.status} />
                       </div>
                     </button>

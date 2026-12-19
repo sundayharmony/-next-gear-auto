@@ -49,7 +49,7 @@ export function FAQAccordion({ items }: FAQAccordionProps) {
   };
 
   return (
-    <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white" role="region" aria-label="Frequently asked questions">
+    <div className="divide-y divide-hairline rounded-xl surface" role="region" aria-label="Frequently asked questions">
       {items.map((item, index) => (
         <div key={item.question || index}>
           <button
@@ -58,15 +58,15 @@ export function FAQAccordion({ items }: FAQAccordionProps) {
             }}
             onClick={() => setOpenIndex(openIndex === index ? null : index)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:outline-none"
+            className="flex w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-fill-subtle focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:outline-none"
             aria-expanded={openIndex === index}
             aria-controls={`faq-answer-${index}`}
           >
-            <span className="text-sm font-medium text-gray-900 pr-4">{item.question}</span>
+            <span className="text-sm font-medium text-ink pr-4">{item.question}</span>
             <ChevronDown
               className={cn(
-                "h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200",
-                openIndex === index && "rotate-180 text-purple-600"
+                "h-4 w-4 shrink-0 text-ink-dim/75 transition-transform duration-200",
+                openIndex === index && "rotate-180 text-violet-600"
               )}
               aria-hidden="true"
             />
@@ -79,7 +79,7 @@ export function FAQAccordion({ items }: FAQAccordionProps) {
             )}
           >
             <div className="overflow-hidden">
-              <div className="px-5 pb-4 text-sm text-gray-600 leading-relaxed">
+              <div className="px-5 pb-4 text-sm text-ink-muted leading-relaxed">
                 {item.answer}
               </div>
             </div>

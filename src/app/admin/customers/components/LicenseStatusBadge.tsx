@@ -6,7 +6,7 @@ const TONE: Record<LicenseStatus, string> = {
   expiring: "bg-amber-50 border-amber-200 text-amber-800",
   expired: "bg-red-50 border-red-200 text-red-700",
   photo_only: "bg-blue-50 border-blue-200 text-blue-700",
-  missing: "bg-gray-50 border-gray-200 text-gray-600",
+  missing: "bg-fill-subtle border-hairline text-ink-muted",
 };
 
 /**

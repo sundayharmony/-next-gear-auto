@@ -19,7 +19,7 @@ const SheetOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-[rgba(20,12,40,0.28)] backdrop-blur-[6px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}
@@ -48,12 +48,12 @@ const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed flex flex-col overflow-hidden bg-white shadow-xl outline-none",
+        "glass-thick fixed flex flex-col overflow-hidden outline-none",
         tier === "staff" ? STAFF_OVERLAY_Z : "z-50",
         side === "bottom" &&
-          "inset-x-0 bottom-0 max-h-[min(92dvh,100%)] rounded-t-2xl border border-gray-200 pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom",
+          "inset-x-0 bottom-0 max-h-[min(92dvh,100%)] rounded-t-sheet pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom",
         side === "right" &&
-          "inset-y-0 right-0 h-full w-full max-w-lg border-l border-gray-200 animate-in slide-in-from-right",
+          "inset-y-0 right-0 h-full w-full max-w-lg rounded-l-sheet animate-in slide-in-from-right",
         "sm:max-h-[90vh]",
         className
       )}
@@ -64,7 +64,7 @@ const SheetContent = React.forwardRef<
       {children}
       {showClose ? (
         <DialogPrimitive.Close
-          className="nga-overlay-close absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500 sm:right-3 sm:top-3"
+          className="nga-overlay-close absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-dim hover:bg-black/5 hover:text-ink focus:outline-none focus:ring-2 focus:ring-violet-500 sm:right-3 sm:top-3"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -86,7 +86,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold text-gray-900", className)}
+    className={cn("text-lg font-semibold text-ink", className)}
     {...props}
   />
 ));
@@ -98,7 +98,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-gray-500", className)}
+    className={cn("text-sm text-ink-dim", className)}
     {...props}
   />
 ));
@@ -111,7 +111,7 @@ const SheetBody = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>
 const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "sticky bottom-0 border-t border-gray-200 bg-white px-4 py-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+      "sticky bottom-0 border-t border-hairline bg-[var(--ng-glass-thick)] px-4 py-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
       className
     )}
     {...props}

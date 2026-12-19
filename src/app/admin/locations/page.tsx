@@ -201,19 +201,19 @@ export default function AdminLocationsPage({
   /* ── Form renderer ── */
 
   const renderForm = (form: LocationForm, setForm: (f: LocationForm) => void, isNew: boolean, onSave: () => void, onCancel: () => void) => (
-    <Card className="mb-4 border-purple-200">
+    <Card className="mb-4 border-violet-200">
       <CardContent className="p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">{isNew ? "Add New Location" : `Edit: ${form.name}`}</h3>
+        <h3 className="font-semibold text-ink mb-3">{isNew ? "Add New Location" : `Edit: ${form.name}`}</h3>
         <div className="space-y-3">
 
           {/* Row 1: Name + Address */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">Location Name <span className="text-red-500">*</span></label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Location Name <span className="text-red-500">*</span></label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Downtown Office" />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">Address <span className="text-red-500">*</span></label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Address <span className="text-red-500">*</span></label>
               <AddressAutocomplete
                 value={form.address}
                 onChange={(val) => setForm({ ...form, address: val })}
@@ -225,15 +225,15 @@ export default function AdminLocationsPage({
           {/* Row 2: City / State / ZIP */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">City</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">City</label>
               <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="e.g. New York" />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">State</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">State</label>
               <Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value.slice(0, 2).toUpperCase() })} placeholder="e.g. NY" maxLength={2} />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">ZIP</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">ZIP</label>
               <Input value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} placeholder="e.g. 10001" />
             </div>
           </div>
@@ -241,11 +241,11 @@ export default function AdminLocationsPage({
           {/* Row 3: Surcharge / Status */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">Surcharge ($)</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Surcharge ($)</label>
               <Input type="number" value={form.surcharge} onChange={(e) => { const v = Math.max(0, parseFloat(e.target.value) || 0); setForm({ ...form, surcharge: v }); }} min="0" step="0.01" />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">Status</label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Status</label>
               <Select value={form.is_active ? "active" : "inactive"} onChange={(e) => setForm({ ...form, is_active: e.target.value === "active" })}>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -254,39 +254,39 @@ export default function AdminLocationsPage({
           </div>
 
           {/* Coordinates */}
-          <div className="border border-gray-200 rounded-lg p-3">
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-2">Coordinates</label>
+          <div className="border border-hairline rounded-lg p-3">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-2">Coordinates</label>
             <div className="grid grid-cols-2 gap-3 mb-2">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Latitude</label>
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Latitude</label>
                 <Input type="number" step="any" value={form.lat ?? ""} onChange={(e) => setForm({ ...form, lat: e.target.value ? parseFloat(e.target.value) : null })} placeholder="40.7128" />
               </div>
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Longitude</label>
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Longitude</label>
                 <Input type="number" step="any" value={form.lng ?? ""} onChange={(e) => setForm({ ...form, lng: e.target.value ? parseFloat(e.target.value) : null })} placeholder="-74.0060" />
               </div>
             </div>
-            <button type="button" onClick={() => geocodeFromAddress(form, setForm)} disabled={geocoding} aria-label={geocoding ? "Detecting coordinates..." : "Auto-detect coordinates from address"} aria-busy={geocoding} className="text-xs text-purple-600 hover:text-purple-800 disabled:opacity-50 disabled:cursor-not-allowed">{geocoding ? "Detecting..." : "Auto-detect from address"}</button>
+            <button type="button" onClick={() => geocodeFromAddress(form, setForm)} disabled={geocoding} aria-label={geocoding ? "Detecting coordinates..." : "Auto-detect coordinates from address"} aria-busy={geocoding} className="text-xs text-violet-600 hover:text-violet-800 disabled:opacity-50 disabled:cursor-not-allowed">{geocoding ? "Detecting..." : "Auto-detect from address"}</button>
           </div>
 
           {/* Default checkbox */}
-          <div className="flex items-center gap-2 border border-purple-200 rounded-lg p-2.5 bg-purple-50/50">
-            <input type="checkbox" id={`def-${isNew ? "new" : "edit"}`} checked={form.is_default} onChange={(e) => setForm({ ...form, is_default: e.target.checked })} className="rounded border-gray-300 text-purple-600 focus:ring-purple-500" />
-            <label htmlFor={`def-${isNew ? "new" : "edit"}`} className="text-sm font-medium text-gray-700">Set as default pickup/dropoff location</label>
+          <div className="flex items-center gap-2 border border-violet-200 rounded-lg p-2.5 bg-violet-50/50">
+            <input type="checkbox" id={`def-${isNew ? "new" : "edit"}`} checked={form.is_default} onChange={(e) => setForm({ ...form, is_default: e.target.checked })} className="rounded border-hairline-strong text-violet-600 focus:ring-violet-500" />
+            <label htmlFor={`def-${isNew ? "new" : "edit"}`} className="text-sm font-medium text-ink-muted">Set as default pickup/dropoff location</label>
           </div>
 
           {/* Notes */}
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-0.5 block">Notes</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Notes</label>
             <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="e.g. Business hours: 9AM-6PM" />
           </div>
 
           {/* Buttons */}
           <div className="flex gap-2 pt-2">
-            <Button onClick={onSave} disabled={saving || geocoding} className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white">
+            <Button onClick={onSave} disabled={saving || geocoding} className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} {saving ? "Saving..." : "Save"}
             </Button>
-            <Button onClick={onCancel} disabled={saving || geocoding} variant="outline" className="text-gray-700">Cancel</Button>
+            <Button onClick={onCancel} disabled={saving || geocoding} variant="outline" className="text-ink-muted">Cancel</Button>
           </div>
         </div>
       </CardContent>
@@ -318,7 +318,7 @@ export default function AdminLocationsPage({
               setShowAdd(!showAdd);
               if (showAdd) setAddForm({ ...blank });
             }}
-            className="bg-white text-purple-900 hover:bg-gray-100"
+            className="bg-white text-violet-900 hover:bg-fill"
           >
             {showAdd ? (
               <>
@@ -354,13 +354,13 @@ export default function AdminLocationsPage({
 
       {/* Table / empty */}
       {loading ? (
-        <div className="flex items-center justify-center py-12" role="status" aria-label="Loading locations"><Loader2 className="h-8 w-8 text-purple-600 animate-spin" /></div>
+        <div className="flex items-center justify-center py-12" role="status" aria-label="Loading locations"><Loader2 className="h-8 w-8 text-violet-600 animate-spin" /></div>
       ) : locations.length === 0 ? (
         <AdminEmptyState
           title="No locations yet"
           description="Create your first pickup/dropoff location to get started."
           action={
-            <Button onClick={() => setShowAdd(true)} className="bg-purple-600 hover:bg-purple-700 text-white">
+            <Button onClick={() => setShowAdd(true)} className="bg-violet-600 hover:bg-violet-700 text-white">
               <Plus className="h-4 w-4 mr-2" /> Add Location
             </Button>
           }
@@ -369,52 +369,52 @@ export default function AdminLocationsPage({
         <AdminTableWrap>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Name</th>
-                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Address</th>
-                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Surcharge</th>
-                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Default</th>
-                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Status</th>
-                    <th className="px-4 py-3 text-right font-semibold text-gray-700">Actions</th>
+                  <tr className="border-b border-hairline bg-fill-subtle">
+                    <th className="px-4 py-3 text-left font-semibold text-ink-muted">Name</th>
+                    <th className="px-4 py-3 text-left font-semibold text-ink-muted">Address</th>
+                    <th className="px-4 py-3 text-left font-semibold text-ink-muted">Surcharge</th>
+                    <th className="px-4 py-3 text-left font-semibold text-ink-muted">Default</th>
+                    <th className="px-4 py-3 text-left font-semibold text-ink-muted">Status</th>
+                    <th className="px-4 py-3 text-right font-semibold text-ink-muted">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {locations.map((loc) => (
-                    <tr key={loc.id} className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 font-medium text-gray-900">
+                    <tr key={loc.id} className="border-b border-hairline hover:bg-fill-subtle transition-colors">
+                      <td className="px-4 py-3 font-medium text-ink">
                         <div className="flex items-center gap-2">
                           {loc.lat != null && loc.lng != null && <span title="Has coordinates">📍</span>}
                           {loc.name}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-gray-600">
+                      <td className="px-4 py-3 text-ink-muted">
                         <p className="text-sm">{loc.address}</p>
-                        <p className="text-xs text-gray-500">{[loc.city, loc.state].filter(Boolean).join(", ")} {loc.zip}</p>
+                        <p className="text-xs text-ink-dim">{[loc.city, loc.state].filter(Boolean).join(", ")} {loc.zip}</p>
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{Number(loc.surcharge) > 0 ? `$${Number(loc.surcharge).toFixed(2)}` : "Free"}</td>
+                      <td className="px-4 py-3 text-ink-muted">{Number(loc.surcharge) > 0 ? `$${Number(loc.surcharge).toFixed(2)}` : "Free"}</td>
                       <td className="px-4 py-3">
                         {loc.is_default
-                          ? <Badge className="bg-purple-100 text-purple-800 flex items-center gap-1 w-fit"><Star className="h-3 w-3" /> Default</Badge>
-                          : <span className="text-gray-400">—</span>}
+                          ? <Badge className="bg-violet-100 text-violet-800 flex items-center gap-1 w-fit"><Star className="h-3 w-3" /> Default</Badge>
+                          : <span className="text-ink-dim/75">—</span>}
                       </td>
                       <td className="px-4 py-3">
-                        <Badge className={loc.is_active ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}>{loc.is_active ? "Active" : "Inactive"}</Badge>
+                        <Badge className={loc.is_active ? "bg-green-100 text-green-800" : "bg-fill text-ink-muted"}>{loc.is_active ? "Active" : "Inactive"}</Badge>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           {!loc.is_default && (
-                            <button onClick={() => setDefault(loc)} disabled={busyId === loc.id} title="Set as default" aria-label={`Set ${loc.name} as default`} className="p-1.5 hover:bg-purple-50 rounded-lg text-gray-600 hover:text-purple-600 transition-colors disabled:opacity-50">
+                            <button onClick={() => setDefault(loc)} disabled={busyId === loc.id} title="Set as default" aria-label={`Set ${loc.name} as default`} className="p-1.5 hover:bg-violet-50 rounded-lg text-ink-muted hover:text-violet-600 transition-colors disabled:opacity-50">
                               {busyId === loc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Star className="h-4 w-4" />}
                             </button>
                           )}
-                          <button onClick={() => toggleActive(loc)} disabled={busyId === loc.id} title={loc.is_active ? "Deactivate" : "Activate"} aria-label={`${loc.is_active ? "Deactivate" : "Activate"} ${loc.name}`} className="p-1.5 hover:bg-blue-50 rounded-lg text-gray-600 hover:text-blue-600 transition-colors disabled:opacity-50">
+                          <button onClick={() => toggleActive(loc)} disabled={busyId === loc.id} title={loc.is_active ? "Deactivate" : "Activate"} aria-label={`${loc.is_active ? "Deactivate" : "Activate"} ${loc.name}`} className="p-1.5 hover:bg-blue-50 rounded-lg text-ink-muted hover:text-blue-600 transition-colors disabled:opacity-50">
                             {busyId === loc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : loc.is_active ? <ToggleRight className="h-4 w-4" /> : <ToggleLeft className="h-4 w-4" />}
                           </button>
                           <button onClick={() => { setShowAdd(false); setEditId(loc.id); setEditForm({ name: loc.name, address: loc.address, city: loc.city, state: loc.state, zip: loc.zip, lat: loc.lat ?? null, lng: loc.lng ?? null, surcharge: loc.surcharge, is_default: loc.is_default, is_active: loc.is_active, notes: loc.notes || "" }); }}
-                            disabled={saving} title="Edit" aria-label={`Edit ${loc.name}`} className="p-1.5 hover:bg-amber-50 rounded-lg text-gray-600 hover:text-amber-600 transition-colors disabled:opacity-50">
+                            disabled={saving} title="Edit" aria-label={`Edit ${loc.name}`} className="p-1.5 hover:bg-amber-50 rounded-lg text-ink-muted hover:text-amber-600 transition-colors disabled:opacity-50">
                             <Pencil className="h-4 w-4" />
                           </button>
-                          <button onClick={() => deleteLoc(loc)} disabled={busyId === loc.id} title="Delete" aria-label={`Delete ${loc.name}`} className="p-1.5 hover:bg-red-50 rounded-lg text-gray-600 hover:text-red-600 transition-colors disabled:opacity-50">
+                          <button onClick={() => deleteLoc(loc)} disabled={busyId === loc.id} title="Delete" aria-label={`Delete ${loc.name}`} className="p-1.5 hover:bg-red-50 rounded-lg text-ink-muted hover:text-red-600 transition-colors disabled:opacity-50">
                             {busyId === loc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                           </button>
                         </div>

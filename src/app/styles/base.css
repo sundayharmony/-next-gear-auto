@@ -1,0 +1,76 @@
+/* ═══ Base ═══ */
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ng-ground);
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), "Inter",
+    system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Transparent so the ambient light (body::before) shows; html carries the ground. */
+  background-color: transparent;
+  color: var(--ng-ink);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  /* Safety net against stray horizontal scroll on mobile.
+     `clip` (not `hidden`) keeps position: sticky working. */
+  overflow-x: clip;
+}
+
+/* Ambient light behind every page. Glass needs something soft to sit on: four large,
+   still colour fields on the ground. Fixed, so it never repaints on scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 48vmax at 4% 0%, var(--ng-aurora-1), transparent 62%),
+    radial-gradient(52vmax 44vmax at 100% 8%, var(--ng-aurora-2), transparent 62%),
+    radial-gradient(56vmax 46vmax at 82% 100%, var(--ng-aurora-3), transparent 62%),
+    radial-gradient(60vmax 50vmax at 8% 100%, var(--ng-aurora-4), transparent 62%),
+    var(--ng-ground);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.022em;
+}
+
+/* Checkboxes, radios and sliders use the brand violet instead of the browser's blue. */
+:root {
+  accent-color: var(--ng-violet);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ng-violet);
+  outline-offset: 0.125rem;
+}
+/* Dropdown options show focus with their highlight background instead. */
+.nga-select-item:focus-visible {
+  outline: none;
+}
+
+::selection {
+  background: rgba(124, 58, 237, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

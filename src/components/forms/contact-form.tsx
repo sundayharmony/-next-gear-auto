@@ -55,8 +55,8 @@ export function ContactForm() {
     return (
       <div className="flex flex-col items-center py-8 text-center">
         <CheckCircle className="h-12 w-12 text-green-500 mb-3" />
-        <h3 className="font-semibold text-gray-900">Message Sent!</h3>
-        <p className="mt-1 text-sm text-gray-500">We will get back to you within 24 hours.</p>
+        <h3 className="font-semibold text-ink">Message Sent!</h3>
+        <p className="mt-1 text-sm text-ink-dim">We will get back to you within 24 hours.</p>
         <Button variant="outline" className="mt-4" onClick={() => { setSubmitted(false); form.reset(); }}>
           Send Another Message
         </Button>
@@ -66,24 +66,24 @@ export function ContactForm() {
 
   return (
     <form onSubmit={form.handleSubmit} className="space-y-4">
-      <p className="text-xs text-gray-400 -mt-1 mb-2">We typically respond within 2-4 hours during business hours.</p>
+      <p className="text-xs text-ink-dim/75 -mt-1 mb-2">We typically respond within 2-4 hours during business hours.</p>
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+        <label htmlFor="name" className="block text-sm font-medium text-ink-muted mb-1">Full Name *</label>
         <Input {...form.register("name")} id="name" placeholder="John Doe" aria-label="Full Name" aria-required="true" />
         {form.errors.name && <p className="mt-1 text-xs text-red-600" role="alert">{form.errors.name}</p>}
       </div>
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+        <label htmlFor="email" className="block text-sm font-medium text-ink-muted mb-1">Email *</label>
         <Input {...form.register("email")} id="email" type="email" placeholder="john@example.com" aria-label="Email" aria-required="true" />
         {form.errors.email && <p className="mt-1 text-xs text-red-600" role="alert">{form.errors.email}</p>}
       </div>
       <div>
-        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+        <label htmlFor="phone" className="block text-sm font-medium text-ink-muted mb-1">Phone</label>
         <Input {...form.register("phone")} id="phone" type="tel" placeholder="(555) 123-4567" aria-label="Phone" />
         {form.errors.phone && <p className="mt-1 text-xs text-red-600" role="alert">{form.errors.phone}</p>}
       </div>
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message *</label>
+        <label htmlFor="message" className="block text-sm font-medium text-ink-muted mb-1">Message *</label>
         <textarea
           id="message"
           name="message"
@@ -92,7 +92,7 @@ export function ContactForm() {
           onBlur={() => form.setFieldTouched("message")}
           rows={4}
           placeholder="How can we help you?"
-          className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 resize-none"
+          className="w-full rounded-lg border border-hairline px-3 py-2 text-sm text-ink placeholder:text-ink-dim/75 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 resize-none"
           aria-label="Message"
           aria-required="true"
         />

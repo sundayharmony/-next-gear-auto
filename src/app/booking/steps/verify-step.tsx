@@ -100,9 +100,9 @@ export function VerifyStep({
   return (
     <Card>
       <CardContent className="p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-1">ID Verification</h2>
-        <p className="text-sm text-gray-500 mb-6">Upload the front of your driver&apos;s license for verification, then the back (it has a barcode that lets us confirm your details quickly).</p>
-        <h3 className="text-sm font-semibold text-gray-800 mb-2">Front of license</h3>
+        <h2 className="text-xl font-semibold text-ink mb-1">ID Verification</h2>
+        <p className="text-sm text-ink-dim mb-6">Upload the front of your driver&apos;s license for verification, then the back (it has a barcode that lets us confirm your details quickly).</p>
+        <h3 className="text-sm font-semibold text-ink mb-2">Front of license</h3>
 
         <input
           ref={fileInputRef}
@@ -119,7 +119,7 @@ export function VerifyStep({
           <div className="rounded-xl border-2 border-green-300 bg-green-50 p-6 text-center">
             <Check className="mx-auto h-10 w-10 text-green-500 mb-3" />
             <p className="text-sm font-medium text-green-700">The front of your license is already on file</p>
-            <p className="mt-1 text-xs text-gray-500">{idBackOnFile ? "We'll reuse it, nothing to upload." : "You only need to add the back below."}</p>
+            <p className="mt-1 text-xs text-ink-dim">{idBackOnFile ? "We'll reuse it, nothing to upload." : "You only need to add the back below."}</p>
             <div className="mt-4 flex justify-center">
               <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                 Upload a new front photo instead
@@ -133,7 +133,7 @@ export function VerifyStep({
               {uploadingId ? "Uploading..." : "File uploaded successfully"}
             </p>
             {uploadedFile && (
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-ink-dim">
                 {uploadedFile.name} ({(uploadedFile.size / 1024).toFixed(0)} KB)
               </p>
             )}
@@ -157,25 +157,25 @@ export function VerifyStep({
           </div>
         ) : (
           <div
-            className="rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition-colors hover:border-purple-400 cursor-pointer"
+            className="rounded-xl border-2 border-dashed border-hairline-strong p-8 text-center transition-colors hover:border-violet-400 cursor-pointer"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => {
               e.preventDefault();
-              e.currentTarget.classList.add("border-purple-500", "bg-purple-50");
+              e.currentTarget.classList.add("border-violet-500", "bg-violet-50");
             }}
             onDragLeave={(e) => {
-              e.currentTarget.classList.remove("border-purple-500", "bg-purple-50");
+              e.currentTarget.classList.remove("border-violet-500", "bg-violet-50");
             }}
             onDrop={(e) => {
               e.preventDefault();
-              e.currentTarget.classList.remove("border-purple-500", "bg-purple-50");
+              e.currentTarget.classList.remove("border-violet-500", "bg-violet-50");
               const file = e.dataTransfer.files?.[0];
               if (file) handleFileUpload(file);
             }}
           >
             <Upload className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-            <p className="text-sm font-medium text-gray-700">Upload Driver&apos;s License</p>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="text-sm font-medium text-ink-muted">Upload Driver&apos;s License</p>
+            <p className="mt-1 text-xs text-ink-dim/75">
               Drag & drop or click to browse — JPG, PNG, WebP, or PDF (large photos are compressed automatically)
             </p>
             <Button
@@ -200,8 +200,8 @@ export function VerifyStep({
           </p>
         )}
 
-        <h3 className="mt-8 mb-2 text-sm font-semibold text-gray-800">
-          Back of license {!idBackOnFile && <span className="font-normal text-gray-400">(recommended)</span>}
+        <h3 className="mt-8 mb-2 text-sm font-semibold text-ink">
+          Back of license {!idBackOnFile && <span className="font-normal text-ink-dim/75">(recommended)</span>}
         </h3>
         <input
           ref={backInputRef}
@@ -230,7 +230,7 @@ export function VerifyStep({
               {backUploading ? "Uploading..." : "Back of license uploaded"}
             </p>
             {backFile && (
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-ink-dim">
                 {backFile.name} ({(backFile.size / 1024).toFixed(0)} KB)
               </p>
             )}
@@ -253,12 +253,12 @@ export function VerifyStep({
           </div>
         ) : (
           <div
-            className="rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-purple-400 cursor-pointer"
+            className="rounded-xl border-2 border-dashed border-hairline-strong p-6 text-center transition-colors hover:border-violet-400 cursor-pointer"
             onClick={() => backInputRef.current?.click()}
           >
             <Upload className="mx-auto h-10 w-10 text-gray-300 mb-2" />
-            <p className="text-sm font-medium text-gray-700">Upload back of license</p>
-            <p className="mt-1 text-xs text-gray-400">JPG, PNG, WebP, or PDF. Make sure the barcode is in focus.</p>
+            <p className="text-sm font-medium text-ink-muted">Upload back of license</p>
+            <p className="mt-1 text-xs text-ink-dim/75">JPG, PNG, WebP, or PDF. Make sure the barcode is in focus.</p>
             <Button
               variant="outline"
               size="sm"
@@ -274,7 +274,7 @@ export function VerifyStep({
         )}
         {backError && <p className="mt-3 text-sm text-red-600">{backError}</p>}
 
-        <p className="mt-4 text-xs text-gray-400">Your ID will be verified before or at pickup.</p>
+        <p className="mt-4 text-xs text-ink-dim/75">Your ID will be verified before or at pickup.</p>
       </CardContent>
     </Card>
   );

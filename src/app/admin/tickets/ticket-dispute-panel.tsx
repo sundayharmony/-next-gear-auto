@@ -160,8 +160,8 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
     <AdminCard className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-gray-900">Dispute packet</h3>
-          <p className="text-xs text-gray-500 mt-1">
+          <h3 className="font-semibold text-ink">Dispute packet</h3>
+          <p className="text-xs text-ink-dim mt-1">
             The court packet holds only what the court needs: the prefilled NJ Plea by Mail form, lessor statement, renter ID, rental record, signed agreement, citation, registration and evidence. The staff checklist (gaps, municipality guidance) stays internal. Nothing is filed or sent for you.
           </p>
         </div>
@@ -178,7 +178,7 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
         </div>
       </div>
 
-      <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${printedAt ? "bg-green-50 border-green-200 text-green-700" : "bg-gray-50 border-gray-200 text-gray-600"}`}>
+      <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${printedAt ? "bg-green-50 border-green-200 text-green-700" : "bg-fill-subtle border-hairline text-ink-muted"}`}>
         <span className="flex items-center gap-2">
           <Printer className="h-4 w-4" />
           {printedAt
@@ -203,7 +203,7 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
         </div>
       )}
       {!items && !loadError && (
-        <p className="text-sm text-gray-500 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Checking documents...</p>
+        <p className="text-sm text-ink-dim flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Checking documents...</p>
       )}
 
       {items && (
@@ -213,12 +213,12 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
           ) : (
             <p className="text-sm text-green-700 flex items-center gap-2"><CheckCircle2 className="h-4 w-4" />All documents are on file.</p>
           )}
-          <ul className="divide-y divide-gray-100 border border-gray-100 rounded-lg">
+          <ul className="divide-y divide-hairline border border-hairline rounded-lg">
             {items.map((i) => (
               <li key={i.key} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                 <div>
-                  <span className="text-gray-900">{i.label}</span>
-                  {i.status !== "included" && i.note && <p className="text-xs text-gray-500">{i.note}</p>}
+                  <span className="text-ink">{i.label}</span>
+                  {i.status !== "included" && i.note && <p className="text-xs text-ink-dim">{i.note}</p>}
                 </div>
                 <span className={`shrink-0 text-xs font-medium border rounded-full px-2 py-0.5 ${STYLE[i.status].cls}`}>{STYLE[i.status].text}</span>
               </li>
@@ -237,8 +237,8 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
             <ul className="text-sm space-y-1">
               {docs.map((d) => (
                 <li key={d.id} className="flex items-center justify-between gap-2">
-                  <span className="truncate text-gray-700">{d.kind === "registration" ? "Registration" : d.kind === "citation" ? "Citation" : "Evidence"}: {d.file_name}</span>
-                  <button type="button" aria-label="Remove document" className="text-gray-400 hover:text-red-600" onClick={() => void remove(d.id)}><Trash2 className="h-4 w-4" /></button>
+                  <span className="truncate text-ink-muted">{d.kind === "registration" ? "Registration" : d.kind === "citation" ? "Citation" : "Evidence"}: {d.file_name}</span>
+                  <button type="button" aria-label="Remove document" className="text-ink-dim/75 hover:text-red-600" onClick={() => void remove(d.id)}><Trash2 className="h-4 w-4" /></button>
                 </li>
               ))}
             </ul>
@@ -246,24 +246,24 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
         </>
       )}
 
-      <div className="border-t border-gray-100 pt-3 space-y-2 text-sm">
-        <h4 className="font-semibold text-gray-900 flex items-center gap-2"><FileWarning className="h-4 w-4 text-gray-500" />Municipality guidance{ticket.municipality ? `: ${ticket.municipality}` : ""}</h4>
+      <div className="border-t border-hairline pt-3 space-y-2 text-sm">
+        <h4 className="font-semibold text-ink flex items-center gap-2"><FileWarning className="h-4 w-4 text-ink-dim" />Municipality guidance{ticket.municipality ? `: ${ticket.municipality}` : ""}</h4>
         {!ticket.municipality ? (
-          <p className="text-gray-500">Add a municipality to this ticket to see court contact details and filing guidance.</p>
+          <p className="text-ink-dim">Add a municipality to this ticket to see court contact details and filing guidance.</p>
         ) : !guidance ? (
-          <p className="text-gray-500">No guidance is configured for {ticket.municipality}. Call that town&apos;s municipal court clerk and ask how a rental company identifies the renter (lessor statement). Guidance is edited in <code>src/lib/disputes/municipal-requirements.json</code>.</p>
+          <p className="text-ink-dim">No guidance is configured for {ticket.municipality}. Call that town&apos;s municipal court clerk and ask how a rental company identifies the renter (lessor statement). Guidance is edited in <code>src/lib/disputes/municipal-requirements.json</code>.</p>
         ) : (
-          <div className="space-y-1 text-gray-700">
+          <div className="space-y-1 text-ink-muted">
             <p>{guidance.court.name}{guidance.court.address ? `, ${guidance.court.address}` : ""}{guidance.court.phone ? `, ${guidance.court.phone}` : ""}</p>
             <p><span className="font-medium">Notarization:</span> {guidance.notarization}</p>
             <p><span className="font-medium">Deadline:</span> {guidance.deadlines || "Unverified. Ask the court clerk."}</p>
             {guidance.forms.map((f) => (
-              <p key={f.name}><span className="font-medium">Form:</span> {f.url ? <a className="text-purple-700 underline" href={f.url} target="_blank" rel="noreferrer">{f.name}</a> : `${f.name} (no official link found)`}</p>
+              <p key={f.name}><span className="font-medium">Form:</span> {f.url ? <a className="text-violet-700 underline" href={f.url} target="_blank" rel="noreferrer">{f.name}</a> : `${f.name} (no official link found)`}</p>
             ))}
             {guidance.instructions.length > 0 && (
-              <ul className="list-disc pl-5 text-gray-600">{guidance.instructions.map((i) => <li key={i}>{i}</li>)}</ul>
+              <ul className="list-disc pl-5 text-ink-muted">{guidance.instructions.map((i) => <li key={i}>{i}</li>)}</ul>
             )}
-            <p className="text-xs text-gray-500">Last verified {guidance.lastVerified}. Items marked unverified must be confirmed with the court before relying on them. This is not legal advice.</p>
+            <p className="text-xs text-ink-dim">Last verified {guidance.lastVerified}. Items marked unverified must be confirmed with the court before relying on them. This is not legal advice.</p>
           </div>
         )}
       </div>

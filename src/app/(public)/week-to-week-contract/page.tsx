@@ -17,7 +17,7 @@ export default function WeekToWeekContractPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-gray-500">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-ink-dim">
           Loading week-to-week contract...
         </div>
       }

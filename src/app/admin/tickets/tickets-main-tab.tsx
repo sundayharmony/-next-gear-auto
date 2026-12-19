@@ -413,7 +413,7 @@ if (loading) {
   return (
     <AdminPageBody>
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="h-8 w-8 animate-spin text-purple-600" />
+        <RefreshCw className="h-8 w-8 animate-spin text-violet-600" />
       </div>
     </AdminPageBody>
   );
@@ -439,7 +439,7 @@ return (
             <Button
               onClick={() => { setAdding(false); setImporting(true); }}
               size="sm"
-              className="bg-white text-purple-900 hover:bg-purple-50"
+              className="bg-white text-violet-900 hover:bg-violet-50"
             >
               <Upload className="h-4 w-4 mr-1" />
               Upload notice
@@ -494,7 +494,7 @@ return (
 
       {adding && (
         <div className="mb-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">New Ticket</h2>
+          <h2 className="text-lg font-bold text-ink mb-3">New Ticket</h2>
           <TicketForm
             form={form}
             setForm={setForm}
@@ -551,8 +551,8 @@ return (
         <Card>
           <CardContent className="p-12 text-center">
             <Ticket className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">No tickets found</p>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-ink-dim font-medium">No tickets found</p>
+            <p className="text-sm text-ink-dim/75 mt-1">
               {tickets.length === 0
                 ? "Add your first ticket to start tracking violations"
                 : "Try adjusting your filters"}
@@ -576,7 +576,7 @@ return (
               key={t.id}
               onClick={() => setSelectedTicket(t)}
               icon={t.ticketType === "traffic" ? <Car className="h-5 w-5" /> : <MapPin className="h-5 w-5" />}
-              iconClassName={t.ticketType === "traffic" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600"}
+              iconClassName={t.ticketType === "traffic" ? "bg-blue-100 text-blue-600" : "bg-violet-100 text-violet-600"}
               title={
                 t.prefix && t.ticketNumber
                   ? `${t.prefix}-${t.ticketNumber}`
@@ -599,7 +599,7 @@ return (
                       {t.vehicleId ? (
                         <Link
                           href={getStaffVehicleDetailsHref(t.vehicleId, panelBase)}
-                          className="hover:text-purple-700 hover:underline"
+                          className="hover:text-violet-700 hover:underline"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {t.vehicleName}
@@ -614,7 +614,7 @@ return (
                 </>
               }
               trailing={
-                <p className={`text-lg font-bold ${t.status === "unpaid" ? "text-red-600" : t.status === "paid" ? "text-green-600" : "text-gray-600"}`}>
+                <p className={`text-lg font-bold ${t.status === "unpaid" ? "text-red-600" : t.status === "paid" ? "text-green-600" : "text-ink-muted"}`}>
                   ${t.amountDue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               }

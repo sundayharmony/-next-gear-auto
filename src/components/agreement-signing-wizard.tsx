@@ -211,7 +211,7 @@ export function AgreementSigningWizard({
   return (
     <div className={`space-y-4 ${compact ? "px-1 pb-[env(safe-area-inset-bottom)]" : ""}`}>
       {headerNote && (
-        <p className="text-sm text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2">
+        <p className="text-sm text-violet-800 bg-violet-50 border border-violet-200 rounded-lg px-3 py-2">
           {headerNote}
         </p>
       )}
@@ -231,7 +231,7 @@ export function AgreementSigningWizard({
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-gray-700">
+        <span className="text-sm font-medium text-ink-muted">
           Agreement page {currentPage} of {AGREEMENT_PAGE_COUNT}
         </span>
         <div className="flex items-center gap-1">
@@ -262,9 +262,9 @@ export function AgreementSigningWizard({
 
       <Card className={compact ? "border-0 shadow-none overflow-hidden" : "overflow-hidden"}>
         <CardContent className="p-0">
-          <div className="flex items-center justify-between px-4 py-2 border-b border-gray-100 bg-gray-50">
-            <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              <FileText className="h-4 w-4 text-purple-500" />
+          <div className="flex items-center justify-between px-4 py-2 border-b border-hairline bg-fill-subtle">
+            <h3 className="text-sm font-semibold text-ink-muted flex items-center gap-2">
+              <FileText className="h-4 w-4 text-violet-500" />
               Rental Agreement
             </h3>
             {onCancel && (
@@ -274,7 +274,7 @@ export function AgreementSigningWizard({
             )}
           </div>
 
-          <div className="max-h-[min(52vh,520px)] overflow-y-auto overscroll-contain border-b border-gray-100">
+          <div className="max-h-[min(52vh,520px)] overflow-y-auto overscroll-contain border-b border-hairline">
             <RentalAgreementInline
               vehicle={vehicle}
               customerName={booking.customer_name}
@@ -293,30 +293,30 @@ export function AgreementSigningWizard({
           </div>
 
           {agreementFooterNote && (
-            <p className="text-xs text-gray-400 px-4 py-2 border-b border-gray-50">{agreementFooterNote}</p>
+            <p className="text-xs text-ink-dim/75 px-4 py-2 border-b border-hairline">{agreementFooterNote}</p>
           )}
         </CardContent>
       </Card>
 
-      <Card className="border-purple-200">
+      <Card className="border-violet-200">
         <CardContent className={compact ? "p-4 space-y-4" : "p-6 space-y-4"}>
-          <p className="text-xs text-gray-600 leading-relaxed">{AGREEMENT_ESIGN_DISCLOSURE}</p>
+          <p className="text-xs text-ink-muted leading-relaxed">{AGREEMENT_ESIGN_DISCLOSURE}</p>
 
           {requireAcknowledgements && onAckGpsTrackingChange && onAckPaymentAuthorizationChange && (
-            <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50/80 p-3">
-              <label className="flex items-start gap-2 text-sm text-gray-800 cursor-pointer">
+            <div className="space-y-2 rounded-lg border border-hairline bg-fill-subtle p-3">
+              <label className="flex items-start gap-2 text-sm text-ink cursor-pointer">
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  className="mt-1 h-4 w-4 rounded border-hairline-strong text-violet-600 focus:ring-violet-500"
                   checked={ackGpsTracking}
                   onChange={(e) => onAckGpsTrackingChange(e.target.checked)}
                 />
                 <span>I agree to GPS/telematics tracking during this rental as described in the agreement.</span>
               </label>
-              <label className="flex items-start gap-2 text-sm text-gray-800 cursor-pointer">
+              <label className="flex items-start gap-2 text-sm text-ink cursor-pointer">
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  className="mt-1 h-4 w-4 rounded border-hairline-strong text-violet-600 focus:ring-violet-500"
                   checked={ackPaymentAuthorization}
                   onChange={(e) => onAckPaymentAuthorizationChange(e.target.checked)}
                 />
@@ -327,7 +327,7 @@ export function AgreementSigningWizard({
 
           {showLegalName && onLegalNameChange && (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">
+              <label className="mb-1.5 block text-sm font-medium text-ink-muted">
                 Type your full legal name
               </label>
               <Input
@@ -340,11 +340,11 @@ export function AgreementSigningWizard({
           )}
 
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-1 flex items-center gap-2">
-              <PenLine className="h-5 w-5 text-purple-600" />
+            <h3 className="text-lg font-semibold text-ink mb-1 flex items-center gap-2">
+              <PenLine className="h-5 w-5 text-violet-600" />
               Your signature
             </h3>
-            <p className="text-sm text-gray-500 mb-3">
+            <p className="text-sm text-ink-dim mb-3">
               Draw once below, then apply it to the agreement. One signature covers all required fields on the PDF.
             </p>
             <div className="flex justify-center">
@@ -408,7 +408,7 @@ export function AgreementSigningWizard({
               type="button"
               variant="ghost"
               size="sm"
-              className="w-full text-purple-700"
+              className="w-full text-violet-700"
               onClick={() => setCurrentPage((p) => Math.min(AGREEMENT_PAGE_COUNT, p + 1))}
             >
               Continue reading page {currentPage + 1} <ArrowRight className="h-4 w-4 ml-1" />

@@ -1,0 +1,96 @@
+/* ═══ Glass materials ═══
+   Reusable surfaces. Prefer the React components (Card, GlassPanel, Section…) and use
+   these classes directly only for one-off markup.
+
+   glass        — floating chrome that sits over moving content (nav, sheets, popovers):
+                  real backdrop blur.
+   surface      — cards and panels in the page flow. Translucent fill over the ambient
+                  backdrop (already soft), so it reads as frosted without the cost of a
+                  blur on every card.
+   surface-inset— wells inside a surface (stat tiles, list rows, code).
+   glass-tint   — violet tinted glass for heroes and call-to-action bands. */
+
+@utility glass {
+  background-color: var(--ng-glass);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border: 1px solid var(--ng-glass-edge);
+  box-shadow: var(--ng-highlight), var(--ng-shadow);
+}
+
+@utility glass-thick {
+  background-color: var(--ng-glass-thick);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border: 1px solid var(--ng-glass-edge);
+  box-shadow: var(--ng-highlight), var(--ng-shadow-lg);
+}
+
+@utility surface {
+  background-color: var(--ng-glass);
+  border: 1px solid var(--ng-glass-edge);
+  box-shadow: var(--ng-highlight), 0 0 0 1px var(--ng-hairline), var(--ng-shadow-sm);
+}
+
+@utility surface-inset {
+  background-color: var(--ng-glass-thin);
+  border: 1px solid var(--ng-hairline);
+}
+
+@utility glass-tint {
+  color: #faf7ff;
+  background-color: var(--ng-violet-glass);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), var(--ng-shadow-lg);
+}
+
+@utility surface-interactive {
+  transition:
+    background-color var(--ng-duration) var(--ng-ease),
+    box-shadow var(--ng-duration) var(--ng-ease),
+    transform var(--ng-duration) var(--ng-ease);
+  &:hover {
+    background-color: var(--ng-glass-hover);
+    box-shadow: var(--ng-highlight), 0 0 0 1px var(--ng-hairline-strong), var(--ng-shadow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Old name, kept so existing markup keeps working. */
+.card-hover {
+  transition:
+    background-color var(--ng-duration) var(--ng-ease),
+    box-shadow var(--ng-duration) var(--ng-ease),
+    transform var(--ng-duration) var(--ng-ease);
+}
+.card-hover:hover {
+  background-color: var(--ng-glass-hover);
+  box-shadow: var(--ng-highlight), 0 0 0 1px var(--ng-hairline-strong), var(--ng-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Browsers without backdrop-filter get a thicker fill so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-thick {
+    background-color: var(--ng-glass-thick);
+  }
+}
+
+/* Sticky / fixed bars inside pages and panels (wizard steps, action footers, drawer
+   headers): thick glass with blur, borders come from the markup. */
+@utility glass-bar {
+  background-color: var(--ng-glass-thick);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}

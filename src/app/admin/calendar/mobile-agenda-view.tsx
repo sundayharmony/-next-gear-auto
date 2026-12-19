@@ -119,28 +119,28 @@ export function MobileAgendaView({
   return (
     <div>
       {/* Date navigation + date strip */}
-      <div className="bg-white rounded-2xl border border-gray-200/60 shadow-sm overflow-hidden mb-4">
+      <div className="surface rounded-2xl overflow-hidden mb-4">
         {/* Nav row */}
-        <div className="flex items-center justify-between px-3 py-2.5 border-b border-gray-100">
+        <div className="flex items-center justify-between px-3 py-2.5 border-b border-hairline">
           <button
             onClick={onPrevious}
-            className="p-1.5 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-fill active:bg-fill-strong transition-colors"
             aria-label="Previous week"
           >
-            <ChevronLeft className="w-5 h-5 text-gray-600" />
+            <ChevronLeft className="w-5 h-5 text-ink-muted" />
           </button>
           <button
             onClick={onToday}
-            className="text-xs font-semibold text-purple-600 px-3 py-1 rounded-full bg-purple-50 active:bg-purple-100 transition-colors"
+            className="text-xs font-semibold text-violet-600 px-3 py-1 rounded-full bg-violet-50 active:bg-violet-100 transition-colors"
           >
             Today
           </button>
           <button
             onClick={onNext}
-            className="p-1.5 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-fill active:bg-fill-strong transition-colors"
             aria-label="Next week"
           >
-            <ChevronRight className="w-5 h-5 text-gray-600" />
+            <ChevronRight className="w-5 h-5 text-ink-muted" />
           </button>
         </div>
 
@@ -155,20 +155,20 @@ export function MobileAgendaView({
 
       {/* Selected date label */}
       <div className="flex items-center justify-between mb-3 px-1">
-        <h3 className="text-sm font-semibold text-gray-900">
+        <h3 className="text-sm font-semibold text-ink">
           {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
         </h3>
-        <span className="text-xs text-gray-400 font-medium">
+        <span className="text-xs text-ink-dim/75 font-medium">
           {bookingsForDate.length} booking{bookingsForDate.length !== 1 ? "s" : ""}
         </span>
       </div>
 
       {/* Booking cards */}
       {bookingsForDate.length === 0 && blockedForDate.length === 0 && (
-        <div className="bg-white rounded-2xl border border-gray-200/60 px-6 py-10 text-center">
+        <div className="surface rounded-2xl px-6 py-10 text-center">
           <Calendar className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-          <p className="text-sm text-gray-500 font-medium">No bookings</p>
-          <p className="text-xs text-gray-400 mt-0.5">This day is free</p>
+          <p className="text-sm text-ink-dim font-medium">No bookings</p>
+          <p className="text-xs text-ink-dim/75 mt-0.5">This day is free</p>
         </div>
       )}
 
@@ -187,7 +187,7 @@ export function MobileAgendaView({
             <button
               key={booking.id}
               onClick={() => onBookingClick(booking)}
-              className={`w-full text-left rounded-2xl border ${statusBorderColors[booking.status] || "border-gray-200"} ${statusBgColors[booking.status] || "bg-white"} p-4 active:scale-[0.98] transition-all`}
+              className={`w-full text-left rounded-2xl border ${statusBorderColors[booking.status] || "border-hairline"} ${statusBgColors[booking.status] || "bg-white"} p-4 active:scale-[0.98] transition-all`}
             >
               <div className="flex items-start gap-3">
                 {/* Status bar */}
@@ -203,21 +203,21 @@ export function MobileAgendaView({
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-[15px] font-semibold text-gray-900 truncate">
+                    <p className="text-[15px] font-semibold text-ink truncate">
                       {booking.customer_name || "Unknown"}
                     </p>
-                    <span className="text-sm font-bold text-gray-900 shrink-0">
+                    <span className="text-sm font-bold text-ink shrink-0">
                       ${(booking.total_price ?? 0).toFixed(0)}
                     </span>
                   </div>
 
-                  <p className="text-xs text-gray-500 truncate mb-2">
+                  <p className="text-xs text-ink-dim truncate mb-2">
                     {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : booking.vehicleName || "Unknown Vehicle"}
                   </p>
 
                   <div className="flex items-center gap-3 text-xs">
                     {/* Time info */}
-                    <div className="flex items-center gap-1.5 text-gray-600">
+                    <div className="flex items-center gap-1.5 text-ink-muted">
                       {isPickupDay && booking.pickup_time && (
                         <span className="font-semibold text-green-700">
                           Pickup {formatTime(booking.pickup_time)}
@@ -230,19 +230,19 @@ export function MobileAgendaView({
                       )}
                       {isPickupDay && isReturnDay && booking.return_time && (
                         <>
-                          <span className="text-gray-400 mx-0.5" aria-hidden>→</span>
+                          <span className="text-ink-dim/75 mx-0.5" aria-hidden>→</span>
                           <span className="font-semibold text-blue-700">
                             {formatTime(booking.return_time)}
                           </span>
                         </>
                       )}
                       {!isPickupDay && !isReturnDay && (
-                        <span className="text-gray-500">In rental</span>
+                        <span className="text-ink-dim">In rental</span>
                       )}
                     </div>
 
                     <span className="text-gray-300">·</span>
-                    <span className="text-gray-500">{totalDays}d</span>
+                    <span className="text-ink-dim">{totalDays}d</span>
 
                     {/* Status badge */}
                     <span className={`ml-auto capitalize text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -250,9 +250,9 @@ export function MobileAgendaView({
                       booking.status === "pending" ? "bg-yellow-100 text-yellow-700" :
                       booking.status === "confirmed" ? "bg-green-100 text-green-700" :
                       booking.status === "active" ? "bg-blue-100 text-blue-700" :
-                      booking.status === "completed" ? "bg-gray-100 text-gray-600" :
+                      booking.status === "completed" ? "bg-fill text-ink-muted" :
                       booking.status === "no-show" ? "bg-orange-100 text-orange-700" :
-                      "bg-gray-100 text-gray-600"
+                      "bg-fill text-ink-muted"
                     }`}>
                       {booking.status === "pending_approval" ? "Awaiting" : booking.status}
                     </span>
@@ -270,16 +270,16 @@ export function MobileAgendaView({
             <button
               key={bd.id}
               onClick={() => onBlockedDateClick(bd)}
-              className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4"
+              className="rounded-2xl border border-dashed border-hairline-strong bg-fill-subtle p-4"
             >
               <div className="flex items-center gap-3">
                 <div className="w-1 self-stretch rounded-full bg-gray-300 shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-500">
+                  <p className="text-sm font-medium text-ink-dim">
                     {bd.source === "turo-email" ? "Turo Trip" : "Manual block"}
                     {bd.reason ? ` — ${bd.reason}` : ""}
                   </p>
-                  <p className="text-xs text-gray-400 truncate">
+                  <p className="text-xs text-ink-dim/75 truncate">
                     {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Unknown vehicle"}
                   </p>
                 </div>

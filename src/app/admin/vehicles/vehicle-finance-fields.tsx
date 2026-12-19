@@ -47,11 +47,11 @@ export function VehicleFinanceFields({
         </Field>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+      <div className="rounded-lg border border-hairline bg-fill-subtle p-3">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-gray-900">Financed</p>
-            <p className="text-xs text-gray-500">
+            <p className="text-sm font-medium text-ink">Financed</p>
+            <p className="text-xs text-ink-dim">
               {form.isFinanced ? "Monthly loan payment is tracked in Finances." : "Turn on to track a monthly loan payment."}
             </p>
           </div>
@@ -62,7 +62,7 @@ export function VehicleFinanceFields({
             aria-label="Vehicle is financed"
             onClick={() => setForm({ ...form, isFinanced: !form.isFinanced })}
             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-              form.isFinanced ? "bg-purple-600" : "bg-gray-300"
+              form.isFinanced ? "bg-violet-600" : "bg-gray-300"
             }`}
           >
             <span

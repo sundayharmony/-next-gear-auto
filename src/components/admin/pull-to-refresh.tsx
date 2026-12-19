@@ -94,12 +94,12 @@ export function PullToRefresh({ children, onRefresh, className }: PullToRefreshP
         }}
       >
         <div className={cn(
-          "flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-lg border border-gray-100",
-          refreshing && "shadow-purple-100"
+          "flex items-center justify-center w-10 h-10 rounded-full surface shadow-lg",
+          refreshing && "shadow-violet-100"
         )}>
           <RefreshCw
             className={cn(
-              "h-5 w-5 text-purple-600 transition-transform",
+              "h-5 w-5 text-violet-600 transition-transform",
               refreshing && "animate-spin"
             )}
             style={{

@@ -45,10 +45,10 @@ export function TuroTripDetailPanel({ booking, onClose }: TuroTripDetailPanelPro
 
         <div className="p-5 space-y-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
           <div>
-            <p className="text-xs text-gray-500">Vehicle</p>
+            <p className="text-xs text-ink-dim">Vehicle</p>
             <Link
               href={getStaffVehicleDetailsHref(booking.vehicle_id, panelConfig.panelBase)}
-              className="font-semibold text-purple-700 hover:underline inline-flex items-center gap-1"
+              className="font-semibold text-violet-700 hover:underline inline-flex items-center gap-1"
             >
               <Car className="h-4 w-4 shrink-0" />
               {booking.vehicleName || "Unknown vehicle"}
@@ -57,28 +57,28 @@ export function TuroTripDetailPanel({ booking, onClose }: TuroTripDetailPanelPro
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-gray-500">Pickup</p>
+              <p className="text-xs text-ink-dim">Pickup</p>
               <p className="font-medium">{formatDate(booking.pickup_date)}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 {booking.pickup_time ? formatTime(booking.pickup_time) : "Time not provided"}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">Return</p>
+              <p className="text-xs text-ink-dim">Return</p>
               <p className="font-medium">{formatDate(booking.return_date)}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 {booking.return_time ? formatTime(booking.return_time) : "Time not provided"}
               </p>
             </div>
           </div>
 
           <div>
-            <p className="text-xs text-gray-500">Driver</p>
+            <p className="text-xs text-ink-dim">Driver</p>
             <p className="font-medium">{driver}</p>
           </div>
 
           <div>
-            <p className="text-xs text-gray-500">Status</p>
+            <p className="text-xs text-ink-dim">Status</p>
             <Badge className={`mt-1 ${booking.status === "cancelled" ? "bg-red-100 text-red-800" : ""}`}>
               {formatStatusLabel(booking.status)}
             </Badge>
@@ -88,14 +88,14 @@ export function TuroTripDetailPanel({ booking, onClose }: TuroTripDetailPanelPro
           </div>
 
           <div>
-            <p className="text-xs text-gray-500 flex items-center gap-1">
+            <p className="text-xs text-ink-dim flex items-center gap-1">
               <MapPin className="h-3 w-3" /> Pickup location
             </p>
             <p className="font-medium">{booking.turo_location || "Not available"}</p>
           </div>
 
           <div>
-            <p className="text-xs text-gray-500 flex items-center gap-1">
+            <p className="text-xs text-ink-dim flex items-center gap-1">
               <DollarSign className="h-3 w-3" /> Earnings
             </p>
             <p className="font-medium">{showMoney ? `$${revenue.toFixed(2)}` : "Hidden"}</p>
@@ -109,12 +109,12 @@ export function TuroTripDetailPanel({ booking, onClose }: TuroTripDetailPanelPro
 
           {notesDisplay ? (
             <div>
-              <p className="text-xs text-gray-500">Notes</p>
-              <p className="text-sm text-gray-800 whitespace-pre-wrap">{notesDisplay}</p>
+              <p className="text-xs text-ink-dim">Notes</p>
+              <p className="text-sm text-ink whitespace-pre-wrap">{notesDisplay}</p>
             </div>
           ) : null}
 
-          <div className="pt-4 border-t border-gray-200 flex flex-wrap gap-2">
+          <div className="pt-4 border-t border-hairline flex flex-wrap gap-2">
             {panelConfig.capabilities.canViewBlockedDatesLink ? (
               <Link href={`${panelConfig.panelBase}/blocked-dates`}>
                 <Button type="button" size="sm" variant="outline">

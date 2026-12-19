@@ -140,10 +140,10 @@ export function fmtCurrency(val: number): string {
 const ACCENT_ICON_BG: Record<string, string> = {
   green: "bg-green-50 text-green-600",
   red: "bg-red-50 text-red-600",
-  purple: "bg-purple-50 text-purple-600",
+  purple: "bg-violet-50 text-violet-600",
   blue: "bg-blue-50 text-blue-600",
   amber: "bg-amber-50 text-amber-600",
-  gray: "bg-gray-100 text-gray-600",
+  gray: "bg-fill text-ink-muted",
 };
 
 /** Finance-specific stat tile — uses shared AdminCard chrome. */
@@ -172,7 +172,7 @@ export function StatCard({
           <div
             className={cn(
               "flex items-center gap-0.5 text-xs font-medium",
-              trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-gray-400"
+              trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-ink-dim/75"
             )}
           >
             {trend === "up" ? (
@@ -183,11 +183,11 @@ export function StatCard({
           </div>
         ) : null}
       </div>
-      <p className="text-xl font-bold tracking-tight text-gray-900 tabular-nums sm:text-2xl">{value}</p>
-      <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-500 sm:mt-1 sm:text-xs">
+      <p className="text-xl font-bold tracking-tight text-ink tabular-nums sm:text-2xl">{value}</p>
+      <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-dim sm:mt-1 sm:text-xs">
         {label}
       </p>
-      {subtext ? <p className="mt-0.5 text-[11px] text-gray-500 sm:text-xs">{subtext}</p> : null}
+      {subtext ? <p className="mt-0.5 text-[11px] text-ink-dim sm:text-xs">{subtext}</p> : null}
     </>
   );
 
@@ -203,12 +203,12 @@ export function StatCard({
     <button
       type="button"
       onClick={onClick}
-      className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2"
+      className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
     >
       <AdminCard
         padding="sm"
         hover
-        className="h-full cursor-pointer admin-card-press hover:border-purple-200/80"
+        className="h-full cursor-pointer admin-card-press hover:border-violet-200/80"
       >
         {inner}
       </AdminCard>

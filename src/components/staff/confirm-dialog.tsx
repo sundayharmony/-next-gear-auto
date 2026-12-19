@@ -58,7 +58,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           <DialogPrimitive.Content
             role="alertdialog"
             className={cn(
-              "fixed z-[110] w-[calc(100%-2rem)] max-w-md rounded-2xl border border-gray-200 bg-white p-5 shadow-xl outline-none",
+              "fixed z-[110] w-[calc(100%-2rem)] max-w-md rounded-sheet glass-thick p-5 outline-none",
               "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 sm:p-6"
             )}
             onOpenAutoFocus={(e) => {
@@ -73,17 +73,17 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               <span
                 className={cn(
                   "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                  danger ? "bg-red-50 text-red-600" : "bg-purple-50 text-purple-600"
+                  danger ? "bg-red-50 text-red-600" : "bg-violet-50 text-violet-600"
                 )}
               >
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
-                <DialogPrimitive.Title className="text-base font-semibold text-gray-900">
+                <DialogPrimitive.Title className="text-base font-semibold text-ink">
                   {state?.title}
                 </DialogPrimitive.Title>
                 {state?.description ? (
-                  <DialogPrimitive.Description className="mt-1.5 text-sm text-gray-600">
+                  <DialogPrimitive.Description className="mt-1.5 text-sm text-ink-muted">
                     {state.description}
                   </DialogPrimitive.Description>
                 ) : (

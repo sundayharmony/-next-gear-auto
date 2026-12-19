@@ -30,11 +30,11 @@ function CancelContent() {
         <div className="mx-auto max-w-2xl">
           <Card>
             <CardContent className="p-6 text-center">
-              <p className="text-gray-600 mb-2">
+              <p className="text-ink-muted mb-2">
                 Your payment session was not completed. Your booking remains in pending status and will expire automatically if not paid within 24 hours.
               </p>
               {bookingId && (
-                <p className="text-sm text-gray-400 mb-6">
+                <p className="text-sm text-ink-dim/75 mb-6">
                   Booking Reference: {bookingId}
                 </p>
               )}
@@ -70,7 +70,7 @@ export default function BookingCancelPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-24">
-          <Loader2 className="h-8 w-8 text-gray-600 animate-spin" />
+          <Loader2 className="h-8 w-8 text-ink-muted animate-spin" />
         </div>
       }
     >

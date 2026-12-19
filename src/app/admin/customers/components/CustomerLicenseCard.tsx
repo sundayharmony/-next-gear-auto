@@ -110,7 +110,7 @@ export function CustomerLicenseCard({
             <>
               {formatDateShort(license.dob)}
               {age !== null ? (
-                <span className={age < 25 ? "ml-1 font-medium text-amber-700" : "ml-1 text-gray-500"}>
+                <span className={age < 25 ? "ml-1 font-medium text-amber-700" : "ml-1 text-ink-dim"}>
                   (age {age}{age < 25 ? ", under 25" : ""})
                 </span>
               ) : null}
@@ -137,7 +137,7 @@ export function CustomerLicenseCard({
     >
       <AdminCard>
         {license === undefined ? (
-          <div className="flex items-center gap-2 text-sm text-gray-500">
+          <div className="flex items-center gap-2 text-sm text-ink-dim">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading license details…
           </div>
         ) : editing ? (
@@ -160,13 +160,13 @@ export function CustomerLicenseCard({
               <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[140px_1fr]">
                 {rows.map(([k, v]) => (
                   <div key={k} className="sm:contents">
-                    <dt className="text-xs font-medium text-gray-500 sm:text-sm sm:font-normal">{k}</dt>
-                    <dd className="break-words text-gray-900">{v || <span className="text-gray-400">Not saved</span>}</dd>
+                    <dt className="text-xs font-medium text-ink-dim sm:text-sm sm:font-normal">{k}</dt>
+                    <dd className="break-words text-ink">{v || <span className="text-ink-dim/75">Not saved</span>}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="flex items-center gap-2 text-sm text-gray-500">
+              <p className="flex items-center gap-2 text-sm text-ink-dim">
                 <IdCard className="h-4 w-4 shrink-0" aria-hidden />
                 {hasIdPhoto
                   ? "There is an ID photo on file, but no details have been saved from it yet."
@@ -174,7 +174,7 @@ export function CustomerLicenseCard({
               </p>
             )}
             {license?.confirmedAt ? (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-dim">
                 Confirmed {formatDateShort(license.confirmedAt.slice(0, 10))}
                 {license.source ? `, ${SOURCE_LABEL[license.source]}` : ""}
               </p>

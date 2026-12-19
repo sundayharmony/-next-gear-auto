@@ -151,12 +151,12 @@ export default function AdminInstagramPage({
         {success ? <AdminStatusBanner type="success" message={success} onDismiss={() => setSuccess(null)} /> : null}
 
         <div className="flex items-center justify-between mb-6">
-          <p className="text-sm text-gray-500">{posts.length} post{posts.length !== 1 ? "s" : ""} in feed</p>
+          <p className="text-sm text-ink-dim">{posts.length} post{posts.length !== 1 ? "s" : ""} in feed</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={fetchPosts} disabled={loading}>
               <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
             </Button>
-            <Button size="sm" onClick={() => setShowForm(!showForm)} className="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white hover:opacity-90">
+            <Button size="sm" onClick={() => setShowForm(!showForm)} className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 text-white hover:opacity-90">
               <Plus className="h-3.5 w-3.5 mr-1" /> Add Post
             </Button>
           </div>
@@ -164,21 +164,21 @@ export default function AdminInstagramPage({
 
         {/* Add Post Form */}
         {showForm && (
-          <Card className="mb-6 border-purple-200">
+          <Card className="mb-6 border-violet-200">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
                   <Instagram className="h-5 w-5 text-pink-500" />
                   Add Instagram Post
                 </h3>
-                <button onClick={() => setShowForm(false)} aria-label="Close add post form" className="text-gray-400 hover:text-gray-600">
+                <button onClick={() => setShowForm(false)} aria-label="Close add post form" className="text-ink-dim/75 hover:text-ink-muted">
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-ink-muted mb-1">
                     Instagram Post or Reel URL <span className="text-red-500">*</span>
                   </label>
                   <Input
@@ -186,12 +186,12 @@ export default function AdminInstagramPage({
                     onChange={(e) => setNewUrl(e.target.value)}
                     placeholder="https://www.instagram.com/p/ABC123/ or https://www.instagram.com/reel/ABC123/"
                   />
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-ink-dim/75 mt-1">
                     Copy the link from any Instagram post or reel. Supports posts, reels, and carousel posts.
                   </p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Caption (optional)</label>
+                  <label className="block text-sm font-medium text-ink-muted mb-1">Caption (optional)</label>
                   <Input
                     value={newCaption}
                     onChange={(e) => setNewCaption(e.target.value)}
@@ -207,7 +207,7 @@ export default function AdminInstagramPage({
                 <Button
                   onClick={handleAdd}
                   disabled={adding}
-                  className="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white hover:opacity-90"
+                  className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 text-white hover:opacity-90"
                 >
                   {adding ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Adding...</> : "Add to Feed"}
                 </Button>
@@ -221,19 +221,19 @@ export default function AdminInstagramPage({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
               <Card key={i} className="p-6 animate-pulse">
-                <div className="h-4 bg-gray-200 rounded w-3/4 mb-3" />
-                <div className="h-3 bg-gray-200 rounded w-1/2" />
+                <div className="h-4 bg-fill-strong rounded w-3/4 mb-3" />
+                <div className="h-3 bg-fill-strong rounded w-1/2" />
               </Card>
             ))}
           </div>
         ) : posts.length === 0 ? (
           <Card className="p-12 text-center">
             <Instagram className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Posts Yet</h3>
-            <p className="text-sm text-gray-500 mb-4">
+            <h3 className="text-lg font-semibold text-ink mb-2">No Posts Yet</h3>
+            <p className="text-sm text-ink-dim mb-4">
               Add Instagram post or reel URLs to show them on your blog page.
             </p>
-            <Button onClick={() => setShowForm(true)} className="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white hover:opacity-90">
+            <Button onClick={() => setShowForm(true)} className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 text-white hover:opacity-90">
               <Plus className="h-4 w-4 mr-1" /> Add Your First Post
             </Button>
           </Card>
@@ -242,7 +242,7 @@ export default function AdminInstagramPage({
             {posts.map((post, index) => (
               <Card key={post.id} className="p-4 flex items-center gap-4 hover:shadow-md transition-shadow">
                 {post.thumbnail_url ? (
-                  <div className="relative h-14 w-14 rounded-lg overflow-hidden shrink-0 bg-gray-100">
+                  <div className="relative h-14 w-14 rounded-lg overflow-hidden shrink-0 bg-fill">
                     <img src={post.thumbnail_url} alt={`Instagram post ${index + 1}`} loading="lazy" className="h-full w-full object-cover" />
                     {post.media_type === "video" && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -251,7 +251,7 @@ export default function AdminInstagramPage({
                     )}
                   </div>
                 ) : (
-                  <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-r from-pink-100 via-purple-100 to-indigo-100 text-sm font-bold text-purple-600 shrink-0">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-r from-pink-100 via-violet-100 to-indigo-100 text-sm font-bold text-violet-600 shrink-0">
                     {index + 1}
                   </div>
                 )}
@@ -261,13 +261,13 @@ export default function AdminInstagramPage({
                     target="_blank"
                     rel="noopener noreferrer"
                     title={post.url}
-                    className="text-sm text-purple-600 hover:text-purple-800 font-medium truncate block"
+                    className="text-sm text-violet-600 hover:text-violet-800 font-medium truncate block"
                   >
                     {post.url}
                     <ExternalLink className="inline h-3 w-3 ml-1" />
                   </a>
                   {post.caption && (
-                    <p className="text-xs text-gray-400 mt-0.5 truncate">{post.caption}</p>
+                    <p className="text-xs text-ink-dim/75 mt-0.5 truncate">{post.caption}</p>
                   )}
                   <p className="text-xs text-gray-300 mt-0.5">
                     Added {new Date(post.created_at).toLocaleDateString()}
