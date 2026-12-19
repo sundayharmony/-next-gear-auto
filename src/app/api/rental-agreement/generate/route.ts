@@ -5,6 +5,7 @@ import { fetchRenterIdentity } from "@/lib/agreement/signed-agreement";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { logger } from "@/lib/utils/logger";
 import { validateAgreementAccessToken } from "@/lib/agreement/agreement-access-token";
+import { bookingLookupLimiter, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
 
 // GET: Generate a pre-filled rental agreement PDF
 // Supports two modes:
@@ -104,6 +105,9 @@ export async function GET(req: NextRequest) {
             { status: 403 }
           );
         } else {
+          // Email-only access: limit guesses per IP (same budget as signed-out booking lookups).
+          const limited = await bookingLookupLimiter.check(getClientIp(req));
+          if (!limited.allowed) return rateLimitResponse(limited.resetAt);
           const requesterEmail = searchParams.get("email")?.toLowerCase().trim();
           if (!requesterEmail || requesterEmail !== b.customer_email.toLowerCase().trim()) {
             return NextResponse.json(

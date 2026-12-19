@@ -43,3 +43,10 @@ test("sign route applies rate limiting", () => {
   assert.ok(source.includes("agreementSignLimiter"));
   assert.ok(source.includes("rateLimitResponse"));
 });
+
+test("generate route rate-limits email-only access and sign route rejects non-string fields", () => {
+  const generate = fs.readFileSync(path.join(root, "src/app/api/rental-agreement/generate/route.ts"), "utf8");
+  assert.ok(generate.includes("bookingLookupLimiter"));
+  const sign = fs.readFileSync(path.join(root, "src/app/api/rental-agreement/sign/route.ts"), "utf8");
+  assert.ok(sign.includes('typeof customerEmail !== "string"'));
+});
