@@ -286,6 +286,7 @@ interface TicketDetailViewProps {
   isDeleting: boolean;
   onBack: () => void;
   onEdit: () => void;
+  onPrintedChange?: (printedAt: string | null) => void;
   onDeleteConfirm: () => void;
   onDeleteCancel: () => void;
   onDelete: () => void;
@@ -298,6 +299,7 @@ export function TicketDetailView({
   isDeleting,
   onBack,
   onEdit,
+  onPrintedChange,
   onDeleteConfirm,
   onDeleteCancel,
   onDelete,
@@ -458,7 +460,7 @@ export function TicketDetailView({
           </AdminCard>
         </div>
 
-        <TicketDisputePanel ticket={ticket} />
+        <TicketDisputePanel ticket={ticket} onPrintedChange={onPrintedChange} />
 
         {ticket.notes && (
           <AdminCard>

@@ -20,10 +20,7 @@ export async function GET(req: NextRequest) {
     const vehicleId = searchParams.get("vehicle_id");
     const status = searchParams.get("status");
 
-    let query = supabase
-      .from("tickets")
-      .select(
-        `
+    const baseColumns = `
         id,
         booking_id,
         blocked_date_id,
@@ -44,19 +41,25 @@ export async function GET(req: NextRequest) {
         created_at,
         vehicles(id, year, make, model),
         bookings(id, customer_name, pickup_date, return_date)
-      `
-      )
-      .order("violation_date", { ascending: false });
+      `;
+    const buildQuery = (columns: string) => {
+      let query = supabase
+        .from("tickets")
+        .select(columns)
+        .order("violation_date", { ascending: false });
+      if (bookingId) query = query.eq("booking_id", bookingId);
+      if (customerId) query = query.eq("customer_id", customerId);
+      if (vehicleId) query = query.eq("vehicle_id", vehicleId);
+      if (status && status !== "all") query = query.eq("status", status);
+      // Add limit to prevent fetching unlimited rows
+      return query.limit(1000);
+    };
 
-    if (bookingId) query = query.eq("booking_id", bookingId);
-    if (customerId) query = query.eq("customer_id", customerId);
-    if (vehicleId) query = query.eq("vehicle_id", vehicleId);
-    if (status && status !== "all") query = query.eq("status", status);
-
-    // Add limit to prevent fetching unlimited rows
-    query = query.limit(1000);
-
-    const { data, error } = await query;
+    // packet_printed_at comes from supabase-ticket-packet-printed.sql; fall back if it isn't applied yet.
+    let { data, error } = await buildQuery(`packet_printed_at,${baseColumns}`);
+    if (error && /packet_printed_at/i.test(error.message)) {
+      ({ data, error } = await buildQuery(baseColumns));
+    }
 
     if (error) {
       logger.error("Tickets GET error:", error);
@@ -66,7 +69,8 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const records = (data || []).map((t) => {
+    const rows = (data || []) as unknown as Array<Record<string, unknown> & { packet_printed_at?: string | null }>;
+    const records = rows.map((t) => {
       const v = t.vehicles as unknown as {
         year: number;
         make: string;
@@ -97,6 +101,7 @@ export async function GET(req: NextRequest) {
         status: t.status || "unpaid",
         notes: t.notes || "",
         createdAt: t.created_at || "",
+        packetPrintedAt: t.packet_printed_at ?? null,
         vehicleName: v ? getVehicleDisplayName(v) : "",
         customerName: b?.customer_name || "",
         bookingDates: b

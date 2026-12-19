@@ -19,6 +19,8 @@ export interface TicketRecord {
   status: "unpaid" | "paid" | "disputed" | "dismissed";
   notes: string;
   createdAt: string;
+  /** When staff marked the court packet as printed (null = not yet). */
+  packetPrintedAt?: string | null;
   vehicleName: string;
   customerName: string;
   bookingDates: string;
