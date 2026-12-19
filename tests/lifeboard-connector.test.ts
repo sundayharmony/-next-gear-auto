@@ -8,6 +8,18 @@ process.env.NEXT_PUBLIC_SUPABASE_URL ||= "https://example.supabase.co";
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||= "test-anon-key";
 process.env.SUPABASE_SERVICE_KEY ||= "test-service-key";
 
+// The token endpoint re-checks the admins table. Answer those Supabase calls
+// locally: "admin-1" is an admin, anyone else has been removed.
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (url.includes("/rest/v1/admins")) {
+    const rows = url.includes("eq.admin-1") ? [{ id: "admin-1" }] : [];
+    return new Response(JSON.stringify(rows), { status: 200, headers: { "content-type": "application/json" } });
+  }
+  return realFetch(input, init);
+}) as typeof fetch;
+
 const ORIGIN = "https://www.rentnextgearauto.com";
 const req = (path: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}) =>
   new NextRequest(ORIGIN + path, { method: init.method || "GET", headers: { host: "www.rentnextgearauto.com", "x-forwarded-proto": "https", ...(init.headers || {}) }, body: init.body });
@@ -106,4 +118,13 @@ test("consent POST accepts this site's origin, a null origin, and rejects other 
   // Origin: null gets past the origin check and stops at the admin session check (no cookie here)
   const nul = await POST(req("/api/lifeboard/oauth/authorize", { method: "POST", headers: { ...ct, origin: "null" }, body }));
   assert.equal(nul.status, 401);
+});
+
+test("token endpoint refuses grants for a removed admin", async () => {
+  const { issueRefresh } = await import("@/lib/lifeboard/oauth");
+  const { POST: token } = await import("@/app/api/lifeboard/oauth/token/route");
+  const refresh_token = await issueRefresh(ORIGIN, "former-admin");
+  const res = await token(req("/api/lifeboard/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token }).toString() }));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_grant");
 });
