@@ -1,3 +1,4 @@
+import { escapeLike } from "@/lib/db/escape-like";
 import { findIdPhotosOnFile, saveIdPhotosToProfile } from "@/lib/customers/id-on-file";
 import { NextResponse, NextRequest } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
@@ -314,7 +315,7 @@ export async function POST(request: NextRequest) {
       const { data: promo, error: promoError } = await supabase
         .from("promo_codes")
         .select("*")
-        .ilike("code", promoCode)
+        .ilike("code", escapeLike(promoCode))
         .maybeSingle();
 
       if (promoError) {
