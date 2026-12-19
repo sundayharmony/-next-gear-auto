@@ -183,7 +183,7 @@ export function SignaturePad({
             variant="ghost"
             size="sm"
             onClick={clearSignature}
-            className="h-6 px-2 text-xs text-ink-dim/75 hover:text-red-500"
+            className="h-6 px-2 text-xs text-ink-dim hover:text-red-500"
           >
             <Eraser className="h-3 w-3 mr-1" /> Clear
           </Button>
@@ -212,7 +212,7 @@ export function SignaturePad({
         />
         {!hasContent && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="text-sm text-ink-dim/75">
+            <span className="text-sm text-ink-dim">
               {isInitials ? "Initial here" : "Sign here"}
             </span>
           </div>

@@ -159,7 +159,7 @@ function StaffPanelShellInner({
                   aria-label="Sign out"
                 >
                   {loggingOut ? (
-                    <Loader2 className="h-5 w-5 text-ink-dim/75 animate-spin" />
+                    <Loader2 className="h-5 w-5 text-ink-dim animate-spin" />
                   ) : (
                     <LogOut className="h-5 w-5 text-ink-dim" />
                   )}

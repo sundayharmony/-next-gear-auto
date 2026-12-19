@@ -145,7 +145,7 @@ export default function OwnerFinancePage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate font-medium text-ink">{b.vehicleName}</p>
-                          <p className="font-mono text-xs text-ink-dim/75">{b.id}</p>
+                          <p className="font-mono text-xs text-ink-dim">{b.id}</p>
                         </div>
                         <PayoutStatusBadge status={b.payoutStatus} />
                       </div>
@@ -172,7 +172,7 @@ export default function OwnerFinancePage() {
                         </div>
                       </div>
                       {b.payoutDate && (
-                        <p className="mt-2 text-xs text-ink-dim/75">Paid {formatDate(b.payoutDate)}</p>
+                        <p className="mt-2 text-xs text-ink-dim">Paid {formatDate(b.payoutDate)}</p>
                       )}
                     </button>
                   ))

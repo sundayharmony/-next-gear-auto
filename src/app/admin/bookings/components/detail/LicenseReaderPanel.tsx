@@ -214,7 +214,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
             )}
           </a>
         ) : (
-          <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-hairline-strong text-xs text-ink-dim/75">
+          <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-hairline-strong text-xs text-ink-dim">
             {loaded ? "Not on file" : "Loading..."}
           </div>
         )}

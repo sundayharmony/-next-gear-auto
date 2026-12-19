@@ -123,7 +123,7 @@ export function BlockedDatesFilters({
           </option>
         ))}
       </Select>
-      <span className="text-xs text-ink-dim/75">
+      <span className="text-xs text-ink-dim">
         {filteredCount} blocked range{filteredCount !== 1 ? "s" : ""}
         {listTab === "turo" && upcomingTuroCount > 0 && (
           <span className="text-ink-dim"> · {upcomingTuroCount} upcoming</span>

@@ -552,7 +552,7 @@ return (
           <CardContent className="p-12 text-center">
             <Ticket className="h-12 w-12 text-gray-300 mx-auto mb-3" />
             <p className="text-ink-dim font-medium">No tickets found</p>
-            <p className="text-sm text-ink-dim/75 mt-1">
+            <p className="text-sm text-ink-dim mt-1">
               {tickets.length === 0
                 ? "Add your first ticket to start tracking violations"
                 : "Try adjusting your filters"}

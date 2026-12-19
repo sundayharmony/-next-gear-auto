@@ -21,7 +21,7 @@ export function CustomerTicketsCard({ tickets }: { tickets: CustomerTicketRow[] 
     >
       <AdminCard padding="sm">
         {tickets.length === 0 ? (
-          <p className="text-sm text-ink-dim/75 text-center py-4">No tickets for this customer</p>
+          <p className="text-sm text-ink-dim text-center py-4">No tickets for this customer</p>
         ) : (
           <div className="space-y-2">
             {[...tickets]

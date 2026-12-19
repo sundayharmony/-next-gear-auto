@@ -128,7 +128,7 @@ export function InvoiceCreateForm({
               >
                 <span className="font-medium text-ink">{b.customer_name || "Customer"}</span>
                 <span className="text-ink-dim"> · {b.pickup_date || "—"} → {b.return_date || "—"}</span>
-                <span className="block text-xs text-ink-dim/75 font-mono">{b.id}</span>
+                <span className="block text-xs text-ink-dim font-mono">{b.id}</span>
               </button>
             ))
           )}

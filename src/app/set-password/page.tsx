@@ -146,7 +146,7 @@ function SetPasswordForm() {
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -158,7 +158,7 @@ function SetPasswordForm() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500 rounded outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500 rounded outline-none"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -180,7 +180,7 @@ function SetPasswordForm() {
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     id="confirmPassword"
                     type="password"

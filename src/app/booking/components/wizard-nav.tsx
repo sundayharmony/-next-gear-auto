@@ -39,7 +39,7 @@ export function WizardNav({
 
         {showBarTotal && (
           <div className="flex flex-1 flex-col leading-tight sm:hidden">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-ink-dim/75">Total</span>
+            <span className="text-[10px] font-medium uppercase tracking-wide text-ink-dim">Total</span>
             <span className="text-base font-bold text-violet-700">${checkoutTotal.toFixed(2)}</span>
           </div>
         )}

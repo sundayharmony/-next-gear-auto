@@ -23,7 +23,7 @@ const linkClass =
 function FooterColumn({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
   return (
     <div>
-      <h3 className="mb-3 text-sm font-semibold text-ink">{title}</h3>
+      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
       <ul className="space-y-2 text-sm">
         {links.map((link) => (
           <li key={link.href}>
@@ -58,7 +58,7 @@ export function Footer() {
           <FooterColumn title="Rentals" links={FLEET_LINKS} />
 
           <div className="col-span-2 md:col-span-1">
-            <h3 className="mb-3 text-sm font-semibold text-ink">Contact</h3>
+            <h2 className="mb-3 text-sm font-semibold text-ink">Contact</h2>
             <ul className="space-y-3 text-sm text-ink-muted">
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet" aria-hidden="true" />

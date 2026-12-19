@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
 import { logger } from "@/lib/utils/logger";
 import { escapeHtml, stripRichHtmlToText } from "@/lib/utils/validation";
 import {
@@ -36,7 +36,7 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 // Lazy-initialized singleton transporter
-let _transporter: nodemailer.Transporter | null = null;
+let _transporter: Transporter | null = null;
 export function getTransporter() {
   if (!_transporter) {
     const port = parseInt(process.env.SMTP_PORT || "465", 10);
@@ -72,8 +72,8 @@ function stripHtmlTags(html: string): string {
 // NOTE: maxRetries parameter is confusing — it's actually the max number of retry attempts (0-based).
 // maxRetries=1 means try once + 1 retry = 2 total attempts.
 export async function sendMailWithRetry(
-  transporter: nodemailer.Transporter,
-  mailOptions: nodemailer.SendMailOptions,
+  transporter: Transporter,
+  mailOptions: SendMailOptions,
   maxRetries: number = 1
 ): Promise<void> {
   let lastError: Error | null = null;

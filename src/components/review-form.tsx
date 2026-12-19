@@ -106,7 +106,7 @@ export function ReviewForm({
         <button
           onClick={onClose}
           aria-label="Close review form"
-          className="text-ink-dim/75 hover:text-ink-muted transition-colors"
+          className="text-ink-dim hover:text-ink-muted transition-colors"
         >
           <X className="h-5 w-5" />
         </button>
@@ -180,7 +180,7 @@ export function ReviewForm({
             rows={4}
             className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 resize-none"
           />
-          <p className="mt-1 text-xs text-ink-dim/75">{text.length}/500</p>
+          <p className="mt-1 text-xs text-ink-dim">{text.length}/500</p>
         </div>
 
         {error && (

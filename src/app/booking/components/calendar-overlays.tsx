@@ -221,7 +221,7 @@ export function BirthdayCalendarOverlay({
           })}
         </div>
 
-        <p className="text-xs text-ink-dim/75 text-center mt-4">Must be 18 years or older</p>
+        <p className="text-xs text-ink-dim text-center mt-4">Must be 18 years or older</p>
     </BookingPickerOverlay>
   );
 }

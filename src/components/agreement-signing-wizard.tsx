@@ -293,7 +293,7 @@ export function AgreementSigningWizard({
           </div>
 
           {agreementFooterNote && (
-            <p className="text-xs text-ink-dim/75 px-4 py-2 border-b border-hairline">{agreementFooterNote}</p>
+            <p className="text-xs text-ink-dim px-4 py-2 border-b border-hairline">{agreementFooterNote}</p>
           )}
         </CardContent>
       </Card>

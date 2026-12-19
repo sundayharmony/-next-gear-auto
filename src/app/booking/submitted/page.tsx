@@ -18,7 +18,7 @@ function BookingSubmittedContent() {
   if (!mounted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-fill-subtle">
-        <div className="animate-pulse text-ink-dim/75">Loading...</div>
+        <div className="animate-pulse text-ink-dim">Loading...</div>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export default function BookingSubmittedPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-fill-subtle">
-          <div className="animate-pulse text-ink-dim/75">Loading...</div>
+          <div className="animate-pulse text-ink-dim">Loading...</div>
         </div>
       }
     >

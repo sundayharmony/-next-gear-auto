@@ -368,7 +368,7 @@ export function SendInvoiceModal({
                       <button
                         type="button"
                         onClick={() => removeLine(row.id)}
-                        className="p-2 text-ink-dim/75 hover:text-red-600 shrink-0"
+                        className="p-2 text-ink-dim hover:text-red-600 shrink-0"
                         aria-label="Remove line"
                       >
                         <Trash2 className="w-4 h-4" />

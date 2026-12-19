@@ -66,7 +66,7 @@ export function ContactForm() {
 
   return (
     <form onSubmit={form.handleSubmit} className="space-y-4">
-      <p className="text-xs text-ink-dim/75 -mt-1 mb-2">We typically respond within 2-4 hours during business hours.</p>
+      <p className="text-xs text-ink-dim -mt-1 mb-2">We typically respond within 2-4 hours during business hours.</p>
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-ink-muted mb-1">Full Name *</label>
         <Input {...form.register("name")} id="name" placeholder="John Doe" aria-label="Full Name" aria-required="true" />
@@ -92,7 +92,7 @@ export function ContactForm() {
           onBlur={() => form.setFieldTouched("message")}
           rows={4}
           placeholder="How can we help you?"
-          className="w-full rounded-lg border border-hairline px-3 py-2 text-sm text-ink placeholder:text-ink-dim/75 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 resize-none"
+          className="w-full rounded-lg border border-hairline px-3 py-2 text-sm text-ink placeholder:text-ink-dim focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 resize-none"
           aria-label="Message"
           aria-required="true"
         />

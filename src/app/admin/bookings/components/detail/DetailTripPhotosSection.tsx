@@ -107,7 +107,7 @@ export function DetailTripPhotosSection({ ctx }: { ctx: BookingDetailContext }) 
             );
           })}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void staffUpload(f); }} />
-          {busy && <Loader2 className="w-4 h-4 animate-spin text-ink-dim/75" />}
+          {busy && <Loader2 className="w-4 h-4 animate-spin text-ink-dim" />}
           {msg && <p className="text-xs text-ink-muted">{msg}</p>}
         </>
       )}

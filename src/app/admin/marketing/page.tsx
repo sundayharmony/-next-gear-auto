@@ -353,7 +353,7 @@ export default function AdminMarketingPage() {
                                 unoptimized={thumb.startsWith("http")}
                               />
                             ) : (
-                              <div className="flex h-full items-center justify-center text-[10px] sm:text-xs text-ink-dim/75">
+                              <div className="flex h-full items-center justify-center text-[10px] sm:text-xs text-ink-dim">
                                 No img
                               </div>
                             )}
@@ -423,7 +423,7 @@ export default function AdminMarketingPage() {
             {recipientMode === "selected" && (
               <div className="space-y-2 sm:space-y-3">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute z-10 left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Search className="pointer-events-none absolute z-10 left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     className="pl-8 sm:pl-9 text-sm"
                     placeholder="Search by name or email…"
@@ -483,14 +483,14 @@ export default function AdminMarketingPage() {
             )}
 
             {recipientMode === "all" && (
-              <p className="text-xs sm:text-sm text-ink-muted dark:text-ink-dim/75">
+              <p className="text-xs sm:text-sm text-ink-muted dark:text-ink-dim">
                 Sends to all customer accounts with a valid email (excludes admin and manager accounts).
                 Maximum 300 recipients per campaign.
               </p>
             )}
 
             <div className="pt-2 border-t border-hairline dark:border-gray-800 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-2 sm:gap-3">
-              <p className="text-xs sm:text-sm text-ink-muted dark:text-ink-dim/75">
+              <p className="text-xs sm:text-sm text-ink-muted dark:text-ink-dim">
                 Recipients: <strong>{recipientCountEstimate}</strong>
                 {selectedVehicleIds.size > 0 && (
                   <> · Vehicles: <strong>{selectedVehicleIds.size}</strong></>

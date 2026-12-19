@@ -38,7 +38,7 @@ export function CreateBookingCustomerSearch({
           onFocus={onFocus}
           className="pl-9 focus-visible:outline-2 focus-visible:outline-violet-600"
         />
-        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-dim/75" />
+        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-dim" />
       </div>
       {showDropdown ? (
         <div className="nga-overlay-scroll absolute top-full left-0 right-0 mt-1 max-h-64 overflow-y-auto overscroll-contain rounded-lg border bg-white shadow-xl z-50">
@@ -81,7 +81,7 @@ export function CreateBookingCustomerSearch({
             );
           })}
           {filteredCustomers.length >= 8 ? (
-            <div className="px-4 py-2 text-xs text-ink-dim/75 bg-fill-subtle border-t text-center">
+            <div className="px-4 py-2 text-xs text-ink-dim bg-fill-subtle border-t text-center">
               {searchingCustomers ? "Searching for more..." : "Type more to narrow results..."}
             </div>
           ) : null}

@@ -215,7 +215,7 @@ export function BlockedDatesEmailForm({
                 <Badge className="bg-blue-100 text-blue-800">Extension</Badge>
               )}
               {parseResult.rawMatches.length > 0 && (
-                <span className="text-xs text-ink-dim/75">
+                <span className="text-xs text-ink-dim">
                   Found: {parseResult.rawMatches.join(" · ")}
                 </span>
               )}
@@ -406,7 +406,7 @@ export function BlockedDatesEditDrawer({
           <h2 className="text-lg font-semibold text-ink">Edit Blocked Date</h2>
           <button
             onClick={onCancel}
-            className="p-2 text-ink-dim/75 hover:text-ink-muted -mr-2"
+            className="p-2 text-ink-dim hover:text-ink-muted -mr-2"
             aria-label="Close edit drawer"
           >
             <X className="h-5 w-5" />
@@ -602,7 +602,7 @@ export function BlockedDatesDetailDrawer({
           <h2 className="text-lg font-semibold text-ink">Blocked Trip Details</h2>
           <button
             onClick={onClose}
-            className="p-2 text-ink-dim/75 hover:text-ink-muted -mr-2"
+            className="p-2 text-ink-dim hover:text-ink-muted -mr-2"
             aria-label="Close blocked trip details"
           >
             <X className="h-5 w-5" />

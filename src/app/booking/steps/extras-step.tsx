@@ -163,7 +163,7 @@ export function ExtrasStep({
                   </div>
                   <div className="ml-4 shrink-0 text-right">
                     <div className="font-semibold text-ink">${extra.pricePerDay}/day</div>
-                    {extra.maxPrice && <div className="text-xs text-ink-dim/75">max ${extra.maxPrice}</div>}
+                    {extra.maxPrice && <div className="text-xs text-ink-dim">max ${extra.maxPrice}</div>}
                   </div>
                 </CardContent>
               </Card>

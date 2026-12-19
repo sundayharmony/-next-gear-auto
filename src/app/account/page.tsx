@@ -414,7 +414,7 @@ export default function AccountPage() {
                             <h3 className="font-semibold text-ink">
                               {getVehicleName(booking.vehicle_id, booking.vehicle_name)}
                             </h3>
-                            <p className="text-xs text-ink-dim/75 mt-0.5">Booking #{booking.id}</p>
+                            <p className="text-xs text-ink-dim mt-0.5">Booking #{booking.id}</p>
                           </div>
                           <Badge className={statusColors[booking.status] || statusColors.pending}>
                             {booking.status}
@@ -526,7 +526,7 @@ export default function AccountPage() {
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <h3 className="font-semibold text-ink">{vehicleName}</h3>
-                              <p className="text-xs text-ink-dim/75">Booking #{booking.id}</p>
+                              <p className="text-xs text-ink-dim">Booking #{booking.id}</p>
                             </div>
                             <Badge className={statusColors[booking.status] || statusColors.completed}>
                               {booking.status}
@@ -616,7 +616,7 @@ export default function AccountPage() {
                       <div>
                         <label className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
                         <Input type="email" value={user.email} disabled className="bg-fill-subtle" />
-                        <p className="mt-1 text-xs text-ink-dim/75">Email cannot be changed</p>
+                        <p className="mt-1 text-xs text-ink-dim">Email cannot be changed</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -672,7 +672,7 @@ export default function AccountPage() {
 
                     if (!hasAnyDoc) {
                       return (
-                        <div className="text-center py-8 text-ink-dim/75">
+                        <div className="text-center py-8 text-ink-dim">
                           <FileText className="mx-auto h-10 w-10 mb-3" />
                           <p className="text-sm">No documents uploaded yet.</p>
                           <p className="text-xs mt-1">Documents will appear here after you complete a booking.</p>
@@ -685,7 +685,7 @@ export default function AccountPage() {
                         {/* ID Document */}
                         <div className={`rounded-xl border-2 p-4 ${latestIdDoc ? "border-green-200 bg-green-50" : "border-hairline bg-fill-subtle"}`}>
                           <div className="flex items-center gap-2 mb-3">
-                            <Shield className={`h-5 w-5 ${latestIdDoc ? "text-green-600" : "text-ink-dim/75"}`} />
+                            <Shield className={`h-5 w-5 ${latestIdDoc ? "text-green-600" : "text-ink-dim"}`} />
                             <span className="font-medium text-ink">Driver&apos;s License</span>
                             {latestIdDoc && <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto" />}
                           </div>
@@ -695,14 +695,14 @@ export default function AccountPage() {
                               <p className="text-xs text-violet-600 mt-2 font-medium">Click to view full size</p>
                             </a>
                           ) : (
-                            <p className="text-xs text-ink-dim/75 italic">Not yet uploaded</p>
+                            <p className="text-xs text-ink-dim italic">Not yet uploaded</p>
                           )}
                         </div>
 
                         {/* Insurance Proof */}
                         <div className={`rounded-xl border-2 p-4 ${latestInsDoc ? "border-green-200 bg-green-50" : "border-hairline bg-fill-subtle"}`}>
                           <div className="flex items-center gap-2 mb-3">
-                            <ShieldCheck className={`h-5 w-5 ${latestInsDoc ? "text-green-600" : "text-ink-dim/75"}`} />
+                            <ShieldCheck className={`h-5 w-5 ${latestInsDoc ? "text-green-600" : "text-ink-dim"}`} />
                             <span className="font-medium text-ink">Insurance Proof</span>
                             {latestInsDoc && <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto" />}
                           </div>
@@ -712,7 +712,7 @@ export default function AccountPage() {
                               <p className="text-xs text-violet-600 mt-2 font-medium">Click to view full size</p>
                             </a>
                           ) : (
-                            <p className="text-xs text-ink-dim/75 italic">Not yet uploaded</p>
+                            <p className="text-xs text-ink-dim italic">Not yet uploaded</p>
                           )}
                         </div>
                       </div>
@@ -843,7 +843,7 @@ export default function AccountPage() {
                                 <p className="font-bold text-lg text-ink">
                                   {getVehicleName(next.vehicle_id, next.vehicle_name)}
                                 </p>
-                                <p className="text-xs text-ink-dim/75">Booking #{next.id}</p>
+                                <p className="text-xs text-ink-dim">Booking #{next.id}</p>
                               </div>
                               <Badge className={statusColors[next.status] || statusColors.pending}>
                                 {next.status}
@@ -893,7 +893,7 @@ export default function AccountPage() {
                           <Car className="h-5 w-5 text-violet-600" />
                           <div className="text-left">
                             <p className="text-sm font-medium">Browse Fleet</p>
-                            <p className="text-xs text-ink-dim/75">Find your next ride</p>
+                            <p className="text-xs text-ink-dim">Find your next ride</p>
                           </div>
                         </Button>
                       </Link>
@@ -901,14 +901,14 @@ export default function AccountPage() {
                         <User className="h-5 w-5 text-blue-600" />
                         <div className="text-left">
                           <p className="text-sm font-medium">Edit Profile</p>
-                          <p className="text-xs text-ink-dim/75">Update your info</p>
+                          <p className="text-xs text-ink-dim">Update your info</p>
                         </div>
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2 h-12" onClick={() => setActiveTab("past")}>
                         <RefreshCw className="h-5 w-5 text-green-600" />
                         <div className="text-left">
                           <p className="text-sm font-medium">Rent Again</p>
-                          <p className="text-xs text-ink-dim/75">View past vehicles</p>
+                          <p className="text-xs text-ink-dim">View past vehicles</p>
                         </div>
                       </Button>
                     </div>

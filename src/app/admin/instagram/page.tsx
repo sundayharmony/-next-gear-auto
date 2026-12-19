@@ -171,7 +171,7 @@ export default function AdminInstagramPage({
                   <Instagram className="h-5 w-5 text-pink-500" />
                   Add Instagram Post
                 </h3>
-                <button onClick={() => setShowForm(false)} aria-label="Close add post form" className="text-ink-dim/75 hover:text-ink-muted">
+                <button onClick={() => setShowForm(false)} aria-label="Close add post form" className="text-ink-dim hover:text-ink-muted">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -186,7 +186,7 @@ export default function AdminInstagramPage({
                     onChange={(e) => setNewUrl(e.target.value)}
                     placeholder="https://www.instagram.com/p/ABC123/ or https://www.instagram.com/reel/ABC123/"
                   />
-                  <p className="text-xs text-ink-dim/75 mt-1">
+                  <p className="text-xs text-ink-dim mt-1">
                     Copy the link from any Instagram post or reel. Supports posts, reels, and carousel posts.
                   </p>
                 </div>
@@ -267,7 +267,7 @@ export default function AdminInstagramPage({
                     <ExternalLink className="inline h-3 w-3 ml-1" />
                   </a>
                   {post.caption && (
-                    <p className="text-xs text-ink-dim/75 mt-0.5 truncate">{post.caption}</p>
+                    <p className="text-xs text-ink-dim mt-0.5 truncate">{post.caption}</p>
                   )}
                   <p className="text-xs text-gray-300 mt-0.5">
                     Added {new Date(post.created_at).toLocaleDateString()}

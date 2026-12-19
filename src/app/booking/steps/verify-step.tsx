@@ -175,7 +175,7 @@ export function VerifyStep({
           >
             <Upload className="mx-auto h-12 w-12 text-gray-300 mb-3" />
             <p className="text-sm font-medium text-ink-muted">Upload Driver&apos;s License</p>
-            <p className="mt-1 text-xs text-ink-dim/75">
+            <p className="mt-1 text-xs text-ink-dim">
               Drag & drop or click to browse — JPG, PNG, WebP, or PDF (large photos are compressed automatically)
             </p>
             <Button
@@ -201,7 +201,7 @@ export function VerifyStep({
         )}
 
         <h3 className="mt-8 mb-2 text-sm font-semibold text-ink">
-          Back of license {!idBackOnFile && <span className="font-normal text-ink-dim/75">(recommended)</span>}
+          Back of license {!idBackOnFile && <span className="font-normal text-ink-dim">(recommended)</span>}
         </h3>
         <input
           ref={backInputRef}
@@ -258,7 +258,7 @@ export function VerifyStep({
           >
             <Upload className="mx-auto h-10 w-10 text-gray-300 mb-2" />
             <p className="text-sm font-medium text-ink-muted">Upload back of license</p>
-            <p className="mt-1 text-xs text-ink-dim/75">JPG, PNG, WebP, or PDF. Make sure the barcode is in focus.</p>
+            <p className="mt-1 text-xs text-ink-dim">JPG, PNG, WebP, or PDF. Make sure the barcode is in focus.</p>
             <Button
               variant="outline"
               size="sm"
@@ -274,7 +274,7 @@ export function VerifyStep({
         )}
         {backError && <p className="mt-3 text-sm text-red-600">{backError}</p>}
 
-        <p className="mt-4 text-xs text-ink-dim/75">Your ID will be verified before or at pickup.</p>
+        <p className="mt-4 text-xs text-ink-dim">Your ID will be verified before or at pickup.</p>
       </CardContent>
     </Card>
   );

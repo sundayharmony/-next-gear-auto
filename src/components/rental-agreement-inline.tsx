@@ -116,7 +116,7 @@ function Page1({
         <p className="text-sm text-ink-muted">
           Phone: (551) 429-3472 | Email: contact@rentnextgearauto.com
         </p>
-        <p className="text-[11px] text-ink-dim/75 mt-1">Agreement version {AGREEMENT_VERSION}</p>
+        <p className="text-[11px] text-ink-dim mt-1">Agreement version {AGREEMENT_VERSION}</p>
       </div>
 
       {/* Vehicle Information */}
@@ -279,7 +279,7 @@ function Page1({
       </div>
 
       <div className="border-t border-dashed border-hairline-strong my-4" />
-      <p className="text-center text-[11px] text-ink-dim/75 italic">Page 1 of 3 — Renter Signature Required</p>
+      <p className="text-center text-[11px] text-ink-dim italic">Page 1 of 3 — Renter Signature Required</p>
     </div>
   );
 }
@@ -301,7 +301,7 @@ function Page2() {
       ))}
 
       <div className="border-t border-dashed border-hairline-strong my-4" />
-      <p className="text-center text-[11px] text-ink-dim/75 italic">Page 2 of 3 — GPS Acknowledgement & Renter Signatures Required</p>
+      <p className="text-center text-[11px] text-ink-dim italic">Page 2 of 3 — GPS Acknowledgement & Renter Signatures Required</p>
     </div>
   );
 }
@@ -338,7 +338,7 @@ function Page3({ customerName }: { customerName?: string }) {
       </div>
 
       <div className="border-t border-dashed border-hairline-strong my-4" />
-      <p className="text-center text-[11px] text-ink-dim/75 italic">Page 3 of 3 — Renter Signatures Required</p>
+      <p className="text-center text-[11px] text-ink-dim italic">Page 3 of 3 — Renter Signatures Required</p>
     </div>
   );
 }

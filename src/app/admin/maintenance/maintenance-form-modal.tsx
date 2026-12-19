@@ -169,7 +169,7 @@ export function MaintenanceFormModal({
                 <DollarSign className="w-3 h-3 text-green-500" /> Estimated Cost
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-dim/75 text-sm">$</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-dim text-sm">$</span>
                 <Input
                   type="number"
                   value={newRecord.cost ?? ""}
@@ -244,7 +244,7 @@ export function MaintenanceFormModal({
           ) : (
             <div className="mb-3 p-6 border-2 border-dashed border-hairline rounded-xl text-center">
               <Camera className="h-8 w-8 text-gray-300 mx-auto mb-2" aria-hidden="true" />
-              <p className="text-xs text-ink-dim/75">No photos yet — document the maintenance work</p>
+              <p className="text-xs text-ink-dim">No photos yet — document the maintenance work</p>
             </div>
           )}
 

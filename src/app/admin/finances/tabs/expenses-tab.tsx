@@ -90,7 +90,7 @@ export function ExpensesTab(props: FinancesTabProps) {
               <div className="page-hero-card p-4 text-white">
                 <p className="text-xs font-medium text-gray-300 uppercase tracking-wider mb-2">Total Expenses</p>
                 <p className="text-xl font-bold">{fmtCurrency(allExpenses.reduce((s, e) => s + (e.amount ?? 0), 0))}</p>
-                <p className="text-xs text-ink-dim/75 mt-0.5">{allExpenses.length} total entries</p>
+                <p className="text-xs text-ink-dim mt-0.5">{allExpenses.length} total entries</p>
               </div>
             </div>
 
@@ -326,7 +326,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                   <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">Manual Expenses</p>
                 )}
                 {filteredExpenses.length === 0 && maintenanceCosts.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-8 text-ink-dim/75">
+                  <div className="flex flex-col items-center justify-center py-8 text-ink-dim">
                     <Receipt className="h-8 w-8 mb-2" />
                     <p className="text-sm">No expenses recorded in this date range</p>
                   </div>

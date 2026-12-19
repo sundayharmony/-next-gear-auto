@@ -170,7 +170,7 @@ export default function AdminFinancesPage() {
               <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider">Date Range</p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <Calendar className="h-4 w-4 text-ink-dim/75 shrink-0 hidden sm:block" />
+                  <Calendar className="h-4 w-4 text-ink-dim shrink-0 hidden sm:block" />
                   <DatePicker
                     value={draftDateRange.from}
                     onChange={(newFrom) => {
@@ -181,7 +181,7 @@ export default function AdminFinancesPage() {
                     }}
                     placeholder="Start date"
                   />
-                  <span className="text-ink-dim/75 font-medium shrink-0">—</span>
+                  <span className="text-ink-dim font-medium shrink-0">—</span>
                   <DatePicker
                     value={draftDateRange.to}
                     onChange={(newTo) => {

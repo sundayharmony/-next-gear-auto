@@ -161,7 +161,7 @@ export function CustomerLicenseCard({
                 {rows.map(([k, v]) => (
                   <div key={k} className="sm:contents">
                     <dt className="text-xs font-medium text-ink-dim sm:text-sm sm:font-normal">{k}</dt>
-                    <dd className="break-words text-ink">{v || <span className="text-ink-dim/75">Not saved</span>}</dd>
+                    <dd className="break-words text-ink">{v || <span className="text-ink-dim">Not saved</span>}</dd>
                   </div>
                 ))}
               </dl>

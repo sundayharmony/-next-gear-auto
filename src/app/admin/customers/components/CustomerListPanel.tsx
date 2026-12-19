@@ -80,7 +80,7 @@ export function CustomerListPanel({
       <div className="shrink-0 space-y-3 border-b border-hairline p-3">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-dim/75" aria-hidden />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-dim" aria-hidden />
             <Input
               type="search"
               value={searchInput}
@@ -93,7 +93,7 @@ export function CustomerListPanel({
               <button
                 type="button"
                 onClick={() => onSearchInputChange("")}
-                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-ink-dim/75 hover:text-ink-muted"
+                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-ink-dim hover:text-ink-muted"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -128,7 +128,7 @@ export function CustomerListPanel({
               )}
             >
               {f.label}
-              {!loading ? <span className="ml-1 text-ink-dim/75">{filterCounts[f.key]}</span> : null}
+              {!loading ? <span className="ml-1 text-ink-dim">{filterCounts[f.key]}</span> : null}
             </button>
           ))}
         </div>

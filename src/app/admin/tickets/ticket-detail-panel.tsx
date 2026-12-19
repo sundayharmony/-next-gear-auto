@@ -454,7 +454,7 @@ export function TicketDetailView({
                   </div>
                 )}
                 {!ticket.bookingId && (
-                  <p className="text-ink-dim/75 text-center py-4">No booking linked</p>
+                  <p className="text-ink-dim text-center py-4">No booking linked</p>
                 )}
               </div>
           </AdminCard>

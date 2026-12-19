@@ -89,7 +89,7 @@ export function CustomerStep({
             >
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-violet-500" />
-                <span className={details.dob ? "text-ink font-medium" : "text-ink-dim/75"}>
+                <span className={details.dob ? "text-ink font-medium" : "text-ink-dim"}>
                   {details.dob
                     ? (() => {
                         const d = localMidnightFromYyyyMmDd(details.dob);
@@ -100,9 +100,9 @@ export function CustomerStep({
                     : "Select your birthday"}
                 </span>
               </div>
-              <ChevronDown className="h-3.5 w-3.5 text-ink-dim/75" />
+              <ChevronDown className="h-3.5 w-3.5 text-ink-dim" />
             </button>
-            <p className="mt-1 text-xs text-ink-dim/75">You must be at least 18 years old to rent.</p>
+            <p className="mt-1 text-xs text-ink-dim">You must be at least 18 years old to rent.</p>
             <BirthdayCalendarOverlay
               isOpen={showDobCalendar}
               onClose={() => setShowDobCalendar(false)}

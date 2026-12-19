@@ -459,7 +459,7 @@ export function VehicleImageManager({
             : "border-hairline-strong hover:border-violet-400 hover:bg-fill-subtle"
         } ${disabled || busy ? "opacity-60 pointer-events-none" : ""}`}
       >
-        <Upload className="h-8 w-8 mx-auto mb-2 text-ink-dim/75" />
+        <Upload className="h-8 w-8 mx-auto mb-2 text-ink-dim" />
         <p className="text-sm text-ink-muted">
           {busy || uploadSlots.length > 0
             ? "Saving images..."
@@ -467,7 +467,7 @@ export function VehicleImageManager({
               ? "Drop images here"
               : "Drag & drop images or click to browse"}
         </p>
-        <p className="text-xs text-ink-dim/75 mt-0.5">
+        <p className="text-xs text-ink-dim mt-0.5">
           JPEG, PNG, WebP, SVG — compressed to ~4MB, max 5MB each, up to{" "}
           {MAX_VEHICLE_IMAGES} images
         </p>

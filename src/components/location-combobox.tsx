@@ -276,7 +276,7 @@ export function LocationCombobox({
         {label}
       </label>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
         <input
           ref={inputRef}
           type="text"
@@ -311,7 +311,7 @@ export function LocationCombobox({
           className="nga-overlay-scroll absolute z-50 mt-1 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border border-hairline bg-white shadow-lg"
         >
           {filteredLocations.length > 0 && (
-            <div className="border-b border-hairline px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-dim/75">
+            <div className="border-b border-hairline px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-dim">
               Saved locations
             </div>
           )}
@@ -338,7 +338,7 @@ export function LocationCombobox({
           {enableAddressSearch && (
             <>
               {(suggestions.length > 0 || searching || query.trim().length >= 3) && (
-                <div className="border-b border-t border-hairline px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-dim/75">
+                <div className="border-b border-t border-hairline px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-dim">
                   Recommended addresses
                 </div>
               )}

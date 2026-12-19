@@ -104,7 +104,7 @@ export function MaintenanceList({
                 <td className="px-6 py-3 text-ink-muted max-w-[200px]">
                   <span className="truncate block" title={record.title}>{record.title}</span>
                   {record.description && (
-                    <span className="text-xs text-ink-dim/75 truncate block" title={record.description}>
+                    <span className="text-xs text-ink-dim truncate block" title={record.description}>
                       {record.description}
                     </span>
                   )}
@@ -131,7 +131,7 @@ export function MaintenanceList({
                   {record.cost !== null ? (
                     `$${record.cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                   ) : (
-                    <span className="text-ink-dim/75 font-normal">—</span>
+                    <span className="text-ink-dim font-normal">—</span>
                   )}
                 </td>
                 <td className="px-6 py-3 text-ink-muted text-xs">
@@ -141,7 +141,7 @@ export function MaintenanceList({
                       day: "numeric",
                     })
                   ) : (
-                    <span className="text-ink-dim/75">—</span>
+                    <span className="text-ink-dim">—</span>
                   )}
                 </td>
                 <td className="px-6 py-3 text-ink-muted text-xs">
@@ -151,7 +151,7 @@ export function MaintenanceList({
                       day: "numeric",
                     })
                   ) : (
-                    <span className="text-ink-dim/75">—</span>
+                    <span className="text-ink-dim">—</span>
                   )}
                 </td>
                 <td className="px-6 py-3">
@@ -160,7 +160,7 @@ export function MaintenanceList({
                       {record.photoUrls.length} photo{record.photoUrls.length !== 1 ? "s" : ""}
                     </Badge>
                   ) : (
-                    <span className="text-ink-dim/75 text-xs">No photos</span>
+                    <span className="text-ink-dim text-xs">No photos</span>
                   )}
                 </td>
               </tr>

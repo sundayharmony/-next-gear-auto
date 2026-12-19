@@ -82,7 +82,7 @@ export function MaintenancePhotoGallery({
       <div className="flex items-center justify-center rounded-lg border border-dashed border-hairline bg-fill-subtle p-6">
         <div className="text-center">
           <ImageIcon className="mx-auto h-8 w-8 text-gray-300" />
-          <p className="mt-1 text-xs text-ink-dim/75">No photos yet</p>
+          <p className="mt-1 text-xs text-ink-dim">No photos yet</p>
         </div>
       </div>
     );

@@ -192,11 +192,11 @@ export function InsuranceCardManager({
               : "border-hairline-strong hover:border-violet-400 hover:bg-fill-subtle"
           } ${disabled || busy ? "opacity-60 pointer-events-none" : ""}`}
         >
-          <Upload className="h-6 w-6 mx-auto mb-1 text-ink-dim/75" />
+          <Upload className="h-6 w-6 mx-auto mb-1 text-ink-dim" />
           <p className="text-sm text-ink-muted">
             {busy ? "Uploading..." : "Upload insurance card image"}
           </p>
-          <p className="text-xs text-ink-dim/75 mt-0.5">
+          <p className="text-xs text-ink-dim mt-0.5">
             Front and back of insurance card
           </p>
           <input

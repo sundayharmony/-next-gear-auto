@@ -190,8 +190,8 @@ function SuccessContent() {
             <Card className="mb-6">
               <CardContent className="p-6 text-center">
                 <p className="text-ink-dim mb-2">We couldn&apos;t load your booking details, but your payment was processed successfully.</p>
-                <p className="text-sm text-ink-dim/75">Your booking ID: <span className="font-mono font-bold text-violet-600">{bookingId || "—"}</span></p>
-                <p className="text-sm text-ink-dim/75 mt-1">Please save this ID for your records. You can also check your email for a confirmation.</p>
+                <p className="text-sm text-ink-dim">Your booking ID: <span className="font-mono font-bold text-violet-600">{bookingId || "—"}</span></p>
+                <p className="text-sm text-ink-dim mt-1">Please save this ID for your records. You can also check your email for a confirmation.</p>
                 <Button className="mt-4" onClick={handleRetryFetch} variant="outline">
                   Try Again
                 </Button>

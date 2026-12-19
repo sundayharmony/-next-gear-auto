@@ -140,7 +140,7 @@ export default function BookingFilters({
         {/* Search input — full width on mobile */}
         <div className="flex-1 relative">
           <label htmlFor="search-input" className="sr-only">Search bookings</label>
-          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 text-ink-dim/75 w-4 h-4" aria-hidden="true" />
+          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 text-ink-dim w-4 h-4" aria-hidden="true" />
           <Input
             id="search-input"
             type="text"

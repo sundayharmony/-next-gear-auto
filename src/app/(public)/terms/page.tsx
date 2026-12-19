@@ -155,15 +155,15 @@ export default function TermsPage() {
                     <tbody className="text-ink-muted">
                       <tr className="border-b border-violet-100">
                         <td className="py-3">24+ hours before pickup</td>
-                        <td className="py-3 text-green-600 font-medium">Full refund</td>
+                        <td className="py-3 text-green-700 font-medium">Full refund</td>
                       </tr>
                       <tr className="border-b border-violet-100">
                         <td className="py-3">Less than 24 hours before pickup</td>
-                        <td className="py-3 text-red-600 font-medium">No refund</td>
+                        <td className="py-3 text-red-700 font-medium">No refund</td>
                       </tr>
                       <tr>
                         <td className="py-3">No-show</td>
-                        <td className="py-3 text-red-600 font-medium">No refund</td>
+                        <td className="py-3 text-red-700 font-medium">No refund</td>
                       </tr>
                     </tbody>
                   </table>
@@ -185,43 +185,43 @@ export default function TermsPage() {
 
             <div className="space-y-2 text-ink-muted">
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Off-road driving or use on unpaved roads</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Smoking, vaping, or use of any tobacco products inside the vehicle</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Consumption of food or beverages (except water in closed containers)</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Driving outside the specified geographic area (New Jersey, New York, Pennsylvania)</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Using the vehicle for commercial purposes or ride-sharing</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Transporting hazardous or illegal materials</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Towing or carrying cargo beyond vehicle capacity</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Driving while impaired by alcohol or drugs</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Racing, reckless driving, or other dangerous activities</span>
               </div>
               <div className="flex gap-2">
-                <span className="text-red-600 font-bold">✕</span>
+                <span className="text-red-700 font-bold">✕</span>
                 <span>Sublet or transfer of the rental to another party</span>
               </div>
             </div>

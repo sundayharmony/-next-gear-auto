@@ -80,12 +80,12 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                 <div>
                   <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">Monthly Payment</p>
                   <p className="text-2xl font-bold mt-1">${financingInfo.monthlyPayment.toLocaleString()}/mo</p>
-                  <p className="text-ink-dim/75 text-xs mt-1">{financingInfo.paymentsProcessed} payments made</p>
+                  <p className="text-ink-dim text-xs mt-1">{financingInfo.paymentsProcessed} payments made</p>
                 </div>
                 <div>
                   <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">Paid So Far</p>
                   <p className="text-2xl font-bold mt-1">${financingInfo.totalPaid.toLocaleString()}</p>
-                  <p className="text-ink-dim/75 text-xs mt-1">${financingInfo.remainingBalance.toLocaleString()} remaining</p>
+                  <p className="text-ink-dim text-xs mt-1">${financingInfo.remainingBalance.toLocaleString()} remaining</p>
                 </div>
               </>
             )}

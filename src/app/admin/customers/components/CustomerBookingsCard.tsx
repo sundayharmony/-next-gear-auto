@@ -28,7 +28,7 @@ export function CustomerBookingsCard({
     <AdminSection title={`Booking history (${bookings.length})`}>
       <AdminCard padding="sm">
         {bookings.length === 0 ? (
-          <p className="text-sm text-ink-dim/75 text-center py-6">No bookings found for this customer.</p>
+          <p className="text-sm text-ink-dim text-center py-6">No bookings found for this customer.</p>
         ) : (
           <div className="space-y-2">
             {sorted.map((b) => (
@@ -41,27 +41,27 @@ export function CustomerBookingsCard({
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">
                     <p className="font-semibold text-ink truncate">{b.vehicleName || "Unknown vehicle"}</p>
-                    <p className="text-xs font-mono text-ink-dim/75 truncate">{b.id}</p>
+                    <p className="text-xs font-mono text-ink-dim truncate">{b.id}</p>
                   </div>
                   <Badge className={statusColors[b.status] || "bg-fill text-ink-muted"}>{formatStatusLabel(b.status)}</Badge>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div>
-                    <span className="text-ink-dim/75">Pickup</span>
+                    <span className="text-ink-dim">Pickup</span>
                     <p className="font-medium text-ink">{formatDate(b.pickup_date)}</p>
                     {b.pickup_time ? <p className="text-ink-dim">{formatTime(b.pickup_time)}</p> : null}
                   </div>
                   <div>
-                    <span className="text-ink-dim/75">Return</span>
+                    <span className="text-ink-dim">Return</span>
                     <p className="font-medium text-ink">{formatDate(b.return_date)}</p>
                     {b.return_time ? <p className="text-ink-dim">{formatTime(b.return_time)}</p> : null}
                   </div>
                   <div>
-                    <span className="text-ink-dim/75">Total</span>
+                    <span className="text-ink-dim">Total</span>
                     <p className="font-semibold text-green-600">${(b.total_price ?? 0).toFixed(2)}</p>
                   </div>
                   <div>
-                    <span className="text-ink-dim/75">Booked</span>
+                    <span className="text-ink-dim">Booked</span>
                     <p className="font-medium text-ink">{formatDate(b.created_at)}</p>
                   </div>
                 </div>
@@ -92,7 +92,7 @@ export function CustomerBookingsCard({
 
 function DocFlag({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`flex items-center gap-1 ${ok ? "text-green-600" : "text-ink-dim/75"}`}>
+    <span className={`flex items-center gap-1 ${ok ? "text-green-600" : "text-ink-dim"}`}>
       {ok ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
       {label}
     </span>

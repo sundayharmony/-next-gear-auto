@@ -191,7 +191,7 @@ export function LocationMap({ locations, selectedId, onSelect, className }: Loca
   if (mappableLocations.length === 0) {
     return (
       <div
-        className={`rounded-lg bg-fill-subtle border border-dashed border-hairline flex items-center justify-center text-sm text-ink-dim/75 ${className || "h-[250px]"}`}
+        className={`rounded-lg bg-fill-subtle border border-dashed border-hairline flex items-center justify-center text-sm text-ink-dim ${className || "h-[250px]"}`}
       >
         No locations with coordinates to display
       </div>

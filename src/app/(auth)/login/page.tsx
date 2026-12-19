@@ -114,9 +114,9 @@ function LoginFormInner() {
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
             <img src="/images/logo.png" alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
-          <p className="mt-2 text-ink-dim">
+          <h1 className="mt-2 text-base font-normal text-ink-dim">
             {staffOnly ? "Staff sign in (admin or manager)" : "Sign in to manage your rentals"}
-          </p>
+          </h1>
         </div>
 
         <Card>
@@ -133,7 +133,7 @@ function LoginFormInner() {
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     id="email"
                     type="email"
@@ -154,7 +154,7 @@ function LoginFormInner() {
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -170,7 +170,7 @@ function LoginFormInner() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500 rounded outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500 rounded outline-none"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

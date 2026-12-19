@@ -38,7 +38,7 @@ function GalleryImage({
   if (!isOptimizableVehicleImageUrl(src) || failed) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-fill-strong">
-        <Car className="h-12 w-12 text-ink-dim/75" aria-hidden />
+        <Car className="h-12 w-12 text-ink-dim" aria-hidden />
       </div>
     );
   }

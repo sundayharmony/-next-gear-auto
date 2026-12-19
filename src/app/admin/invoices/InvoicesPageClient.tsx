@@ -282,7 +282,7 @@ export function InvoicesPageClient({
                 ))}
               </RecordsHubChipGroup>
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-dim/75" />
+                <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-dim" />
                 <Input
                   placeholder="Search customer, email, invoice #…"
                   value={search}

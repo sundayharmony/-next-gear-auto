@@ -40,7 +40,7 @@ export function VehicleFilters({
     <>
       <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center">
         <div className="flex-1 relative">
-          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-ink-dim/75" />
+          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-ink-dim" />
           <Input
             placeholder="Search by make, model, color, plate, or VIN..."
             value={searchQuery}
@@ -52,14 +52,14 @@ export function VehicleFilters({
             <button
               onClick={() => onSearchChange("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink-muted"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-ink-dim/75" />
+          <Filter className="h-4 w-4 text-ink-dim" />
           <Select
             value={filterCategory}
             onChange={(e) => onCategoryChange(e.target.value as VehicleCategory | "")}

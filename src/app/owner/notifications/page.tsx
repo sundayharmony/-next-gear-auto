@@ -84,7 +84,7 @@ export default function OwnerNotificationsPage() {
                       {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-violet-600" />}
                     </div>
                     {n.message && <p className="mt-0.5 text-sm text-ink-dim">{n.message}</p>}
-                    <p className="mt-1 text-xs text-ink-dim/75">{formatDate(n.createdAt)}</p>
+                    <p className="mt-1 text-xs text-ink-dim">{formatDate(n.createdAt)}</p>
                   </div>
                 </button>
               );

@@ -77,7 +77,7 @@ export function MonthCalendar({
       ) : (
         <div className="grid grid-cols-7 gap-1">
           {weekdayLabels.map((w) => (
-            <div key={w} className="pb-1 text-center text-[11px] font-semibold uppercase text-ink-dim/75">
+            <div key={w} className="pb-1 text-center text-[11px] font-semibold uppercase text-ink-dim">
               {w}
             </div>
           ))}

@@ -102,7 +102,7 @@ export function MaintenanceDetailPanel({
             <button
               onClick={onClose}
               aria-label="Close details"
-              className="text-ink-dim/75 hover:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded"
+              className="text-ink-dim hover:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded"
             >
               <X className="h-5 w-5" />
             </button>
@@ -311,7 +311,7 @@ export function MaintenanceDetailPanel({
                   {getStatusIcon(selectedRecord.status)}
                   {formatStatusLabel(selectedRecord.status)}
                 </Badge>
-                <span className="text-xs text-ink-dim/75">
+                <span className="text-xs text-ink-dim">
                   Created{" "}
                   {new Date(selectedRecord.createdAt).toLocaleDateString(undefined, {
                     year: "numeric",
@@ -337,7 +337,7 @@ export function MaintenanceDetailPanel({
                       maximumFractionDigits: 2,
                     })}`
                   ) : (
-                    <span className="text-ink-dim/75 text-base font-normal">Not specified</span>
+                    <span className="text-ink-dim text-base font-normal">Not specified</span>
                   )}
                 </p>
               </div>
@@ -353,7 +353,7 @@ export function MaintenanceDetailPanel({
                         day: "numeric",
                       })
                     ) : (
-                      <span className="text-ink-dim/75">Not set</span>
+                      <span className="text-ink-dim">Not set</span>
                     )}
                   </p>
                 </div>
@@ -367,7 +367,7 @@ export function MaintenanceDetailPanel({
                         day: "numeric",
                       })
                     ) : (
-                      <span className="text-ink-dim/75">Not set</span>
+                      <span className="text-ink-dim">Not set</span>
                     )}
                   </p>
                 </div>
@@ -386,7 +386,7 @@ export function MaintenanceDetailPanel({
                 <h3 className="font-semibold text-sm text-ink-dim uppercase mb-2">
                   Photos
                   {selectedRecord.photoUrls?.length > 0 && (
-                    <span className="ml-2 text-xs font-normal text-ink-dim/75">
+                    <span className="ml-2 text-xs font-normal text-ink-dim">
                       ({selectedRecord.photoUrls.length})
                     </span>
                   )}
@@ -398,14 +398,14 @@ export function MaintenanceDetailPanel({
                     showDelete={false}
                   />
                 ) : (
-                  <p className="text-ink-dim/75 text-sm flex items-center gap-1">
+                  <p className="text-ink-dim text-sm flex items-center gap-1">
                     <Camera className="h-3.5 w-3.5" aria-hidden="true" /> No photos attached
                   </p>
                 )}
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-xs text-ink-dim/75">
+                <p className="text-xs text-ink-dim">
                   Record ID:{" "}
                   <span className="font-mono text-ink-dim select-all">{selectedRecord.id}</span>
                 </p>

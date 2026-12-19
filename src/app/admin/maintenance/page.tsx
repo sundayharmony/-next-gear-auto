@@ -469,7 +469,7 @@ export default function AdminMaintenancePage({
 
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div className="relative flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-dim/75" aria-hidden="true" />
+            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-dim" aria-hidden="true" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -479,7 +479,7 @@ export default function AdminMaintenancePage({
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink-muted"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" />

@@ -285,7 +285,7 @@ export function MonthGrid({
                   <div className="flex items-center gap-2 text-xs text-ink-muted mt-2">
                     <span>{formatDate(getCalendarPickupDateKey(booking))}</span>
                     <span className="font-bold text-violet-600">{formatTime(booking.pickup_time)}</span>
-                    <span className="text-ink-dim/75">→</span>
+                    <span className="text-ink-dim">→</span>
                     <span>{formatDate(getCalendarReturnDateKey(booking))}</span>
                     <span className="font-bold text-violet-600">{formatTime(booking.return_time)}</span>
                   </div>
@@ -312,7 +312,7 @@ export function MonthGrid({
                   </div>
                   <div className="flex items-center gap-2 text-xs text-ink-muted mt-2">
                     <span>{formatDate(block.start_date)}</span>
-                    <span className="text-ink-dim/75">→</span>
+                    <span className="text-ink-dim">→</span>
                     <span>{formatDate(block.end_date)}</span>
                   </div>
                 </button>

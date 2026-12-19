@@ -62,7 +62,7 @@ export function Field({
         {required ? <span className="ml-0.5 text-red-500">*</span> : null}
       </label>
       {children}
-      {hint ? <p className="mt-1 text-xs text-ink-dim/75">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-ink-dim">{hint}</p> : null}
     </div>
   );
 }
@@ -72,11 +72,11 @@ export function Affix({ prefix, suffix, children }: { prefix?: string; suffix?: 
   return (
     <div className="relative">
       {prefix ? (
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-dim/75">{prefix}</span>
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-dim">{prefix}</span>
       ) : null}
       <div className={cn(prefix && "[&_input]:pl-7", suffix && "[&_input]:pr-12")}>{children}</div>
       {suffix ? (
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-dim/75">{suffix}</span>
+        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-dim">{suffix}</span>
       ) : null}
     </div>
   );

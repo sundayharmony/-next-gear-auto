@@ -7,7 +7,7 @@ export function StaffPanelLoading({ label }: { label: string }) {
     <div className="flex min-h-[60vh] items-center justify-center" aria-busy="true" aria-live="polite">
       <div className="flex flex-col items-center gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
-        <p className="text-sm text-ink-dim dark:text-ink-dim/75">{label}</p>
+        <p className="text-sm text-ink-dim dark:text-ink-dim">{label}</p>
       </div>
     </div>
   );

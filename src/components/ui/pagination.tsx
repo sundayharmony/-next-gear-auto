@@ -87,7 +87,7 @@ export function Pagination({
 
         {getPageNumbers().map((page, idx) =>
           page === "..." ? (
-            <span key={`dots-${idx}`} className="px-2 text-ink-dim/75 text-sm">
+            <span key={`dots-${idx}`} className="px-2 text-ink-dim text-sm">
               ...
             </span>
           ) : (

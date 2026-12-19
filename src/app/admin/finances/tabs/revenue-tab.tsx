@@ -80,7 +80,7 @@ export function RevenueTab(props: FinancesTabProps) {
                   subtitle={`${revenueByMonth.length} months of booking revenue`}
                 />
                 {revenueByMonth.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim/75">
+                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim">
                     <BarChart3 className="h-8 w-8 mb-2" />
                     <p className="text-sm">No revenue data for the selected date range</p>
                   </div>
@@ -142,14 +142,14 @@ export function RevenueTab(props: FinancesTabProps) {
                               <span className="text-ink-dim">Revenue </span>
                               <span className="font-semibold text-green-700">${trip.revenue.toFixed(2)}</span>
                               {isPartialRange && (
-                                <span className="text-ink-dim/75 text-[11px] ml-1">
+                                <span className="text-ink-dim text-[11px] ml-1">
                                   (of ${trip.fullRevenue.toFixed(2)} trip)
                                 </span>
                               )}
-                              <span className="text-ink-dim/75 mx-1">·</span>
+                              <span className="text-ink-dim mx-1">·</span>
                               <span className="text-ink-dim">Costs </span>
                               <span className="font-semibold text-red-600">${tripCosts.toFixed(2)}</span>
-                              <span className="text-ink-dim/75 mx-1">·</span>
+                              <span className="text-ink-dim mx-1">·</span>
                               <span className="text-ink-dim">Net </span>
                               <span className={`font-bold ${net >= 0 ? "text-teal-800" : "text-red-700"}`}>${net.toFixed(2)}</span>
                             </div>
@@ -249,7 +249,7 @@ export function RevenueTab(props: FinancesTabProps) {
                                   ${rangeRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 </p>
                                 {isPartialRange && (
-                                  <p className="text-[11px] text-ink-dim/75 whitespace-nowrap">
+                                  <p className="text-[11px] text-ink-dim whitespace-nowrap">
                                     of ${(booking.total_price ?? 0).toLocaleString()} trip
                                   </p>
                                 )}
