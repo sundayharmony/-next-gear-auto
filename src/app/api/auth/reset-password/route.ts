@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { validatePassword, PASSWORD_REQUIREMENTS } from "@/lib/auth/password-policy";
 import { checkAuthRateLimit, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
 import { logger } from "@/lib/utils/logger";
-import { passwordFingerprint, validatePasswordTokenDetailed } from "@/lib/auth/password-token";
+import { passwordFingerprint, validateAccountLinkTokenDetailed } from "@/lib/auth/password-token";
 import { setAuthCookies } from "@/lib/auth/jwt";
 import { CUSTOMER_CAPABILITIES_SELECT, resolveCustomerRoles } from "@/lib/auth/customer-capabilities";
 import { issueCustomerTokens } from "@/lib/auth/issue-customer-tokens";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const tokenClaims = validatePasswordTokenDetailed(token);
+    const tokenClaims = validateAccountLinkTokenDetailed(token);
     const tokenEmail = tokenClaims?.email ?? null;
     if (!tokenEmail || tokenEmail !== email.toLowerCase().trim()) {
       return NextResponse.json(

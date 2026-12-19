@@ -29,7 +29,7 @@ export function passwordFingerprint(passwordHash: string): string {
  * Generate a signed set-password token for the given email.
  * `bind` (from passwordFingerprint) ties a reset link to the current password.
  */
-export function generatePasswordToken(email: string, bind?: string): string {
+export function generateAccountLinkToken(email: string, bind?: string): string {
   const normalizedEmail = email.toLowerCase().trim();
   const timestamp = Date.now();
   // Add random bytes to make the token unpredictable even if attacker knows the generation time.
@@ -43,12 +43,12 @@ export function generatePasswordToken(email: string, bind?: string): string {
 }
 
 /** Validate a set-password token. Returns the email if valid, null if invalid/expired. */
-export function validatePasswordToken(token: string): string | null {
-  return validatePasswordTokenDetailed(token)?.email ?? null;
+export function validateAccountLinkToken(token: string): string | null {
+  return validateAccountLinkTokenDetailed(token)?.email ?? null;
 }
 
-/** Like validatePasswordToken, plus the password binding when the link carries one. */
-export function validatePasswordTokenDetailed(token: string): { email: string; bind: string | null } | null {
+/** Like validateAccountLinkToken, plus the password binding when the link carries one. */
+export function validateAccountLinkTokenDetailed(token: string): { email: string; bind: string | null } | null {
   try {
     const decoded = Buffer.from(token, "base64url").toString("utf-8");
     if (!decoded || decoded.length === 0) return null;

@@ -143,8 +143,8 @@ export async function sendTripPhotosLinkEmail(data: BookingEmailData & { phase: 
 
 async function enrichWithPasswordToken(data: BookingEmailData): Promise<BookingEmailData & { passwordToken?: string }> {
   if (data.needsPassword && data.customerEmail) {
-    const { generatePasswordToken } = await import("@/lib/auth/password-token");
-    return { ...data, passwordToken: generatePasswordToken(data.customerEmail) };
+    const { generateAccountLinkToken } = await import("@/lib/auth/password-token");
+    return { ...data, passwordToken: generateAccountLinkToken(data.customerEmail) };
   }
   return data;
 }
@@ -491,8 +491,8 @@ export async function sendBookingConfirmationWithAgreement(data: BookingEmailDat
 /** Send set-password email for accounts without a password yet (links to /set-password). */
 export async function sendPasswordResetLink(data: { customerName: string; customerEmail: string }) {
   try {
-    const { generatePasswordToken } = await import("@/lib/auth/password-token");
-    const token = generatePasswordToken(data.customerEmail);
+    const { generateAccountLinkToken } = await import("@/lib/auth/password-token");
+    const token = generateAccountLinkToken(data.customerEmail);
 
     const transporter = getTransporter();
     const html = passwordResetTemplate({ ...data, token });
@@ -520,8 +520,8 @@ export async function sendAccountPasswordResetEmail(data: {
   passwordHash?: string | null;
 }) {
   try {
-    const { generatePasswordToken, passwordFingerprint } = await import("@/lib/auth/password-token");
-    const token = generatePasswordToken(
+    const { generateAccountLinkToken, passwordFingerprint } = await import("@/lib/auth/password-token");
+    const token = generateAccountLinkToken(
       data.customerEmail,
       data.passwordHash ? passwordFingerprint(data.passwordHash) : undefined,
     );

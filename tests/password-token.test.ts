@@ -6,24 +6,24 @@ process.env.JWT_SECRET ||= "test-secret-test-secret-test-secret-123";
 test("reset links are bound to the password they were issued for (quality review #7)", async () => {
   const t = await import("../src/lib/auth/password-token");
   const fp = t.passwordFingerprint("$2a$12$oldhash");
-  const token = t.generatePasswordToken("Jo@X.com", fp);
-  assert.deepEqual(t.validatePasswordTokenDetailed(token), { email: "jo@x.com", bind: fp });
-  assert.equal(t.validatePasswordToken(token), "jo@x.com");
+  const token = t.generateAccountLinkToken("Jo@X.com", fp);
+  assert.deepEqual(t.validateAccountLinkTokenDetailed(token), { email: "jo@x.com", bind: fp });
+  assert.equal(t.validateAccountLinkToken(token), "jo@x.com");
   assert.notEqual(t.passwordFingerprint("$2a$12$newhash"), fp, "changing the password invalidates the binding");
 });
 
 test("unbound (set-password / older) tokens still validate", async () => {
   const t = await import("../src/lib/auth/password-token");
-  const token = t.generatePasswordToken("a@b.co");
-  assert.deepEqual(t.validatePasswordTokenDetailed(token), { email: "a@b.co", bind: null });
+  const token = t.generateAccountLinkToken("a@b.co");
+  assert.deepEqual(t.validateAccountLinkTokenDetailed(token), { email: "a@b.co", bind: null });
 });
 
 test("tampering with the binding breaks the signature", async () => {
   const t = await import("../src/lib/auth/password-token");
-  const token = t.generatePasswordToken("a@b.co", t.passwordFingerprint("h"));
+  const token = t.generateAccountLinkToken("a@b.co", t.passwordFingerprint("h"));
   const decoded = Buffer.from(token, "base64url").toString("utf8");
   const forged = Buffer.from(decoded.replace(/\.([0-9a-f]+):/, ".0000000000000000:")).toString("base64url");
-  assert.equal(t.validatePasswordTokenDetailed(forged), null);
+  assert.equal(t.validateAccountLinkTokenDetailed(forged), null);
 });
 
 test("reset route rejects a link whose binding no longer matches", async () => {
