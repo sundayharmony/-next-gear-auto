@@ -47,7 +47,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
-              <img src="/images/logo.png" alt="Next Gear Auto" className="h-11 w-auto" />
+              <img src="/images/logo-240.webp" srcSet="/images/logo-240.webp 1x, /images/logo-480.webp 2x" width={240} height={104} alt="Next Gear Auto" className="h-11 w-auto" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted">
               Car rentals in Jersey City, booked online in minutes.

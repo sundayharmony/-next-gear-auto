@@ -70,7 +70,7 @@ export function Header() {
       <div className="px-3 sm:px-4">
         <div className="flex h-14 items-center justify-between gap-3 sm:h-16">
           <Link href="/" className="site-logo flex shrink-0 items-center" aria-label="Next Gear Auto home">
-            <img src="/images/logo.png" alt="Next Gear Auto" className="h-10 w-auto sm:h-11" />
+            <img src="/images/logo-240.webp" srcSet="/images/logo-240.webp 1x, /images/logo-480.webp 2x" width={240} height={104} alt="Next Gear Auto" className="h-10 w-auto sm:h-11" />
           </Link>
 
           <nav className="hidden md:flex md:items-center md:gap-0.5" aria-label="Main">

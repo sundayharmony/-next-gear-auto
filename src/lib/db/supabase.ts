@@ -15,7 +15,6 @@ if (!supabaseAnonKey) {
 // Keys match the Postgres table names used across the app.  Every table that
 // appears in a `.from("…")` call MUST be listed here.
 // ---------------------------------------------------------------------------
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type GenericTable = {
   Row: any;
   Insert: any;
@@ -87,7 +86,6 @@ type Database = {
     CompositeTypes: Record<string, never>;
   };
 };
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 // Client-side Supabase client (uses anon key)
 export const supabase = createClient<Database>(supabaseUrl as string, supabaseAnonKey as string);
