@@ -14,7 +14,7 @@ import { generateLocalBusinessSchema } from "@/lib/utils/schema-generators";
 import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Premium Car Rental in Jersey City",
+  title: { absolute: "NextGearAuto | Premium Car Rental in Jersey City, NJ" },
   description: "Affordable car rentals in Jersey City, NJ. Book premium vehicles at competitive prices. From compact cars to SUVs, find your perfect ride today.",
   alternates: {
     canonical: SITE_URL,

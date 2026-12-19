@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SITE_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Page Not Found - NextGearAuto",
+  title: "Page Not Found",
   description: "The page you're looking for doesn't exist. Browse our fleet or book a car instead.",
 };
 
