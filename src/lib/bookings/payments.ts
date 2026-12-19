@@ -19,3 +19,11 @@ export function parsePaymentAmount(value: unknown): number | null {
   const cents = Math.round(n * 100) / 100;
   return cents > 0 ? cents : null;
 }
+
+/**
+ * A completed Checkout session only means money arrived when Stripe says it is paid.
+ * (Delayed methods such as bank debits complete as "unpaid" and settle later.)
+ */
+export function isCheckoutSessionPaid(session: { payment_status?: string | null }): boolean {
+  return session.payment_status === "paid" || session.payment_status === "no_payment_required";
+}

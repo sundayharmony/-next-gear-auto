@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePaymentAmount, sumBookingPaymentAmounts } from "@/lib/bookings/payments";
+import { isCheckoutSessionPaid, parsePaymentAmount, sumBookingPaymentAmounts } from "@/lib/bookings/payments";
 
 test("sumBookingPaymentAmounts sums rows", () => {
   assert.equal(sumBookingPaymentAmounts([{ amount: 10 }, { amount: 2.5 }, { amount: null }]), 12.5);
@@ -18,4 +18,11 @@ test("parsePaymentAmount rejects partial, infinite, empty and out-of-range value
   for (const bad of ["12abc", "Infinity", "", "  ", "0", "-5", "0.001", "100000.01", null, undefined, {}, Number.NaN]) {
     assert.equal(parsePaymentAmount(bad), null, String(bad));
   }
+});
+
+test("isCheckoutSessionPaid only accepts settled sessions", () => {
+  assert.equal(isCheckoutSessionPaid({ payment_status: "paid" }), true);
+  assert.equal(isCheckoutSessionPaid({ payment_status: "no_payment_required" }), true);
+  assert.equal(isCheckoutSessionPaid({ payment_status: "unpaid" }), false);
+  assert.equal(isCheckoutSessionPaid({}), false);
 });

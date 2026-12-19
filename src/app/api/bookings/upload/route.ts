@@ -2,6 +2,7 @@ import { customerIdForBooking, saveIdPhotosToProfile } from "@/lib/customers/id-
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { getAuthFromRequest } from "@/lib/auth/jwt";
+import { validateImageOrPdfMagicBytes } from "@/lib/security/magic-bytes";
 import { tokenHasOwnerAccess } from "@/lib/auth/roles";
 import { getOwnerVehicleIds } from "@/lib/owner/owner-check";
 import { logger } from "@/lib/utils/logger";
@@ -111,6 +112,14 @@ export async function POST(request: NextRequest) {
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+
+    // The declared type comes from the browser; check the file really is that type.
+    if (!validateImageOrPdfMagicBytes(buffer, file.type)) {
+      return NextResponse.json(
+        { success: false, error: "File content does not match its type. Use a JPG, PNG, WebP or PDF file." },
+        { status: 400 }
+      );
+    }
 
     // Use upsert: true to allow re-uploads
     const { data: uploadData, error: uploadError } = await supabase.storage
