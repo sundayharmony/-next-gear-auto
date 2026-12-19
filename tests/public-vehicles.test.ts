@@ -40,3 +40,23 @@ test("GET /api/vehicles route source redacts sensitive fields", async () => {
   assert.ok(!source.includes("licensePlate:"));
   assert.ok(!source.includes("vin:"));
 });
+
+test("home page featured cars use the public fleet rules (no sold or hidden cars)", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const source = fs.readFileSync(path.join(process.cwd(), "src/app/page.tsx"), "utf8");
+  assert.ok(source.includes("fetchPublicVehicles("), "home must use fetchPublicVehicles");
+  assert.ok(!source.includes('.from("vehicles")'), "home must not query vehicles directly");
+});
+
+test("booking wizard step labels stay inside the step bar on phones", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const source = fs.readFileSync(
+    path.join(process.cwd(), "src/app/booking/components/wizard-progress.tsx"),
+    "utf8"
+  );
+  // sr-only labels are absolutely positioned; without a positioned button they
+  // escape the scroll row and widen the whole page on mobile.
+  assert.match(source, /"relative flex items-center gap-1\.5 rounded-full/);
+});

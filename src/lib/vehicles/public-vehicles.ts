@@ -9,7 +9,11 @@ import {
 export { mapPublicVehicleRow, PUBLIC_VEHICLE_SELECT, type PublicVehicleJson };
 
 /** Server-side fetch for public fleet pages (SSR/RSC). Mirrors GET /api/vehicles. */
-export async function fetchPublicVehicles(category?: string | null): Promise<PublicVehicleJson[]> {
+export async function fetchPublicVehicles(
+  category?: string | null,
+  options: { limit?: number; newestFirst?: boolean } = {},
+): Promise<PublicVehicleJson[]> {
+  const limit = options.limit ?? 100;
   const supabase = getServiceSupabase();
 
   try {
@@ -17,8 +21,8 @@ export async function fetchPublicVehicles(category?: string | null): Promise<Pub
       .from("vehicles")
       .select(PUBLIC_VEHICLE_SELECT)
       .eq("is_published", true)
-      .order("created_at", { ascending: true })
-      .limit(100);
+      .order("created_at", { ascending: !options.newestFirst })
+      .limit(limit);
 
     if (category && category !== "all") {
       query = query.eq("category", category);
@@ -33,7 +37,7 @@ export async function fetchPublicVehicles(category?: string | null): Promise<Pub
         .eq("is_available", true)
         .order("make", { ascending: true })
         .order("model", { ascending: true })
-        .limit(100);
+        .limit(limit);
 
       if (category && category !== "all") {
         fallbackQuery = fallbackQuery.eq("category", category);
