@@ -1,3 +1,5 @@
+import { escapeLike } from "@/lib/db/escape-like";
+
 const INSTAGRAM_HOSTS = new Set(["instagram.com", "www.instagram.com"]);
 
 const POSTGREST_SEARCH_FORBIDDEN = new Set(
@@ -24,6 +26,25 @@ export function sanitizePostgrestSearch(input: string, maxLen = 100): string {
 export function bookingSearchOrFilter(sanitized: string): string {
   const v = sanitized.replace(/["\\]/g, "").trim();
   return `customer_name.ilike."%${v}%",customer_email.ilike."%${v}%",id.eq."${v}"`;
+}
+
+/** Double-quote a PostgREST filter value, escaping backslashes and quotes. */
+function quotePostgrestValue(v: string): string {
+  return `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+/**
+ * PostgREST or() filter: bookings for a customer id OR an exact (case-insensitive)
+ * email. Values are quoted, never encodeURIComponent'ed (that turned "@" into
+ * "%40" so the email side never matched). LIKE wildcards are escaped; "*" can't
+ * be escaped in PostgREST, so such legacy emails use exact equality instead.
+ */
+export function bookingCustomerOrFilter(customerId: string, email: string): string {
+  const id = quotePostgrestValue(customerId);
+  const emailFilter = email.includes("*")
+    ? `customer_email.eq.${quotePostgrestValue(email)}`
+    : `customer_email.ilike.${quotePostgrestValue(escapeLike(email))}`;
+  return `customer_id.eq.${id},${emailFilter}`;
 }
 
 /** Parse URL and require https. */

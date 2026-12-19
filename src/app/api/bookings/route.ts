@@ -38,7 +38,7 @@ import {
   canViewBookingFinancials,
   redactBookingFinancials,
 } from "@/lib/bookings/financial-access";
-import { bookingSearchOrFilter, sanitizePostgrestSearch } from "@/lib/utils/safe-url";
+import { bookingCustomerOrFilter, bookingSearchOrFilter, sanitizePostgrestSearch } from "@/lib/utils/safe-url";
 import { isValidEmailFormat } from "@/lib/utils/validation";
 import { notifyVehicleOwner } from "@/lib/owner/notifications";
 import {
@@ -176,9 +176,7 @@ export async function GET(request: NextRequest) {
       let bq = supabase.from("bookings").select("*, vehicles(year, make, model)");
       if (isAdmin) {
         if (customerId && customerEmail) {
-          bq = bq.or(
-            `customer_id.eq.${encodeURIComponent(customerId)},customer_email.ilike.${encodeURIComponent(customerEmail)}`
-          );
+          bq = bq.or(bookingCustomerOrFilter(customerId, customerEmail));
         } else if (customerId) {
           bq = bq.eq("customer_id", customerId);
         } else if (customerEmail) {
@@ -315,7 +313,7 @@ export async function GET(request: NextRequest) {
       // Admins can filter by any customer
       // Use proper Supabase or() method with separate filter conditions
       if (customerId && customerEmail) {
-        query = query.or(`customer_id.eq.${encodeURIComponent(customerId)},customer_email.ilike.${encodeURIComponent(customerEmail)}`);
+        query = query.or(bookingCustomerOrFilter(customerId, customerEmail));
       } else if (customerId) {
         query = query.eq("customer_id", customerId);
       } else if (customerEmail) {
