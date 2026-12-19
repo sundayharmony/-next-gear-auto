@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
+import { TimeSelect } from "@/components/ui/time-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Vehicle, getVehicleDisplayName } from "@/lib/types";
 import { getTuroDriverFromReason } from "@/lib/utils/turo-blocked-date";
@@ -520,21 +521,13 @@ export function BlockedDatesEditDrawer({
               <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
                 Pickup Time
               </label>
-              <Input
-                type="time"
-                value={editPickupTime}
-                onChange={(e) => onEditPickupTimeChange(e.target.value)}
-              />
+              <TimeSelect value={editPickupTime} onChange={onEditPickupTimeChange} aria-label="Pickup time" />
             </div>
             <div>
               <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
                 Return Time
               </label>
-              <Input
-                type="time"
-                value={editReturnTime}
-                onChange={(e) => onEditReturnTimeChange(e.target.value)}
-              />
+              <TimeSelect value={editReturnTime} onChange={onEditReturnTimeChange} aria-label="Return time" />
             </div>
             <div>
               <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">

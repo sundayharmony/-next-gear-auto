@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Bold, Italic, List, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 
 interface CampaignBodyEditorProps {
@@ -47,17 +48,40 @@ export function CampaignBodyEditor({
     syncHtml();
   };
 
+  // Inline link field instead of the browser's prompt/alert boxes.
+  const savedRange = useRef<Range | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkError, setLinkError] = useState<string | null>(null);
+
   const handleLink = () => {
-    const url = window.prompt("Enter URL (https://…)");
-    if (!url?.trim()) return;
-    const trimmed = url.trim();
-    if (!/^https?:\/\//i.test(trimmed)) {
-      window.alert("Please use a URL starting with http:// or https://");
+    const sel = window.getSelection();
+    const editor = editorRef.current;
+    savedRange.current =
+      sel && sel.rangeCount > 0 && editor && editor.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+    setLinkUrl("https://");
+    setLinkError(null);
+    setLinkOpen(true);
+  };
+
+  const applyLink = () => {
+    const trimmed = linkUrl.trim();
+    if (!/^https?:\/\/\S+/i.test(trimmed)) {
+      setLinkError("Use a full link starting with http:// or https://");
       return;
     }
-    editorRef.current?.focus();
-    exec("createLink", trimmed);
+    const editor = editorRef.current;
+    editor?.focus();
+    const range = savedRange.current;
+    const sel = window.getSelection();
+    if (range && sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    if (!range || range.collapsed) exec("insertHTML", `<a href="${trimmed.replace(/"/g, "&quot;")}">${trimmed.replace(/</g, "&lt;")}</a>`);
+    else exec("createLink", trimmed);
     syncHtml();
+    setLinkOpen(false);
   };
 
   return (
@@ -76,6 +100,31 @@ export function CampaignBodyEditor({
           <Link2 className="h-4 w-4" />
         </Button>
       </div>
+      {linkOpen && (
+        <div className="flex flex-wrap items-start gap-2 border-b border-gray-200 bg-gray-50 p-2 dark:border-gray-700">
+          <div className="min-w-[12rem] flex-1">
+            <Input
+              autoFocus
+              type="url"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  applyLink();
+                } else if (e.key === "Escape") {
+                  setLinkOpen(false);
+                }
+              }}
+              aria-label="Link URL"
+              error={linkError ?? undefined}
+              className="h-9"
+            />
+          </div>
+          <Button type="button" size="sm" onClick={applyLink}>Add link</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setLinkOpen(false)}>Cancel</Button>
+        </div>
+      )}
       <div
         ref={editorRef}
         contentEditable

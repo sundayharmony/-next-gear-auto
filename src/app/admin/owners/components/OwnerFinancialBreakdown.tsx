@@ -26,6 +26,7 @@ import type { OwnerFinancialBreakdown } from "@/lib/owner/owner-financial-breakd
 import type { OwnerBooking } from "@/lib/types";
 import { isOwnerTuroBooking } from "@/lib/owner/finance";
 import { OwnerStatusBadge } from "@/components/owner/owner-shared";
+import { Select } from "@/components/ui/select";
 
 function BreakdownRow({
   label,
@@ -184,10 +185,11 @@ export function OwnerFinancialBreakdownPanel({
           </div>
           {
           breakdown.byVehicle.length > 1 ? (
-            <select
+            <Select
               value={vehicleFilter}
               onChange={(e) => setVehicleFilter(e.target.value)}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700"
+              wrapperClassName="w-auto"
+              className="h-9 min-w-[11rem] rounded-lg bg-white py-1.5 text-sm"
               aria-label="Filter bookings by vehicle"
             >
               <option value="">All vehicles</option>
@@ -196,7 +198,7 @@ export function OwnerFinancialBreakdownPanel({
                   {row.vehicleName}
                 </option>
               ))}
-            </select>
+            </Select>
           ) : null}
         </div>
         {revenueBookings.length === 0 ? (

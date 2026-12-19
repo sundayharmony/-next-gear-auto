@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { TripAssociationSelect, type TuroTripOption } from "@/components/admin/trip-association-select";
 import type { BookingDbRow } from "@/lib/types";
 import type { TripAssociation } from "@/lib/documents/trip-association";
@@ -109,7 +110,7 @@ export function TicketImportRow({
         </div>
         <div>
           <span className={fieldLabel}>Violation date</span>
-          <Input type="date" value={t.violationDate} onChange={(e) => setTicket({ violationDate: e.target.value })} />
+          <DatePicker value={t.violationDate} onChange={(v) => setTicket({ violationDate: v })} />
         </div>
         <div>
           <span className={fieldLabel}>Plate</span>

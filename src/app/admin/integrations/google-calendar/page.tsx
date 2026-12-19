@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AdminStatusBanner } from "@/components/admin/ui-feedback";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { logger } from "@/lib/utils/logger";
+import { Select } from "@/components/ui/select";
 
 type Status = {
   connected: boolean;
@@ -323,9 +324,9 @@ export default function GoogleCalendarIntegrationPage() {
                     <label className="text-sm font-medium text-gray-700" htmlFor="fleet-calendar">
                       Fleet calendar
                     </label>
-                    <select
+                    <Select
                       id="fleet-calendar"
-                      className="w-full max-w-md border border-gray-300 rounded-md px-3 py-2 text-sm"
+                      wrapperClassName="max-w-md"
                       value={selectedCalendarId}
                       onChange={(e) => void handleCalendarChange(e.target.value)}
                     >
@@ -335,7 +336,7 @@ export default function GoogleCalendarIntegrationPage() {
                           {cal.primary ? " (primary)" : ""}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 )}
 

@@ -19,6 +19,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { TimeSelect } from "@/components/ui/time-select";
 import { PAYMENT_METHODS } from "../../types";
 import { formatDate, formatTime } from "@/lib/utils/date-helpers";
 import { isAllowedExternalHref } from "@/lib/utils/safe-url";
@@ -506,23 +508,16 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-600">New Return Date</label>
-                <input
-                  type="date"
+                <DatePicker
                   value={extendDate}
                   min={addCalendarDaysYyyyMmDd(extendBaseReturn, 1)}
-                  onChange={(e) => applyExtendDate(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm"
+                  onChange={applyExtendDate}
                 />
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-600">New Return Time (optional)</label>
-                <input
-                  type="time"
-                  value={extendTime}
-                  onChange={(e) => setExtendTime(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm"
-                />
+                <TimeSelect value={extendTime} onChange={setExtendTime} emptyLabel="Keep current time" aria-label="New return time" />
               </div>
 
               <div>

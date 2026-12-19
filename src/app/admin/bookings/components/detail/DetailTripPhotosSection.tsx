@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { TRIP_PHOTO_SLOTS, slotLabel, type TripPhase } from "@/lib/trip-photos/slots";
 import type { BookingDetailContext } from "./booking-detail-context";
+import { Select } from "@/components/ui/select";
 
 interface PhaseStatus { uploaded: string[]; missing: string[]; complete: boolean; waived: boolean }
 interface Photo { phase: TripPhase; slot: string; url: string | null; uploadedBy: string }
@@ -92,10 +93,10 @@ export function DetailTripPhotosSection({ ctx }: { ctx: BookingDetailContext }) 
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => email(id)}><Mail className="w-3 h-3 mr-1" />Email link</Button>
                   <Button size="sm" variant="outline" disabled={busy || !data.link} onClick={copy}><Copy className="w-3 h-3 mr-1" />Copy link</Button>
-                  <select className="rounded border border-gray-300 px-2 text-xs" disabled={busy} value="" onChange={(e) => { if (e.target.value) { target.current = { phase: id, slot: e.target.value }; fileRef.current?.click(); } }}>
+                  <Select wrapperClassName="w-auto" className="h-8 rounded-lg bg-white py-1 pl-2.5 pr-8 text-xs" disabled={busy} value="" onChange={(e) => { if (e.target.value) { target.current = { phase: id, slot: e.target.value }; fileRef.current?.click(); } }}>
                     <option value="">Upload for renter…</option>
                     {TRIP_PHOTO_SLOTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                  </select>
+                  </Select>
                   {!st.complete && (
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => waive(id, !st.waived)}>
                       {st.waived ? "Require photos again" : "Waive requirement"}

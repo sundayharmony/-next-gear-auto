@@ -33,9 +33,24 @@ const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttribu
 );
 CardDescription.displayName = "CardDescription";
 
+/**
+ * Default padding sits under a CardHeader (no top padding). When the caller sets its own
+ * padding (e.g. "p-4" on a card with no header), drop the defaults entirely: otherwise the
+ * leftover "sm:pt-0" wins on desktop and the content sits on the card's top edge.
+ */
+function cardContentPadding(className?: string): string {
+  const c = ` ${className ?? ""} `;
+  if (/\sp-/.test(c)) return "";
+  const hasX = /\s(px|pl|pr|ps|pe)-/.test(c);
+  const hasBottom = /\s(py|pb)-/.test(c);
+  const hasTop = /\s(py|pt)-/.test(c);
+  if (!hasX && !hasBottom && !hasTop) return "p-4 pt-0 sm:p-6 sm:pt-0";
+  return cn(!hasX && "px-4 sm:px-6", !hasBottom && "pb-4 sm:pb-6");
+}
+
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-4 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
+    <div ref={ref} className={cn(cardContentPadding(className), className)} {...props} />
   )
 );
 CardContent.displayName = "CardContent";

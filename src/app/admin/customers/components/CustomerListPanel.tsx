@@ -19,6 +19,7 @@ import {
   type CustomerSort,
 } from "../customer-list-filters";
 import { LicenseStatusBadge } from "./LicenseStatusBadge";
+import { Select } from "@/components/ui/select";
 
 const SORTS: { key: CustomerSort; label: string }[] = [
   { key: "name", label: "Name" },
@@ -138,17 +139,18 @@ export function CustomerListPanel({
           </span>
           <label className="flex items-center gap-1.5">
             Sort
-            <select
+            <Select
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as CustomerSort)}
-              className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs text-gray-700"
+              wrapperClassName="w-auto"
+              className="h-8 rounded-lg bg-white py-1 pl-2.5 pr-8 text-xs"
             >
               {SORTS.map((s) => (
                 <option key={s.key} value={s.key}>
                   {s.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
       </div>

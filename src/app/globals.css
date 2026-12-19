@@ -39,10 +39,19 @@ body {
   overflow-x: clip;
 }
 
+/* Checkboxes, radios and sliders use the brand purple instead of the browser's blue. */
+:root {
+  accent-color: #7C3AED;
+}
+
 /* Focus styles */
 *:focus-visible {
   outline: 2px solid #7C3AED;
   outline-offset: 0.125rem;
+}
+/* Dropdown options show focus with their highlight background instead. */
+.nga-select-item:focus-visible {
+  outline: none;
 }
 
 /* Card hover lift effect */
@@ -586,7 +595,8 @@ body:has(.admin-dark) {
 /* ── Form inputs (dark mode) ── */
 .admin-dark input,
 .admin-dark textarea,
-.admin-dark select {
+.admin-dark select,
+.admin-dark .nga-select-trigger {
   background-color: #1a1a1a !important;
   color: #e2e8f0 !important;
   border-color: #2a2a2a !important;
@@ -594,21 +604,25 @@ body:has(.admin-dark) {
 }
 .admin-dark input:hover:not(:disabled):not(:focus),
 .admin-dark textarea:hover:not(:disabled):not(:focus),
-.admin-dark select:hover:not(:disabled):not(:focus) {
+.admin-dark select:hover:not(:disabled):not(:focus),
+.admin-dark .nga-select-trigger:hover:not(:disabled):not(:focus) {
   border-color: #7c3aed !important;
   background-color: #1e1e1e !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(124, 58, 237, 0.1) !important;
 }
 .admin-dark input:focus,
 .admin-dark textarea:focus,
-.admin-dark select:focus {
+.admin-dark select:focus,
+.admin-dark .nga-select-trigger:focus,
+.admin-dark .nga-select-trigger[data-state="open"] {
   border-color: #8b5cf6 !important;
   background-color: #111111 !important;
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
 }
 .admin-dark input:disabled,
 .admin-dark textarea:disabled,
-.admin-dark select:disabled {
+.admin-dark select:disabled,
+.admin-dark .nga-select-trigger:disabled {
   background-color: #0d0d0d !important;
   color: #555555 !important;
   border-color: #1a1a1a !important;
@@ -629,9 +643,24 @@ body:has(.admin-dark) {
   color: #555555 !important;
 }
 .admin-dark select:hover + svg,
-.admin-dark select:hover + .nga-select-chevron {
+.admin-dark select:hover + .nga-select-chevron,
+.admin-dark .nga-select-trigger:hover .nga-select-chevron,
+.admin-dark .nga-select-trigger[data-state="open"] .nga-select-chevron {
   color: #8b5cf6 !important;
 }
+/* Dropdown list (Select popover) */
+.admin-dark .nga-select-content {
+  background-color: #141414 !important;
+  border-color: #2a2a2a !important;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7) !important;
+}
+.admin-dark .nga-select-item { color: #cbd5e1 !important; }
+.admin-dark .nga-select-item[data-highlighted] {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+  color: #e9d5ff !important;
+}
+.admin-dark .nga-select-item[data-state="checked"] { color: #c4b5fd !important; }
+.admin-dark .nga-select-group { color: #64748b !important; }
 
 /* Cards and panels */
 .admin-dark .bg-white\/80 { background-color: rgba(17, 17, 17, 0.85) !important; }
