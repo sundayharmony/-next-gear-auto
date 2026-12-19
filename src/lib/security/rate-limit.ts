@@ -411,6 +411,16 @@ export const agreementSignLimiter = createDistributedRateLimiter({
   prefix: "agreement-sign",
 });
 
+/**
+ * Signed-out single-booking lookups (success / agreement pages): 30 per hour per IP.
+ * Booking ids are short, so this keeps anyone from walking the id space.
+ */
+export const bookingLookupLimiter = createDistributedRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  prefix: "booking-lookup",
+});
+
 /** Temp upload: 20 per hour per IP */
 export const uploadTempLimiter = createDistributedRateLimiter({
   windowMs: 60 * 60 * 1000,

@@ -125,3 +125,9 @@ test("isDistributedRateLimitEnabled reflects env", () => {
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
 });
+
+test("signed-out single-booking lookups are rate limited (quality review #5)", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync("src/app/api/bookings/route.ts", "utf8");
+  assert.ok(/if \(!auth\) \{\s*const lookupCheck = await bookingLookupLimiter\.check/.test(src));
+});

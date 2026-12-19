@@ -1,5 +1,6 @@
 import { withCustomerIdPhotos } from "@/lib/customers/id-on-file";
 import { escapeLike } from "@/lib/db/escape-like";
+import { bookingLookupLimiter, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
 import { tripPhotoGateError } from "@/lib/trip-photos/status";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
@@ -95,6 +96,10 @@ export async function GET(request: NextRequest) {
   try {
     // Single booking lookup (used by success page) — single query with JOIN
     if (bookingId) {
+      if (!auth) {
+        const lookupCheck = await bookingLookupLimiter.check(getClientIp(request));
+        if (!lookupCheck.allowed) return rateLimitResponse(lookupCheck.resetAt);
+      }
       const { data: booking, error } = await supabase
         .from("bookings")
         .select("*, vehicles(year, make, model)")

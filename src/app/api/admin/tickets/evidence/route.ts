@@ -12,6 +12,9 @@ const TYPES: Record<string, string> = {
 };
 const KINDS = ["citation", "registration", "correspondence", "other"];
 
+/** Ids end up in a PostgREST or() filter and a storage path: no commas, dots or slashes. */
+const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
+
 /** GET ?ticket_id=&vehicle_id= : list evidence metadata (no file URLs). */
 export async function GET(req: NextRequest) {
   const auth = await verifyAdminOrManager(req);
@@ -20,6 +23,9 @@ export async function GET(req: NextRequest) {
   const ticketId = sp.get("ticket_id");
   const vehicleId = sp.get("vehicle_id");
   if (!ticketId && !vehicleId) return NextResponse.json({ success: false, message: "ticket_id or vehicle_id required" }, { status: 400 });
+  if ((ticketId && !SAFE_ID.test(ticketId)) || (vehicleId && !SAFE_ID.test(vehicleId))) {
+    return NextResponse.json({ success: false, message: "Invalid id" }, { status: 400 });
+  }
   const filters = [ticketId && `ticket_id.eq.${ticketId}`, vehicleId && `vehicle_id.eq.${vehicleId}`].filter(Boolean).join(",");
   const { data, error } = await getServiceSupabase()
     .from("ticket_evidence_documents")
@@ -48,6 +54,8 @@ export async function POST(req: NextRequest) {
     if (isVehicleDoc ? !vehicleId : !ticketId) {
       return NextResponse.json({ success: false, message: isVehicleDoc ? "vehicleId required for registration" : "ticketId required" }, { status: 400 });
     }
+    const scopeId = isVehicleDoc ? vehicleId! : ticketId!;
+    if (!SAFE_ID.test(scopeId)) return NextResponse.json({ success: false, message: "Invalid id" }, { status: 400 });
     const supabase = getServiceSupabase();
     const scope = isVehicleDoc ? `vehicle/${vehicleId}` : `ticket/${ticketId}`;
     const storagePath = `${scope}/${kind}-${Date.now()}.${ext}`;
