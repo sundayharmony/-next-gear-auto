@@ -15,6 +15,7 @@ import {
   RefreshCw,
   MapPin,
   Upload,
+  Printer,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,7 @@ const [loading, setLoading] = useState(true);
 const { error, setError, success, setSuccess } = useAutoToast();
 const [statusFilter, setStatusFilter] = useState<"all" | "unpaid" | "paid" | "disputed" | "dismissed">("all");
 const [typeFilter, setTypeFilter] = useState<"all" | "traffic" | "parking">("all");
+const [printFilter, setPrintFilter] = useState<"all" | "printed" | "not_printed">("all");
 const [noTripOnly, setNoTripOnly] = useState(false);
 const [adding, setAdding] = useState(false);
 const [importing, setImporting] = useState(false);
@@ -331,15 +333,18 @@ const handleDelete = async (id: string) => {
   }
 };
 
-useEffect(() => { resetPage(); }, [statusFilter, typeFilter, noTripOnly, resetPage]);
+useEffect(() => { resetPage(); }, [statusFilter, typeFilter, noTripOnly, printFilter, resetPage]);
 
 const hasTrip = (t: TicketRecord) => Boolean(t.bookingId || t.blockedDateId);
 const noTripCount = tickets.filter((t) => !hasTrip(t)).length;
+const printedCount = tickets.filter((t) => t.packetPrintedAt).length;
 
 const filtered = tickets.filter((t) => {
   if (statusFilter !== "all" && t.status !== statusFilter) return false;
   if (typeFilter !== "all" && t.ticketType !== typeFilter) return false;
   if (noTripOnly && hasTrip(t)) return false;
+  if (printFilter === "printed" && !t.packetPrintedAt) return false;
+  if (printFilter === "not_printed" && t.packetPrintedAt) return false;
   return true;
 });
 
@@ -368,6 +373,11 @@ if (selectedTicket && !editMode) {
       onEdit={() => {
         populateFormFromTicket(selectedTicket);
         setEditMode(true);
+      }}
+      onPrintedChange={(at) => {
+        const patch = (t: TicketRecord) => (t.id === selectedTicket.id ? { ...t, packetPrintedAt: at } : t);
+        setSelectedTicket((t) => (t ? patch(t) : t));
+        setTickets((list) => list.map(patch));
       }}
       onDeleteConfirm={() => setDeleteConfirm(selectedTicket.id)}
       onDeleteCancel={() => setDeleteConfirm(null)}
@@ -527,6 +537,14 @@ return (
             no trip ({noTripCount})
           </RecordsHubChip>
         </RecordsHubChipGroup>
+        <RecordsHubChipGroup>
+          <RecordsHubChip active={printFilter === "printed"} onClick={() => setPrintFilter((v) => (v === "printed" ? "all" : "printed"))}>
+            printed ({printedCount})
+          </RecordsHubChip>
+          <RecordsHubChip active={printFilter === "not_printed"} onClick={() => setPrintFilter((v) => (v === "not_printed" ? "all" : "not_printed"))}>
+            not printed ({tickets.length - printedCount})
+          </RecordsHubChip>
+        </RecordsHubChipGroup>
       </div>
 
       {filtered.length === 0 ? (
@@ -568,6 +586,7 @@ return (
                 <>
                   <Badge className={`text-xs ${TYPE_COLORS[t.ticketType]}`}>{t.ticketType}</Badge>
                   <Badge className={`text-xs border ${STATUS_COLORS[t.status]}`}>{t.status}</Badge>
+                  {t.packetPrintedAt && <Badge className="text-xs border bg-green-50 text-green-700 border-green-200"><Printer className="h-3 w-3 mr-1" />printed</Badge>}
                 </>
               }
               meta={

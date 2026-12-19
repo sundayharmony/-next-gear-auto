@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, ClipboardList, Download, FilePen, FileWarning, Loader2, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, Download, FilePen, FileWarning, Loader2, Printer, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminCard } from "@/components/admin/admin-shell";
 import { adminFetch } from "@/lib/utils/admin-fetch";
@@ -28,7 +28,7 @@ const STYLE: Record<Item["status"], { cls: string; text: string }> = {
   missing: { cls: "bg-red-50 text-red-700 border-red-200", text: "Missing" },
 };
 
-export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
+export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: TicketRecord; onPrintedChange?: (printedAt: string | null) => void }) {
   const confirmAction = useConfirm();
   const [items, setItems] = useState<Item[] | null>(null);
   const [guidance, setGuidance] = useState<Guidance | null>(null);
@@ -37,7 +37,31 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
   const [busy, setBusy] = useState<"" | "court" | "staff" | "plea">("");
   const [uploading, setUploading] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [printedAt, setPrintedAt] = useState<string | null>(ticket.packetPrintedAt ?? null);
+  const [savingPrinted, setSavingPrinted] = useState(false);
   const busyRef = useRef(false);
+
+  useEffect(() => { setPrintedAt(ticket.packetPrintedAt ?? null); }, [ticket.id, ticket.packetPrintedAt]);
+
+  const setPrinted = async (printed: boolean) => {
+    setSavingPrinted(true);
+    setMessage(null);
+    try {
+      const res = await adminFetch("/api/admin/tickets/packet-printed", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: ticket.id, printed }),
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j?.success) throw new Error(j?.message || "Could not save");
+      setPrintedAt(j.packetPrintedAt ?? null);
+      onPrintedChange?.(j.packetPrintedAt ?? null);
+    } catch (err) {
+      setMessage({ ok: false, text: err instanceof Error ? err.message : "Could not save" });
+    } finally {
+      setSavingPrinted(false);
+    }
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const kindRef = useRef<string>("citation");
 
@@ -84,7 +108,7 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 10000);
-      setMessage({ ok: true, text: kind === "staff" ? "Staff checklist downloaded. Keep it internal; do not file it with the court." : kind === "plea" ? "Plea by Mail form downloaded. It stays editable: add the charge, then date and sign it." : "Court packet downloaded. Add the charge to the Plea by Mail form, then sign it and the Statement of Lessor before filing." });
+      setMessage({ ok: true, text: kind === "staff" ? "Staff checklist downloaded. Keep it internal; do not file it with the court." : kind === "plea" ? "Plea by Mail form downloaded. It stays editable: add the charge, then date and sign it." : `Court packet downloaded. Add the charge to the Plea by Mail form, then sign it and the Statement of Lessor before filing.${printedAt ? "" : " Once it's printed, tap Mark as printed."}` });
     } catch (err) {
       setMessage({ ok: false, text: err instanceof Error ? err.message : "Could not build the packet" });
     } finally {
@@ -152,6 +176,19 @@ export function TicketDisputePanel({ ticket }: { ticket: TicketRecord }) {
             {busy === "plea" ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <FilePen className="h-4 w-4 mr-2" />}Plea Form
           </Button>
         </div>
+      </div>
+
+      <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${printedAt ? "bg-green-50 border-green-200 text-green-700" : "bg-gray-50 border-gray-200 text-gray-600"}`}>
+        <span className="flex items-center gap-2">
+          <Printer className="h-4 w-4" />
+          {printedAt
+            ? `Court packet printed ${new Date(printedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+            : "Court packet not printed yet"}
+        </span>
+        <Button size="sm" variant="outline" disabled={savingPrinted} onClick={() => void setPrinted(!printedAt)} className="w-full sm:w-auto">
+          {savingPrinted && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+          {printedAt ? "Mark as not printed" : "Mark as printed"}
+        </Button>
       </div>
 
       {message && (
