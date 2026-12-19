@@ -35,7 +35,7 @@ export function PaymentStep({
         </p>
 
         {error && (
-          <div className="mx-auto max-w-sm rounded-lg bg-red-50 border border-red-200 p-3 mb-4 text-sm text-red-700">
+          <div role="alert" className="mx-auto max-w-sm rounded-lg bg-red-50 border border-red-200 p-3 mb-4 text-sm text-red-700">
             {error}
           </div>
         )}

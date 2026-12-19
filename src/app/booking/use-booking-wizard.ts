@@ -461,7 +461,10 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
         ? locations.find((l) => l.id === selectedReturnLocation)
         : pickupLoc;
       const totalSurcharge =
-        (pickupLoc?.surcharge || 0) + (differentDropoff && returnLoc ? returnLoc.surcharge || 0 : 0);
+        (pickupLoc?.surcharge || 0) +
+        // Checkout charges each distinct location once, so a "different" drop-off at the
+        // same location must not add its surcharge twice here either.
+        (differentDropoff && returnLoc && returnLoc.id !== pickupLoc?.id ? returnLoc.surcharge || 0 : 0);
       booking.setLocations(
         selectedPickupLocation || null,
         differentDropoff ? selectedReturnLocation : selectedPickupLocation || null,

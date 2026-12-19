@@ -31,8 +31,11 @@ export function CustomerStep({
         <p className="text-sm text-ink-dim mb-6">Tell us about yourself.</p>
         <div className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
+            <label htmlFor="booking-name" className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
             <Input
+              id="booking-name"
+              name="name"
+              autoComplete="name"
               placeholder="John Doe"
               maxLength={100}
               value={details.name}
@@ -41,8 +44,11 @@ export function CustomerStep({
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
+              <label htmlFor="booking-email" className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
               <Input
+                id="booking-email"
+                name="email"
+                autoComplete="email"
                 type="email"
                 placeholder="you@example.com"
                 maxLength={254}
@@ -51,8 +57,11 @@ export function CustomerStep({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Phone</label>
+              <label htmlFor="booking-phone" className="mb-1.5 block text-sm font-medium text-ink-muted">Phone</label>
               <Input
+                id="booking-phone"
+                name="tel"
+                autoComplete="tel"
                 type="tel"
                 placeholder="(555) 123-4567"
                 maxLength={20}
@@ -62,9 +71,11 @@ export function CustomerStep({
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-ink-muted">Date of Birth</label>
+            <span id="booking-dob-label" className="mb-1.5 block text-sm font-medium text-ink-muted">Date of Birth</span>
             <button
               type="button"
+              id="booking-dob"
+              aria-labelledby="booking-dob-label booking-dob"
               onClick={() => {
                 if (details.dob) {
                   const d = localMidnightFromYyyyMmDd(details.dob);

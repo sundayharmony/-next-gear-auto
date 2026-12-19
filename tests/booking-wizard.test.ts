@@ -277,3 +277,23 @@ describe("isVehicleBookedForSelection / overlap helpers", () => {
     );
   });
 });
+
+describe("booking form accessibility (quality review #2)", () => {
+  it("customer fields have linked labels and autofill hints", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("src/app/booking/steps/customer-step.tsx", "utf8");
+    for (const [id, ac] of [["booking-name", "name"], ["booking-email", "email"], ["booking-phone", "tel"]]) {
+      assert.ok(src.includes(`htmlFor="${id}"`), `label for ${id}`);
+      assert.ok(src.includes(`id="${id}"`), `input ${id}`);
+      assert.ok(src.includes(`autoComplete="${ac}"`), `autocomplete ${ac}`);
+    }
+  });
+
+  it("date and time picker buttons are named by their labels", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("src/app/booking/steps/dates-step.tsx", "utf8");
+    for (const key of ["pickup-date", "pickup-time", "return-date", "return-time"]) {
+      assert.ok(src.includes(`aria-labelledby="booking-${key}-label booking-${key}"`), key);
+    }
+  });
+});
