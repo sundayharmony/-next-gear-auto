@@ -19,11 +19,11 @@ export function WizardProgress({
         <div className="flex items-center gap-1 overflow-x-auto py-3">
           {WIZARD_STEPS.map((step, i) => (
             <React.Fragment key={step.num}>
-              {i > 0 && <ChevronRight className="h-4 w-4 shrink-0 text-gray-300" />}
+              {i > 0 && <ChevronRight className="h-4 w-4 shrink-0 text-ink-dim/50" />}
               <button
                 onClick={() => step.num < currentStep && onStepClick(step.num as WizardStep)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-300",
+                  "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-300",
                   currentStep === step.num
                     ? "bg-violet-600 text-white"
                     : step.num < currentStep

@@ -9,9 +9,8 @@ import { IconWell } from "@/components/ui/icon-well";
 import { VehicleCard } from "@/components/public/vehicle-card";
 import { HomeReviews } from "@/components/home/home-reviews";
 import { fetchPublicReviews, fetchPublicReviewAggregate } from "@/lib/reviews/public-reviews";
-import { getServiceSupabase } from "@/lib/db/supabase";
+import { fetchPublicVehicles } from "@/lib/vehicles/public-vehicles";
 import { generateLocalBusinessSchema } from "@/lib/utils/schema-generators";
-import { logger } from "@/lib/utils/logger";
 import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -28,25 +27,6 @@ export const metadata: Metadata = {
   },
 };
 
-interface Vehicle {
-  id: string;
-  year: number;
-  make: string;
-  model: string;
-  category: string;
-  images: string[];
-  specs: Record<string, any>;
-  daily_rate: number;
-  features: string[];
-  is_available: boolean;
-  description: string;
-  color: string;
-  mileage: number;
-  license_plate: string;
-  vin: string;
-  maintenance_status: string;
-}
-
 export default async function HomePage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const [homeReviews, reviewAggregate] = await Promise.all([
@@ -54,40 +34,8 @@ export default async function HomePage() {
     fetchPublicReviewAggregate(),
   ]);
 
-  // Fetch featured vehicles from Supabase
-  const supabase = getServiceSupabase();
-  let featuredVehicles: Vehicle[] = [];
-  let vehiclesFetchError: string | null = null;
-
-  try {
-    // Try with is_published filter first
-    const { data, error } = await supabase
-      .from("vehicles")
-      .select("*")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false })
-      .limit(4);
-
-    if (!error && data && data.length > 0) {
-      featuredVehicles = data;
-    } else {
-      // Fallback: fetch without is_published filter (column may not exist yet)
-      const { data: fallbackData } = await supabase
-        .from("vehicles")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(4);
-
-      if (fallbackData) {
-        featuredVehicles = fallbackData;
-      } else {
-        vehiclesFetchError = "Unable to load featured vehicles";
-      }
-    }
-  } catch (error) {
-    logger.error("Failed to fetch featured vehicles:", error);
-    vehiclesFetchError = "Unable to load featured vehicles";
-  }
+  // Same rules as /fleet: published cars, else available ones. Never sold or hidden cars.
+  const featuredVehicles = await fetchPublicVehicles(null, { limit: 4, newestFirst: true });
 
   return (
     <>
@@ -158,11 +106,6 @@ export default async function HomePage() {
             </Button>
           }
         />
-        {vehiclesFetchError && (
-          <GlassPanel padding="sm" className="mb-8 text-sm font-medium text-red-700">
-            {vehiclesFetchError}
-          </GlassPanel>
-        )}
         {featuredVehicles.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featuredVehicles.map((vehicle, index) => (
@@ -176,7 +119,7 @@ export default async function HomePage() {
                   model: vehicle.model,
                   category: vehicle.category,
                   imageSrc: vehicle.images?.[0],
-                  dailyRate: Number(vehicle.daily_rate) || 0,
+                  dailyRate: vehicle.dailyRate,
                   specs: vehicle.specs,
                 }}
               />
