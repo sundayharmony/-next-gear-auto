@@ -94,7 +94,7 @@ export default function SignupPage() {
                 <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
-                  <Input id="name" placeholder="John Doe" value={formData.name} onChange={(e) => updateField("name", e.target.value)} className="pl-10" />
+                  <Input id="name" name="name" autoComplete="name" placeholder="John Doe" value={formData.name} onChange={(e) => updateField("name", e.target.value)} className="pl-10" />
                 </div>
               </div>
 
@@ -103,7 +103,7 @@ export default function SignupPage() {
                 <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink-muted">Email Address</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
-                  <Input id="email" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => updateField("email", e.target.value)} className="pl-10" />
+                  <Input id="email" name="email" autoComplete="email" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => updateField("email", e.target.value)} className="pl-10" />
                 </div>
               </div>
 
@@ -112,7 +112,7 @@ export default function SignupPage() {
                 <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-ink-muted">Phone Number</label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
-                  <Input id="phone" type="tel" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => updateField("phone", e.target.value)} className="pl-10" />
+                  <Input id="phone" name="phone" autoComplete="tel" type="tel" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => updateField("phone", e.target.value)} className="pl-10" />
                 </div>
               </div>
 
@@ -121,7 +121,7 @@ export default function SignupPage() {
                 <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink-muted">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
-                  <Input id="password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={formData.password} onChange={(e) => updateField("password", e.target.value)} className="pl-10 pr-10" />
+                  <Input id="password" name="new-password" autoComplete="new-password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={formData.password} onChange={(e) => updateField("password", e.target.value)} className="pl-10 pr-10" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted" aria-label={showPassword ? "Hide password" : "Show password"}>
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -145,7 +145,7 @@ export default function SignupPage() {
                 <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-ink-muted">Confirm Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
-                  <Input id="confirmPassword" type="password" placeholder="Confirm your password" value={formData.confirmPassword} onChange={(e) => updateField("confirmPassword", e.target.value)} className="pl-10" />
+                  <Input id="confirmPassword" name="confirm-password" autoComplete="new-password" type="password" placeholder="Confirm your password" value={formData.confirmPassword} onChange={(e) => updateField("confirmPassword", e.target.value)} className="pl-10" />
                   {formData.confirmPassword && formData.password === formData.confirmPassword && (
                     <Check className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-500" />
                   )}

@@ -104,6 +104,10 @@ export function isValidEmailFormat(email: string): boolean {
     const ch = s.charCodeAt(i);
     if (ch <= 32) return false;
   }
+  // Database lookups match emails with ILIKE through PostgREST, where "*" and "%" are
+  // wildcards and ",()" split filters. Real addresses never use them; an address like
+  // "*@*.com" could otherwise match other customers' records.
+  if (/[*%,()]/.test(s)) return false;
   return true;
 }
 

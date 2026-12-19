@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { escapeLike } from "@/lib/db/escape-like";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
@@ -36,7 +37,7 @@ async function resolveCustomerId(
   if (booking.customer_id) return booking.customer_id;
   const email = booking.customer_email?.toLowerCase().trim();
   if (!email) return null;
-  const { data } = await supabase.from("customers").select("id").ilike("email", email).limit(1).maybeSingle();
+  const { data } = await supabase.from("customers").select("id").ilike("email", escapeLike(email)).limit(1).maybeSingle();
   return data?.id ?? null;
 }
 
