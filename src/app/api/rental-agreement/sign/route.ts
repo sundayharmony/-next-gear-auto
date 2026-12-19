@@ -42,9 +42,19 @@ export async function POST(req: NextRequest) {
       ackPaymentAuthorization?: boolean;
     };
 
-    if (!bookingId) {
+    if (typeof bookingId !== "string" || !bookingId.trim() || bookingId.length > 64) {
       return NextResponse.json(
         { success: false, error: "bookingId is required" },
+        { status: 400 },
+      );
+    }
+    // Non-string JSON values used to crash below (.toLowerCase / .trim) with a 500.
+    if (
+      (customerEmail !== undefined && typeof customerEmail !== "string") ||
+      (signedName !== undefined && signedName !== null && typeof signedName !== "string")
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid signing details" },
         { status: 400 },
       );
     }
