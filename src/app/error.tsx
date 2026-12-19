@@ -18,7 +18,7 @@ export default function Error({
       <div className="text-center max-w-lg">
         {/* Error Icon */}
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-100">
-          <AlertTriangle className="h-10 w-10 text-red-500" />
+          <AlertTriangle className="h-10 w-10 text-red-600" />
         </div>
 
         <h1 className="text-2xl font-bold text-ink sm:text-3xl">

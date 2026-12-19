@@ -102,6 +102,9 @@ export function DatePicker({
   id,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
+  const autoId = React.useId();
+  const fieldId = id ?? autoId;
+  const errorId = `${fieldId}-error`;
 
   // Calendar view state — default to selected date's month, or today
   const selected = parseLocal(value);
@@ -171,7 +174,7 @@ export function DatePicker({
     <div className="w-full">
       {label && (
         <label
-          htmlFor={id}
+          htmlFor={fieldId}
           className="nga-label mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-dim"
         >
           {label}
@@ -182,7 +185,7 @@ export function DatePicker({
         <Popover.Trigger asChild disabled={disabled}>
           <button
             type="button"
-            id={id}
+            id={fieldId}
             className={cn(
               inputBase,
               "text-left justify-between items-center gap-2",
@@ -193,7 +196,7 @@ export function DatePicker({
               disabled && "cursor-not-allowed bg-fill text-ink-dim",
               className
             )}
-            aria-invalid={error ? "true" : undefined}
+            aria-describedby={error ? errorId : undefined}
           >
             <span className="truncate">
               {value ? formatDisplay(value) : placeholder}
@@ -292,7 +295,7 @@ export function DatePicker({
       </Popover.Root>
 
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-500">
+        <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-red-700">
           {error}
         </p>
       )}

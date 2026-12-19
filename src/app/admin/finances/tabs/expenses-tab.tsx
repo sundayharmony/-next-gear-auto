@@ -144,7 +144,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                     ) : null}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Category <span className="text-red-500">*</span></label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Category <span className="text-red-600">*</span></label>
                         <Select
                           value={newExpense.category}
                           onChange={(e) => setNewExpense((p) => ({ ...p, category: e.target.value }))}
@@ -155,7 +155,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                         </Select>
                       </div>
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount <span className="text-red-500">*</span></label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount <span className="text-red-600">*</span></label>
                         <Input
                           type="number"
                           step="0.01"
@@ -166,7 +166,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Date <span className="text-red-500">*</span></label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Date <span className="text-red-600">*</span></label>
                         <DatePicker
                           value={newExpense.date}
                           onChange={(val) => setNewExpense((p) => ({ ...p, date: val }))}
@@ -344,7 +344,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                             <div key={exp.id} className="bg-violet-50 border border-violet-200 rounded-lg p-4 space-y-3">
                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Category <span className="text-red-500">*</span></label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Category <span className="text-red-600">*</span></label>
                                   <Select
                                     value={editingExpense.category}
                                     onChange={(e) => setEditingExpense((p) => p ? { ...p, category: e.target.value } : p)}
@@ -355,7 +355,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                   </Select>
                                 </div>
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount <span className="text-red-500">*</span></label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount <span className="text-red-600">*</span></label>
                                   <Input
                                     type="number"
                                     step="0.01"
@@ -365,7 +365,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Date <span className="text-red-500">*</span></label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Date <span className="text-red-600">*</span></label>
                                   <DatePicker
                                     value={editingExpense.date}
                                     onChange={(val) => setEditingExpense((p) => p ? { ...p, date: val } : p)}

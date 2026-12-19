@@ -183,7 +183,7 @@ export function SignaturePad({
             variant="ghost"
             size="sm"
             onClick={clearSignature}
-            className="h-6 px-2 text-xs text-ink-dim hover:text-red-500"
+            className="h-6 px-2 text-xs text-ink-dim hover:text-red-600"
           >
             <Eraser className="h-3 w-3 mr-1" /> Clear
           </Button>

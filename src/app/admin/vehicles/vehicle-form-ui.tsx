@@ -59,7 +59,7 @@ export function Field({
     <div className={cn("min-w-0", className)}>
       <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-ink-muted">
         {label}
-        {required ? <span className="ml-0.5 text-red-500">*</span> : null}
+        {required ? <span className="ml-0.5 text-red-600">*</span> : null}
       </label>
       {children}
       {hint ? <p className="mt-1 text-xs text-ink-dim">{hint}</p> : null}

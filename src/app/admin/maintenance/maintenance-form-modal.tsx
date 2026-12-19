@@ -84,7 +84,7 @@ export function MaintenanceFormModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
-                Vehicle <span className="text-red-500">*</span>
+                Vehicle <span className="text-red-600">*</span>
               </label>
               <Select
                 value={newRecord.vehicleId || ""}
@@ -105,7 +105,7 @@ export function MaintenanceFormModal({
             </div>
             <div>
               <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
-                Title <span className="text-red-500">*</span>
+                Title <span className="text-red-600">*</span>
               </label>
               <Input
                 value={newRecord.title || ""}

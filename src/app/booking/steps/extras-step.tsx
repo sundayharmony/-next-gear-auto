@@ -67,7 +67,7 @@ export function ExtrasStep({
                 setInsuranceProofUrl(null);
                 setInsuranceProofFile(null);
               }}
-              className="text-xs text-red-500 hover:text-red-700"
+              className="text-xs text-red-600 hover:text-red-700"
             >
               Remove
             </button>

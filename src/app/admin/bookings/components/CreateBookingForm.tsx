@@ -543,7 +543,7 @@ export default function CreateBookingForm({
                 <div className="flex items-center gap-2 px-3 py-2 bg-fill-subtle rounded-lg border border-hairline">
                   <FileText className="w-4 h-4 text-ink-dim shrink-0" />
                   <span className="text-sm text-ink-muted truncate flex-1">{idDocument.name}</span>
-                  <button type="button" onClick={() => { setIdDocument(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="text-red-500 hover:text-red-700">
+                  <button type="button" onClick={() => { setIdDocument(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="text-red-600 hover:text-red-700">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -609,14 +609,14 @@ export default function CreateBookingForm({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Pickup Date <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Pickup Date <span className="text-red-600">*</span></label>
               <DatePicker
                 value={form.pickupDate}
                 onChange={(val) => setForm({ ...form, pickupDate: val })}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Pickup Time <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Pickup Time <span className="text-red-600">*</span></label>
               <Select
                 value={form.pickupTime}
                 onChange={(e) => setForm({ ...form, pickupTime: e.target.value })}
@@ -627,14 +627,14 @@ export default function CreateBookingForm({
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Return Date <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Return Date <span className="text-red-600">*</span></label>
               <DatePicker
                 value={form.returnDate}
                 onChange={(val) => setForm({ ...form, returnDate: val })}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Return Time <span className="text-red-500">*</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">Return Time <span className="text-red-600">*</span></label>
               <Select
                 value={form.returnTime}
                 onChange={(e) => setForm({ ...form, returnTime: e.target.value })}
@@ -873,7 +873,7 @@ export default function CreateBookingForm({
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">
                 Period type{" "}
-                {form.isRecurringLongTerm ? <span className="text-red-500">*</span> : null}
+                {form.isRecurringLongTerm ? <span className="text-red-600">*</span> : null}
               </label>
               <Select
                 value={form.periodType}
@@ -898,7 +898,7 @@ export default function CreateBookingForm({
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">
                   Weekly Due Day{" "}
-                  {form.isRecurringLongTerm ? <span className="text-red-500">*</span> : null}
+                  {form.isRecurringLongTerm ? <span className="text-red-600">*</span> : null}
                 </label>
                 <Select
                   value={form.weeklyDueDay}

@@ -145,7 +145,7 @@ export function WeekToWeekContractPageClient() {
     return (
       <PageContainer className="py-16">
         <div className="mx-auto max-w-xl rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-red-500" />
+          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-red-600" />
           <p className="text-sm text-red-700">{error || "Unable to open contract."}</p>
           <Link href="/admin/bookings" className="mt-4 inline-block">
             <Button variant="outline">Back to Bookings</Button>

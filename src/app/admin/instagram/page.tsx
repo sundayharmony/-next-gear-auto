@@ -179,7 +179,7 @@ export default function AdminInstagramPage({
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-ink-muted mb-1">
-                    Instagram Post or Reel URL <span className="text-red-500">*</span>
+                    Instagram Post or Reel URL <span className="text-red-600">*</span>
                   </label>
                   <Input
                     value={newUrl}
@@ -276,7 +276,7 @@ export default function AdminInstagramPage({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-red-500 hover:text-red-700 shrink-0"
+                  className="text-red-600 hover:text-red-700 shrink-0"
                   onClick={() => handleDelete(post.id)}
                   aria-label={`Delete post ${index + 1}`}
                 >

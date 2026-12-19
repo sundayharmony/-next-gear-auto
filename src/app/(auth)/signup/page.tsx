@@ -150,11 +150,11 @@ export default function SignupPage() {
                     <Check className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-500" />
                   )}
                   {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500 text-xs">Mismatch</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-red-600 text-xs">Mismatch</span>
                   )}
                 </div>
                 {formData.confirmPassword && (
-                  <p className={`mt-1 text-xs ${formData.password === formData.confirmPassword ? "text-green-600" : "text-red-500"}`}>
+                  <p className={`mt-1 text-xs ${formData.password === formData.confirmPassword ? "text-green-600" : "text-red-600"}`}>
                     {formData.password === formData.confirmPassword ? "Passwords match" : "Passwords do not match"}
                   </p>
                 )}

@@ -59,13 +59,13 @@ export function AddCustomerModal({
         <div className="space-y-3">
           <div>
             <label className="text-xs text-ink-muted font-semibold">
-              Full Name <span className="text-red-500">*</span>
+              Full Name <span className="text-red-600">*</span>
             </label>
             <Input value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="John Doe" className="mt-1" />
           </div>
           <div>
             <label className="text-xs text-ink-muted font-semibold">
-              Email <span className="text-red-500">*</span>
+              Email <span className="text-red-600">*</span>
             </label>
             <Input type="email" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} placeholder="john@example.com" className="mt-1" />
           </div>

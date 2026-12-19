@@ -114,7 +114,7 @@ export function MaintenanceDetailPanel({
             <>
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1">
-                  Vehicle <span className="text-red-500">*</span>
+                  Vehicle <span className="text-red-600">*</span>
                 </label>
                 <Select
                   value={detailEditData.vehicleId || ""}
@@ -136,7 +136,7 @@ export function MaintenanceDetailPanel({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1">
-                  Title <span className="text-red-500">*</span>
+                  Title <span className="text-red-600">*</span>
                 </label>
                 <Input
                   value={detailEditData.title || ""}
