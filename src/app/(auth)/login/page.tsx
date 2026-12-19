@@ -178,11 +178,8 @@ function LoginFormInner() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" className="rounded border-hairline-strong text-violet-600 focus:ring-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2" />
-                  <span className="text-ink-muted">Remember me</span>
-                </label>
+              {/* No "Remember me": it was never wired up, and sessions already persist via the refresh cookie. */}
+              <div className="flex items-center justify-end">
                 <button
                   type="button"
                   onClick={handleForgotPassword}

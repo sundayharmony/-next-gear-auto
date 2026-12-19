@@ -1,6 +1,7 @@
 import { findIdPhotosForCustomers, type IdPhotos } from "@/lib/customers/id-on-file";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
+import { escapeLike } from "@/lib/db/escape-like";
 import { verifyAdmin, verifyAdminOrManager, verifyManagerWithPanelAccess } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { sanitizePostgrestSearch } from "@/lib/utils/safe-url";
@@ -10,10 +11,6 @@ import { readLicenseSummary } from "@/lib/customers/license-summary";
 /** The Customers page loads the whole list at once so search, sort and filters work across it. */
 const MAX_LIMIT = 1000;
 
-/** Case-insensitive exact match: escape LIKE wildcards ("_" is common in emails). */
-function escapeLike(v: string): string {
-  return v.replace(/[\\%_]/g, (ch) => `\\${ch}`);
-}
 
 const IN_CHUNK = 150;
 

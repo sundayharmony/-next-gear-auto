@@ -1,4 +1,5 @@
 import { withCustomerIdPhotos } from "@/lib/customers/id-on-file";
+import { escapeLike } from "@/lib/db/escape-like";
 import { tripPhotoGateError } from "@/lib/trip-photos/status";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
@@ -176,7 +177,7 @@ export async function GET(request: NextRequest) {
         } else if (customerId) {
           bq = bq.eq("customer_id", customerId);
         } else if (customerEmail) {
-          bq = bq.ilike("customer_email", customerEmail);
+          bq = bq.ilike("customer_email", escapeLike(customerEmail));
         }
       } else if (isManager) {
         bq = bq.eq("origin_channel", "manager_panel").eq("created_by_user_id", auth.sub);
@@ -313,13 +314,17 @@ export async function GET(request: NextRequest) {
       } else if (customerId) {
         query = query.eq("customer_id", customerId);
       } else if (customerEmail) {
-        query = query.ilike("customer_email", customerEmail);
+        query = query.ilike("customer_email", escapeLike(customerEmail));
       }
     } else if (isManager && auth?.sub) {
       query = query.eq("origin_channel", "manager_panel").eq("created_by_user_id", auth.sub);
     } else if (callerEmail) {
       // Customers can only see their own bookings — enforce by caller's JWT email
-      query = query.ilike("customer_email", callerEmail);
+      // Exact, case-insensitive match. "*" is a PostgREST wildcard that LIKE escaping
+      // can't neutralise, so such (legacy) addresses fall back to a plain equality.
+      query = callerEmail.includes("*")
+        ? query.eq("customer_email", callerEmail)
+        : query.ilike("customer_email", escapeLike(callerEmail));
     } else {
       // No email in token — return nothing
       return NextResponse.json({ data: [], total: 0 });
