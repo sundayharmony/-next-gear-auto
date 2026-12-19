@@ -25,6 +25,7 @@ import { getVehicleDisplayName } from "@/lib/types";
 import { FleetLoadingGrid } from "@/components/public/fleet-loading-grid";
 import { VehicleThumbnail } from "@/components/vehicle-thumbnail";
 import type { PublicVehicleJson } from "@/lib/vehicles/public-vehicle-fields";
+import { Select } from "@/components/ui/select";
 
 type SortOption = "price-low" | "price-high" | "name";
 
@@ -169,16 +170,16 @@ export function FleetClient({ initialVehicles }: { initialVehicles: PublicVehicl
               </div>
               <div>
                 <label htmlFor="sort-select-desktop" className="mb-2 block text-sm font-semibold text-gray-700">Sort by</label>
-                <select
+                <Select
                   id="sort-select-desktop"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  className="h-10 rounded-lg bg-white"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             </aside>
 
@@ -229,17 +230,18 @@ export function FleetClient({ initialVehicles }: { initialVehicles: PublicVehicl
                 <div className="flex items-center gap-2">
                   <label htmlFor="sort-select" className="sr-only">Sort vehicles by</label>
                   <ArrowUpDown className="h-4 w-4 text-gray-400" aria-hidden="true" />
-                  <select
+                  <Select
                     id="sort-select"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    wrapperClassName="w-auto"
+                    className="h-10 min-w-[11rem] rounded-lg bg-white"
                     aria-label="Sort vehicles by"
                   >
                     {SORT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
             </div>

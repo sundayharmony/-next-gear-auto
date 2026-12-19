@@ -78,7 +78,7 @@ export function RecordsHubRecordRow({
         }
       }}
     >
-      <CardContent className="p-4">
+      <CardContent className="px-4 py-4 sm:px-6">
         <div className="flex items-center gap-4">
           <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center shrink-0", iconClassName)}>
             {icon}

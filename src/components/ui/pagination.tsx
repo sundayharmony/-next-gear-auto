@@ -3,6 +3,7 @@
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { Select } from "@/components/ui/select";
 
 interface PaginationProps {
   currentPage: number;
@@ -58,18 +59,19 @@ export function Pagination({
           Showing {startItem}–{endItem} of {totalItems}
         </span>
         {onPageSizeChange && (
-          <select
+          <Select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             aria-label="Rows per page"
-            className="ml-2 rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm text-gray-700"
+            wrapperClassName="ml-2 w-auto"
+            className="h-9 min-w-[7.5rem] rounded-lg bg-white py-1.5 pl-3 text-sm"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
                 {size} / page
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </div>
 
