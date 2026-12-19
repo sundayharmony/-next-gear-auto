@@ -209,11 +209,11 @@ export default function AdminLocationsPage({
           {/* Row 1: Name + Address */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Location Name <span className="text-red-500">*</span></label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Location Name <span className="text-red-600">*</span></label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Downtown Office" />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Address <span className="text-red-500">*</span></label>
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-0.5 block">Address <span className="text-red-600">*</span></label>
               <AddressAutocomplete
                 value={form.address}
                 onChange={(val) => setForm({ ...form, address: val })}

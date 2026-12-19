@@ -302,7 +302,7 @@ function SuccessContent() {
                     )}
                     {agreementStatus === "error" && bookingId && (
                       <>
-                        <FileCheck className="mx-auto h-8 w-8 text-red-500 mb-2" />
+                        <FileCheck className="mx-auto h-8 w-8 text-red-600 mb-2" />
                         <h3 className="text-lg font-semibold text-ink mb-1">
                           Agreement Processing Issue
                         </h3>

@@ -193,11 +193,11 @@ function SetPasswordForm() {
                     <Check className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-500" />
                   )}
                   {confirmPassword && password !== confirmPassword && (
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500 text-xs">Passwords don't match</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-red-600 text-xs">Passwords don't match</span>
                   )}
                 </div>
                 {confirmPassword && password !== confirmPassword && (
-                  <p className="mt-1 text-xs text-red-500">Passwords must match</p>
+                  <p className="mt-1 text-xs text-red-600">Passwords must match</p>
                 )}
               </div>
 

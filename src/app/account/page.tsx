@@ -390,7 +390,7 @@ export default function AccountPage() {
                 ) : loadingError ? (
                   <Card>
                     <CardContent className="py-12 text-center">
-                      <div className="text-red-500 mb-4">
+                      <div className="text-red-600 mb-4">
                         <XCircle className="mx-auto h-12 w-12" />
                       </div>
                       <p className="text-red-600 font-medium mb-4">{loadingError}</p>
@@ -503,7 +503,7 @@ export default function AccountPage() {
                 ) : loadingError ? (
                   <Card>
                     <CardContent className="py-12 text-center">
-                      <div className="text-red-500 mb-4">
+                      <div className="text-red-600 mb-4">
                         <XCircle className="mx-auto h-12 w-12" />
                       </div>
                       <p className="text-red-600 font-medium mb-4">{loadingError}</p>

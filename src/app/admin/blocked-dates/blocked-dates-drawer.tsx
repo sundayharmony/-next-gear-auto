@@ -225,13 +225,13 @@ export function BlockedDatesEmailForm({
               <div>
                 <label className="text-xs font-medium text-ink-dim">Start Date</label>
                 <p className="font-semibold">
-                  {parseResult.startDate || <span className="text-red-500">Not found</span>}
+                  {parseResult.startDate || <span className="text-red-600">Not found</span>}
                 </p>
               </div>
               <div>
                 <label className="text-xs font-medium text-ink-dim">End Date</label>
                 <p className="font-semibold">
-                  {parseResult.endDate || <span className="text-red-500">Not found</span>}
+                  {parseResult.endDate || <span className="text-red-600">Not found</span>}
                 </p>
               </div>
               <div>

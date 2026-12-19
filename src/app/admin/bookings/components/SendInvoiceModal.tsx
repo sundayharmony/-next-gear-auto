@@ -221,7 +221,7 @@ export function SendInvoiceModal({
     } finally {
       setSending(false);
     }
-  }, [preview, sending, drafts, additionalItems, dueDate, bookingId, onClose, onSuccess, onError]);
+  }, [preview, sending, drafts, additionalItems, dueDate, bookingId, onSent, onClose, onSuccess, onError]);
 
   const tabBtn = (id: TabId, label: string) => (
     <button

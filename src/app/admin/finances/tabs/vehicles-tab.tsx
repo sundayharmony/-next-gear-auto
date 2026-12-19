@@ -39,7 +39,7 @@ export function VehiclesTab({ vehicleAnalytics, setSelectedVehicleId }: Finances
                           <p className="text-xs text-ink-dim">Revenue</p>
                         </div>
                         <div>
-                          <p className="text-lg font-bold text-red-500">${v.expenses.toLocaleString()}</p>
+                          <p className="text-lg font-bold text-red-600">${v.expenses.toLocaleString()}</p>
                           <p className="text-xs text-ink-dim">Expenses</p>
                         </div>
                         <div>

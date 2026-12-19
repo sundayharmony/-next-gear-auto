@@ -29,7 +29,7 @@ export function StaffPanelError({
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center p-8">
       <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center max-w-md dark:border-red-900/50 dark:bg-red-950/40">
-        <AlertTriangle className="mx-auto h-8 w-8 text-red-500 mb-3" aria-hidden />
+        <AlertTriangle className="mx-auto h-8 w-8 text-red-600 mb-3" aria-hidden />
         <h2 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">Something went wrong</h2>
         <p className="text-sm text-red-700 dark:text-red-300 mb-1">{title}</p>
         <p className="text-xs text-red-600 dark:text-red-400 mb-4">

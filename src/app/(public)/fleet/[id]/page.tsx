@@ -459,7 +459,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
             {vehicle.is_available ? (
               <span className="text-xs font-medium text-green-600">Available now</span>
             ) : (
-              <span className="text-xs font-medium text-red-500">Currently unavailable</span>
+              <span className="text-xs font-medium text-red-600">Currently unavailable</span>
             )}
           </div>
           <Link href={`/booking?vehicleId=${vehicle.id}`} className="shrink-0">

@@ -231,7 +231,7 @@ export default function AdminPromoCodesPage({
               <h3 className="font-semibold text-ink mb-4">Create Promo Code</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="text-xs font-medium text-ink-dim mb-1 block">Code <span className="text-red-500">*</span></label>
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Code <span className="text-red-600">*</span></label>
                   <Input value={newCode.code || ""} onChange={(e) => setNewCode({ ...newCode, code: e.target.value.toUpperCase() })} placeholder="e.g. SUMMER20" className="uppercase focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <div>

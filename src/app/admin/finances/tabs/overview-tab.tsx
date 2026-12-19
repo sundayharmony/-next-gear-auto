@@ -283,7 +283,7 @@ export function OverviewTab({
                               <p className="text-[10px] text-ink-dim">Revenue</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
-                              <p className="text-sm font-bold text-red-500">${v.expenses.toLocaleString()}</p>
+                              <p className="text-sm font-bold text-red-600">${v.expenses.toLocaleString()}</p>
                               <p className="text-[10px] text-ink-dim">Expenses</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
@@ -314,7 +314,7 @@ export function OverviewTab({
                             <p className="text-[10px] text-ink-dim">Revenue</p>
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-red-500">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.expenses, 0))}</p>
+                            <p className="text-sm font-bold text-red-600">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.expenses, 0))}</p>
                             <p className="text-[10px] text-ink-dim">Expenses</p>
                           </div>
                           <div>
@@ -360,7 +360,7 @@ export function OverviewTab({
                               <td className="py-3.5 font-semibold text-ink group-hover:text-violet-700 transition-colors">{v.name}</td>
                               <td className="py-3.5 text-center text-ink-muted">{v.bookings}</td>
                               <td className="py-3.5 text-right text-green-600 font-semibold">${v.revenue.toLocaleString()}</td>
-                              <td className="py-3.5 text-right text-red-500 font-medium">${v.expenses.toLocaleString()}</td>
+                              <td className="py-3.5 text-right text-red-600 font-medium">${v.expenses.toLocaleString()}</td>
                               <td className={`py-3.5 text-right font-bold ${v.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
                                 ${v.profit.toLocaleString()}
                               </td>
@@ -390,7 +390,7 @@ export function OverviewTab({
                             <td className="py-3.5 text-violet-900 font-bold">Fleet Total</td>
                             <td className="py-3.5 text-center text-violet-700">{vehicleAnalytics.reduce((s, v) => s + v.bookings, 0)}</td>
                             <td className="py-3.5 text-right text-green-600 font-bold">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.revenue, 0))}</td>
-                            <td className="py-3.5 text-right text-red-500 font-bold">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.expenses, 0))}</td>
+                            <td className="py-3.5 text-right text-red-600 font-bold">{fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.expenses, 0))}</td>
                             <td className={`py-3.5 text-right font-bold ${vehicleAnalytics.reduce((s, v) => s + v.profit, 0) >= 0 ? "text-green-600" : "text-red-600"}`}>
                               {fmtCurrency(vehicleAnalytics.reduce((s, v) => s + v.profit, 0))}
                             </td>

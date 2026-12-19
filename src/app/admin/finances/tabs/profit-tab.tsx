@@ -102,7 +102,7 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                           <p className="text-[10px] text-ink-dim">Revenue</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
-                          <p className="text-sm font-bold text-red-500">${month.expenses.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-red-600">${month.expenses.toLocaleString()}</p>
                           <p className="text-[10px] text-ink-dim">Expenses</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
@@ -121,7 +121,7 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                         <p className="text-[10px] text-ink-dim">Revenue</p>
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-red-500">{fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.expenses, 0))}</p>
+                        <p className="text-sm font-bold text-red-600">{fmtCurrency(monthlyProfitData.reduce((s, m) => s + m.expenses, 0))}</p>
                         <p className="text-[10px] text-ink-dim">Expenses</p>
                       </div>
                       <div>

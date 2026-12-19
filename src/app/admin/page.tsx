@@ -147,7 +147,7 @@ export default function AdminDashboardPage() {
           </div>
         ) : error ? (
           <AdminCard className="py-12 text-center">
-            <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" aria-hidden />
+            <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-600" aria-hidden />
             <p className="font-medium text-ink">Failed to load dashboard data.</p>
             <p className="mt-1 text-sm text-ink-dim">Check your connection and try again.</p>
             <Button className="mt-4" onClick={() => fetchData()}>Retry</Button>

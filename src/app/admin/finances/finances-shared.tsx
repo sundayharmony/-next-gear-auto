@@ -172,7 +172,7 @@ export function StatCard({
           <div
             className={cn(
               "flex items-center gap-0.5 text-xs font-medium",
-              trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-ink-dim"
+              trend === "up" ? "text-green-600" : trend === "down" ? "text-red-600" : "text-ink-dim"
             )}
           >
             {trend === "up" ? (

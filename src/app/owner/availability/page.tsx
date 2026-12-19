@@ -231,7 +231,7 @@ export default function OwnerAvailabilityPage() {
                           <p className="truncate font-medium text-ink">{v ? `${v.year} ${v.make} ${v.model}` : "Vehicle"}</p>
                           <p className="text-xs text-ink-dim">{formatDate(b.startDate)} → {formatDate(b.endDate)}{b.reason ? ` · ${b.reason}` : ""}</p>
                         </div>
-                        <button onClick={() => removeBlock(b.id)} className="rounded-lg p-2 text-red-500 hover:bg-red-50" aria-label="Remove block">
+                        <button onClick={() => removeBlock(b.id)} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label="Remove block">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
