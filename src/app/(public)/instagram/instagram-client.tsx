@@ -37,6 +37,12 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
   const [fetchError, setFetchError] = useState(false);
   const [activePost, setActivePost] = useState<InstagramPost | null>(null);
   const [embedLoading, setEmbedLoading] = useState(false);
+  // Instagram CDN thumbnail URLs are signed and expire; show the placeholder
+  // instead of a broken image once one stops loading.
+  const [brokenThumbs, setBrokenThumbs] = useState<Set<string>>(() => new Set());
+  const markThumbBroken = useCallback((id: string) => {
+    setBrokenThumbs((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+  }, []);
   const embedRef = useRef<HTMLDivElement>(null);
   const scriptLoadedRef = useRef(false);
 
@@ -182,10 +188,11 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
                 className="group relative aspect-square overflow-hidden rounded-xl bg-fill block w-full text-left cursor-pointer"
                 aria-label={post.caption ? `View Instagram post: ${post.caption.substring(0, 60).trim()}${post.caption.length > 60 ? "..." : ""}` : "View Instagram post"}
               >
-                {post.thumbnail_url ? (
+                {post.thumbnail_url && !brokenThumbs.has(post.id) ? (
                   <Image
                     src={post.thumbnail_url}
                     alt={post.caption || "Instagram post"}
+                    onError={() => markThumbBroken(post.id)}
                     fill
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                     sizes="(max-width: 768px) 50vw, 33vw"

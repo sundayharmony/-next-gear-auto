@@ -112,6 +112,30 @@ export default function AdminInstagramPage({
     setAdding(false);
   };
 
+  const [refreshingId, setRefreshingId] = useState<string | null>(null);
+
+  /** Instagram thumbnail links expire after a while; fetch a fresh one for this post. */
+  const handleRefreshThumbnail = async (id: string) => {
+    setRefreshingId(id);
+    try {
+      const res = await adminFetch("/api/instagram", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data.data?.thumbnail_url) {
+        setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, thumbnail_url: data.data.thumbnail_url } : p)));
+        setSuccess("Thumbnail refreshed.");
+      } else {
+        setError(data?.error || "Instagram did not return a thumbnail. Try again later.");
+      }
+    } catch {
+      setError("Network error — could not refresh the thumbnail");
+    }
+    setRefreshingId(null);
+  };
+
   const handleDelete = async (id: string) => {
     const post = posts.find(p => p.id === id);
     if (
@@ -243,7 +267,7 @@ export default function AdminInstagramPage({
               <Card key={post.id} className="p-4 flex items-center gap-4 hover:shadow-md transition-shadow">
                 {post.thumbnail_url ? (
                   <div className="relative h-14 w-14 rounded-lg overflow-hidden shrink-0 bg-fill">
-                    <img src={post.thumbnail_url} alt={`Instagram post ${index + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                    <img key={post.thumbnail_url} src={post.thumbnail_url} alt={`Instagram post ${index + 1}`} loading="lazy" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.visibility = "hidden"; e.currentTarget.parentElement?.setAttribute("title", "Thumbnail expired: press the refresh button"); }} />
                     {post.media_type === "video" && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                         <span className="text-white text-xs font-bold">▶</span>
@@ -269,10 +293,21 @@ export default function AdminInstagramPage({
                   {post.caption && (
                     <p className="text-xs text-ink-dim mt-0.5 truncate">{post.caption}</p>
                   )}
-                  <p className="text-xs text-gray-300 mt-0.5">
+                  <p className="text-xs text-ink-dim mt-0.5">
                     Added {new Date(post.created_at).toLocaleDateString()}
                   </p>
                 </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => handleRefreshThumbnail(post.id)}
+                  disabled={refreshingId === post.id}
+                  aria-label={`Refresh thumbnail for post ${index + 1}`}
+                  title="Refresh thumbnail"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${refreshingId === post.id ? "animate-spin" : ""}`} />
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
