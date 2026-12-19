@@ -71,3 +71,17 @@ test("safeDataImageSrc allows only image data URLs", () => {
   assert.equal(safeDataImageSrc("javascript:alert(1)"), undefined);
   assert.equal(safeDataImageSrc("data:text/html;base64,abc"), undefined);
 });
+
+test("bookings search filter keeps spaces and @ intact on the wire (quality review #6)", async () => {
+  const { PostgrestClient } = await import("@supabase/postgrest-js");
+  const { bookingSearchOrFilter } = await import("../src/lib/utils/safe-url");
+  const q = new PostgrestClient("https://x/rest/v1")
+    .from("bookings")
+    .select("id")
+    .or(bookingSearchOrFilter(sanitizePostgrestSearch('John "Smith" john@gmail.com')));
+  const sent = new URL(q["url"].toString()).searchParams.get("or");
+  assert.equal(
+    sent,
+    '(customer_name.ilike."%John Smith john@gmail.com%",customer_email.ilike."%John Smith john@gmail.com%",id.eq."John Smith john@gmail.com")',
+  );
+});

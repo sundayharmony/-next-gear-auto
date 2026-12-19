@@ -38,7 +38,7 @@ import {
   canViewBookingFinancials,
   redactBookingFinancials,
 } from "@/lib/bookings/financial-access";
-import { sanitizePostgrestSearch } from "@/lib/utils/safe-url";
+import { bookingSearchOrFilter, sanitizePostgrestSearch } from "@/lib/utils/safe-url";
 import { isValidEmailFormat } from "@/lib/utils/validation";
 import { notifyVehicleOwner } from "@/lib/owner/notifications";
 import {
@@ -353,8 +353,7 @@ export async function GET(request: NextRequest) {
       const sanitized = sanitizePostgrestSearch(safeSearch);
       if (sanitized) {
         // Use proper parameter escaping with encodeURIComponent
-        const escapedSearch = encodeURIComponent(sanitized);
-        query = query.or(`customer_name.ilike.%${escapedSearch}%,customer_email.ilike.%${escapedSearch}%,id.eq.${escapedSearch}`);
+        query = query.or(bookingSearchOrFilter(sanitized));
       }
     }
     if (limitParam) {

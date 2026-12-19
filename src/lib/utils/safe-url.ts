@@ -14,6 +14,18 @@ export function sanitizePostgrestSearch(input: string, maxLen = 100): string {
   return out;
 }
 
+/**
+ * PostgREST or() filter for the bookings search box (name, email or exact id).
+ * Values are double-quoted so spaces and "@" survive. Do NOT encodeURIComponent
+ * them: postgrest-js already encodes the query string, so pre-encoding made
+ * "john@gmail.com" arrive as "john%40gmail.com" and multi-word names never matched.
+ * Pass input that already went through sanitizePostgrestSearch.
+ */
+export function bookingSearchOrFilter(sanitized: string): string {
+  const v = sanitized.replace(/["\\]/g, "").trim();
+  return `customer_name.ilike."%${v}%",customer_email.ilike."%${v}%",id.eq."${v}"`;
+}
+
 /** Parse URL and require https. */
 export function parseHttpsUrl(raw: string): URL | null {
   try {

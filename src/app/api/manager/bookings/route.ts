@@ -15,7 +15,7 @@ import {
   bookingIsCurrentlyOccupying,
   enrichBookingOverdueFields,
 } from "@/lib/utils/recurring-booking";
-import { sanitizePostgrestSearch } from "@/lib/utils/safe-url";
+import { bookingSearchOrFilter, sanitizePostgrestSearch } from "@/lib/utils/safe-url";
 import {
   canManageBooking,
   canViewBookingFinancials,
@@ -65,10 +65,7 @@ export async function GET(req: NextRequest) {
         const safeSearch = (search || "").slice(0, 100);
         const sanitized = sanitizePostgrestSearch(safeSearch);
         if (sanitized) {
-          const escapedSearch = encodeURIComponent(sanitized);
-          bq = bq.or(
-            `customer_name.ilike.%${escapedSearch}%,customer_email.ilike.%${escapedSearch}%,id.eq.${escapedSearch}`
-          );
+          bq = bq.or(bookingSearchOrFilter(sanitized));
         }
       }
       bq = bq.order(sortColumn, { ascending: isAscending }).limit(2000);
@@ -131,10 +128,7 @@ export async function GET(req: NextRequest) {
       const safeSearch = (search || "").slice(0, 100);
       const sanitized = sanitizePostgrestSearch(safeSearch);
       if (sanitized) {
-        const escapedSearch = encodeURIComponent(sanitized);
-        query = query.or(
-          `customer_name.ilike.%${escapedSearch}%,customer_email.ilike.%${escapedSearch}%,id.eq.${escapedSearch}`
-        );
+        query = query.or(bookingSearchOrFilter(sanitized));
       }
     }
 
