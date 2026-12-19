@@ -33,7 +33,6 @@ async function forwardGeocode(query: string): Promise<Array<{ formatted: string;
     const res = await adminFetch(`/api/admin/geocode?address=${encodeURIComponent(query)}`);
     const json = await res.json();
     if (!json.success || !json.results?.length) return [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return json.results.map((r: any) => ({
       formatted: r.formatted_address || [r.address, r.city, r.state, r.zip].filter(Boolean).join(", "),
       result: { address: r.address || "", city: r.city || "", state: r.state || "", zip: r.zip || "", lat: r.lat ?? 0, lng: r.lng ?? 0 } as AddressResult,

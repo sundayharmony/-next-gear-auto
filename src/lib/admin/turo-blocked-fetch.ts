@@ -2,7 +2,6 @@ import { getTuroDriverFromReason } from "@/lib/utils/turo-blocked-date";
 import { TURO_BLOCKED_SOURCE, isBlockedDateCancelled } from "@/lib/utils/blocked-dates";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ServiceSupabase = any;
 
 const TURO_OCCUPANCY_SELECT =

@@ -18,7 +18,6 @@ import { storedTuroLocation } from "@/lib/utils/turo-email-parser";
 import { fetchActiveTuroBlockedRows } from "@/lib/admin/turo-blocked-fetch";
 
 /** Service-role Supabase client — typed loosely so real Postgrest builders are accepted. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ServiceSupabase = any;
 
 export type OccupancyKind = "booking" | "turo";

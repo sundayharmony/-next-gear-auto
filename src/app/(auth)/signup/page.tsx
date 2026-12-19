@@ -75,7 +75,7 @@ export default function SignupPage() {
         {/* Logo */}
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
-            <img src="/images/logo.png" alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
+            <img src="/images/logo-240.webp" srcSet="/images/logo-240.webp 1x, /images/logo-480.webp 2x" width={240} height={104} alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
           <h1 className="mt-2 text-base font-normal text-ink-dim">Create your account to start booking</h1>
         </div>
