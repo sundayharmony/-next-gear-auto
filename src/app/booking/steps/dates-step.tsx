@@ -67,8 +67,11 @@ export function DatesStep({
           <p className="text-sm text-ink-dim mb-6">Choose when you need the vehicle.</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Pick-up Date</label>
+              <span id="booking-pickup-date-label" className="mb-1.5 block text-sm font-medium text-ink-muted">Pick-up Date</span>
               <button
+                type="button"
+                id="booking-pickup-date"
+                aria-labelledby="booking-pickup-date-label booking-pickup-date"
                 onClick={() => {
                   setCalendarViewDate(
                     searchDates.pickup ? localMidnightFromYyyyMmDd(searchDates.pickup) : new Date(),
@@ -79,8 +82,11 @@ export function DatesStep({
               >
                 {searchDates.pickup ? formatDateForInput(searchDates.pickup) : "Select date"}
               </button>
-              <label className="mt-3 mb-1.5 block text-sm font-medium text-ink-muted">Pick-up Time</label>
+              <span id="booking-pickup-time-label" className="mt-3 mb-1.5 block text-sm font-medium text-ink-muted">Pick-up Time</span>
               <button
+                type="button"
+                id="booking-pickup-time"
+                aria-labelledby="booking-pickup-time-label booking-pickup-time"
                 onClick={() => setShowPickupTimePicker(true)}
                 className="w-full rounded-md border-hairline-strong px-3 py-2 text-sm surface text-left hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
               >
@@ -88,8 +94,11 @@ export function DatesStep({
               </button>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Return Date</label>
+              <span id="booking-return-date-label" className="mb-1.5 block text-sm font-medium text-ink-muted">Return Date</span>
               <button
+                type="button"
+                id="booking-return-date"
+                aria-labelledby="booking-return-date-label booking-return-date"
                 onClick={() => {
                   setCalendarViewDate(
                     searchDates.return ? localMidnightFromYyyyMmDd(searchDates.return) : new Date(),
@@ -100,8 +109,11 @@ export function DatesStep({
               >
                 {searchDates.return ? formatDateForInput(searchDates.return) : "Select date"}
               </button>
-              <label className="mt-3 mb-1.5 block text-sm font-medium text-ink-muted">Return Time</label>
+              <span id="booking-return-time-label" className="mt-3 mb-1.5 block text-sm font-medium text-ink-muted">Return Time</span>
               <button
+                type="button"
+                id="booking-return-time"
+                aria-labelledby="booking-return-time-label booking-return-time"
                 onClick={() => setShowReturnTimePicker(true)}
                 className="w-full rounded-md border-hairline-strong px-3 py-2 text-sm surface text-left hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
               >
@@ -110,7 +122,7 @@ export function DatesStep({
             </div>
           </div>
           {dateValidationError && (
-            <div className="mt-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+            <div role="alert" className="mt-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
               {dateValidationError}
             </div>
           )}
