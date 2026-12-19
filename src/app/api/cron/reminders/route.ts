@@ -14,7 +14,28 @@ import {
   isRecurringPaymentDueOnDate,
   parseRecurringBookingMeta,
 } from "@/lib/utils/recurring-booking";
-import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
+import { addCalendarDaysYyyyMmDd, getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
+
+type Supabase = ReturnType<typeof getServiceSupabase>;
+
+/** True when this reminder was already logged for the booking on this date (cron runs can repeat). */
+async function reminderAlreadySent(supabase: Supabase, bookingId: string, action: string, date: string): Promise<boolean> {
+  const { data } = await supabase
+    .from("booking_activity")
+    .select("details")
+    .eq("booking_id", bookingId)
+    .eq("action", action);
+  return (data || []).some((row) => (row.details as { reminder_date?: string } | null)?.reminder_date === date);
+}
+
+async function recordReminderSent(supabase: Supabase, bookingId: string, action: string, date: string): Promise<void> {
+  const { error } = await supabase.from("booking_activity").insert({
+    booking_id: bookingId,
+    action,
+    details: { reminder_date: date },
+  });
+  if (error) logger.error(`Failed to log ${action} for ${bookingId}:`, error);
+}
 
 // This endpoint runs daily via Vercel Cron
 // Sends pickup reminders (24h before), return reminders (day of return),
@@ -34,9 +55,7 @@ export async function GET(request: Request) {
   try {
     const tz = "America/New_York";
     const todayStr = getBusinessTodayYyyyMmDd(tz);
-    const tomorrowStr = new Date(
-      Date.now() + 24 * 60 * 60 * 1000
-    ).toLocaleDateString("en-CA", { timeZone: tz });
+    const tomorrowStr = addCalendarDaysYyyyMmDd(todayStr, 1);
 
     let pickupCount = 0;
     let returnCount = 0;
@@ -73,6 +92,7 @@ export async function GET(request: Request) {
     if (pickupBookings && pickupBookings.length > 0) {
       for (const booking of pickupBookings) {
         if (!booking.customer_email) continue;
+        if (await reminderAlreadySent(supabase, booking.id, "pickup_reminder_sent", todayStr)) continue;
         try {
           const { data: vehicle, error: vehicleError } = await supabase
             .from("vehicles")
@@ -94,6 +114,7 @@ export async function GET(request: Request) {
             totalPrice: booking.total_price ?? 0,
             deposit: booking.deposit ?? 0,
           });
+          await recordReminderSent(supabase, booking.id, "pickup_reminder_sent", todayStr);
           pickupCount++;
         } catch (err) {
           logger.error(`Failed to send pickup reminder for booking ${booking.id}:`, err);
@@ -111,6 +132,7 @@ export async function GET(request: Request) {
       for (const booking of returnBookings) {
         if (!booking.customer_email) continue;
         if (isRecurringLongTermBooking(booking.admin_notes)) continue;
+        if (await reminderAlreadySent(supabase, booking.id, "return_reminder_sent", todayStr)) continue;
 
         try {
           const { data: vehicle, error: vehicleError } = await supabase
@@ -133,6 +155,7 @@ export async function GET(request: Request) {
             totalPrice: booking.total_price ?? 0,
             deposit: booking.deposit ?? 0,
           });
+          await recordReminderSent(supabase, booking.id, "return_reminder_sent", todayStr);
           returnCount++;
         } catch (err) {
           logger.error(`Failed to send return reminder for booking ${booking.id}:`, err);
@@ -161,17 +184,7 @@ export async function GET(request: Request) {
       );
       if (!billing || billing.balanceDue <= 0 || !booking.customer_email) continue;
 
-      const { data: priorReminders } = await supabase
-        .from("booking_activity")
-        .select("details")
-        .eq("booking_id", booking.id)
-        .eq("action", "recurring_payment_reminder_sent");
-
-      const alreadySentToday = (priorReminders || []).some((row) => {
-        const details = row.details as { reminder_date?: string } | null;
-        return details?.reminder_date === todayStr;
-      });
-      if (alreadySentToday) continue;
+      if (await reminderAlreadySent(supabase, booking.id, "recurring_payment_reminder_sent", todayStr)) continue;
 
       try {
         const { data: vehicle } = await supabase
@@ -191,11 +204,7 @@ export async function GET(request: Request) {
           deposit: booking.deposit ?? 0,
           balanceDue: billing.balanceDue,
         });
-        await supabase.from("booking_activity").insert({
-          booking_id: booking.id,
-          action: "recurring_payment_reminder_sent",
-          details: { reminder_date: todayStr },
-        });
+        await recordReminderSent(supabase, booking.id, "recurring_payment_reminder_sent", todayStr);
         paymentReminderCount++;
       } catch (err) {
         logger.error(`Failed to send recurring payment reminder for ${booking.id}:`, err);
