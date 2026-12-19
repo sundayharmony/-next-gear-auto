@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { PAYMENT_METHODS } from "@/lib/types";
 import { StaffCenterModal } from "@/components/staff/staff-overlay";
@@ -60,8 +61,8 @@ export function SellVehicleDialog({
       return;
     }
     const price = parseFloat(salePrice);
-    if (!buyerName.trim() || !buyerAddress.trim() || !Number.isFinite(price) || price <= 0) {
-      setError("Buyer name, address, and a valid sale price are required.");
+    if (!saleDate || !buyerName.trim() || !buyerAddress.trim() || !Number.isFinite(price) || price <= 0) {
+      setError("Sale date, buyer name, address, and a valid sale price are required.");
       return;
     }
 
@@ -153,13 +154,7 @@ export function SellVehicleDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-sm font-medium text-gray-700">Sale date *</label>
-              <Input
-                type="date"
-                value={saleDate}
-                onChange={(e) => setSaleDate(e.target.value)}
-                required
-                className="mt-1"
-              />
+              <DatePicker value={saleDate} onChange={setSaleDate} className="mt-1" />
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700">Sale price *</label>

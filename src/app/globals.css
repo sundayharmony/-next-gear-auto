@@ -39,6 +39,11 @@ body {
   overflow-x: clip;
 }
 
+/* Checkboxes, radios and sliders use the brand purple instead of the browser's blue. */
+:root {
+  accent-color: #7C3AED;
+}
+
 /* Focus styles */
 *:focus-visible {
   outline: 2px solid #7C3AED;
