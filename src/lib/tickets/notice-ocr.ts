@@ -47,7 +47,8 @@ export function normalizePrefix(raw: string): string {
   const letter = /[A-Z]/.exec(s);
   if (!letter) return "";
   const rest = digitFix(s.slice(letter.index + 1)).replace(/[^0-9]/g, "");
-  return letter[0] + rest.slice(0, 2);
+  // "Qo02": OCR read the zero twice (once as a letter). The real digits are the last two.
+  return letter[0] + (rest.length > 2 ? rest.slice(-2) : rest);
 }
 
 const ROW = /^\W*(\S{3,5})\s+(?:[A-Za-z]{1,2}\s+(?=[A-Za-z]))?([A-Za-z][A-Za-z0-9£€]{0,3})[\s\-—–\]\[|:;.,~_]+([0-9OoIl|]{6})(?![0-9])(.*)$/;
@@ -180,6 +181,11 @@ export function parseNoticeText(raw: string, page: number): OcrPageResult {
       if (!row.dateOk) {
         unreadableRows++;
         continue;
+      }
+      // The printed header is the cleanest copy of the first ticket's prefix.
+      if (header && header.prefix && row.ticket.ticketNumber === header.ticketNumber && row.ticket.courtId === header.courtId) {
+        row.ticket.prefix = header.prefix;
+        row.prefixGarbled = false;
       }
       if (!tickets.some((t) => t.prefix === row.ticket.prefix && t.ticketNumber === row.ticket.ticketNumber)) {
         tickets.push(row.ticket);

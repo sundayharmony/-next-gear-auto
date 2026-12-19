@@ -3,9 +3,9 @@
  * reads it with Tesseract (same pinned build the ID-scan page uses), and parses the NJ notice
  * layout. Nothing leaves the browser except the final ticket rows.
  */
-import { PDFDict, PDFName, PDFRawStream } from "pdf-lib";
 import type { ExtractedPage } from "@/lib/tickets/notice-import";
 import { parseNoticeText } from "@/lib/tickets/notice-ocr";
+import { pageJpegBytes } from "@/lib/tickets/pdf-page-image";
 import type { LoadedUpload } from "./ticket-import-client";
 
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
@@ -40,15 +40,7 @@ function loadTesseract(): Promise<TesseractGlobal> {
 
 /** The scanned picture on a PDF page (largest JPEG image), or null for pages without one. */
 function pageJpeg(upload: LoadedUpload, index: number): Blob | null {
-  const page = upload.doc.getPage(index);
-  const xobjects = page.node.Resources()?.lookup(PDFName.of("XObject"), PDFDict);
-  let best: Uint8Array | null = null;
-  for (const [, ref] of xobjects?.entries() ?? []) {
-    const obj = upload.doc.context.lookup(ref);
-    if (!(obj instanceof PDFRawStream)) continue;
-    if (!String(obj.dict.get(PDFName.of("Filter")) ?? "").includes("DCTDecode")) continue;
-    if (!best || obj.contents.length > best.length) best = obj.contents;
-  }
+  const best = pageJpegBytes(upload.doc, index);
   return best ? new Blob([best as BlobPart], { type: "image/jpeg" }) : null;
 }
 
