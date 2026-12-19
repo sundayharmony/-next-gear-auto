@@ -10,8 +10,24 @@ import {
   verifyTokenOfType,
 } from "@/lib/lifeboard/oauth";
 import { createRateLimiter } from "@/lib/security/rate-limit";
+import { getServiceSupabase } from "@/lib/db/supabase";
+import { logger } from "@/lib/utils/logger";
 
 const limiter = createRateLimiter({ windowMs: 60_000, max: 30, prefix: "lifeboard-token" });
+
+/**
+ * Tokens are stateless, so a refresh token would otherwise keep working for an
+ * admin who has since been removed. Re-check the admins table on every grant:
+ * a removed admin loses Life Board access within one access-token lifetime.
+ */
+async function isActiveAdmin(sub: string): Promise<boolean | null> {
+  const { data, error } = await getServiceSupabase().from("admins").select("id").eq("id", sub).maybeSingle();
+  if (error) {
+    logger.error("Life Board token: admin lookup failed", error);
+    return null;
+  }
+  return Boolean(data);
+}
 
 const err = (error: string, status = 400, description?: string) =>
   NextResponse.json(
@@ -52,6 +68,10 @@ export async function POST(req: NextRequest) {
   } else {
     return err("unsupported_grant_type");
   }
+
+  const active = await isActiveAdmin(sub);
+  if (active === null) return err("temporarily_unavailable", 503);
+  if (!active) return err("invalid_grant", 400, "account no longer has admin access");
 
   return NextResponse.json(
     {
