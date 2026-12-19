@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PDFDocument } from "pdf-lib";
 import { accuracy } from "../scripts/ticket-ocr-accuracy";
 import { normalizePrefix, parseNoticeText } from "../src/lib/tickets/notice-ocr";
+import { addJpegPage, pageJpegBytes } from "../src/lib/tickets/pdf-page-image";
 
 // OCR text of the real 28-page scan (Tesseract, same build as the browser), with the
 // defendant's street address removed. Expected values were read by eye from the scan.
@@ -35,4 +38,24 @@ test("page 2 of a notice is a continuation", () => {
   const p = parseNoticeText("0906-P52-263700 11/11/2026, 04:59:04 AM Pg 2 of 2 Trans ID: MCS1\nInstructions", 2);
   assert.equal(p.continuationOfPrevious, true);
   assert.equal(p.tickets.length, 0);
+});
+
+test("suspension notice photo (Jersey City, Qo02 misread) yields its one ticket", () => {
+  const text = readFileSync("tests/fixtures/ticket-ocr/suspension-jersey-city.txt", "utf8");
+  const p = parseNoticeText(text, 1);
+  assert.equal(p.tickets.length, 1);
+  const [t] = p.tickets;
+  assert.deepEqual([t.courtId, t.prefix, t.ticketNumber, t.violationDate, t.plate, t.amountDue], ["0906", "Q02", "263661", "2026-08-31", "S83WGU", 88]);
+  assert.equal(p.noticeDate, "2026-12-09");
+  assert.equal(p.courtName, "Jersey City Municipal Court");
+  assert.equal(normalizePrefix("Qo02"), "Q02");
+});
+
+test("an uploaded photo's page image can be found for the text reader", async () => {
+  const doc = await PDFDocument.create();
+  const jpeg = new Uint8Array(readFileSync("tests/fixtures/ticket-ocr/tiny-photo.jpg"));
+  await addJpegPage(doc, jpeg);
+  const found = pageJpegBytes(doc, 0);
+  assert.ok(found);
+  assert.equal(found.length, jpeg.length);
 });

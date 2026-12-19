@@ -57,7 +57,11 @@ export function TicketImportPanel({
       upload.current = loaded;
       setMode(m);
       const { group, failedPages, unreadableRows } = await readAllPages(loaded, m, (done, total) => setProgress({ done, total }));
-      if (!group.tickets.length) throw new Error("No ticket numbers were found in the upload.");
+      if (!group.tickets.length) {
+        throw new Error(failedPages.length === loaded.pageCount
+          ? "The text reader could not open the scan. Try the upload again, or save it as a PDF or JPEG photo."
+          : "No ticket numbers were found in the upload.");
+      }
       const matches = await matchTickets(group.tickets);
       const byKey = new Map(matches.map((m) => [m.key, m]));
       setRows(group.tickets.map((t) => rowFromMatch(t, byKey.get(t.key)!)));

@@ -76,10 +76,8 @@ export async function loadUploads(files: File[]): Promise<LoadedUpload> {
       const copied = await doc.copyPages(src, src.getPageIndices());
       copied.forEach((p) => doc.addPage(p));
     } else if (file.type.startsWith("image/")) {
-      const img = await doc.embedJpg(await imageToJpeg(file));
-      const width = 612;
-      const height = (img.height / img.width) * width;
-      doc.addPage([width, height]).drawImage(img, { x: 0, y: 0, width, height });
+      const { addJpegPage } = await import("@/lib/tickets/pdf-page-image");
+      await addJpegPage(doc, await imageToJpeg(file));
     } else {
       throw new Error(`${file.name} is not a PDF or photo`);
     }
