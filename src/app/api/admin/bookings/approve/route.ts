@@ -138,7 +138,8 @@ export async function POST(req: NextRequest) {
           credit_applied: (booking.credit_applied || 0).toString(),
         },
         success_url: `${siteUrl}/booking/success?session_id={CHECKOUT_SESSION_ID}&booking_id=${bookingId}`,
-        cancel_url: `${siteUrl}/booking/payment?booking_id=${bookingId}`,
+        // /booking/payment never existed (404); the cancel page explains how to finish paying.
+        cancel_url: `${siteUrl}/booking/cancel?booking_id=${bookingId}`,
         expires_at: Math.floor(Date.now() / 1000) + 24 * 60 * 60,
       });
     } catch (stripeError) {
@@ -157,20 +158,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { error: updateError } = await supabase
+    const { data: approvedRows, error: updateError } = await supabase
       .from("bookings")
       .update({
         status: "pending",
         stripe_session_id: session.id,
       })
       .eq("id", bookingId)
-      .eq("status", "pending_approval");
+      .eq("status", "pending_approval")
+      .select("id");
 
-    if (updateError) {
-      logger.error("Failed to update booking status:", updateError);
+    if (updateError || !approvedRows?.length) {
+      // Either the write failed or someone else approved this booking in the meantime
+      // (double click, two tabs). Kill the unused session so only one payment link exists.
+      await getStripe()
+        .checkout.sessions.expire(session.id)
+        .catch((err) => logger.warn("Could not expire unused approval session:", err));
+      if (updateError) {
+        logger.error("Failed to update booking status:", updateError);
+        return NextResponse.json(
+          { success: false, message: "Failed to approve booking" },
+          { status: 500 }
+        );
+      }
       return NextResponse.json(
-        { success: false, message: "Failed to approve booking" },
-        { status: 500 }
+        { success: false, message: "This booking was already approved" },
+        { status: 409 }
       );
     }
 
