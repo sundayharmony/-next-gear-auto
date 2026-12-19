@@ -25,7 +25,7 @@ export function BlockedDateDetailPanel({
           <h2 className="text-lg font-semibold text-ink">Blocked Trip Details</h2>
           <button
             onClick={onClose}
-            className="p-2 text-ink-dim/75 hover:text-ink-muted -mr-2"
+            className="p-2 text-ink-dim hover:text-ink-muted -mr-2"
             aria-label="Close blocked trip details"
           >
             <X className="h-5 w-5" />

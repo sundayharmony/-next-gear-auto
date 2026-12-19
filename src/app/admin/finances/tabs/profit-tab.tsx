@@ -99,15 +99,15 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-white rounded-lg py-1.5">
                           <p className="text-sm font-bold text-green-600">${month.revenue.toLocaleString()}</p>
-                          <p className="text-[10px] text-ink-dim/75">Revenue</p>
+                          <p className="text-[10px] text-ink-dim">Revenue</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
                           <p className="text-sm font-bold text-red-500">${month.expenses.toLocaleString()}</p>
-                          <p className="text-[10px] text-ink-dim/75">Expenses</p>
+                          <p className="text-[10px] text-ink-dim">Expenses</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
                           <p className={`text-sm font-bold ${month.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>${month.profit.toLocaleString()}</p>
-                          <p className="text-[10px] text-ink-dim/75">Profit</p>
+                          <p className="text-[10px] text-ink-dim">Profit</p>
                         </div>
                       </div>
                     </div>

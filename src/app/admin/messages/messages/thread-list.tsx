@@ -132,7 +132,7 @@ export function ThreadList({
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 {t.last_message && (
-                  <span className="text-[10px] text-ink-dim/75 whitespace-nowrap">{formatShortTime(t.last_message.created_at)}</span>
+                  <span className="text-[10px] text-ink-dim whitespace-nowrap">{formatShortTime(t.last_message.created_at)}</span>
                 )}
                 {t.unread_count > 0 && (
                   <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">

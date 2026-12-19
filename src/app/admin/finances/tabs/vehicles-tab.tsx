@@ -28,7 +28,7 @@ export function VehiclesTab({ vehicleAnalytics, setSelectedVehicleId }: Finances
                           <p className="font-bold text-ink">{v.name}</p>
                           <p className="text-xs text-ink-dim">{v.bookings} bookings · {v.bookedDays} days</p>
                         </div>
-                        <div className={`text-xs font-bold px-2 py-1 rounded-full ${idx === 0 ? "bg-yellow-100 text-yellow-700" : idx === 1 ? "bg-fill text-ink-muted" : idx === 2 ? "bg-orange-100 text-orange-700" : "bg-fill-subtle text-ink-dim/75"}`}>
+                        <div className={`text-xs font-bold px-2 py-1 rounded-full ${idx === 0 ? "bg-yellow-100 text-yellow-700" : idx === 1 ? "bg-fill text-ink-muted" : idx === 2 ? "bg-orange-100 text-orange-700" : "bg-fill-subtle text-ink-dim"}`}>
                           #{idx + 1}
                         </div>
                       </div>

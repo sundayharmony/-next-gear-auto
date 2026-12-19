@@ -33,13 +33,13 @@ export function PriceSummaryBar({
             <span className="font-medium text-ink">
               {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}
             </span>
-            <span className="text-ink-dim/75">|</span>
+            <span className="text-ink-dim">|</span>
             <span>
               {hours} hour{hours > 1 ? "s" : ""} x ${hourlyRate.toFixed(2)}/hour
             </span>
             {extrasCount > 0 && (
               <>
-                <span className="text-ink-dim/75">+</span>
+                <span className="text-ink-dim">+</span>
                 <span>{extrasCount} extra{extrasCount > 1 ? "s" : ""}</span>
               </>
             )}

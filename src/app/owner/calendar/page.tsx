@@ -146,7 +146,7 @@ export default function OwnerCalendarPage() {
                       </button>
                     ))}
                     {dayBookings.length > 2 && (
-                      <span className="block px-1 text-[10px] text-ink-dim/75">+{dayBookings.length - 2} more</span>
+                      <span className="block px-1 text-[10px] text-ink-dim">+{dayBookings.length - 2} more</span>
                     )}
                   </div>
                 </div>

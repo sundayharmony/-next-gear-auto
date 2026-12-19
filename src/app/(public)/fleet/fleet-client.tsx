@@ -185,7 +185,7 @@ export function FleetClient({ initialVehicles }: { initialVehicles: PublicVehicl
             <div className="mb-8 space-y-4">
               <div className="flex items-center gap-2">
                 <div className="relative flex-1 sm:max-w-md">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" aria-hidden="true" />
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" aria-hidden="true" />
                   <Input
                     type="text"
                     placeholder="Search vehicles..."
@@ -198,7 +198,7 @@ export function FleetClient({ initialVehicles }: { initialVehicles: PublicVehicl
                     <button
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink-muted transition-colors"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -227,7 +227,7 @@ export function FleetClient({ initialVehicles }: { initialVehicles: PublicVehicl
                 </div>
                 <div className="flex items-center gap-2">
                   <label htmlFor="sort-select" className="sr-only">Sort vehicles by</label>
-                  <ArrowUpDown className="h-4 w-4 text-ink-dim/75" aria-hidden="true" />
+                  <ArrowUpDown className="h-4 w-4 text-ink-dim" aria-hidden="true" />
                   <Select
                     id="sort-select"
                     value={sortBy}
@@ -305,7 +305,7 @@ export function FleetClient({ initialVehicles }: { initialVehicles: PublicVehicl
           <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-3xl bg-white shadow-2xl animate-in slide-in-from-bottom-2">
             <div className="flex shrink-0 items-center justify-between border-b border-hairline px-5 py-4">
               <h2 className="text-base font-semibold text-ink">Filters &amp; Sort</h2>
-              <button onClick={() => setShowFilters(false)} aria-label="Close filters" className="rounded-full p-1.5 text-ink-dim/75 transition-colors hover:bg-fill hover:text-ink-muted">
+              <button onClick={() => setShowFilters(false)} aria-label="Close filters" className="rounded-full p-1.5 text-ink-dim transition-colors hover:bg-fill hover:text-ink-muted">
                 <X className="h-5 w-5" />
               </button>
             </div>

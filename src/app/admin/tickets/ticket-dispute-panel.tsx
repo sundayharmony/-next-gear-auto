@@ -238,7 +238,7 @@ export function TicketDisputePanel({ ticket, onPrintedChange }: { ticket: Ticket
               {docs.map((d) => (
                 <li key={d.id} className="flex items-center justify-between gap-2">
                   <span className="truncate text-ink-muted">{d.kind === "registration" ? "Registration" : d.kind === "citation" ? "Citation" : "Evidence"}: {d.file_name}</span>
-                  <button type="button" aria-label="Remove document" className="text-ink-dim/75 hover:text-red-600" onClick={() => void remove(d.id)}><Trash2 className="h-4 w-4" /></button>
+                  <button type="button" aria-label="Remove document" className="text-ink-dim hover:text-red-600" onClick={() => void remove(d.id)}><Trash2 className="h-4 w-4" /></button>
                 </li>
               ))}
             </ul>

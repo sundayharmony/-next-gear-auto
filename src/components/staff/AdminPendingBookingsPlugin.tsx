@@ -197,7 +197,7 @@ export function AdminPendingBookingsPlugin({
                   <p className="text-sm font-medium text-ink truncate group-hover:text-violet-700">
                     {b.customer_name}
                   </p>
-                  <p className="text-xs text-ink-dim/75 mt-0.5">
+                  <p className="text-xs text-ink-dim mt-0.5">
                     {b.created_at
                       ? new Date(b.created_at).toLocaleDateString("en-US", {
                           month: "short",

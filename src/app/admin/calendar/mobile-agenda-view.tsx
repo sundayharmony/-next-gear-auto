@@ -158,7 +158,7 @@ export function MobileAgendaView({
         <h3 className="text-sm font-semibold text-ink">
           {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
         </h3>
-        <span className="text-xs text-ink-dim/75 font-medium">
+        <span className="text-xs text-ink-dim font-medium">
           {bookingsForDate.length} booking{bookingsForDate.length !== 1 ? "s" : ""}
         </span>
       </div>
@@ -168,7 +168,7 @@ export function MobileAgendaView({
         <div className="surface rounded-2xl px-6 py-10 text-center">
           <Calendar className="w-8 h-8 text-gray-300 mx-auto mb-2" />
           <p className="text-sm text-ink-dim font-medium">No bookings</p>
-          <p className="text-xs text-ink-dim/75 mt-0.5">This day is free</p>
+          <p className="text-xs text-ink-dim mt-0.5">This day is free</p>
         </div>
       )}
 
@@ -230,7 +230,7 @@ export function MobileAgendaView({
                       )}
                       {isPickupDay && isReturnDay && booking.return_time && (
                         <>
-                          <span className="text-ink-dim/75 mx-0.5" aria-hidden>→</span>
+                          <span className="text-ink-dim mx-0.5" aria-hidden>→</span>
                           <span className="font-semibold text-blue-700">
                             {formatTime(booking.return_time)}
                           </span>
@@ -279,7 +279,7 @@ export function MobileAgendaView({
                     {bd.source === "turo-email" ? "Turo Trip" : "Manual block"}
                     {bd.reason ? ` — ${bd.reason}` : ""}
                   </p>
-                  <p className="text-xs text-ink-dim/75 truncate">
+                  <p className="text-xs text-ink-dim truncate">
                     {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Unknown vehicle"}
                   </p>
                 </div>

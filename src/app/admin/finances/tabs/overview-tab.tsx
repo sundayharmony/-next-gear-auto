@@ -109,7 +109,7 @@ export function OverviewTab({
                   subtitle="Monthly income vs. expenses — click for details"
                 />
                 {cashFlowData.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim/75">
+                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim">
                     <BarChart3 className="h-8 w-8 mb-2" />
                     <p className="text-sm">No data for the selected date range</p>
                   </div>
@@ -142,7 +142,7 @@ export function OverviewTab({
                 <CardContent className="p-4 sm:p-5">
                   <SectionHeader title="Daily Revenue" subtitle={`Last ${Math.min(30, dailyEarningsData.length)} days — click for full breakdown`} />
                   {dailyEarningsData.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-ink-dim/75">
+                    <div className="flex flex-col items-center justify-center py-12 text-ink-dim">
                       <DollarSign className="h-8 w-8 mb-2" />
                       <p className="text-sm">No revenue data for the selected date range</p>
                     </div>
@@ -187,7 +187,7 @@ export function OverviewTab({
                     subtitle={`${fmtCurrency(summaryData.totalExpenses)} total — tap for details`}
                   />
                   {expenseCategoryData.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-10 text-ink-dim/75">
+                    <div className="flex flex-col items-center justify-center py-10 text-ink-dim">
                       <Receipt className="h-8 w-8 mb-2" />
                       <p className="text-sm">No expenses recorded</p>
                     </div>
@@ -270,7 +270,7 @@ export function OverviewTab({
                         >
                           <div className="flex items-center justify-between mb-2.5">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${idx === 0 ? "bg-yellow-100 text-yellow-700" : idx === 1 ? "bg-fill-strong text-ink-muted" : idx === 2 ? "bg-orange-100 text-orange-700" : "bg-fill text-ink-dim/75"}`}>
+                              <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${idx === 0 ? "bg-yellow-100 text-yellow-700" : idx === 1 ? "bg-fill-strong text-ink-muted" : idx === 2 ? "bg-orange-100 text-orange-700" : "bg-fill text-ink-dim"}`}>
                                 {idx + 1}
                               </span>
                               <p className="font-semibold text-ink text-sm truncate">{v.name}</p>
@@ -280,15 +280,15 @@ export function OverviewTab({
                           <div className="grid grid-cols-3 gap-2 text-center">
                             <div className="bg-white rounded-lg py-1.5">
                               <p className="text-sm font-bold text-green-600">${v.revenue.toLocaleString()}</p>
-                              <p className="text-[10px] text-ink-dim/75">Revenue</p>
+                              <p className="text-[10px] text-ink-dim">Revenue</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
                               <p className="text-sm font-bold text-red-500">${v.expenses.toLocaleString()}</p>
-                              <p className="text-[10px] text-ink-dim/75">Expenses</p>
+                              <p className="text-[10px] text-ink-dim">Expenses</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
                               <p className={`text-sm font-bold ${v.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>${v.profit.toLocaleString()}</p>
-                              <p className="text-[10px] text-ink-dim/75">Profit</p>
+                              <p className="text-[10px] text-ink-dim">Profit</p>
                             </div>
                           </div>
                           <div className="mt-2.5">
@@ -354,7 +354,7 @@ export function OverviewTab({
                                   idx === 0 ? "bg-yellow-100 text-yellow-700" :
                                   idx === 1 ? "bg-fill-strong text-ink-muted" :
                                   idx === 2 ? "bg-orange-100 text-orange-700" :
-                                  "bg-fill text-ink-dim/75"
+                                  "bg-fill text-ink-dim"
                                 }`}>{idx + 1}</span>
                               </td>
                               <td className="py-3.5 font-semibold text-ink group-hover:text-violet-700 transition-colors">{v.name}</td>

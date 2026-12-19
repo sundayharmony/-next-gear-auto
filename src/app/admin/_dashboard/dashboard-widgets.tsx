@@ -237,7 +237,7 @@ export function HighlightColumn({
         <span
           className={cn(
             "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums",
-            items.length ? "bg-violet-100 text-violet-700" : "bg-fill text-ink-dim/75"
+            items.length ? "bg-violet-100 text-violet-700" : "bg-fill text-ink-dim"
           )}
         >
           {items.length}

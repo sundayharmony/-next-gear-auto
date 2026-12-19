@@ -109,7 +109,7 @@ function Field({
 }) {
   return (
     <div>
-      <span className="text-xs font-medium text-ink-dim/75 uppercase tracking-wide">{label}</span>
+      <span className="text-xs font-medium text-ink-dim uppercase tracking-wide">{label}</span>
       <div className={editing ? "mt-1" : "mt-0.5"}>{children}</div>
     </div>
   );

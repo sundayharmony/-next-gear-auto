@@ -331,7 +331,7 @@ export default function AdminPromoCodesPage({
                             <div className="flex items-center gap-2">
                               <Badge className="bg-violet-100 text-violet-700 font-mono font-medium tracking-wide">{c.code}</Badge>
                             </div>
-                            {c.description && <p className="text-xs text-ink-dim/75 mt-0.5">{c.description}</p>}
+                            {c.description && <p className="text-xs text-ink-dim mt-0.5">{c.description}</p>}
                           </td>
                           <td className="px-4 py-3 font-medium">
                             {c.discountType === "percentage" ? `${c.discountValue}%` : `$${c.discountValue}`}
@@ -339,7 +339,7 @@ export default function AdminPromoCodesPage({
                           <td className="px-4 py-3 text-ink-muted">${c.minBookingAmount || 0}</td>
                           <td className="px-4 py-3">
                             <span className="text-ink">{c.usedCount || 0}</span>
-                            <span className="text-ink-dim/75"> / {c.maxUses ?? "∞"}</span>
+                            <span className="text-ink-dim"> / {c.maxUses ?? "∞"}</span>
                           </td>
                           <td className="px-4 py-3 text-xs">
                             <div className="flex items-center gap-2">

@@ -244,7 +244,7 @@ export default function BookingTable({
                     <p className="font-semibold text-ink text-sm truncate">{booking.customer_name || "Unknown"}</p>
                     <p className="text-xs text-ink-dim truncate">{booking.customer_email || "No email"}</p>
                     {getOriginLabel(booking.origin_channel) !== "Unknown" ? (
-                      <p className="text-[10px] text-ink-dim/75 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</p>
+                      <p className="text-[10px] text-ink-dim uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</p>
                     ) : null}
                     {showRecurringBadge && (
                       <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-violet-100 text-violet-800">
@@ -271,7 +271,7 @@ export default function BookingTable({
 
               {/* Dates row */}
               <div className="flex items-center gap-2 text-sm text-ink-muted mb-2">
-                <Calendar className="w-3.5 h-3.5 text-ink-dim/75 shrink-0" />
+                <Calendar className="w-3.5 h-3.5 text-ink-dim shrink-0" />
                 <span>{formatDateShort(booking.pickup_date)} → {formatDateShort(displayReturnDate)}</span>
                 {rentalDays !== null && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{rentalDays}d</Badge>}
               </div>
@@ -438,7 +438,7 @@ export default function BookingTable({
                       <div className="font-semibold text-ink truncate">{booking.customer_name || "Unknown"}</div>
                       <div className="text-xs text-ink-dim truncate">{booking.customer_email || "No email"}</div>
                       {getOriginLabel(booking.origin_channel) !== "Unknown" ? (
-                        <div className="text-[10px] text-ink-dim/75 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</div>
+                        <div className="text-[10px] text-ink-dim uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</div>
                       ) : null}
                       {showRecurringBadge && (
                         <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-violet-100 text-violet-800">
@@ -473,7 +473,7 @@ export default function BookingTable({
                           {booking.return_time && formatTime(booking.return_time)}
                         </div>
                         {(booking.pickup_location_name || (turoRow && booking.turo_location)) && (
-                          <p className="text-[11px] text-ink-dim/75 mt-0.5 truncate max-w-[140px] flex items-center gap-1">
+                          <p className="text-[11px] text-ink-dim mt-0.5 truncate max-w-[140px] flex items-center gap-1">
                             <MapPin className="h-3 w-3 flex-shrink-0" />
                             {booking.pickup_location_name || booking.turo_location}
                           </p>
@@ -492,20 +492,20 @@ export default function BookingTable({
                     {canViewPricing && (displayTotal > 0 || !turoRow) ? (
                       <div className="font-semibold text-ink">${displayTotal.toFixed(2)}</div>
                     ) : (
-                      <div className="text-xs text-ink-dim/75">—</div>
+                      <div className="text-xs text-ink-dim">—</div>
                     )}
                   </td>
 
                   {/* Balance */}
                   <td className="px-4 py-3 hidden lg:table-cell">
                     {turoRow ? (
-                      <div className="text-xs text-ink-dim/75">—</div>
+                      <div className="text-xs text-ink-dim">—</div>
                     ) : canViewPricing ? (
                       <div className={`font-semibold tabular-nums ${balanceColor}`}>
                         {balance < -0.004 ? `−$${Math.abs(balance).toFixed(2)}` : `$${Math.max(0, balance).toFixed(2)}`}
                       </div>
                     ) : (
-                      <div className="text-xs text-ink-dim/75">—</div>
+                      <div className="text-xs text-ink-dim">—</div>
                     )}
                   </td>
 
@@ -552,7 +552,7 @@ export default function BookingTable({
                           {getStatusActionLabel(action)}
                         </Button>
                       ))}
-                      {statusActions.length === 0 && !weekToWeekContractHref && <span className="text-xs text-ink-dim/75">—</span>}
+                      {statusActions.length === 0 && !weekToWeekContractHref && <span className="text-xs text-ink-dim">—</span>}
                     </div>
                   </td>
                 </tr>

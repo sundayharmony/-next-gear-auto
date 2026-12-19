@@ -168,7 +168,7 @@ export function OwnerMobileAgendaView({
         <h3 className="text-sm font-semibold text-ink">
           {selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
         </h3>
-        <span className="text-xs font-medium text-ink-dim/75">
+        <span className="text-xs font-medium text-ink-dim">
           {bookingsForDate.length} booking{bookingsForDate.length !== 1 ? "s" : ""}
         </span>
       </div>
@@ -177,7 +177,7 @@ export function OwnerMobileAgendaView({
         <div className="rounded-2xl surface px-6 py-10 text-center">
           <Calendar className="mx-auto mb-2 h-8 w-8 text-gray-300" />
           <p className="text-sm font-medium text-ink-dim">No bookings</p>
-          <p className="mt-0.5 text-xs text-ink-dim/75">This day is free</p>
+          <p className="mt-0.5 text-xs text-ink-dim">This day is free</p>
         </div>
       )}
 
@@ -261,7 +261,7 @@ export function OwnerMobileAgendaView({
                     {bd.source === "turo-email" || bd.source === "turo" ? "Turo trip" : "Blocked"}
                     {bd.reason ? ` — ${bd.reason}` : ""}
                   </p>
-                  <p className="truncate text-xs text-ink-dim/75">
+                  <p className="truncate text-xs text-ink-dim">
                     {formatDate(bd.startDate)} → {formatDate(bd.endDate)}
                   </p>
                 </div>

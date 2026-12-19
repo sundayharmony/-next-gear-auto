@@ -198,15 +198,15 @@ export default function FAQPage() {
                     <tbody className="text-ink-muted">
                       <tr className="border-b border-violet-100">
                         <td className="py-2">24+ hours before</td>
-                        <td className="py-2 text-green-600 font-medium">Full refund</td>
+                        <td className="py-2 text-green-700 font-medium">Full refund</td>
                       </tr>
                       <tr className="border-b border-violet-100">
                         <td className="py-2">Less than 24 hours</td>
-                        <td className="py-2 text-red-600 font-medium">No refund</td>
+                        <td className="py-2 text-red-700 font-medium">No refund</td>
                       </tr>
                       <tr>
                         <td className="py-2">No-show</td>
-                        <td className="py-2 text-red-600 font-medium">No refund</td>
+                        <td className="py-2 text-red-700 font-medium">No refund</td>
                       </tr>
                     </tbody>
                   </table>

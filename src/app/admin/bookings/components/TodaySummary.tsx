@@ -70,7 +70,7 @@ function SummaryCard({ icon: Icon, title, tone, items, emptyText, onSelectBookin
           {moreCount > 0 && <li className="px-1.5 text-xs font-medium text-ink-dim">+{moreCount} more</li>}
         </ul>
       ) : (
-        <p className="mt-2.5 px-1.5 text-xs text-ink-dim/75">{emptyText}</p>
+        <p className="mt-2.5 px-1.5 text-xs text-ink-dim">{emptyText}</p>
       )}
     </section>
   );

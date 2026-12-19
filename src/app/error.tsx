@@ -30,7 +30,7 @@ export default function Error({
         </p>
 
         {error.digest && (
-          <p className="mt-2 text-xs text-ink-dim/75">
+          <p className="mt-2 text-xs text-ink-dim">
             Error ID: {error.digest}
           </p>
         )}

@@ -324,7 +324,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                           <span className="font-semibold text-ink">${(p.amount ?? 0).toFixed(2)}</span>
                           <span className="text-ink-dim">{pMethod}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-ink-dim/75">
+                        <div className="flex items-center gap-2 text-[10px] text-ink-dim">
                           {pDate && <span>{pDate}</span>}
                           {p.note && <span className="truncate">• {p.note}</span>}
                         </div>
@@ -333,7 +333,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                         type="button"
                         onClick={() => handleDeletePayment(p.id)}
                         disabled={saving}
-                        className="ml-2 p-1 rounded text-ink-dim/75 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="ml-2 p-1 rounded text-ink-dim hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
                         title="Remove payment"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -533,7 +533,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                   placeholder="0.00"
                   className="w-full rounded-md border-hairline-strong surface px-3 py-1.5 text-sm"
                 />
-                <p className="text-xs text-ink-dim/75 mt-1">
+                <p className="text-xs text-ink-dim mt-1">
                   {isRecurringExtend
                     ? `Leave 0 to keep the current ${rateLabel.toLowerCase()}. A non-zero amount replaces the ${rateLabel.toLowerCase()}.`
                     : "Auto-filled from daily rate; edit anytime. Enter 0 for a free extension."}

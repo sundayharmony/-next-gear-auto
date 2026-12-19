@@ -65,7 +65,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
         <div>
           <p className="text-xs text-ink-dim font-mono mb-1">Booking ID</p>
           <p className="font-mono text-sm">{booking.id}</p>
-          <p className="text-[10px] text-ink-dim/75 uppercase tracking-wide mt-1">
+          <p className="text-[10px] text-ink-dim uppercase tracking-wide mt-1">
             Origin: {booking.origin_channel === "manager_panel" ? "Manager Panel" : booking.origin_channel === "owner_panel" ? "Owner Panel" : booking.origin_channel === "admin_panel" ? "Admin Panel" : booking.origin_channel === "public_checkout" ? "Public Checkout" : "Unknown"}
           </p>
         </div>

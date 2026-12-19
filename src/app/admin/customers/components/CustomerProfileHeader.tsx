@@ -66,7 +66,7 @@ export function CustomerProfileHeader({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-dim/75 hover:bg-fill hover:text-ink-muted"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-dim hover:bg-fill hover:text-ink-muted"
             aria-label="Close customer details"
           >
             <X className="h-5 w-5" aria-hidden />

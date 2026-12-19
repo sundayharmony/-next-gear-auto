@@ -135,7 +135,7 @@ export function CampaignBodyEditor({
         data-placeholder={placeholder}
         className={cn(
           "min-h-[200px] max-h-[360px] overflow-y-auto px-4 py-3 text-sm text-ink outline-none dark:text-gray-100",
-          "empty:before:pointer-events-none empty:before:text-ink-dim/75 empty:before:content-[attr(data-placeholder)]",
+          "empty:before:pointer-events-none empty:before:text-ink-dim empty:before:content-[attr(data-placeholder)]",
         )}
         onInput={syncHtml}
         onBlur={syncHtml}

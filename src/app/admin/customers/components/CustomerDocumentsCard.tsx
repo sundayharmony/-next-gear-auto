@@ -57,7 +57,7 @@ export function CustomerDocumentsCard({
 
         <div className="mt-4 pt-4 border-t border-hairline">
           <p className="text-xs font-semibold text-ink-muted">Driver&apos;s license</p>
-          <p className="text-xs text-ink-dim/75 mb-3">Saved once on the profile and reused for every booking.</p>
+          <p className="text-xs text-ink-dim mb-3">Saved once on the profile and reused for every booking.</p>
           <div className="grid grid-cols-2 gap-3">
             <IdSlot
               side="id_document"
@@ -154,7 +154,7 @@ function PreviewBlock({
   return (
     <div className="mt-4 pt-4 border-t border-hairline">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs text-ink-dim/75">{label}</p>
+        <p className="text-xs text-ink-dim">{label}</p>
         <Button type="button" variant="ghost" size="sm" className="h-7 text-xs text-violet-600" onClick={onCrop}>
           <Crop className="h-3 w-3 mr-1" /> Crop profile pic
         </Button>
@@ -207,7 +207,7 @@ function IdSlot({
           )}
         </a>
       ) : (
-        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-xs text-ink-dim/75">
+        <div className="flex h-32 items-center justify-center rounded-lg border border-dashed text-xs text-ink-dim">
           Not on file
         </div>
       )}

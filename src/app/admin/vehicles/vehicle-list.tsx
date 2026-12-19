@@ -137,7 +137,7 @@ export function VehicleList({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
-                      <Car className="h-16 w-16 text-ink-dim/75" />
+                      <Car className="h-16 w-16 text-ink-dim" />
                     </div>
                   )}
 

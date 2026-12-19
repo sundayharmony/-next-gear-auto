@@ -77,7 +77,7 @@ export default function SignupPage() {
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
             <img src="/images/logo.png" alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
-          <p className="mt-2 text-ink-dim">Create your account to start booking</p>
+          <h1 className="mt-2 text-base font-normal text-ink-dim">Create your account to start booking</h1>
         </div>
 
         <Card>
@@ -93,7 +93,7 @@ export default function SignupPage() {
               <div>
                 <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input id="name" name="name" autoComplete="name" placeholder="John Doe" value={formData.name} onChange={(e) => updateField("name", e.target.value)} className="pl-10" />
                 </div>
               </div>
@@ -102,7 +102,7 @@ export default function SignupPage() {
               <div>
                 <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink-muted">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input id="email" name="email" autoComplete="email" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => updateField("email", e.target.value)} className="pl-10" />
                 </div>
               </div>
@@ -111,7 +111,7 @@ export default function SignupPage() {
               <div>
                 <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-ink-muted">Phone Number</label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input id="phone" name="phone" autoComplete="tel" type="tel" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => updateField("phone", e.target.value)} className="pl-10" />
                 </div>
               </div>
@@ -120,9 +120,9 @@ export default function SignupPage() {
               <div>
                 <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink-muted">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input id="password" name="new-password" autoComplete="new-password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={formData.password} onChange={(e) => updateField("password", e.target.value)} className="pl-10 pr-10" />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted" aria-label={showPassword ? "Hide password" : "Show password"}>
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink-muted" aria-label={showPassword ? "Hide password" : "Show password"}>
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
@@ -134,7 +134,7 @@ export default function SignupPage() {
                     </div>
                     <p className="mt-1 text-xs text-ink-dim">Password strength: {strength.label}</p>
                     {strength.label !== "Strong" && (
-                      <p className="mt-0.5 text-xs text-ink-dim/75">Min 12 chars with uppercase, lowercase, number &amp; special character</p>
+                      <p className="mt-0.5 text-xs text-ink-dim">Min 12 chars with uppercase, lowercase, number &amp; special character</p>
                     )}
                   </div>
                 )}
@@ -144,7 +144,7 @@ export default function SignupPage() {
               <div>
                 <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-ink-muted">Confirm Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input id="confirmPassword" name="confirm-password" autoComplete="new-password" type="password" placeholder="Confirm your password" value={formData.confirmPassword} onChange={(e) => updateField("confirmPassword", e.target.value)} className="pl-10" />
                   {formData.confirmPassword && formData.password === formData.confirmPassword && (
                     <Check className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-500" />

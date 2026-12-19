@@ -31,7 +31,7 @@ export function HomeReviews({ reviews }: { reviews: PublicReview[] }) {
               <p className="text-sm font-medium text-ink">
                 {review.customerName}
               </p>
-              <p className="text-xs text-ink-dim/75">Verified Renter</p>
+              <p className="text-xs text-ink-dim">Verified Renter</p>
             </div>
           </div>
         </Card>

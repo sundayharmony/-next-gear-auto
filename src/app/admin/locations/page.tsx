@@ -395,7 +395,7 @@ export default function AdminLocationsPage({
                       <td className="px-4 py-3">
                         {loc.is_default
                           ? <Badge className="bg-violet-100 text-violet-800 flex items-center gap-1 w-fit"><Star className="h-3 w-3" /> Default</Badge>
-                          : <span className="text-ink-dim/75">—</span>}
+                          : <span className="text-ink-dim">—</span>}
                       </td>
                       <td className="px-4 py-3">
                         <Badge className={loc.is_active ? "bg-green-100 text-green-800" : "bg-fill text-ink-muted"}>{loc.is_active ? "Active" : "Inactive"}</Badge>

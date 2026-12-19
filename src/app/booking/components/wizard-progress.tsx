@@ -28,7 +28,7 @@ export function WizardProgress({
                     ? "bg-violet-600 text-white"
                     : step.num < currentStep
                     ? "bg-violet-100 text-violet-700 cursor-pointer hover:bg-violet-200"
-                    : "bg-fill text-ink-dim/75"
+                    : "bg-fill text-ink-dim"
                 )}
                 disabled={step.num > currentStep}
                 aria-current={currentStep === step.num ? "step" : undefined}

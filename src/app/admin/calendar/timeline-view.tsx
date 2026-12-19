@@ -488,7 +488,7 @@ export function TimelineView({
                         {date.getDate()}
                       </div>
                       {(i === 0 || date.getDate() === 1 || date.getDay() === 0) && (
-                        <div className="text-[9px] font-medium text-ink-dim/75">
+                        <div className="text-[9px] font-medium text-ink-dim">
                           {date.toLocaleDateString("en-US", { month: "short" })}
                         </div>
                       )}
@@ -525,7 +525,7 @@ export function TimelineView({
                           >
                             {vehicle.make} {vehicle.model}
                           </Link>
-                          <p className="text-[11px] text-ink-dim/75">{vehicle.year}</p>
+                          <p className="text-[11px] text-ink-dim">{vehicle.year}</p>
                         </div>
                         {count > 0 && (
                           <span className="flex-shrink-0 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-violet-100 text-violet-700 text-[10px] font-bold">
@@ -683,11 +683,11 @@ export function TimelineView({
               {vehicles.length === 0 && (
                 <tr>
                   <td colSpan={days + 1} className="text-center py-16">
-                    <div className="text-ink-dim/75 mb-2">
+                    <div className="text-ink-dim mb-2">
                       <Calendar className="w-10 h-10 mx-auto opacity-50" />
                     </div>
                     <p className="text-ink-dim text-sm font-medium">No vehicles found</p>
-                    <p className="text-ink-dim/75 text-xs mt-1">Add vehicles in Fleet Management</p>
+                    <p className="text-ink-dim text-xs mt-1">Add vehicles in Fleet Management</p>
                   </td>
                 </tr>
               )}
@@ -696,7 +696,7 @@ export function TimelineView({
         </div>
 
         <div className="border-t border-hairline bg-fill-subtle px-4 py-3 sm:px-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <span className="text-ink-dim/75 font-semibold uppercase tracking-wider text-[10px]">Legend</span>
+          <span className="text-ink-dim font-semibold uppercase tracking-wider text-[10px]">Legend</span>
           {(["pending_approval", "pending", "confirmed", "active", "completed", "no-show"] as const).map((status) => (
             <div key={status} className="flex items-center gap-1.5">
               <div

@@ -63,7 +63,7 @@ export function BlockedDatesGrid({
       <div className="text-center py-12 border-2 border-dashed border-hairline rounded-xl">
         <ShieldBan className="h-12 w-12 text-gray-300 mx-auto mb-3" />
         <h3 className="text-lg font-semibold text-ink-muted">No blocked dates</h3>
-        <p className="text-sm text-ink-dim/75 mt-1">
+        <p className="text-sm text-ink-dim mt-1">
           Block dates manually or paste a Turo email to sync bookings.
         </p>
       </div>
@@ -97,7 +97,7 @@ export function BlockedDatesGrid({
             <div className="flex items-center gap-4 min-w-0 flex-1">
               <div className="flex-shrink-0">
                 <Car
-                  className={`h-5 w-5 ${block.is_extension ? "text-blue-400" : "text-ink-dim/75"}`}
+                  className={`h-5 w-5 ${block.is_extension ? "text-blue-400" : "text-ink-dim"}`}
                 />
               </div>
               <div className="min-w-0">
@@ -116,7 +116,7 @@ export function BlockedDatesGrid({
                   {" → "}
                   {formatBlockedDate(block.end_date)}
                   {block.return_time ? ` ${formatBlockedTime(block.return_time)}` : ""}
-                  <span className="text-ink-dim/75 ml-1">
+                  <span className="text-ink-dim ml-1">
                     ({dayCount} day{dayCount !== 1 ? "s" : ""})
                   </span>
                 </p>
@@ -129,7 +129,7 @@ export function BlockedDatesGrid({
                   const locationLabel = displayBlockedDateLocation(block.location);
                   if (!locationLabel && block.earnings == null) return null;
                   return (
-                    <p className="text-xs text-ink-dim/75 mt-0.5">
+                    <p className="text-xs text-ink-dim mt-0.5">
                       {locationLabel && <span>{locationLabel}</span>}
                       {locationLabel && block.earnings != null && <span className="mx-1">·</span>}
                       {block.earnings != null && (
@@ -194,7 +194,7 @@ export function BlockedDatesGrid({
                   onStartEdit(block);
                 }}
                 disabled={!!editingId}
-                className="p-1.5 rounded-lg text-ink-dim/75 hover:text-violet-600 hover:bg-violet-50 transition-colors disabled:opacity-50"
+                className="p-1.5 rounded-lg text-ink-dim hover:text-violet-600 hover:bg-violet-50 transition-colors disabled:opacity-50"
                 aria-label="Edit block"
               >
                 <Pencil className="h-4 w-4" />
@@ -206,7 +206,7 @@ export function BlockedDatesGrid({
                     onMarkCancelled(block.id);
                   }}
                   disabled={cancellingId === block.id}
-                  className="p-1.5 rounded-lg text-ink-dim/75 hover:text-amber-600 hover:bg-amber-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg text-ink-dim hover:text-amber-600 hover:bg-amber-50 transition-colors disabled:opacity-50"
                   aria-label="Mark Turo trip cancelled"
                   title="Mark as cancelled (hides from calendar)"
                 >
@@ -223,7 +223,7 @@ export function BlockedDatesGrid({
                   onDelete(block.id);
                 }}
                 disabled={deletingId === block.id}
-                className="p-1.5 rounded-lg text-ink-dim/75 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                className="p-1.5 rounded-lg text-ink-dim hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
                 aria-label="Remove block"
               >
                 {deletingId === block.id ? (

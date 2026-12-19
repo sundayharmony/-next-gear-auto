@@ -175,7 +175,7 @@ export default function AdminReviewsPage({
         {/* Filters */}
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews by status">
-            <Filter className="h-4 w-4 text-ink-dim/75" aria-hidden />
+            <Filter className="h-4 w-4 text-ink-dim" aria-hidden />
             {STATUS_OPTIONS.map((s) => (
               <button
                 key={s}
@@ -202,7 +202,7 @@ export default function AdminReviewsPage({
           <Card className="p-8 text-center">
             <div className="flex flex-col items-center justify-center gap-3">
               <Loader2 className="h-6 w-6 text-violet-600 animate-spin" />
-              <span className="text-ink-dim/75">Loading reviews...</span>
+              <span className="text-ink-dim">Loading reviews...</span>
             </div>
           </Card>
         ) : reviews.length === 0 ? (
@@ -221,7 +221,7 @@ export default function AdminReviewsPage({
                       {renderStars(r.rating || 0)}
                       {statusBadge(r.status || "pending")}
                     </div>
-                    <p className="mt-1 whitespace-pre-line break-words text-sm text-ink-muted">{r.text ? String(r.text) : <span className="italic text-ink-dim/75">No text</span>}</p>
+                    <p className="mt-1 whitespace-pre-line break-words text-sm text-ink-muted">{r.text ? String(r.text) : <span className="italic text-ink-dim">No text</span>}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-dim">
                       {r.vehicleId ? <span>{vehicleNames[r.vehicleId] || "Vehicle"}</span> : null}
                       {r.createdAt && (

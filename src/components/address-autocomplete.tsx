@@ -244,7 +244,7 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
             <div className="px-4 py-3 border-b">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-dim/75" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-dim" />
                   <input ref={inputRef} type="text" value={query} onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } }}
                     placeholder="Search address, city, or zip..." className="w-full pl-9 pr-3 py-2 border border-hairline-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />

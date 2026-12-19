@@ -29,7 +29,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-500">{error}</p>}
-        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink-dim/75">{hint}</p>}
+        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink-dim">{hint}</p>}
       </div>
     );
   }

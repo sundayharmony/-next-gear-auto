@@ -125,7 +125,7 @@ export default function TripPhotosPage() {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold text-ink">
-                        {done ? "✓ " : ""}{s.label}{!s.required && <span className="ml-1 text-xs font-normal text-ink-dim/75">optional</span>}
+                        {done ? "✓ " : ""}{s.label}{!s.required && <span className="ml-1 text-xs font-normal text-ink-dim">optional</span>}
                       </p>
                       <p className="text-xs text-ink-dim">{s.hint}</p>
                     </div>

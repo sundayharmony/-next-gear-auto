@@ -49,7 +49,7 @@ export function FAQAccordion({ items }: FAQAccordionProps) {
   };
 
   return (
-    <div className="divide-y divide-hairline rounded-xl surface" role="region" aria-label="Frequently asked questions">
+    <div className="divide-y divide-hairline rounded-xl surface">
       {items.map((item, index) => (
         <div key={item.question || index}>
           <button
@@ -65,7 +65,7 @@ export function FAQAccordion({ items }: FAQAccordionProps) {
             <span className="text-sm font-medium text-ink pr-4">{item.question}</span>
             <ChevronDown
               className={cn(
-                "h-4 w-4 shrink-0 text-ink-dim/75 transition-transform duration-200",
+                "h-4 w-4 shrink-0 text-ink-dim transition-transform duration-200",
                 openIndex === index && "rotate-180 text-violet-600"
               )}
               aria-hidden="true"

@@ -64,7 +64,7 @@ export function AgendaDateStrip({ days, selectedDate, onSelectDate, className }:
             <span
               className={cn(
                 "text-[10px] font-medium uppercase leading-none",
-                selected ? "text-violet-200" : day.isToday ? "text-violet-500" : "text-ink-dim/75"
+                selected ? "text-violet-200" : day.isToday ? "text-violet-500" : "text-ink-dim"
               )}
             >
               {day.label}

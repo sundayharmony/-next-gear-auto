@@ -132,7 +132,7 @@ export function TicketImportPanel({
               gets its own notice PDF for the court packet. Nothing is saved until you press Save.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 text-ink-dim/75 hover:text-ink-muted" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded p-1 text-ink-dim hover:text-ink-muted" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>

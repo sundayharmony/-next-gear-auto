@@ -149,7 +149,7 @@ function ResetPasswordForm() {
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -161,7 +161,7 @@ function ResetPasswordForm() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-ink-dim/75 outline-none hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-ink-dim outline-none hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -182,7 +182,7 @@ function ResetPasswordForm() {
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim" />
                   <Input
                     id="confirmPassword"
                     type="password"

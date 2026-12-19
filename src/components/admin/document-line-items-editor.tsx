@@ -156,7 +156,7 @@ export function DocumentLineItemsEditor({
                     <button
                       type="button"
                       onClick={() => removeLine(d.id)}
-                      className="p-2 text-ink-dim/75 hover:text-red-600"
+                      className="p-2 text-ink-dim hover:text-red-600"
                       aria-label="Remove line"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function DocumentLineItemsEditor({
                 <button
                   type="button"
                   onClick={() => removeLine(d.id)}
-                  className="p-2 text-ink-dim/75 hover:text-red-600 shrink-0"
+                  className="p-2 text-ink-dim hover:text-red-600 shrink-0"
                   aria-label="Remove line"
                 >
                   <Trash2 className="h-4 w-4" />

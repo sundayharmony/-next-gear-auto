@@ -166,7 +166,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
           {docs.map((doc, idx) => (
             <li key={doc.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
               <div className="flex min-w-[12rem] flex-1 items-center gap-2">
-                <FileText className="h-4 w-4 shrink-0 text-ink-dim/75" aria-hidden />
+                <FileText className="h-4 w-4 shrink-0 text-ink-dim" aria-hidden />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-ink">
                     {doc.fileName}
@@ -199,7 +199,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
                   onClick={() => void remove(doc)}
                   disabled={disabled || busy === doc.id}
                   aria-label={`Delete ${doc.fileName}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-dim/75 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-dim hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                 >
                   {busy === doc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </button>

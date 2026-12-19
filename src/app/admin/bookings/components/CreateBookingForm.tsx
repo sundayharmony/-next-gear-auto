@@ -474,7 +474,7 @@ export default function CreateBookingForm({
           {!isOwnerVariant && (
           <div className="relative flex items-center gap-3 py-1">
             <div className="flex-1 border-t border-hairline" />
-            <span className="text-xs text-ink-dim/75 font-medium">or enter details manually</span>
+            <span className="text-xs text-ink-dim font-medium">or enter details manually</span>
             <div className="flex-1 border-t border-hairline" />
           </div>
           )}
@@ -519,7 +519,7 @@ export default function CreateBookingForm({
             </div>
             ) : !isOwnerVariant ? (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">ID Document <span className="text-ink-dim/75 font-normal">(optional, saved to their profile)</span></label>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5">ID Document <span className="text-ink-dim font-normal">(optional, saved to their profile)</span></label>
               <input
                 ref={idInputRef}
                 type="file"
@@ -536,7 +536,7 @@ export default function CreateBookingForm({
                 </div>
               ) : idDocument ? (
                 <div className="flex items-center gap-2 px-3 py-2 bg-fill-subtle rounded-lg border border-hairline">
-                  <FileText className="w-4 h-4 text-ink-dim/75 shrink-0" />
+                  <FileText className="w-4 h-4 text-ink-dim shrink-0" />
                   <span className="text-sm text-ink-muted truncate flex-1">{idDocument.name}</span>
                   <button type="button" onClick={() => { setIdDocument(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="text-red-500 hover:text-red-700">
                     <X className="w-4 h-4" />

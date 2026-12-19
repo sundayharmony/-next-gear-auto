@@ -111,7 +111,7 @@ export function OwnerBookingDetailModal({
 
           {booking.grossRevenue > 0 && (
             <div className="rounded-lg border border-hairline px-3">
-              <p className="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-dim/75">
+              <p className="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-dim">
                 {isTuro ? "Estimated share (Turo trip)" : "Revenue & Profit"}
               </p>
               <Row label="Trip Revenue" value={formatCurrency(booking.grossRevenue)} />

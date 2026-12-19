@@ -35,7 +35,7 @@ function CancelContent() {
                 Your booking request is still on hold for you.
               </p>
               {bookingId && (
-                <p className="text-sm text-ink-dim/75 mb-6">
+                <p className="text-sm text-ink-dim mb-6">
                   Booking Reference: {bookingId}
                 </p>
               )}

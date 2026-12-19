@@ -193,7 +193,7 @@ export function StaffBottomTabBar({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 px-2 min-w-[56px] transition-all active:scale-90",
-                    active ? "text-violet-ink" : "text-ink-dim/75"
+                    active ? "text-violet-ink" : "text-ink-dim"
                   )}
                 >
                   <div
@@ -212,7 +212,7 @@ export function StaffBottomTabBar({
                   <span
                     className={cn(
                       "text-[10px] font-semibold leading-tight transition-colors",
-                      active ? "text-violet-ink" : "text-ink-dim/75"
+                      active ? "text-violet-ink" : "text-ink-dim"
                     )}
                   >
                     {tab.label}
@@ -229,7 +229,7 @@ export function StaffBottomTabBar({
               onClick={() => setShowMore(!showMore)}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 px-2 min-w-[56px] transition-all active:scale-90",
-                moreIsActive || showMore ? "text-violet-ink" : "text-ink-dim/75"
+                moreIsActive || showMore ? "text-violet-ink" : "text-ink-dim"
               )}
             >
               <div
@@ -245,7 +245,7 @@ export function StaffBottomTabBar({
               <span
                 className={cn(
                   "text-[10px] font-semibold leading-tight transition-colors",
-                  moreIsActive || showMore ? "text-violet-ink" : "text-ink-dim/75"
+                  moreIsActive || showMore ? "text-violet-ink" : "text-ink-dim"
                 )}
               >
                 More

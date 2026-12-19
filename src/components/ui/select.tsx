@@ -185,14 +185,14 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               )}
             >
               {icon && (
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-dim/75">{icon}</span>
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-dim">{icon}</span>
               )}
-              <span className={cn("block min-w-0 flex-1 truncate", selected && !selected.disabled ? "" : "text-ink-dim/75")}>
+              <span className={cn("block min-w-0 flex-1 truncate", selected && !selected.disabled ? "" : "text-ink-dim")}>
                 <SelectPrimitive.Value>{selected ? selected.label : current}</SelectPrimitive.Value>
               </span>
               <SelectPrimitive.Icon asChild>
                 <ChevronDown
-                  className="nga-select-chevron pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75 transition-transform duration-200 [[data-state=open]>&]:rotate-180"
+                  className="nga-select-chevron pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim transition-transform duration-200 [[data-state=open]>&]:rotate-180"
                   aria-hidden="true"
                 />
               </SelectPrimitive.Icon>
@@ -208,14 +208,14 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                   contentClassName,
                 )}
               >
-                <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-ink-dim/75">
+                <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-ink-dim">
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
                 </SelectPrimitive.ScrollUpButton>
                 <SelectPrimitive.Viewport className="p-1.5">
                   {items.map((item, i) =>
                     item.kind === "group" ? (
                       <SelectPrimitive.Group key={`g-${i}`}>
-                        <SelectPrimitive.Label className="nga-select-group px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-dim/75">
+                        <SelectPrimitive.Label className="nga-select-group px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-dim">
                           {item.label}
                         </SelectPrimitive.Label>
                         {item.options.map(renderItem)}
@@ -225,7 +225,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                     ),
                   )}
                 </SelectPrimitive.Viewport>
-                <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-ink-dim/75">
+                <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-ink-dim">
                   <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </SelectPrimitive.ScrollDownButton>
               </SelectPrimitive.Content>
@@ -248,7 +248,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           </select>
         </div>
         {error && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-500">{error}</p>}
-        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink-dim/75">{hint}</p>}
+        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink-dim">{hint}</p>}
       </div>
     );
   },

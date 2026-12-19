@@ -171,7 +171,7 @@ export default async function InsurancePage() {
                           vehicleName={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
                         />
                       ) : (
-                        <div className="text-sm text-ink-dim/75 italic">
+                        <div className="text-sm text-ink-dim italic">
                           No insurance card uploaded
                         </div>
                       )}
