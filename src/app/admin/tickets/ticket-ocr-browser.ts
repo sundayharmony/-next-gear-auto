@@ -44,6 +44,19 @@ function pageJpeg(upload: LoadedUpload, index: number): Blob | null {
   return best ? new Blob([best as BlobPart], { type: "image/jpeg" }) : null;
 }
 
+/** Rejects if the reader has not answered in time (a blocked worker never answers on its own). */
+function withTimeout<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+const START_TIMEOUT_MS = 60_000;
+const PAGE_TIMEOUT_MS = 120_000;
+const START_FAILED = "The text reader did not start. Reload the page (Ctrl+R) and upload again.";
+
 /** Reads every page with OCR, two pages at a time. */
 export async function readPagesFree(
   upload: LoadedUpload,
@@ -57,14 +70,18 @@ export async function readPagesFree(
   onProgress(0, upload.pageCount);
   const queue = Array.from({ length: upload.pageCount }, (_, i) => i + 1);
   const run = async () => {
-    const worker = await T.createWorker("eng", 1, { langPath: LANG_PATH });
+    const starting = T.createWorker("eng", 1, { langPath: LANG_PATH });
+    const worker = await withTimeout(starting, START_TIMEOUT_MS, START_FAILED).catch((err) => {
+      void starting.then((w) => w.terminate()).catch(() => undefined);
+      throw err;
+    });
     try {
       for (let p = queue.shift(); p; p = queue.shift()) {
         const img = pageJpeg(upload, p - 1);
         if (!img) failedPages.push(p);
         else {
           try {
-            const { data } = await worker.recognize(img);
+            const { data } = await withTimeout(worker.recognize(img), PAGE_TIMEOUT_MS, `Page ${p} took too long to read`);
             const parsed = parseNoticeText(data.text, p);
             unreadableRows += parsed.unreadableRows;
             pages.push(parsed);

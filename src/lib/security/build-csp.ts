@@ -107,12 +107,14 @@ export function buildContentSecurityPolicy(
 }
 
 /** HTML/document routes get nonce CSP; APIs and static assets do not. */
-/** Pages that may load the in-browser OCR library. */
+/**
+ * Pages that may load the in-browser OCR library. Every admin page gets it, not only ID Scan and
+ * Tickets: the CSP comes from the page the browser first loaded, so opening Tickets from the admin
+ * sidebar (a client-side navigation) keeps the CSP of the page you started on. Without the OCR
+ * allowances there the reader's WebAssembly is blocked and the upload spins forever.
+ */
 export function pageNeedsOcrCsp(pathname: string): boolean {
-  return (
-    pathname === "/admin/id-scan" || pathname.startsWith("/admin/id-scan/") ||
-    pathname === "/admin/tickets" || pathname.startsWith("/admin/tickets/")
-  );
+  return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
 export function shouldApplyDocumentCsp(pathname: string): boolean {

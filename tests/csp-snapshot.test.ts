@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContentSecurityPolicy } from "@/lib/security/build-csp";
+import { buildContentSecurityPolicy, pageNeedsOcrCsp } from "@/lib/security/build-csp";
 
 const SNAPSHOT_NONCE = "test-nonce-abc123";
 
@@ -37,4 +37,9 @@ test("OCR CSP relaxations apply only when requested", () => {
   assert.ok(ocr.includes("'wasm-unsafe-eval'"));
   assert.ok(!ocr.includes("'unsafe-eval'"));
   assert.ok(!ocr.includes("'strict-dynamic'"));
+});
+
+test("every admin page allows the OCR reader (sidebar navigation keeps the first page's CSP)", () => {
+  for (const path of ["/admin", "/admin/tickets", "/admin/bookings", "/admin/id-scan"]) assert.ok(pageNeedsOcrCsp(path), path);
+  for (const path of ["/", "/fleet", "/manager", "/administrator"]) assert.ok(!pageNeedsOcrCsp(path), path);
 });
