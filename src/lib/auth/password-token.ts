@@ -16,12 +16,24 @@ function getSecret(): string {
   return secret;
 }
 
-/** Generate a signed set-password token for the given email */
-export function generatePasswordToken(email: string): string {
+/**
+ * Short keyed fingerprint of a password hash. Reset links carry it so a link stops
+ * working once the password changes (single use), without storing anything.
+ */
+export function passwordFingerprint(passwordHash: string): string {
+  return createHmac("sha256", getSecret()).update(`pw:${passwordHash}`).digest("hex").slice(0, 16);
+}
+
+/**
+ * Generate a signed set-password token for the given email.
+ * `bind` (from passwordFingerprint) ties a reset link to the current password.
+ */
+export function generatePasswordToken(email: string, bind?: string): string {
   const normalizedEmail = email.toLowerCase().trim();
   const timestamp = Date.now();
-  // Add random bytes to make the token unpredictable even if attacker knows the generation time
-  const randomNonce = randomBytes(16).toString("hex");
+  // Add random bytes to make the token unpredictable even if attacker knows the generation time.
+  // The optional binding rides inside the nonce ("<random>.<bind>") so the format stays 4 parts.
+  const randomNonce = randomBytes(16).toString("hex") + (bind && /^[0-9a-f]+$/.test(bind) ? `.${bind}` : "");
   const payload = `${normalizedEmail}:${timestamp}:${randomNonce}`;
   const hmac = createHmac("sha256", getSecret()).update(payload).digest("hex");
   // Encode as base64url: payload.hmac
@@ -31,6 +43,11 @@ export function generatePasswordToken(email: string): string {
 
 /** Validate a set-password token. Returns the email if valid, null if invalid/expired. */
 export function validatePasswordToken(token: string): string | null {
+  return validatePasswordTokenDetailed(token)?.email ?? null;
+}
+
+/** Like validatePasswordToken, plus the password binding when the link carries one. */
+export function validatePasswordTokenDetailed(token: string): { email: string; bind: string | null } | null {
   try {
     const decoded = Buffer.from(token, "base64url").toString("utf-8");
     if (!decoded || decoded.length === 0) return null;
@@ -63,7 +80,8 @@ export function validatePasswordToken(token: string): string | null {
     const expiryMs = TOKEN_EXPIRY_HOURS * 60 * 60 * 1000;
     if (Date.now() - timestamp > expiryMs) return null;
 
-    return email;
+    const dot = nonce.indexOf(".");
+    return { email, bind: dot >= 0 ? nonce.slice(dot + 1) : null };
   } catch {
     return null;
   }

@@ -513,10 +513,18 @@ export async function sendPasswordResetLink(data: { customerName: string; custom
 }
 
 /** Send reset-password email for accounts that already have a password (links to /reset-password). */
-export async function sendAccountPasswordResetEmail(data: { customerName: string; customerEmail: string }) {
+export async function sendAccountPasswordResetEmail(data: {
+  customerName: string;
+  customerEmail: string;
+  /** Current hash: binds the link to it so it can be used only once. */
+  passwordHash?: string | null;
+}) {
   try {
-    const { generatePasswordToken } = await import("@/lib/auth/password-token");
-    const token = generatePasswordToken(data.customerEmail);
+    const { generatePasswordToken, passwordFingerprint } = await import("@/lib/auth/password-token");
+    const token = generatePasswordToken(
+      data.customerEmail,
+      data.passwordHash ? passwordFingerprint(data.passwordHash) : undefined,
+    );
 
     const transporter = getTransporter();
     const html = accountPasswordResetTemplate({ ...data, token });

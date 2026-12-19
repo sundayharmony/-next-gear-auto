@@ -15,7 +15,7 @@ export async function sendCustomerPasswordEmail(
   const hasPassword = Boolean(customer.password_hash);
 
   if (hasPassword) {
-    await sendAccountPasswordResetEmail(emailPayload);
+    await sendAccountPasswordResetEmail({ ...emailPayload, passwordHash: customer.password_hash });
   } else {
     await sendPasswordResetLink(emailPayload);
   }

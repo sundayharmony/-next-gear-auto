@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { validatePassword, PASSWORD_REQUIREMENTS } from "@/lib/auth/password-policy";
 import { checkAuthRateLimit, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
 import { logger } from "@/lib/utils/logger";
-import { validatePasswordToken } from "@/lib/auth/password-token";
+import { passwordFingerprint, validatePasswordTokenDetailed } from "@/lib/auth/password-token";
 import { setAuthCookies } from "@/lib/auth/jwt";
 import { CUSTOMER_CAPABILITIES_SELECT, resolveCustomerRoles } from "@/lib/auth/customer-capabilities";
 import { issueCustomerTokens } from "@/lib/auth/issue-customer-tokens";
@@ -43,7 +43,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const tokenEmail = validatePasswordToken(token);
+    const tokenClaims = validatePasswordTokenDetailed(token);
+    const tokenEmail = tokenClaims?.email ?? null;
     if (!tokenEmail || tokenEmail !== email.toLowerCase().trim()) {
       return NextResponse.json(
         { success: false, message: "Invalid or expired link. Please request a new one." },
@@ -80,6 +81,15 @@ export async function POST(request: Request) {
       await bcrypt.hash(password, 12);
       return NextResponse.json(
         { success: false, message: "No password is set for this account. Use the set-password link from your email instead." },
+        { status: 400 }
+      );
+    }
+
+    // Single use: the link is bound to the password it was issued for, so it stops
+    // working once the password changes (older links without a binding still expire in 48h).
+    if (tokenClaims?.bind && tokenClaims.bind !== passwordFingerprint(customer.password_hash)) {
+      return NextResponse.json(
+        { success: false, message: "This reset link has already been used. Please request a new one." },
         { status: 400 }
       );
     }
