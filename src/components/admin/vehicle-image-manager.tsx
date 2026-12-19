@@ -106,10 +106,10 @@ function SortableImageTile({
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative w-28 h-28 sm:w-32 sm:h-32 rounded-xl border overflow-hidden bg-gray-50 ${
+      className={`relative w-28 h-28 sm:w-32 sm:h-32 rounded-xl border overflow-hidden bg-fill-subtle ${
         isDragging
-          ? "opacity-50 border-purple-300 z-10"
-          : "border-gray-200"
+          ? "opacity-50 border-violet-300 z-10"
+          : "border-hairline"
       }`}
     >
       <button
@@ -150,7 +150,7 @@ function SortableImageTile({
             onMakePrimary();
           }}
           disabled={disabled || busy}
-          className="absolute left-1 bottom-1 z-10 rounded bg-white/90 px-1 py-0.5 text-[10px] font-medium text-gray-800 hover:bg-white disabled:opacity-40"
+          className="absolute left-1 bottom-1 z-10 rounded bg-white/90 px-1 py-0.5 text-[10px] font-medium text-ink hover:bg-white disabled:opacity-40"
           title="Make primary"
         >
           <Star className="h-3 w-3 inline" />
@@ -385,11 +385,11 @@ export function VehicleImageManager({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-gray-600">
+        <span className="text-xs font-medium text-ink-muted">
           {images.length} of {MAX_VEHICLE_IMAGES} photos
         </span>
         {busy && (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-500" aria-hidden />
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-500" aria-hidden />
         )}
       </div>
 
@@ -423,14 +423,14 @@ export function VehicleImageManager({
           {uploadSlots.map((slot) => (
             <div
               key={slot.id}
-              className="w-28 h-28 sm:w-32 sm:h-32 rounded-xl border border-dashed border-gray-300 bg-gray-50 flex flex-col items-center justify-center p-2 text-center"
+              className="w-28 h-28 sm:w-32 sm:h-32 rounded-xl border border-dashed border-hairline-strong bg-fill-subtle flex flex-col items-center justify-center p-2 text-center"
             >
               {slot.status === "uploading" ? (
-                <Loader2 className="h-6 w-6 animate-spin text-purple-500" />
+                <Loader2 className="h-6 w-6 animate-spin text-violet-500" />
               ) : (
                 <span className="text-xs text-red-600">{slot.message}</span>
               )}
-              <span className="text-[10px] text-gray-500 mt-1 truncate w-full">
+              <span className="text-[10px] text-ink-dim mt-1 truncate w-full">
                 {slot.name}
               </span>
             </div>
@@ -455,19 +455,19 @@ export function VehicleImageManager({
         }}
         className={`cursor-pointer block rounded-xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors ${
           dragOverUpload
-            ? "border-purple-500 bg-purple-50"
-            : "border-gray-300 hover:border-purple-400 hover:bg-gray-50"
+            ? "border-violet-500 bg-violet-50"
+            : "border-hairline-strong hover:border-violet-400 hover:bg-fill-subtle"
         } ${disabled || busy ? "opacity-60 pointer-events-none" : ""}`}
       >
-        <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-        <p className="text-sm text-gray-600">
+        <Upload className="h-8 w-8 mx-auto mb-2 text-ink-dim/75" />
+        <p className="text-sm text-ink-muted">
           {busy || uploadSlots.length > 0
             ? "Saving images..."
             : dragOverUpload
               ? "Drop images here"
               : "Drag & drop images or click to browse"}
         </p>
-        <p className="text-xs text-gray-400 mt-0.5">
+        <p className="text-xs text-ink-dim/75 mt-0.5">
           JPEG, PNG, WebP, SVG — compressed to ~4MB, max 5MB each, up to{" "}
           {MAX_VEHICLE_IMAGES} images
         </p>
@@ -490,12 +490,12 @@ export function VehicleImageManager({
         ariaLabel="Remove image confirmation"
         className="w-full max-w-sm rounded-xl bg-white p-4 shadow-lg space-y-3"
       >
-        <h4 className="font-semibold text-gray-900">Remove this image?</h4>
-        <p className="text-sm text-gray-600">The file will be deleted from storage. This cannot be undone.</p>
+        <h4 className="font-semibold text-ink">Remove this image?</h4>
+        <p className="text-sm text-ink-muted">The file will be deleted from storage. This cannot be undone.</p>
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-300 hover:bg-gray-50"
+            className="px-3 py-1.5 text-sm rounded-lg border border-hairline-strong hover:bg-fill-subtle"
             onClick={() => setConfirmRemoveUrl(null)}
           >
             Cancel

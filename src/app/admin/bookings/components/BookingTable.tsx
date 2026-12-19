@@ -136,7 +136,7 @@ export default function BookingTable({
   const SortableHeader = ({ label, field }: { label: string; field: SortField }) => (
     <button
       onClick={() => onSort(field)}
-      className="flex items-center gap-1 font-semibold hover:text-gray-700 transition-colors"
+      className="flex items-center gap-1 font-semibold hover:text-ink-muted transition-colors"
       aria-label={`Sort by ${label}${sortField === field ? ` (${sortOrder === "asc" ? "ascending" : "descending"})` : ""}`}
     >
       {label}
@@ -155,7 +155,7 @@ export default function BookingTable({
     return (
       <div className="space-y-2" role="status" aria-label="Loading bookings">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-16 animate-pulse rounded-xl border border-gray-200/80 bg-white" />
+          <div key={i} className="h-16 animate-pulse rounded-xl surface" />
         ))}
       </div>
     );
@@ -176,15 +176,15 @@ export default function BookingTable({
       {/* ─── MOBILE CARD VIEW (< md) ─── */}
       <div className="md:hidden space-y-3">
         {/* Mobile sort controls */}
-        <div className="flex items-center gap-2 text-xs text-gray-500 px-1">
+        <div className="flex items-center gap-2 text-xs text-ink-dim px-1">
           <span className="font-medium">Sort:</span>
-          <button onClick={() => onSort("customer_name")} className={`px-2 py-1 rounded-full ${sortField === "customer_name" ? "bg-purple-100 text-purple-700 font-medium" : "bg-gray-100"}`}>
+          <button onClick={() => onSort("customer_name")} className={`px-2 py-1 rounded-full ${sortField === "customer_name" ? "bg-violet-100 text-violet-700 font-medium" : "bg-fill"}`}>
             Name {sortField === "customer_name" && (sortOrder === "asc" ? "↑" : "↓")}
           </button>
-          <button onClick={() => onSort("pickup_date")} className={`px-2 py-1 rounded-full ${sortField === "pickup_date" ? "bg-purple-100 text-purple-700 font-medium" : "bg-gray-100"}`}>
+          <button onClick={() => onSort("pickup_date")} className={`px-2 py-1 rounded-full ${sortField === "pickup_date" ? "bg-violet-100 text-violet-700 font-medium" : "bg-fill"}`}>
             Date {sortField === "pickup_date" && (sortOrder === "asc" ? "↑" : "↓")}
           </button>
-          <button onClick={() => onSort("total_price")} className={`px-2 py-1 rounded-full ${sortField === "total_price" ? "bg-purple-100 text-purple-700 font-medium" : "bg-gray-100"}`}>
+          <button onClick={() => onSort("total_price")} className={`px-2 py-1 rounded-full ${sortField === "total_price" ? "bg-violet-100 text-violet-700 font-medium" : "bg-fill"}`}>
             Price {sortField === "total_price" && (sortOrder === "asc" ? "↑" : "↓")}
           </button>
         </div>
@@ -214,7 +214,7 @@ export default function BookingTable({
           return (
             <Card
               key={booking.id}
-              className={`p-4 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${isSelected ? "bg-purple-50 ring-1 ring-purple-300" : "hover:bg-gray-50"}`}
+              className={`p-4 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${isSelected ? "bg-violet-50 ring-1 ring-violet-300" : "hover:bg-fill-subtle"}`}
               onClick={() => onSelectBooking(booking)}
               onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => {
                 if (e.target !== e.currentTarget) return;
@@ -238,31 +238,31 @@ export default function BookingTable({
                     onChange={() => onToggleSelect(booking.id)}
                     onClick={(e) => e.stopPropagation()}
                     aria-label={`Select booking for ${booking.customer_name || "customer"}`}
-                    className="h-4 w-4 rounded border-gray-300 cursor-pointer accent-purple-600 shrink-0 mt-0.5 disabled:opacity-40"
+                    className="h-4 w-4 rounded border-hairline-strong cursor-pointer accent-violet-600 shrink-0 mt-0.5 disabled:opacity-40"
                   />
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-900 text-sm truncate">{booking.customer_name || "Unknown"}</p>
-                    <p className="text-xs text-gray-500 truncate">{booking.customer_email || "No email"}</p>
+                    <p className="font-semibold text-ink text-sm truncate">{booking.customer_name || "Unknown"}</p>
+                    <p className="text-xs text-ink-dim truncate">{booking.customer_email || "No email"}</p>
                     {getOriginLabel(booking.origin_channel) !== "Unknown" ? (
-                      <p className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</p>
+                      <p className="text-[10px] text-ink-dim/75 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</p>
                     ) : null}
                     {showRecurringBadge && (
-                      <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-purple-100 text-purple-800">
+                      <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-violet-100 text-violet-800">
                         Recurring LT
                       </Badge>
                     )}
                   </div>
                 </div>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${statusColors[booking.status || "pending"] || "bg-gray-200 text-gray-800"}`}>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${statusColors[booking.status || "pending"] || "bg-fill-strong text-ink"}`}>
                   {formatStatusLabel(booking.status)}
                 </span>
               </div>
 
               {/* Vehicle */}
-              <p className="text-sm text-gray-700 mb-2 truncate">
+              <p className="text-sm text-ink-muted mb-2 truncate">
                 <Link
                   href={getStaffVehicleDetailsHref(booking.vehicle_id, pathname)}
-                  className="hover:text-purple-700 hover:underline"
+                  className="hover:text-violet-700 hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {booking.vehicleName || "Unknown Vehicle"}
@@ -270,15 +270,15 @@ export default function BookingTable({
               </p>
 
               {/* Dates row */}
-              <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-                <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-ink-muted mb-2">
+                <Calendar className="w-3.5 h-3.5 text-ink-dim/75 shrink-0" />
                 <span>{formatDateShort(booking.pickup_date)} → {formatDateShort(displayReturnDate)}</span>
                 {rentalDays !== null && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{rentalDays}d</Badge>}
               </div>
 
               {/* Times & Location */}
               {(booking.pickup_time || booking.pickup_location_name || (turoRow && booking.turo_location)) && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mb-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-dim mb-3">
                   {booking.pickup_time && (
                     <span>{formatTime(booking.pickup_time)}{booking.return_time ? ` – ${formatTime(booking.return_time)}` : ""}</span>
                   )}
@@ -296,11 +296,11 @@ export default function BookingTable({
               )}
 
               {/* Bottom row: price + balance + doc icons + actions */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
                 <div className="flex items-center gap-3">
                   {canViewPricing && (displayTotal > 0 || !turoRow) ? (
                     <>
-                      <span className="font-semibold text-gray-900 text-sm">
+                      <span className="font-semibold text-ink text-sm">
                         ${displayTotal.toFixed(2)}
                       </span>
                       {!turoRow ? (
@@ -350,14 +350,14 @@ export default function BookingTable({
       <AdminTableWrap className="hidden md:block">
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200">
+            <tr className="sticky top-0 z-10 bg-fill-subtle border-b border-hairline">
               <th className="px-4 py-3 text-left" scope="col">
                 <input
                   ref={selectAllRef}
                   type="checkbox"
                   checked={allSelected}
                   onChange={onToggleSelectAll}
-                  className="rounded border-gray-300 cursor-pointer accent-purple-600"
+                  className="rounded border-hairline-strong cursor-pointer accent-violet-600"
                   aria-label="Select all bookings"
                 />
               </th>
@@ -415,8 +415,8 @@ export default function BookingTable({
                   }}
                   tabIndex={0}
                   aria-label={`Open booking for ${booking.customer_name || "customer"}`}
-                  className={`border-b border-gray-200 cursor-pointer transition-colors focus-visible:outline-none focus-visible:bg-purple-50 ${
-                    isSelected ? "bg-purple-50 hover:bg-purple-100" : "hover:bg-gray-50"
+                  className={`border-b border-hairline cursor-pointer transition-colors focus-visible:outline-none focus-visible:bg-violet-50 ${
+                    isSelected ? "bg-violet-50 hover:bg-violet-100" : "hover:bg-fill-subtle"
                   }`}
                 >
                   {/* Checkbox */}
@@ -428,20 +428,20 @@ export default function BookingTable({
                       title={turoRow ? "Turo trips cannot be selected for bulk actions" : undefined}
                       onChange={() => onToggleSelect(booking.id)}
                       aria-label={`Select booking for ${booking.customer_name || "customer"}`}
-                      className="rounded border-gray-300 cursor-pointer accent-purple-600 disabled:opacity-40"
+                      className="rounded border-hairline-strong cursor-pointer accent-violet-600 disabled:opacity-40"
                     />
                   </td>
 
                   {/* Customer */}
                   <td className="px-4 py-3">
                     <div className="max-w-xs">
-                      <div className="font-semibold text-gray-900 truncate">{booking.customer_name || "Unknown"}</div>
-                      <div className="text-xs text-gray-500 truncate">{booking.customer_email || "No email"}</div>
+                      <div className="font-semibold text-ink truncate">{booking.customer_name || "Unknown"}</div>
+                      <div className="text-xs text-ink-dim truncate">{booking.customer_email || "No email"}</div>
                       {getOriginLabel(booking.origin_channel) !== "Unknown" ? (
-                        <div className="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</div>
+                        <div className="text-[10px] text-ink-dim/75 uppercase tracking-wide mt-0.5">via {getOriginLabel(booking.origin_channel)}</div>
                       ) : null}
                       {showRecurringBadge && (
-                        <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-purple-100 text-purple-800">
+                        <Badge variant="secondary" className="mt-1 text-[10px] px-1.5 py-0 bg-violet-100 text-violet-800">
                           Recurring LT
                         </Badge>
                       )}
@@ -450,10 +450,10 @@ export default function BookingTable({
 
                   {/* Vehicle */}
                   <td className="px-4 py-3">
-                    <div className="truncate text-gray-700">
+                    <div className="truncate text-ink-muted">
                       <Link
                         href={getStaffVehicleDetailsHref(booking.vehicle_id, pathname)}
-                        className="hover:text-purple-700 hover:underline"
+                        className="hover:text-violet-700 hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {booking.vehicleName || "Unknown Vehicle"}
@@ -465,15 +465,15 @@ export default function BookingTable({
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <div className="min-w-[9.5rem]">
-                        <div className="whitespace-nowrap text-gray-900">{formatDateShort(booking.pickup_date)}</div>
-                        <div className="whitespace-nowrap text-gray-500">→ {formatDateShort(displayReturnDate)}</div>
-                        <div className="text-xs text-gray-500">
+                        <div className="whitespace-nowrap text-ink">{formatDateShort(booking.pickup_date)}</div>
+                        <div className="whitespace-nowrap text-ink-dim">→ {formatDateShort(displayReturnDate)}</div>
+                        <div className="text-xs text-ink-dim">
                           {booking.pickup_time && formatTime(booking.pickup_time)}
                           {booking.pickup_time && booking.return_time && " – "}
                           {booking.return_time && formatTime(booking.return_time)}
                         </div>
                         {(booking.pickup_location_name || (turoRow && booking.turo_location)) && (
-                          <p className="text-[11px] text-gray-400 mt-0.5 truncate max-w-[140px] flex items-center gap-1">
+                          <p className="text-[11px] text-ink-dim/75 mt-0.5 truncate max-w-[140px] flex items-center gap-1">
                             <MapPin className="h-3 w-3 flex-shrink-0" />
                             {booking.pickup_location_name || booking.turo_location}
                           </p>
@@ -490,28 +490,28 @@ export default function BookingTable({
                   {/* Total */}
                   <td className="px-4 py-3">
                     {canViewPricing && (displayTotal > 0 || !turoRow) ? (
-                      <div className="font-semibold text-gray-900">${displayTotal.toFixed(2)}</div>
+                      <div className="font-semibold text-ink">${displayTotal.toFixed(2)}</div>
                     ) : (
-                      <div className="text-xs text-gray-400">—</div>
+                      <div className="text-xs text-ink-dim/75">—</div>
                     )}
                   </td>
 
                   {/* Balance */}
                   <td className="px-4 py-3 hidden lg:table-cell">
                     {turoRow ? (
-                      <div className="text-xs text-gray-400">—</div>
+                      <div className="text-xs text-ink-dim/75">—</div>
                     ) : canViewPricing ? (
                       <div className={`font-semibold tabular-nums ${balanceColor}`}>
                         {balance < -0.004 ? `−$${Math.abs(balance).toFixed(2)}` : `$${Math.max(0, balance).toFixed(2)}`}
                       </div>
                     ) : (
-                      <div className="text-xs text-gray-400">—</div>
+                      <div className="text-xs text-ink-dim/75">—</div>
                     )}
                   </td>
 
                   {/* Status */}
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[booking.status || "pending"] || "bg-gray-200 text-gray-800"}`} >
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[booking.status || "pending"] || "bg-fill-strong text-ink"}`} >
                       {formatStatusLabel(booking.status)}
                     </span>
                   </td>
@@ -552,7 +552,7 @@ export default function BookingTable({
                           {getStatusActionLabel(action)}
                         </Button>
                       ))}
-                      {statusActions.length === 0 && !weekToWeekContractHref && <span className="text-xs text-gray-400">—</span>}
+                      {statusActions.length === 0 && !weekToWeekContractHref && <span className="text-xs text-ink-dim/75">—</span>}
                     </div>
                   </td>
                 </tr>

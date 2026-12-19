@@ -8,21 +8,21 @@ import { cn } from "@/lib/utils/cn";
  * Admin panel UI conventions:
  * - Page body: `AdminPageBody` → py-4 sm:py-8, space-y-4 sm:space-y-6
  * - Page title: text-xl sm:text-3xl font-bold (hero)
- * - Section title: text-base font-semibold text-gray-900
- * - Muted copy: text-sm text-gray-500
- * - Cards: rounded-xl border border-gray-200/80 bg-white shadow-sm, p-4 sm:p-5
+ * - Section title: text-base font-semibold text-ink
+ * - Muted copy: text-sm text-ink-dim
+ * - Cards: rounded-xl border border-hairline bg-white shadow-sm, p-4 sm:p-5
  */
 
 export const adminCardClass =
-  "rounded-xl border border-gray-200/80 bg-white shadow-sm";
+  "rounded-card surface";
 
-export const adminSectionTitleClass = "text-base font-semibold text-gray-900";
+export const adminSectionTitleClass = "text-base font-semibold text-ink";
 
-export const adminMutedClass = "text-sm text-gray-500";
+export const adminMutedClass = "text-sm text-ink-dim";
 
 /** List row inside admin cards — readable in light and dark admin themes */
 export const adminListItemClass =
-  "admin-list-item rounded-xl border border-gray-200/80 bg-gray-100 p-4 transition-colors hover:border-purple-200/80 hover:bg-purple-50/50";
+  "admin-list-item rounded-xl border border-hairline bg-fill p-4 transition-colors hover:border-violet/30 hover:bg-violet-wash";
 
 interface AdminPageHeaderProps {
   title: React.ReactNode;
@@ -48,7 +48,7 @@ export function AdminPageHeader({
   return (
     <section
       className={cn(
-        "page-hero page-hero--compact text-white",
+        "page-hero page-hero--plain page-hero--compact",
         // On phones/tablets the shell header already shows the title; a hero with
         // nothing else in it is hidden there, otherwise only its actions/children show.
         !actions && !children && "page-hero--bare",
@@ -59,7 +59,7 @@ export function AdminPageHeader({
         {backHref ? (
           <Link
             href={backHref}
-            className="page-hero-back mb-2 inline-flex items-center gap-1 text-sm text-purple-300 transition-colors hover:text-white"
+            className="page-hero-back mb-2 inline-flex items-center gap-1 text-sm text-ink-dim transition-colors hover:text-violet-ink"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {backLabel}
@@ -68,7 +68,7 @@ export function AdminPageHeader({
           <button
             type="button"
             onClick={onBack}
-            className="page-hero-back mb-2 inline-flex items-center gap-1 text-sm text-purple-300 transition-colors hover:text-white"
+            className="page-hero-back mb-2 inline-flex items-center gap-1 text-sm text-ink-dim transition-colors hover:text-violet-ink"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {backLabel}
@@ -76,7 +76,7 @@ export function AdminPageHeader({
         ) : null}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="page-hero-heading min-w-0">
-            <h1 className="text-xl font-bold leading-tight sm:text-3xl">{title}</h1>
+            <h1 className="text-xl font-semibold leading-tight tracking-[-0.03em] sm:text-[2rem]">{title}</h1>
             {subtitle ? (
               <p className="mt-1 text-sm page-hero-subtitle sm:text-base">{subtitle}</p>
             ) : null}
@@ -171,7 +171,7 @@ export function AdminSection({
                   Icon && "flex items-center gap-2"
                 )}
               >
-                {Icon ? <Icon className="h-4 w-4 shrink-0 text-purple-600" aria-hidden /> : null}
+                {Icon ? <Icon className="h-4 w-4 shrink-0 text-violet-600" aria-hidden /> : null}
                 {title}
               </h2>
             ) : null}
@@ -216,8 +216,8 @@ export function AdminStatCard({
   label,
   value,
   icon: Icon,
-  iconClassName = "text-purple-600",
-  iconBgClassName = "bg-purple-50",
+  iconClassName = "text-violet-600",
+  iconBgClassName = "bg-violet-50",
   href,
 }: AdminStatCardProps) {
   const content = (
@@ -226,8 +226,8 @@ export function AdminStatCard({
         <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-lg font-bold text-gray-900 tabular-nums sm:text-xl">{value}</p>
-        <p className="text-[11px] leading-tight text-gray-500 sm:text-xs">{label}</p>
+        <p className="truncate text-lg font-bold text-ink tabular-nums sm:text-xl">{value}</p>
+        <p className="text-[11px] leading-tight text-ink-dim sm:text-xs">{label}</p>
       </div>
     </div>
   );
@@ -243,12 +243,12 @@ export function AdminStatCard({
   return (
     <Link
       href={href}
-      className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2"
+      className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
     >
       <AdminCard
         padding="sm"
         hover
-        className="h-full cursor-pointer admin-card-press transition-all hover:border-purple-200/80"
+        className="h-full cursor-pointer admin-card-press transition-all hover:border-violet-200/80"
       >
         {content}
       </AdminCard>

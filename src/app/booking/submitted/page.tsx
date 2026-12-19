@@ -17,8 +17,8 @@ function BookingSubmittedContent() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-400">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-fill-subtle">
+        <div className="animate-pulse text-ink-dim/75">Loading...</div>
       </div>
     );
   }
@@ -33,17 +33,17 @@ function BookingSubmittedContent() {
             </div>
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-ink mb-2">
             Booking Under Review
           </h1>
 
           {bookingId && (
-            <p className="text-sm text-gray-500 mb-4 font-mono bg-gray-50 px-3 py-1.5 rounded-lg inline-block">
+            <p className="text-sm text-ink-dim mb-4 font-mono bg-fill-subtle px-3 py-1.5 rounded-lg inline-block">
               #{bookingId}
             </p>
           )}
 
-          <p className="text-gray-600 mb-6 leading-relaxed">
+          <p className="text-ink-muted mb-6 leading-relaxed">
             Thank you for your reservation request! Our team is reviewing your booking 
             and will send you a payment link once approved.
           </p>
@@ -69,7 +69,7 @@ function BookingSubmittedContent() {
             </ul>
           </div>
 
-          <p className="text-sm text-gray-500 mb-6">
+          <p className="text-sm text-ink-dim mb-6">
             This usually takes a few hours during business hours. 
             Check your email for updates!
           </p>
@@ -84,14 +84,14 @@ function BookingSubmittedContent() {
             </Link>
             <Link
               href="/account"
-              className="inline-flex items-center justify-center gap-2 w-full bg-white hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-xl border border-gray-200 transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full surface hover:bg-fill-subtle text-ink-muted font-medium py-3 px-6 rounded-xl transition-colors"
             >
               View My Account
             </Link>
           </div>
         </div>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <p className="mt-6 text-center text-sm text-ink-dim">
           Questions? Contact us at{" "}
           <a
             href="mailto:contact@rentnextgearauto.com"
@@ -109,8 +109,8 @@ export default function BookingSubmittedPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="animate-pulse text-gray-400">Loading...</div>
+        <div className="min-h-screen flex items-center justify-center bg-fill-subtle">
+          <div className="animate-pulse text-ink-dim/75">Loading...</div>
         </div>
       }
     >

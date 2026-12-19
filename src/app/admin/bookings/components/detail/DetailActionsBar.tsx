@@ -57,7 +57,7 @@ export function DetailActionsBar({ ctx }: DetailActionsBarProps) {
   };
 
   return (
-    <div className="shrink-0 border-t border-gray-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4 space-y-3">
+    <div className="shrink-0 border-t border-hairline bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4 space-y-3">
       {editMode ? (
         <>
           <div className="flex gap-3">
@@ -101,14 +101,14 @@ export function DetailActionsBar({ ctx }: DetailActionsBarProps) {
               {showInPersonSign && (
                 <Button
                   onClick={onStartInPersonSign}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white text-xs min-h-11"
+                  className="w-full bg-violet-600 hover:bg-violet-700 text-white text-xs min-h-11"
                 >
                   <PenLine className="w-3 h-3 mr-1" />
                   Sign in person
                 </Button>
               )}
               {showInPersonSign && (
-                <p className="text-xs text-center text-gray-500 -mt-1">
+                <p className="text-xs text-center text-ink-dim -mt-1">
                   Review agreement with customer on this device
                 </p>
               )}
@@ -176,7 +176,7 @@ export function DetailActionsBar({ ctx }: DetailActionsBarProps) {
                   <span className="text-amber-800">Cancel this booking?</span>
                   <div className="ml-auto flex gap-1.5">
                     <button onClick={() => { updateStatus("cancelled"); setConfirmingCancel(false); }} className="px-3 py-1 bg-red-600 text-white rounded text-xs font-medium hover:bg-red-700">Yes</button>
-                    <button onClick={() => setConfirmingCancel(false)} className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-xs font-medium hover:bg-gray-300">No</button>
+                    <button onClick={() => setConfirmingCancel(false)} className="px-3 py-1 bg-fill-strong text-ink-muted rounded text-xs font-medium hover:bg-gray-300">No</button>
                   </div>
                 </div>
               )}

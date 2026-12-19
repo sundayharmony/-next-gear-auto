@@ -63,11 +63,11 @@ export function DatesStep({
     <>
       <Card>
         <CardContent className="p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-1">Select Your Dates</h2>
-          <p className="text-sm text-gray-500 mb-6">Choose when you need the vehicle.</p>
+          <h2 className="text-xl font-semibold text-ink mb-1">Select Your Dates</h2>
+          <p className="text-sm text-ink-dim mb-6">Choose when you need the vehicle.</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">Pick-up Date</label>
+              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Pick-up Date</label>
               <button
                 onClick={() => {
                   setCalendarViewDate(
@@ -75,20 +75,20 @@ export function DatesStep({
                   );
                   setShowPickupCalendar(true);
                 }}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm bg-white text-left hover:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                className="w-full rounded-md border-hairline-strong px-3 py-2 text-sm surface text-left hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
               >
                 {searchDates.pickup ? formatDateForInput(searchDates.pickup) : "Select date"}
               </button>
-              <label className="mt-3 mb-1.5 block text-sm font-medium text-gray-700">Pick-up Time</label>
+              <label className="mt-3 mb-1.5 block text-sm font-medium text-ink-muted">Pick-up Time</label>
               <button
                 onClick={() => setShowPickupTimePicker(true)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm bg-white text-left hover:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                className="w-full rounded-md border-hairline-strong px-3 py-2 text-sm surface text-left hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
               >
                 {TIME_OPTIONS.find((opt) => opt.value === searchDates.pickupTime)?.display || "Select time"}
               </button>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">Return Date</label>
+              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Return Date</label>
               <button
                 onClick={() => {
                   setCalendarViewDate(
@@ -96,14 +96,14 @@ export function DatesStep({
                   );
                   setShowReturnCalendar(true);
                 }}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm bg-white text-left hover:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                className="w-full rounded-md border-hairline-strong px-3 py-2 text-sm surface text-left hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
               >
                 {searchDates.return ? formatDateForInput(searchDates.return) : "Select date"}
               </button>
-              <label className="mt-3 mb-1.5 block text-sm font-medium text-gray-700">Return Time</label>
+              <label className="mt-3 mb-1.5 block text-sm font-medium text-ink-muted">Return Time</label>
               <button
                 onClick={() => setShowReturnTimePicker(true)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm bg-white text-left hover:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                className="w-full rounded-md border-hairline-strong px-3 py-2 text-sm surface text-left hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
               >
                 {TIME_OPTIONS.find((opt) => opt.value === searchDates.returnTime)?.display || "Select time"}
               </button>
@@ -115,7 +115,7 @@ export function DatesStep({
             </div>
           )}
           {searchDates.pickup && searchDates.return && !dateValidationError && (
-            <div className="mt-4 rounded-lg bg-purple-50 p-3 text-sm text-purple-700">
+            <div className="mt-4 rounded-lg bg-violet-50 p-3 text-sm text-violet-700">
               <Calendar className="inline h-4 w-4 mr-1" />
               {(() => {
                 const hours = calculateRentalHours(
@@ -145,8 +145,8 @@ export function DatesStep({
 
       {!locationsLoading && locations.length > 0 && (
         <div className="mt-6 space-y-4">
-          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-purple-600" />
+          <h3 className="text-sm font-semibold text-ink-muted flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-violet-600" />
             Pickup Location
           </h3>
           <div className="grid gap-2">
@@ -156,8 +156,8 @@ export function DatesStep({
                 className={cn(
                   "flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all",
                   selectedPickupLocation === loc.id
-                    ? "border-purple-500 bg-purple-50 ring-1 ring-purple-500"
-                    : "border-gray-200 hover:border-purple-300"
+                    ? "border-violet-500 bg-violet-50 ring-1 ring-violet-500"
+                    : "border-hairline hover:border-violet-300"
                 )}
               >
                 <input
@@ -173,12 +173,12 @@ export function DatesStep({
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-gray-900 text-sm">{loc.name}</span>
+                    <span className="font-medium text-ink text-sm">{loc.name}</span>
                     {loc.is_default && (
-                      <Badge className="bg-purple-100 text-purple-700 text-[10px] px-1.5 py-0">Main</Badge>
+                      <Badge className="bg-violet-100 text-violet-700 text-[10px] px-1.5 py-0">Main</Badge>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500 truncate">
+                  <p className="text-xs text-ink-dim truncate">
                     {loc.address}{loc.city ? `, ${loc.city}` : ""}{loc.state ? ` ${loc.state}` : ""}
                   </p>
                 </div>
@@ -187,7 +187,7 @@ export function DatesStep({
                     +${loc.surcharge.toFixed(2)}
                   </span>
                 )}
-                {selectedPickupLocation === loc.id && <Check className="w-4 h-4 text-purple-600 shrink-0" />}
+                {selectedPickupLocation === loc.id && <Check className="w-4 h-4 text-violet-600 shrink-0" />}
               </label>
             ))}
           </div>
@@ -200,14 +200,14 @@ export function DatesStep({
                 setDifferentDropoff(e.target.checked);
                 if (!e.target.checked) setSelectedReturnLocation(selectedPickupLocation);
               }}
-              className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+              className="rounded border-hairline-strong text-violet-600 focus:ring-violet-500"
             />
-            <span className="text-sm text-gray-600">Different dropoff location</span>
+            <span className="text-sm text-ink-muted">Different dropoff location</span>
           </label>
 
           {differentDropoff && (
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-ink-muted flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-orange-500" />
                 Dropoff Location
               </h3>
@@ -219,7 +219,7 @@ export function DatesStep({
                       "flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all",
                       selectedReturnLocation === loc.id
                         ? "border-orange-500 bg-orange-50 ring-1 ring-orange-500"
-                        : "border-gray-200 hover:border-orange-300"
+                        : "border-hairline hover:border-orange-300"
                     )}
                   >
                     <input
@@ -232,12 +232,12 @@ export function DatesStep({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-900 text-sm">{loc.name}</span>
+                        <span className="font-medium text-ink text-sm">{loc.name}</span>
                         {loc.is_default && (
-                          <Badge className="bg-purple-100 text-purple-700 text-[10px] px-1.5 py-0">Main</Badge>
+                          <Badge className="bg-violet-100 text-violet-700 text-[10px] px-1.5 py-0">Main</Badge>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 truncate">
+                      <p className="text-xs text-ink-dim truncate">
                         {loc.address}{loc.city ? `, ${loc.city}` : ""}{loc.state ? ` ${loc.state}` : ""}
                       </p>
                     </div>

@@ -63,7 +63,7 @@ export function ExpensesTab(props: FinancesTabProps) {
               {expenseCategoryData.map((cat) => (
                 <div
                   key={cat.key}
-                  className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 hover:shadow-md transition-all admin-card-press"
+                  className="surface rounded-2xl p-3 sm:p-4 hover:shadow-md transition-all admin-card-press"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <div
@@ -72,16 +72,16 @@ export function ExpensesTab(props: FinancesTabProps) {
                     >
                       {CATEGORY_ICONS[cat.key] || <MoreHorizontal className="h-4 w-4" />}
                     </div>
-                    <span className="text-sm font-medium text-gray-600 capitalize">{cat.name}</span>
+                    <span className="text-sm font-medium text-ink-muted capitalize">{cat.name}</span>
                   </div>
-                  <p className="text-xl font-bold text-gray-900">{fmtCurrency(cat.value)}</p>
+                  <p className="text-xl font-bold text-ink">{fmtCurrency(cat.value)}</p>
                   {cat.key === "financing" && (
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-ink-dim mt-0.5">
                       ${Math.round(cat.value / Math.max(1, new Set(financingCosts.map((f) => f.vehicle_id)).size)).toLocaleString()}/vehicle avg
                     </p>
                   )}
                   {cat.key === "maintenance" && (
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-ink-dim mt-0.5">
                       {maintenanceCosts.length} completed records
                     </p>
                   )}
@@ -90,7 +90,7 @@ export function ExpensesTab(props: FinancesTabProps) {
               <div className="page-hero-card p-4 text-white">
                 <p className="text-xs font-medium text-gray-300 uppercase tracking-wider mb-2">Total Expenses</p>
                 <p className="text-xl font-bold">{fmtCurrency(allExpenses.reduce((s, e) => s + (e.amount ?? 0), 0))}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{allExpenses.length} total entries</p>
+                <p className="text-xs text-ink-dim/75 mt-0.5">{allExpenses.length} total entries</p>
               </div>
             </div>
 
@@ -127,7 +127,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                 </div>
 
                 {addingExpense && (
-                  <div className="bg-gray-50 rounded-lg p-4 mb-4 space-y-3">
+                  <div className="bg-fill-subtle rounded-lg p-4 mb-4 space-y-3">
                     {newExpense.blockedDateId ? (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-200 bg-teal-50/80 px-3 py-2 text-xs text-teal-900">
                         <span>This expense will be linked to the selected Turo trip.</span>
@@ -144,7 +144,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                     ) : null}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Category <span className="text-red-500">*</span></label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Category <span className="text-red-500">*</span></label>
                         <Select
                           value={newExpense.category}
                           onChange={(e) => setNewExpense((p) => ({ ...p, category: e.target.value }))}
@@ -155,25 +155,25 @@ export function ExpensesTab(props: FinancesTabProps) {
                         </Select>
                       </div>
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Amount <span className="text-red-500">*</span></label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount <span className="text-red-500">*</span></label>
                         <Input
                           type="number"
                           step="0.01"
                           placeholder="0.00"
                           value={newExpense.amount}
                           onChange={(e) => setNewExpense((p) => ({ ...p, amount: e.target.value }))}
-                          className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                          className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Date <span className="text-red-500">*</span></label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Date <span className="text-red-500">*</span></label>
                         <DatePicker
                           value={newExpense.date}
                           onChange={(val) => setNewExpense((p) => ({ ...p, date: val }))}
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Vehicle (optional)</label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Vehicle (optional)</label>
                         <Select
                           value={newExpense.vehicleId}
                           onChange={(e) => setNewExpense((p) => ({ ...p, vehicleId: e.target.value }))}
@@ -186,12 +186,12 @@ export function ExpensesTab(props: FinancesTabProps) {
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Description (optional)</label>
+                      <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Description (optional)</label>
                       <Input
                         placeholder="e.g. Oil change, monthly premium..."
                         value={newExpense.description}
                         onChange={(e) => setNewExpense((p) => ({ ...p, description: e.target.value }))}
-                        className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                       />
                     </div>
                     <Button onClick={handleAddExpense} disabled={savingExpenseId === "new"} className="w-full sm:w-auto">
@@ -203,7 +203,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                 {/* Financing Payments (auto-generated from financed vehicles) */}
                 {financingCosts.length > 0 && (
                   <div className="mb-4">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Financing Payments</p>
+                    <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">Financing Payments</p>
                     <div className="space-y-2">
                       {financingCosts
                         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -213,10 +213,10 @@ export function ExpensesTab(props: FinancesTabProps) {
                           return (
                             <div
                               key={fc.id}
-                              className="flex items-center gap-3 p-3 rounded-lg bg-purple-50 border border-purple-100 cursor-pointer hover:bg-purple-100 transition-colors"
+                              className="flex items-center gap-3 p-3 rounded-lg bg-violet-50 border border-violet-100 cursor-pointer hover:bg-violet-100 transition-colors"
                               onClick={() => fc.vehicle_id && setSelectedVehicleId(fc.vehicle_id)}
                             >
-                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0 bg-purple-600">
+                              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0 bg-violet-600">
                                 <Wallet className="h-4 w-4" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -228,17 +228,17 @@ export function ExpensesTab(props: FinancesTabProps) {
                                     </Badge>
                                   )}
                                 </div>
-                                <p className="text-xs text-purple-600">Monthly financing payment</p>
+                                <p className="text-xs text-violet-600">Monthly financing payment</p>
                               </div>
                               <div className="text-right shrink-0">
                                 <p className="text-sm font-semibold">${fc.amount.toLocaleString()}</p>
-                                <p className="text-xs text-gray-500">{formatDate(fc.date)}</p>
+                                <p className="text-xs text-ink-dim">{formatDate(fc.date)}</p>
                               </div>
                             </div>
                           );
                         })}
                       {financingCosts.length > 12 && (
-                        <p className="text-xs text-gray-500 text-center py-1">
+                        <p className="text-xs text-ink-dim text-center py-1">
                           + {financingCosts.length - 12} more payments
                         </p>
                       )}
@@ -249,7 +249,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                 {/* Maintenance Costs (auto-synced from maintenance module) */}
                 {maintenanceCosts.length > 0 && (
                   <div className="mb-4">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">From Maintenance Records</p>
+                    <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">From Maintenance Records</p>
                     <div className="space-y-2">
                       {maintenanceCosts
                         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -273,7 +273,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                               </div>
                               <div className="text-right shrink-0">
                                 <p className="text-sm font-semibold">${mc.amount.toLocaleString()}</p>
-                                <p className="text-xs text-gray-500">{formatDate(mc.date)}</p>
+                                <p className="text-xs text-ink-dim">{formatDate(mc.date)}</p>
                               </div>
                             </div>
                           );
@@ -285,7 +285,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                 {/* Tickets (traffic violations) */}
                 {ticketCosts.length > 0 && (
                   <div className="mb-4">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Traffic Tickets</p>
+                    <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">Traffic Tickets</p>
                     <div className="space-y-2">
                       {ticketCosts
                         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -312,7 +312,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                               </div>
                               <div className="text-right shrink-0">
                                 <p className="text-sm font-semibold">${ticket.amount.toLocaleString()}</p>
-                                <p className="text-xs text-gray-500">{formatDate(ticket.date)}</p>
+                                <p className="text-xs text-ink-dim">{formatDate(ticket.date)}</p>
                               </div>
                             </div>
                           );
@@ -323,10 +323,10 @@ export function ExpensesTab(props: FinancesTabProps) {
 
                 {/* Manual Expenses List */}
                 {filteredExpenses.length > 0 && (
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Manual Expenses</p>
+                  <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">Manual Expenses</p>
                 )}
                 {filteredExpenses.length === 0 && maintenanceCosts.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-8 text-gray-400">
+                  <div className="flex flex-col items-center justify-center py-8 text-ink-dim/75">
                     <Receipt className="h-8 w-8 mb-2" />
                     <p className="text-sm">No expenses recorded in this date range</p>
                   </div>
@@ -341,10 +341,10 @@ export function ExpensesTab(props: FinancesTabProps) {
 
                         if (isEditing && editingExpense) {
                           return (
-                            <div key={exp.id} className="bg-purple-50 border border-purple-200 rounded-lg p-4 space-y-3">
+                            <div key={exp.id} className="bg-violet-50 border border-violet-200 rounded-lg p-4 space-y-3">
                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Category <span className="text-red-500">*</span></label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Category <span className="text-red-500">*</span></label>
                                   <Select
                                     value={editingExpense.category}
                                     onChange={(e) => setEditingExpense((p) => p ? { ...p, category: e.target.value } : p)}
@@ -355,24 +355,24 @@ export function ExpensesTab(props: FinancesTabProps) {
                                   </Select>
                                 </div>
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Amount <span className="text-red-500">*</span></label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount <span className="text-red-500">*</span></label>
                                   <Input
                                     type="number"
                                     step="0.01"
                                     value={editingExpense.amount}
                                     onChange={(e) => setEditingExpense((p) => p ? { ...p, amount: e.target.value } : p)}
-                                    className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Date <span className="text-red-500">*</span></label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Date <span className="text-red-500">*</span></label>
                                   <DatePicker
                                     value={editingExpense.date}
                                     onChange={(val) => setEditingExpense((p) => p ? { ...p, date: val } : p)}
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Vehicle</label>
+                                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Vehicle</label>
                                   <Select
                                     value={editingExpense.vehicle_id || ""}
                                     onChange={(e) => setEditingExpense((p) => p ? { ...p, vehicle_id: e.target.value || null } : p)}
@@ -388,7 +388,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                 placeholder="Description"
                                 value={editingExpense.description}
                                 onChange={(e) => setEditingExpense((p) => p ? { ...p, description: e.target.value } : p)}
-                                className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                               />
                               {editingExpense.blocked_date_id ? (
                                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-teal-800">
@@ -415,7 +415,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                         }
 
                         return (
-                          <div key={exp.id} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors group admin-card-press">
+                          <div key={exp.id} className="flex items-center gap-3 p-3 rounded-xl bg-fill-subtle hover:bg-fill transition-colors group admin-card-press">
                             <div
                               className="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0"
                               style={{ backgroundColor: CATEGORY_COLORS[exp.category] || "#6B7280" }}
@@ -436,11 +436,11 @@ export function ExpensesTab(props: FinancesTabProps) {
                                   </Badge>
                                 )}
                               </div>
-                              {exp.description && <p className="text-xs text-gray-500 truncate">{exp.description}</p>}
+                              {exp.description && <p className="text-xs text-ink-dim truncate">{exp.description}</p>}
                             </div>
                             <div className="text-right shrink-0">
                               <p className="text-sm font-semibold">${exp.amount.toLocaleString()}</p>
-                              <p className="text-xs text-gray-500">{formatDate(exp.date)}</p>
+                              <p className="text-xs text-ink-dim">{formatDate(exp.date)}</p>
                             </div>
                             <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
                               <button
@@ -473,7 +473,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                   <button
                                     onClick={() => setDeleteConfirm(null)}
                                     disabled={savingExpenseId === exp.id}
-                                    className="px-2 py-1 text-xs bg-gray-200 rounded-md hover:bg-gray-300 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-400"
+                                    className="px-2 py-1 text-xs bg-fill-strong rounded-md hover:bg-gray-300 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-gray-400"
                                     aria-label="Cancel delete"
                                   >
                                     No

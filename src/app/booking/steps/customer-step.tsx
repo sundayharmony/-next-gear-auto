@@ -27,11 +27,11 @@ export function CustomerStep({
   return (
     <Card>
       <CardContent className="p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-1">Your Details</h2>
-        <p className="text-sm text-gray-500 mb-6">Tell us about yourself.</p>
+        <h2 className="text-xl font-semibold text-ink mb-1">Your Details</h2>
+        <p className="text-sm text-ink-dim mb-6">Tell us about yourself.</p>
         <div className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">Full Name</label>
+            <label className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
             <Input
               placeholder="John Doe"
               maxLength={100}
@@ -41,7 +41,7 @@ export function CustomerStep({
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">Email</label>
+              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
               <Input
                 type="email"
                 placeholder="you@example.com"
@@ -51,7 +51,7 @@ export function CustomerStep({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">Phone</label>
+              <label className="mb-1.5 block text-sm font-medium text-ink-muted">Phone</label>
               <Input
                 type="tel"
                 placeholder="(555) 123-4567"
@@ -62,7 +62,7 @@ export function CustomerStep({
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">Date of Birth</label>
+            <label className="mb-1.5 block text-sm font-medium text-ink-muted">Date of Birth</label>
             <button
               type="button"
               onClick={() => {
@@ -74,11 +74,11 @@ export function CustomerStep({
                 }
                 setShowDobCalendar(true);
               }}
-              className="w-full flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left text-sm hover:border-purple-300 hover:bg-purple-50/30 transition-all"
+              className="w-full flex items-center justify-between rounded-lg surface px-3 py-2.5 text-left text-sm hover:border-violet-300 hover:bg-violet-50/30 transition-all"
             >
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-purple-500" />
-                <span className={details.dob ? "text-gray-900 font-medium" : "text-gray-400"}>
+                <Calendar className="h-4 w-4 text-violet-500" />
+                <span className={details.dob ? "text-ink font-medium" : "text-ink-dim/75"}>
                   {details.dob
                     ? (() => {
                         const d = localMidnightFromYyyyMmDd(details.dob);
@@ -89,9 +89,9 @@ export function CustomerStep({
                     : "Select your birthday"}
                 </span>
               </div>
-              <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+              <ChevronDown className="h-3.5 w-3.5 text-ink-dim/75" />
             </button>
-            <p className="mt-1 text-xs text-gray-400">You must be at least 18 years old to rent.</p>
+            <p className="mt-1 text-xs text-ink-dim/75">You must be at least 18 years old to rent.</p>
             <BirthdayCalendarOverlay
               isOpen={showDobCalendar}
               onClose={() => setShowDobCalendar(false)}

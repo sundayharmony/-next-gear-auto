@@ -80,7 +80,7 @@ export function RevenueTab(props: FinancesTabProps) {
                   subtitle={`${revenueByMonth.length} months of booking revenue`}
                 />
                 {revenueByMonth.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim/75">
                     <BarChart3 className="h-8 w-8 mb-2" />
                     <p className="text-sm">No revenue data for the selected date range</p>
                   </div>
@@ -111,7 +111,7 @@ export function RevenueTab(props: FinancesTabProps) {
                   subtitle={`${turoRevenueEntries.length} in date range — add gas, rideshare, or other trip costs`}
                 />
                 {turoRevenueEntries.length === 0 ? (
-                  <p className="text-sm text-gray-500 text-center py-8">No Turo blocks in this range</p>
+                  <p className="text-sm text-ink-dim text-center py-8">No Turo blocks in this range</p>
                 ) : (
                   <div className="space-y-2 max-h-80 overflow-y-auto">
                     {turoRevenueEntries.map((trip) => {
@@ -127,10 +127,10 @@ export function RevenueTab(props: FinancesTabProps) {
                           className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-xl bg-teal-50/80 border border-teal-100"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-gray-900 truncate">
+                            <p className="text-sm font-semibold text-ink truncate">
                               {vehicle ? getVehicleDisplayName(vehicle) : trip.vehicle_id}
                             </p>
-                            <p className="text-xs text-gray-600">
+                            <p className="text-xs text-ink-muted">
                               {formatDate(trip.start_date)} – {formatDate(trip.end_date)}
                             </p>
                             {trip.revenue <= 0 && (
@@ -139,18 +139,18 @@ export function RevenueTab(props: FinancesTabProps) {
                           </div>
                           <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
                             <div className="text-right text-xs sm:text-sm">
-                              <span className="text-gray-500">Revenue </span>
+                              <span className="text-ink-dim">Revenue </span>
                               <span className="font-semibold text-green-700">${trip.revenue.toFixed(2)}</span>
                               {isPartialRange && (
-                                <span className="text-gray-400 text-[11px] ml-1">
+                                <span className="text-ink-dim/75 text-[11px] ml-1">
                                   (of ${trip.fullRevenue.toFixed(2)} trip)
                                 </span>
                               )}
-                              <span className="text-gray-400 mx-1">·</span>
-                              <span className="text-gray-500">Costs </span>
+                              <span className="text-ink-dim/75 mx-1">·</span>
+                              <span className="text-ink-dim">Costs </span>
                               <span className="font-semibold text-red-600">${tripCosts.toFixed(2)}</span>
-                              <span className="text-gray-400 mx-1">·</span>
-                              <span className="text-gray-500">Net </span>
+                              <span className="text-ink-dim/75 mx-1">·</span>
+                              <span className="text-ink-dim">Net </span>
                               <span className={`font-bold ${net >= 0 ? "text-teal-800" : "text-red-700"}`}>${net.toFixed(2)}</span>
                             </div>
                             <Button
@@ -191,7 +191,7 @@ export function RevenueTab(props: FinancesTabProps) {
                   subtitle={`${revenueBookings.length} bookings in range — tap to view vehicle`}
                 />
                 {revenueBookings.length === 0 ? (
-                  <p className="text-sm text-gray-500 text-center py-8">No revenue bookings found</p>
+                  <p className="text-sm text-ink-dim text-center py-8">No revenue bookings found</p>
                 ) : (
                   <div className="space-y-2 max-h-96 overflow-y-auto">
                     {revenueBookings
@@ -211,7 +211,7 @@ export function RevenueTab(props: FinancesTabProps) {
                         return (
                           <div
                             key={booking.id}
-                            className="flex items-center justify-between p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer admin-card-press"
+                            className="flex items-center justify-between p-3 rounded-xl bg-fill-subtle hover:bg-fill transition-colors cursor-pointer admin-card-press"
                             onClick={() => vehicle && setSelectedVehicleId(vehicle.id)}
                           >
                             <div className="flex-1 min-w-0">
@@ -223,7 +223,7 @@ export function RevenueTab(props: FinancesTabProps) {
                                   <p className="text-sm font-medium">
                                     {vehicle ? getVehicleDisplayName(vehicle) : "Unknown Vehicle"}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-xs text-ink-dim">
                                     {formatDate(booking.pickup_date)} – {formatDate(booking.return_date)}
                                   </p>
                                 </div>
@@ -238,7 +238,7 @@ export function RevenueTab(props: FinancesTabProps) {
                                       ? "bg-green-100 text-green-700"
                                       : booking.status === "active"
                                       ? "bg-blue-100 text-blue-700"
-                                      : "bg-gray-100 text-gray-700"
+                                      : "bg-fill text-ink-muted"
                                   }`}
                                 >
                                   {formatStatusLabel(booking.status)}
@@ -249,7 +249,7 @@ export function RevenueTab(props: FinancesTabProps) {
                                   ${rangeRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 </p>
                                 {isPartialRange && (
-                                  <p className="text-[11px] text-gray-400 whitespace-nowrap">
+                                  <p className="text-[11px] text-ink-dim/75 whitespace-nowrap">
                                     of ${(booking.total_price ?? 0).toLocaleString()} trip
                                   </p>
                                 )}

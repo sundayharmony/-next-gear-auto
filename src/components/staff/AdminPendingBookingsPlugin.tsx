@@ -112,28 +112,20 @@ export function AdminPendingBookingsPlugin({
         variant === "mobile"
           ? cn(
               "relative p-2.5 rounded-full transition-colors active:scale-90",
-              pendingCount > 0 ? "bg-purple-50" : "hover:bg-gray-100 active:bg-gray-200"
+              pendingCount > 0 ? "bg-violet-wash" : "hover:bg-fill active:bg-fill-strong"
             )
           : cn(
               "relative p-2 rounded-lg transition-colors",
               pendingCount > 0
-                ? "bg-purple-600/20 hover:bg-purple-600/30"
-                : "hover:bg-gray-800"
+                ? "bg-violet-wash hover:bg-violet-wash"
+                : "hover:bg-fill"
             )
       )}
     >
       <Bell
         className={cn(
           variant === "mobile" ? "h-[22px] w-[22px]" : "h-5 w-5",
-          pendingCount > 0
-            ? variant === "mobile"
-              ? "text-purple-600"
-              : "text-white"
-            : variant === "mobile"
-              ? "text-gray-500"
-              : isDark
-                ? "text-gray-400"
-                : "text-gray-500"
+          pendingCount > 0 ? "text-violet-ink" : "text-ink-dim"
         )}
       />
       {pendingCount > 0 && (
@@ -143,7 +135,7 @@ export function AdminPendingBookingsPlugin({
             variant === "mobile"
               ? "top-1 right-1 text-[10px] min-w-[18px] h-[18px] px-1 ring-white"
               : "-top-1.5 -right-1.5 text-[10px] min-w-[20px] h-[20px] px-1.5",
-            variant === "sidebar" && (isDark ? "ring-[#111111]" : "ring-gray-900")
+            variant === "sidebar" && "ring-white/80"
           )}
         >
           {pendingCount}
@@ -161,18 +153,18 @@ export function AdminPendingBookingsPlugin({
         aria-modal="true"
         aria-labelledby="admin-notifications-title"
         className={cn(
-          "fixed z-[60] overflow-hidden border border-gray-200/50 bg-white/95 shadow-2xl backdrop-blur-xl",
+          "fixed z-[60] overflow-hidden border border-hairline glass-bar shadow-2xl",
           variant === "mobile"
             ? "inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] max-h-[min(70dvh,28rem)] rounded-2xl"
             : "w-80 max-w-[calc(100vw-2rem)] rounded-2xl"
         )}
         style={variant === "mobile" ? undefined : notificationPosition}
       >
-        <div className="px-4 py-3 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
-          <h3 id="admin-notifications-title" className="text-sm font-semibold text-gray-900">
+        <div className="px-4 py-3 bg-fill-subtle border-b border-hairline flex items-center justify-between">
+          <h3 id="admin-notifications-title" className="text-sm font-semibold text-ink">
             Pending Bookings
             {pendingCount > 0 && (
-              <span className="ml-2 inline-flex items-center justify-center bg-purple-100 text-purple-700 text-[10px] font-bold rounded-full px-1.5 py-0.5">
+              <span className="ml-2 inline-flex items-center justify-center bg-violet-100 text-violet-700 text-[10px] font-bold rounded-full px-1.5 py-0.5">
                 {pendingCount}
               </span>
             )}
@@ -181,7 +173,7 @@ export function AdminPendingBookingsPlugin({
             ref={notificationsCloseRef}
             type="button"
             onClick={closeNotifications}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-800 active:bg-gray-300 transition-colors"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-dim hover:bg-fill-strong hover:text-ink active:bg-gray-300 transition-colors"
             aria-label="Close notifications"
           >
             <X className="h-5 w-5" />
@@ -190,22 +182,22 @@ export function AdminPendingBookingsPlugin({
         {recentBookings.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <Bell className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-sm text-gray-500">No pending bookings</p>
+            <p className="text-sm text-ink-dim">No pending bookings</p>
           </div>
         ) : (
-          <div className="nga-overlay-scroll max-h-[min(50dvh,18rem)] overflow-y-auto overscroll-contain divide-y divide-gray-100">
+          <div className="nga-overlay-scroll max-h-[min(50dvh,18rem)] overflow-y-auto overscroll-contain divide-y divide-hairline">
             {recentBookings.map((b) => (
               <Link
                 key={b.id}
                 href={`/admin/bookings?booking=${b.id}`}
                 onClick={closeNotifications}
-                className="flex items-center justify-between px-4 py-3 hover:bg-purple-50 active:bg-purple-100 transition-colors group"
+                className="flex items-center justify-between px-4 py-3 hover:bg-violet-50 active:bg-violet-100 transition-colors group"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-900 truncate group-hover:text-purple-700">
+                  <p className="text-sm font-medium text-ink truncate group-hover:text-violet-700">
                     {b.customer_name}
                   </p>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-ink-dim/75 mt-0.5">
                     {b.created_at
                       ? new Date(b.created_at).toLocaleDateString("en-US", {
                           month: "short",
@@ -216,7 +208,7 @@ export function AdminPendingBookingsPlugin({
                       : "—"}
                   </p>
                 </div>
-                <span className="text-sm font-bold text-purple-600 ml-3">
+                <span className="text-sm font-bold text-violet-600 ml-3">
                   ${(b.total_price ?? 0).toLocaleString()}
                 </span>
               </Link>
@@ -226,7 +218,7 @@ export function AdminPendingBookingsPlugin({
         <Link
           href="/admin/bookings?status=pending"
           onClick={closeNotifications}
-          className="block px-4 py-3 text-center text-xs font-semibold text-purple-600 hover:bg-purple-50 active:bg-purple-100 border-t transition-colors"
+          className="block px-4 py-3 text-center text-xs font-semibold text-violet-600 hover:bg-violet-50 active:bg-violet-100 border-t transition-colors"
         >
           View all pending bookings →
         </Link>

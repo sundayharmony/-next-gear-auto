@@ -72,7 +72,7 @@ export function DocumentLineItemsEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">Line items</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-dim">Line items</span>
         <Button type="button" variant="outline" size="sm" onClick={addLine}>
           <Plus className="h-3 w-3 mr-1" />
           Add line
@@ -80,10 +80,10 @@ export function DocumentLineItemsEditor({
       </div>
 
       {/* QuickBooks-style row layout on laptop+ */}
-      <div className="hidden lg:block overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="hidden lg:block overflow-x-auto border border-hairline rounded-lg">
         <table className="w-full text-sm min-w-[720px]">
           <thead>
-            <tr className="bg-gray-50 text-left text-xs font-semibold uppercase text-gray-500 border-b">
+            <tr className="bg-fill-subtle text-left text-xs font-semibold uppercase text-ink-dim border-b">
               <th className="px-3 py-2 w-[18%]">Title</th>
               <th className="px-3 py-2 w-[32%]">Description</th>
               <th className="px-3 py-2 w-[12%]">Rate</th>
@@ -139,7 +139,7 @@ export function DocumentLineItemsEditor({
                       className="text-sm h-9"
                     />
                   </td>
-                  <td className="px-2 py-2 text-right font-medium text-gray-900 pt-3">
+                  <td className="px-2 py-2 text-right font-medium text-ink pt-3">
                     ${amount.toFixed(2)}
                   </td>
                   {showCreditToggle ? (
@@ -156,7 +156,7 @@ export function DocumentLineItemsEditor({
                     <button
                       type="button"
                       onClick={() => removeLine(d.id)}
-                      className="p-2 text-gray-400 hover:text-red-600"
+                      className="p-2 text-ink-dim/75 hover:text-red-600"
                       aria-label="Remove line"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -179,7 +179,7 @@ export function DocumentLineItemsEditor({
             isCredit: d.isCredit,
           });
           return (
-            <div key={d.id} className="rounded-lg border border-gray-200 p-3 space-y-2 bg-gray-50/50">
+            <div key={d.id} className="rounded-lg border border-hairline p-3 space-y-2 bg-fill-subtle">
               <div className="flex gap-2 items-start">
                 <Input
                   placeholder="Title"
@@ -190,7 +190,7 @@ export function DocumentLineItemsEditor({
                 <button
                   type="button"
                   onClick={() => removeLine(d.id)}
-                  className="p-2 text-gray-400 hover:text-red-600 shrink-0"
+                  className="p-2 text-ink-dim/75 hover:text-red-600 shrink-0"
                   aria-label="Remove line"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -204,7 +204,7 @@ export function DocumentLineItemsEditor({
               />
               <div className="grid grid-cols-3 gap-2 items-end">
                 <div>
-                  <label className="text-[10px] font-medium text-gray-500 uppercase">Rate</label>
+                  <label className="text-[10px] font-medium text-ink-dim uppercase">Rate</label>
                   <Input
                     type="number"
                     min={0}
@@ -215,7 +215,7 @@ export function DocumentLineItemsEditor({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-medium text-gray-500 uppercase">Qty</label>
+                  <label className="text-[10px] font-medium text-ink-dim uppercase">Qty</label>
                   <Input
                     type="number"
                     min={1}
@@ -225,10 +225,10 @@ export function DocumentLineItemsEditor({
                     className="text-sm"
                   />
                 </div>
-                <p className="text-sm font-medium text-gray-700 pb-2 text-right">${lineTotal.toFixed(2)}</p>
+                <p className="text-sm font-medium text-ink-muted pb-2 text-right">${lineTotal.toFixed(2)}</p>
               </div>
               {showCreditToggle ? (
-                <label className="flex items-center gap-2 text-xs text-gray-600">
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
                   <input
                     type="checkbox"
                     checked={!!d.isCredit}

@@ -14,6 +14,8 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
+  // Fallback face: Apple devices render SF Pro first (see styles/base.css).
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -66,7 +68,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#7c3aed",
+  themeColor: "#f3f1f9",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -77,7 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link rel="preconnect" href="https://maps.googleapis.com" />
       </head>
-      <body className={`${inter.className} min-h-screen flex flex-col`}>
+      <body className={`${inter.variable} min-h-screen flex flex-col`}>
         <script
           type="application/ld+json"
           nonce={nonce}

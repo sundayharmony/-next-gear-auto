@@ -9,9 +9,9 @@ export default function AuthError({
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-8">
-      <div className="rounded-lg border border-gray-200 bg-white p-8 text-center max-w-md shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">Authentication Error</h2>
-        <p className="text-sm text-gray-600 mb-4">
+      <div className="rounded-lg surface p-8 text-center max-w-md">
+        <h2 className="text-lg font-semibold text-ink mb-2">Authentication Error</h2>
+        <p className="text-sm text-ink-muted mb-4">
           {error.message || "Something went wrong. Please try again."}
         </p>
         <button

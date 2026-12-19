@@ -30,18 +30,18 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
         <Link
           href="/"
-          className="text-purple-300 hover:text-white transition-colors"
+          className="text-violet-300 hover:text-white transition-colors"
           aria-label="Home"
         >
           <Home className="h-3.5 w-3.5" />
         </Link>
         {items.map((item, index) => (
           <React.Fragment key={item.label}>
-            <ChevronRight className="h-3.5 w-3.5 text-purple-400/50" />
+            <ChevronRight className="h-3.5 w-3.5 text-violet-400/50" />
             {item.href && index < items.length - 1 ? (
               <Link
                 href={item.href}
-                className="text-purple-300 hover:text-white transition-colors"
+                className="text-violet-300 hover:text-white transition-colors"
               >
                 {item.label}
               </Link>

@@ -100,17 +100,17 @@ export interface StaffPanelHeaderProps {
 export function StaffPanelHeader({ title, onClose, leading }: StaffPanelHeaderProps) {
   return (
     <div
-      className="sticky top-0 z-10 shrink-0 border-b border-gray-200 bg-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] lg:pt-3"
+      className="sticky top-0 z-10 shrink-0 border-b border-hairline glass-bar px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] lg:pt-3"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           {leading}
-          <h2 className="truncate text-lg font-semibold text-gray-900">{title}</h2>
+          <h2 className="truncate text-lg font-semibold text-ink">{title}</h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="nga-overlay-close -mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-gray-100"
+          className="nga-overlay-close -mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-fill"
           aria-label="Close"
         >
           <X className="h-5 w-5" />

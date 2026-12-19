@@ -92,7 +92,7 @@ export function TicketForm({
     <AdminCard className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Type</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Type</label>
             <Select
               value={form.ticketType}
               onChange={(e) => setForm((f) => ({ ...f, ticketType: e.target.value }))}
@@ -102,14 +102,14 @@ export function TicketForm({
             </Select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Violation Date *</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Violation Date *</label>
             <DatePicker
               value={form.violationDate}
               onChange={(val) => setForm((f) => ({ ...f, violationDate: val }))}
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Amount Due</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Amount Due</label>
             <Input
               type="number"
               step="0.01"
@@ -119,7 +119,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">State</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">State</label>
             <Input
               placeholder="NJ"
               value={form.state}
@@ -127,7 +127,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Municipality</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Municipality</label>
             <Input
               placeholder="Jersey City"
               value={form.municipality}
@@ -144,7 +144,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Court ID</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Court ID</label>
             <Input
               placeholder="e.g. 0906"
               value={form.courtId}
@@ -160,13 +160,13 @@ export function TicketForm({
               }}
             />
             {form.courtId.trim() && (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-ink-dim mt-1">
                 {court ? `${court.municipality}, ${court.county} County, NJ` : "Court ID not in the list. Enter the municipality by hand."}
               </p>
             )}
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Prefix</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Prefix</label>
             <Input
               placeholder="e.g. S"
               value={form.prefix}
@@ -174,7 +174,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Ticket Number</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Ticket Number</label>
             <Input
               placeholder="e.g. 123456"
               value={form.ticketNumber}
@@ -182,7 +182,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">License Plate</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">License Plate</label>
             <Input
               placeholder="e.g. ABC-1234"
               value={form.licensePlate}
@@ -190,7 +190,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Status</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Status</label>
             <Select
               value={form.status}
               onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
@@ -202,7 +202,7 @@ export function TicketForm({
             </Select>
           </div>
           <div className="sm:col-span-2">
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Associated trip</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Associated trip</label>
             <TripAssociationSelect
               value={{
                 bookingId: form.bookingId || null,
@@ -214,7 +214,7 @@ export function TicketForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Vehicle</label>
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Vehicle</label>
             <Select
               value={form.vehicleId}
               onChange={(e) => {
@@ -232,20 +232,20 @@ export function TicketForm({
           </div>
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Ticket PDF or photo</label>
+          <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Ticket PDF or photo</label>
           <input
             type="file"
             accept="application/pdf,image/jpeg,image/png"
-            className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border file:border-gray-200 file:bg-white file:px-3 file:py-1.5 file:text-sm"
+            className="block w-full text-sm text-ink-muted file:mr-3 file:rounded-md file:border file:border-hairline file:bg-white file:px-3 file:py-1.5 file:text-sm"
             onChange={(e) => onTicketFileChange(e.target.files?.[0] ?? null)}
           />
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-ink-dim mt-1">
             {ticketFile ? `${ticketFile.name} will be uploaded when you save. ` : ""}Attached to the court packet as the ticket/citation. PDF, JPG or PNG, up to 10 MB.
           </p>
         </div>
         <DocumentLineItemsEditor drafts={lineDrafts} onChange={onLineDraftsChange} />
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">Notes</label>
+          <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">Notes</label>
           <Textarea
             rows={3}
             placeholder="Additional details..."
@@ -380,41 +380,41 @@ export function TicketDetailView({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <AdminCard className="space-y-4">
-              <h3 className="font-semibold text-gray-900">Ticket Information</h3>
+              <h3 className="font-semibold text-ink">Ticket Information</h3>
               <div className="space-y-3 text-sm">
                 {ticket.state && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">State</span>
+                    <span className="text-ink-dim">State</span>
                     <span className="font-medium">{ticket.state}</span>
                   </div>
                 )}
                 {ticket.municipality && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Municipality</span>
+                    <span className="text-ink-dim">Municipality</span>
                     <span className="font-medium">{ticket.municipality}</span>
                   </div>
                 )}
                 {ticket.courtId && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Court ID</span>
+                    <span className="text-ink-dim">Court ID</span>
                     <span className="font-medium">{ticket.courtId}</span>
                   </div>
                 )}
                 {ticket.prefix && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Prefix</span>
+                    <span className="text-ink-dim">Prefix</span>
                     <span className="font-medium">{ticket.prefix}</span>
                   </div>
                 )}
                 {ticket.ticketNumber && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Ticket Number</span>
+                    <span className="text-ink-dim">Ticket Number</span>
                     <span className="font-medium font-mono">{ticket.ticketNumber}</span>
                   </div>
                 )}
                 {ticket.licensePlate && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">License Plate</span>
+                    <span className="text-ink-dim">License Plate</span>
                     <span className="font-medium font-mono">{ticket.licensePlate}</span>
                   </div>
                 )}
@@ -422,16 +422,16 @@ export function TicketDetailView({
           </AdminCard>
 
           <AdminCard className="space-y-4">
-              <h3 className="font-semibold text-gray-900">Linked Trip</h3>
+              <h3 className="font-semibold text-ink">Linked Trip</h3>
               <div className="space-y-3 text-sm">
                 {ticket.vehicleName && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Vehicle</span>
+                    <span className="text-ink-dim">Vehicle</span>
                     <span className="font-medium">
                       {ticket.vehicleId ? (
                         <Link
                           href={getStaffVehicleDetailsHref(ticket.vehicleId, panelBase)}
-                          className="hover:text-purple-700 hover:underline"
+                          className="hover:text-violet-700 hover:underline"
                         >
                           {ticket.vehicleName}
                         </Link>
@@ -443,18 +443,18 @@ export function TicketDetailView({
                 )}
                 {ticket.customerName && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Driver</span>
+                    <span className="text-ink-dim">Driver</span>
                     <span className="font-medium">{ticket.customerName}</span>
                   </div>
                 )}
                 {ticket.bookingDates && (
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Trip Dates</span>
+                    <span className="text-ink-dim">Trip Dates</span>
                     <span className="font-medium">{ticket.bookingDates}</span>
                   </div>
                 )}
                 {!ticket.bookingId && (
-                  <p className="text-gray-400 text-center py-4">No booking linked</p>
+                  <p className="text-ink-dim/75 text-center py-4">No booking linked</p>
                 )}
               </div>
           </AdminCard>
@@ -464,8 +464,8 @@ export function TicketDetailView({
 
         {ticket.notes && (
           <AdminCard>
-            <h3 className="font-semibold text-gray-900 mb-2">Notes</h3>
-            <p className="text-sm text-gray-600 whitespace-pre-wrap">{ticket.notes}</p>
+            <h3 className="font-semibold text-ink mb-2">Notes</h3>
+            <p className="text-sm text-ink-muted whitespace-pre-wrap">{ticket.notes}</p>
           </AdminCard>
         )}
       </AdminPageBody>

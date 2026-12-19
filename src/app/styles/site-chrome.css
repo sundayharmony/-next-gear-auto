@@ -1,0 +1,109 @@
+/* ═══ Public site chrome: floating glass nav + footer ═══ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  padding: 0.625rem 0.75rem 0;
+  padding-top: max(0.625rem, env(safe-area-inset-top));
+}
+
+@media (min-width: 640px) {
+  .site-header {
+    padding: 0.875rem 1.25rem 0;
+  }
+}
+
+.site-header-bar {
+  position: relative;
+  margin: 0 auto;
+  max-width: 80rem;
+  border-radius: 1.25rem;
+  background-color: var(--ng-glass);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border: 1px solid var(--ng-glass-edge);
+  box-shadow: var(--ng-highlight), 0 0 0 1px var(--ng-hairline), var(--ng-shadow);
+}
+
+.site-logo {
+  transition: opacity 0.2s ease;
+}
+
+.site-logo:hover {
+  opacity: 0.85;
+}
+
+.nav-link {
+  position: relative;
+  color: var(--ng-ink-muted);
+  border-radius: 0.75rem;
+  transition:
+    color var(--ng-duration) var(--ng-ease),
+    background-color var(--ng-duration) var(--ng-ease);
+}
+
+.nav-link:hover {
+  color: var(--ng-ink);
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.nav-link--active {
+  color: var(--ng-violet-ink);
+  background-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1px var(--ng-hairline), 0 2px 8px -4px rgba(46, 16, 101, 0.25);
+}
+
+.site-header-mobile-menu {
+  border-top: 1px solid var(--ng-hairline);
+}
+
+.site-header-icon-btn {
+  color: var(--ng-ink-muted);
+  border-radius: 0.75rem;
+  transition:
+    color var(--ng-duration) var(--ng-ease),
+    background-color var(--ng-duration) var(--ng-ease);
+}
+
+.site-header-icon-btn:hover {
+  color: var(--ng-ink);
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Mobile menu animation */
+.mobile-menu-enter {
+  animation: slideDown 0.24s var(--ng-ease);
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer: one large glass sheet resting at the bottom of the page. */
+.site-footer-sheet {
+  border-radius: var(--ng-radius-sheet) var(--ng-radius-sheet) 0 0;
+  background-color: var(--ng-glass);
+  border: 1px solid var(--ng-glass-edge);
+  border-bottom: 0;
+  box-shadow: var(--ng-highlight), 0 0 0 1px var(--ng-hairline);
+}
+
+/* Staff panel sticky bar (admin / manager mobile) */
+.nga-panel-header {
+  background-color: var(--ng-glass-thick);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border-bottom: 1px solid var(--ng-hairline);
+}
+
+.admin-dark .nga-panel-header h1 {
+  color: var(--ng-ink) !important;
+}

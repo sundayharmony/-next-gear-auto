@@ -17,3 +17,8 @@ export {
   ModalTitle,
   ModalDescription,
 } from "./modal";
+export { GlassPanel, glassPanelVariants } from "./glass-panel";
+export type { GlassPanelProps } from "./glass-panel";
+export { Section, SectionHeading } from "./section";
+export { IconWell } from "./icon-well";
+export { StatTile } from "./stat-tile";

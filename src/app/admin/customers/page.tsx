@@ -138,7 +138,7 @@ export default function AdminCustomersPage({
                   <ScanLine className="h-4 w-4" aria-hidden /> Scan ID photos
                 </Link>
               </Button>
-              <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={() => setShowAddCustomerModal(true)}>
+              <Button size="sm" className="bg-violet-600 hover:bg-violet-700" onClick={() => setShowAddCustomerModal(true)}>
                 <Plus className="h-4 w-4" aria-hidden /> Add customer
               </Button>
             </div>

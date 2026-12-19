@@ -75,21 +75,21 @@ export default async function InsurancePage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-fill-subtle py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div className="surface rounded-lg p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{SITE_NAME}</h1>
-              <p className="text-gray-600">Fleet Vehicle Information</p>
+              <h1 className="text-2xl font-bold text-ink">{SITE_NAME}</h1>
+              <p className="text-ink-muted">Fleet Vehicle Information</p>
             </div>
-            <div className="text-sm text-gray-500 text-right">
+            <div className="text-sm text-ink-dim text-right">
               <p>Generated: {today}</p>
               <p>{vehicles.length} Active Vehicles</p>
             </div>
           </div>
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-gray-600">
+          <div className="mt-4 pt-4 border-t border-hairline grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-ink-muted">
             <div>
               <span className="font-medium">Address:</span>{" "}
               {CONTACT_INFO.address}, {CONTACT_INFO.city}, {CONTACT_INFO.state}{" "}
@@ -106,54 +106,54 @@ export default async function InsurancePage() {
 
         {/* Vehicle Cards */}
         <div className="space-y-4">
-          <div className="bg-white rounded-lg shadow-sm px-6 py-4">
-            <h2 className="text-lg font-semibold text-gray-900">
+          <div className="surface rounded-lg px-6 py-4">
+            <h2 className="text-lg font-semibold text-ink">
               Vehicle Inventory
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-ink-dim">
               All currently available vehicles in our fleet
             </p>
           </div>
 
           {vehicles.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">
+            <div className="surface rounded-lg p-8 text-center text-ink-dim">
               No vehicles currently available.
             </div>
           ) : (
             vehicles.map((vehicle) => (
               <div
                 key={vehicle.id}
-                className="bg-white rounded-lg shadow-sm overflow-hidden"
+                className="surface rounded-lg overflow-hidden"
               >
                 <div className="p-6">
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                     {/* Vehicle Info */}
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-ink">
                         {vehicle.year} {vehicle.make} {vehicle.model}
                       </h3>
                       <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                         <div>
-                          <span className="text-gray-500 block">VIN</span>
-                          <code className="font-mono text-gray-900 bg-gray-100 px-2 py-0.5 rounded text-xs">
+                          <span className="text-ink-dim block">VIN</span>
+                          <code className="font-mono text-ink bg-fill px-2 py-0.5 rounded text-xs">
                             {vehicle.vin || "N/A"}
                           </code>
                         </div>
                         <div>
-                          <span className="text-gray-500 block">Category</span>
-                          <span className="text-gray-900">
+                          <span className="text-ink-dim block">Category</span>
+                          <span className="text-ink">
                             {formatCategory(vehicle.category)}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500 block">Color</span>
-                          <span className="text-gray-900 capitalize">
+                          <span className="text-ink-dim block">Color</span>
+                          <span className="text-ink capitalize">
                             {vehicle.color || "—"}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500 block">Mileage</span>
-                          <span className="text-gray-900">
+                          <span className="text-ink-dim block">Mileage</span>
+                          <span className="text-ink">
                             {formatMileage(vehicle.mileage)} mi
                           </span>
                         </div>
@@ -162,7 +162,7 @@ export default async function InsurancePage() {
 
                     {/* Insurance Card */}
                     <div className="lg:w-64">
-                      <span className="text-xs font-medium text-gray-500 uppercase tracking-wide block mb-2">
+                      <span className="text-xs font-medium text-ink-dim uppercase tracking-wide block mb-2">
                         Insurance Card
                       </span>
                       {vehicle.insuranceCardUrls.length > 0 ? (
@@ -171,7 +171,7 @@ export default async function InsurancePage() {
                           vehicleName={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
                         />
                       ) : (
-                        <div className="text-sm text-gray-400 italic">
+                        <div className="text-sm text-ink-dim/75 italic">
                           No insurance card uploaded
                         </div>
                       )}
@@ -184,7 +184,7 @@ export default async function InsurancePage() {
         </div>
 
         {/* Footer */}
-        <div className="mt-6 text-center text-sm text-gray-500">
+        <div className="mt-6 text-center text-sm text-ink-dim">
           <p>
             This document is provided for insurance verification purposes only.
           </p>

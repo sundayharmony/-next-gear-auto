@@ -19,7 +19,7 @@ import { isOwnerTuroBooking } from "@/lib/owner/finance";
 const STATUS_STYLES: Record<OwnerBookingStatus, string> = {
   upcoming: "bg-blue-100 text-blue-700",
   active: "bg-green-100 text-green-700",
-  completed: "bg-gray-200 text-gray-700",
+  completed: "bg-fill-strong text-ink-muted",
   cancelled: "bg-red-100 text-red-700",
 };
 
@@ -55,8 +55,8 @@ export function PayoutStatusBadge({ status }: { status: PayoutStatus }) {
 function Row({ label, value, strong, negative }: { label: string; value: string; strong?: boolean; negative?: boolean }) {
   return (
     <div className="flex items-center justify-between py-2">
-      <span className={cn("text-sm", strong ? "font-semibold text-gray-900" : "text-gray-500")}>{label}</span>
-      <span className={cn("text-sm tabular-nums", strong ? "font-bold text-gray-900" : "text-gray-700", negative && "text-red-600")}>
+      <span className={cn("text-sm", strong ? "font-semibold text-ink" : "text-ink-dim")}>{label}</span>
+      <span className={cn("text-sm tabular-nums", strong ? "font-bold text-ink" : "text-ink-muted", negative && "text-red-600")}>
         {value}
       </span>
     </div>
@@ -84,8 +84,8 @@ export function OwnerBookingDetailModal({
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate font-semibold text-gray-900">{booking.vehicleName}</p>
-              <p className="text-xs text-gray-500">
+              <p className="truncate font-semibold text-ink">{booking.vehicleName}</p>
+              <p className="text-xs text-ink-dim">
                 {isTuro ? `Guest: ${booking.customerName}` : `Booking #${booking.id}`}
               </p>
             </div>
@@ -98,20 +98,20 @@ export function OwnerBookingDetailModal({
             )}
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-3 text-sm">
+          <div className="rounded-lg bg-fill-subtle p-3 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-gray-500">Rental Dates</span>
-              <span className="font-medium text-gray-900">{formatDate(booking.pickupDate)} → {formatDate(booking.returnDate)}</span>
+              <span className="text-ink-dim">Rental Dates</span>
+              <span className="font-medium text-ink">{formatDate(booking.pickupDate)} → {formatDate(booking.returnDate)}</span>
             </div>
             <div className="mt-1 flex items-center justify-between">
-              <span className="text-gray-500">Rental Days</span>
-              <span className="font-medium text-gray-900">{booking.rentalDays}</span>
+              <span className="text-ink-dim">Rental Days</span>
+              <span className="font-medium text-ink">{booking.rentalDays}</span>
             </div>
           </div>
 
           {booking.grossRevenue > 0 && (
-            <div className="rounded-lg border border-gray-200 px-3">
-              <p className="pt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
+            <div className="rounded-lg border border-hairline px-3">
+              <p className="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-dim/75">
                 {isTuro ? "Estimated share (Turo trip)" : "Revenue & Profit"}
               </p>
               <Row label="Trip Revenue" value={formatCurrency(booking.grossRevenue)} />
@@ -121,28 +121,28 @@ export function OwnerBookingDetailModal({
                   <Row label="Other Expenses" value={`− ${formatCurrency(booking.otherExpenses)}`} negative />
                 </>
               )}
-              <div className="border-t border-gray-100">
+              <div className="border-t border-hairline">
                 <Row label="Net Revenue" value={formatCurrency(booking.netRevenue)} strong />
               </div>
               <Row label={`Platform Fees (${100 - booking.ownerPercentage}%)`} value={`− ${formatCurrency(booking.platformFees)}`} negative />
-              <div className="border-t border-gray-100">
+              <div className="border-t border-hairline">
                 <Row label={`Your Profit (${booking.ownerPercentage}%)`} value={formatCurrency(booking.ownerPayout)} strong />
               </div>
             </div>
           )}
 
           {!isTuro && (
-            <div className="flex items-center justify-between rounded-lg bg-gray-50 p-3 text-sm">
-              <span className="text-gray-500">Payout Status</span>
+            <div className="flex items-center justify-between rounded-lg bg-fill-subtle p-3 text-sm">
+              <span className="text-ink-dim">Payout Status</span>
               <div className="flex items-center gap-2">
                 <PayoutStatusBadge status={booking.payoutStatus} />
-                {booking.payoutDate && <span className="text-xs text-gray-500">{formatDate(booking.payoutDate)}</span>}
+                {booking.payoutDate && <span className="text-xs text-ink-dim">{formatDate(booking.payoutDate)}</span>}
               </div>
             </div>
           )}
 
           {isTuro && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-dim">
               Synced from Turo email. Payout for Turo trips is tracked separately from website bookings.
             </p>
           )}

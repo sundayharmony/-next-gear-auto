@@ -132,7 +132,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
 
   if (isNew) {
     return (
-      <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-sm text-gray-500">
+      <p className="rounded-lg border border-dashed border-hairline-strong bg-fill-subtle px-3 py-3 text-sm text-ink-dim">
         Save the vehicle first, then upload its registration here.
       </p>
     );
@@ -144,7 +144,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {status ? <RegistrationBadge status={status} /> : null}
-        {!docs && !loadError ? <Loader2 className="h-4 w-4 animate-spin text-purple-500" aria-label="Loading registrations" /> : null}
+        {!docs && !loadError ? <Loader2 className="h-4 w-4 animate-spin text-violet-500" aria-label="Loading registrations" /> : null}
       </div>
 
       {loadError ? (
@@ -162,17 +162,17 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
       ) : null}
 
       {docs && docs.length > 0 ? (
-        <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+        <ul className="divide-y divide-hairline rounded-lg border border-hairline">
           {docs.map((doc, idx) => (
             <li key={doc.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
               <div className="flex min-w-[12rem] flex-1 items-center gap-2">
-                <FileText className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
+                <FileText className="h-4 w-4 shrink-0 text-ink-dim/75" aria-hidden />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-gray-900">
+                  <p className="truncate text-sm font-medium text-ink">
                     {doc.fileName}
-                    {idx === 0 ? <span className="ml-2 text-xs font-normal text-purple-700">Latest</span> : null}
+                    {idx === 0 ? <span className="ml-2 text-xs font-normal text-violet-700">Latest</span> : null}
                   </p>
-                  <p className="text-xs text-gray-500">Uploaded {new Date(doc.createdAt).toLocaleDateString()}</p>
+                  <p className="text-xs text-ink-dim">Uploaded {new Date(doc.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
               <div className="ml-auto flex items-center gap-1">
@@ -188,7 +188,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
                     href={doc.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-purple-700"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-dim hover:bg-fill hover:text-violet-700"
                     aria-label={`View ${doc.fileName}`}
                   >
                     <ExternalLink className="h-4 w-4" />
@@ -199,7 +199,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
                   onClick={() => void remove(doc)}
                   disabled={disabled || busy === doc.id}
                   aria-label={`Delete ${doc.fileName}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-dim/75 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                 >
                   {busy === doc.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </button>
@@ -209,8 +209,8 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
         </ul>
       ) : null}
 
-      <div className={cn("rounded-lg border-2 border-dashed border-gray-300 p-3", (disabled || busy === "upload") && "opacity-60")}>
-        <p className="mb-2 text-sm font-medium text-gray-700">
+      <div className={cn("rounded-lg border-2 border-dashed border-hairline-strong p-3", (disabled || busy === "upload") && "opacity-60")}>
+        <p className="mb-2 text-sm font-medium text-ink-muted">
           {docs && docs.length > 0 ? "Add a renewed registration" : "Add the registration"}
         </p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -239,7 +239,7 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
             onChange={(e) => void upload(e.target.files?.[0])}
           />
         </div>
-        <p className="mt-1.5 text-xs text-gray-500">
+        <p className="mt-1.5 text-xs text-ink-dim">
           Kept private. Court packets attach the registration that was valid on the ticket date.
         </p>
       </div>

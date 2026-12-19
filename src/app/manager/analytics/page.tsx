@@ -32,7 +32,7 @@ export default function ManagerAnalyticsPage() {
       <AdminPageBody>
         {loading ? (
           <div className="py-12 text-center">
-            <RefreshCw className="mx-auto h-8 w-8 animate-spin text-purple-600" />
+            <RefreshCw className="mx-auto h-8 w-8 animate-spin text-violet-600" />
           </div>
         ) : (
           <>
@@ -68,9 +68,9 @@ export default function ManagerAnalyticsPage() {
                 <AdminCard>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                     {statusEntries.map(([status, count]) => (
-                      <div key={status} className="rounded-lg border border-gray-200/80 p-3">
-                        <p className="text-xs uppercase text-gray-500">{status}</p>
-                        <p className="text-xl font-semibold text-gray-900">{count}</p>
+                      <div key={status} className="rounded-lg border border-hairline p-3">
+                        <p className="text-xs uppercase text-ink-dim">{status}</p>
+                        <p className="text-xl font-semibold text-ink">{count}</p>
                       </div>
                     ))}
                   </div>
@@ -80,13 +80,13 @@ export default function ManagerAnalyticsPage() {
 
             <AdminSection title="Leakage Sentinel">
               <AdminCard>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-ink-muted">
                   Expected origin: <strong>{data?.leakageSentinel.expectedOrigin || "manager_panel"}</strong>
                 </p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-ink-muted">
                   Checked rows: <strong>{data?.leakageSentinel.checkedRows ?? 0}</strong>
                 </p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-ink-muted">
                   Non-manager-origin rows detected:{" "}
                   <strong>{data?.leakageSentinel.nonManagerOriginRows ?? 0}</strong>
                 </p>

@@ -84,7 +84,7 @@ export function InPersonAgreementSign({
 
   return (
     <div className="fixed inset-0 z-[110] flex flex-col bg-white">
-      <div className="shrink-0 border-b border-purple-500/20 page-hero page-hero--compact text-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="shrink-0 border-b border-violet-500/20 page-hero page-hero--compact text-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -111,8 +111,8 @@ export function InPersonAgreementSign({
         {done ? (
           <div className="max-w-md mx-auto text-center py-12 space-y-4">
             <CheckCircle2 className="mx-auto h-14 w-14 text-green-500" />
-            <h3 className="text-xl font-semibold text-gray-900">Agreement signed</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="text-xl font-semibold text-ink">Agreement signed</h3>
+            <p className="text-sm text-ink-muted">
               The rental agreement was saved. The customer will receive a copy by email.
             </p>
             {signedUrl && (
@@ -120,7 +120,7 @@ export function InPersonAgreementSign({
                 href={signedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-sm text-purple-600 hover:underline"
+                className="inline-block text-sm text-violet-600 hover:underline"
               >
                 View signed PDF
               </a>

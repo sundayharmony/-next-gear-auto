@@ -159,7 +159,7 @@ export default function AdminOwnerDetailPage() {
         <AdminPageHeader title="Owner" backHref="/admin/owners" />
         <AdminPageBody>
           <AdminCard>
-            <p className="py-8 text-center text-sm text-gray-500">Invalid owner link.</p>
+            <p className="py-8 text-center text-sm text-ink-dim">Invalid owner link.</p>
           </AdminCard>
         </AdminPageBody>
       </>
@@ -209,13 +209,13 @@ export default function AdminOwnerDetailPage() {
       <AdminPageBody>
         {loading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
           </div>
         ) : !owner ? (
           <AdminCard>
-            <p className="py-8 text-center text-sm text-gray-500">
+            <p className="py-8 text-center text-sm text-ink-dim">
               Owner not found.{" "}
-              <Link href="/admin/owners" className="text-purple-600 hover:underline">
+              <Link href="/admin/owners" className="text-violet-600 hover:underline">
                 Back to owners
               </Link>
             </p>
@@ -261,8 +261,8 @@ export default function AdminOwnerDetailPage() {
                 ) : (
                   <dl className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Name</dt>
-                      <dd className="mt-1 flex flex-wrap items-center gap-2 font-semibold text-gray-900">
+                      <dt className="text-xs font-medium uppercase tracking-wide text-ink-dim">Name</dt>
+                      <dd className="mt-1 flex flex-wrap items-center gap-2 font-semibold text-ink">
                         {owner.name}
                         {owner.accountActivated ? (
                           <Badge className="border-green-200 bg-green-100 text-green-800">
@@ -278,25 +278,25 @@ export default function AdminOwnerDetailPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Member since</dt>
-                      <dd className="mt-1 flex items-center gap-1.5 text-gray-900">
-                        <Calendar className="h-4 w-4 text-purple-600" />
+                      <dt className="text-xs font-medium uppercase tracking-wide text-ink-dim">Member since</dt>
+                      <dd className="mt-1 flex items-center gap-1.5 text-ink">
+                        <Calendar className="h-4 w-4 text-violet-600" />
                         {formatDate(owner.createdAt)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Email</dt>
-                      <dd className="mt-1 flex items-center gap-1.5 text-gray-900">
-                        <Mail className="h-4 w-4 text-purple-600" />
-                        <a href={`mailto:${owner.email}`} className="hover:text-purple-700 hover:underline">
+                      <dt className="text-xs font-medium uppercase tracking-wide text-ink-dim">Email</dt>
+                      <dd className="mt-1 flex items-center gap-1.5 text-ink">
+                        <Mail className="h-4 w-4 text-violet-600" />
+                        <a href={`mailto:${owner.email}`} className="hover:text-violet-700 hover:underline">
                           {owner.email}
                         </a>
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Phone</dt>
-                      <dd className="mt-1 flex items-center gap-1.5 text-gray-900">
-                        <Phone className="h-4 w-4 text-purple-600" />
+                      <dt className="text-xs font-medium uppercase tracking-wide text-ink-dim">Phone</dt>
+                      <dd className="mt-1 flex items-center gap-1.5 text-ink">
+                        <Phone className="h-4 w-4 text-violet-600" />
                         {owner.phone || "Not provided"}
                       </dd>
                     </div>
@@ -311,7 +311,7 @@ export default function AdminOwnerDetailPage() {
               actions={
                 <Link
                   href="/admin/owners"
-                  className="text-sm font-medium text-purple-600 hover:text-purple-800"
+                  className="text-sm font-medium text-violet-600 hover:text-violet-800"
                 >
                   Edit assignments
                 </Link>
@@ -319,13 +319,13 @@ export default function AdminOwnerDetailPage() {
             >
               {owner.vehicles.length === 0 ? (
                 <AdminCard>
-                  <p className="py-6 text-center text-sm text-gray-500">No vehicles assigned yet.</p>
+                  <p className="py-6 text-center text-sm text-ink-dim">No vehicles assigned yet.</p>
                 </AdminCard>
               ) : (
                 <AdminTableWrap>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                      <tr className="border-b border-hairline text-left text-xs uppercase tracking-wide text-ink-dim">
                         <th className="px-4 py-3 font-semibold">Vehicle</th>
                         <th className="px-4 py-3 font-semibold">Owner %</th>
                         <th className="px-4 py-3 font-semibold">Daily rate</th>
@@ -334,18 +334,18 @@ export default function AdminOwnerDetailPage() {
                     </thead>
                     <tbody>
                       {owner.vehicles.map((v) => (
-                        <tr key={v.id} className="border-b border-gray-100">
-                          <td className="px-4 py-3 font-medium text-gray-900">
+                        <tr key={v.id} className="border-b border-hairline">
+                          <td className="px-4 py-3 font-medium text-ink">
                             {getVehicleDisplayName(v)}
                           </td>
-                          <td className="px-4 py-3 tabular-nums text-gray-700">{v.ownerPercentage}%</td>
-                          <td className="px-4 py-3 tabular-nums text-gray-700">
+                          <td className="px-4 py-3 tabular-nums text-ink-muted">{v.ownerPercentage}%</td>
+                          <td className="px-4 py-3 tabular-nums text-ink-muted">
                             {formatCurrency(v.dailyRate)}
                           </td>
                           <td className="px-4 py-3 text-right">
                             <Link
                               href={`/admin/vehicles/${v.id}`}
-                              className="inline-flex items-center gap-1 text-sm font-medium text-purple-600 hover:text-purple-800"
+                              className="inline-flex items-center gap-1 text-sm font-medium text-violet-600 hover:text-violet-800"
                             >
                               View <ExternalLink className="h-3.5 w-3.5" />
                             </Link>

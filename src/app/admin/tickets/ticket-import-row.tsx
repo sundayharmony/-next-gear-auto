@@ -15,7 +15,7 @@ import type { ImportedTicket } from "@/lib/tickets/notice-import";
 import type { TripCandidate } from "@/lib/tickets/trip-match";
 import type { ImportRow } from "./ticket-import-client";
 
-const fieldLabel = "text-[11px] font-semibold uppercase tracking-wide text-gray-500 block mb-0.5";
+const fieldLabel = "text-[11px] font-semibold uppercase tracking-wide text-ink-dim block mb-0.5";
 
 function tripText(t: TripCandidate): string {
   return `${t.label}${t.vehicleName ? ` · ${t.vehicleName}` : ""} · ${t.start} → ${t.end}`;
@@ -63,9 +63,9 @@ export function TicketImportRow({
   };
 
   return (
-    <div className={`rounded-xl border bg-white p-4 ${row.include ? "border-gray-200" : "border-gray-100 opacity-60"}`}>
+    <div className={`rounded-xl border bg-white p-4 ${row.include ? "border-hairline" : "border-hairline opacity-60"}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 font-semibold text-gray-900">
+        <label className="flex items-center gap-2 font-semibold text-ink">
           <input
             type="checkbox"
             checked={row.include}
@@ -77,8 +77,8 @@ export function TicketImportRow({
         <Badge className={row.existing ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}>
           {row.existing ? "Already in tickets: will update" : "New ticket"}
         </Badge>
-        {t.crossedOut && <Badge className="bg-gray-100 text-gray-600">Crossed out on notice</Badge>}
-        <button type="button" onClick={onViewPages} className="ml-auto flex items-center gap-1 text-xs text-purple-700 hover:underline">
+        {t.crossedOut && <Badge className="bg-fill text-ink-muted">Crossed out on notice</Badge>}
+        <button type="button" onClick={onViewPages} className="ml-auto flex items-center gap-1 text-xs text-violet-700 hover:underline">
           <FileText className="h-3.5 w-3.5" />
           Page{t.pages.length > 1 ? "s" : ""} {t.pages.join(", ")}
         </button>
@@ -127,7 +127,7 @@ export function TicketImportRow({
           />
         </div>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
         <Select
           value={t.ticketType}
           onChange={(e) => setTicket({ ticketType: e.target.value as ImportedTicket["ticketType"] })}
@@ -151,7 +151,7 @@ export function TicketImportRow({
           <p className="flex items-center gap-1.5 text-green-800">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             Trip: {tripText(row.trip)}
-            <button type="button" className="ml-2 text-xs text-gray-500 underline" onClick={() => pick(null)}>unlink</button>
+            <button type="button" className="ml-2 text-xs text-ink-dim underline" onClick={() => pick(null)}>unlink</button>
           </p>
         ) : (
           <p className="flex items-center gap-1.5 text-amber-900">
@@ -162,7 +162,7 @@ export function TicketImportRow({
         {!row.keepExistingTrip && !row.trip && (m.candidates.length > 0 || m.nearMisses.length > 0) && (
           <ul className="mt-2 space-y-1">
             {m.candidates.map((c) => (
-              <li key={`c-${c.kind}-${c.id}`} className="flex flex-wrap items-center gap-2 text-gray-800">
+              <li key={`c-${c.kind}-${c.id}`} className="flex flex-wrap items-center gap-2 text-ink">
                 <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => pick(c)}>
                   <Link2 className="mr-1 h-3 w-3" />Link
                 </Button>
@@ -170,7 +170,7 @@ export function TicketImportRow({
               </li>
             ))}
             {m.nearMisses.map((n) => (
-              <li key={`n-${n.trip.kind}-${n.trip.id}`} className="flex flex-wrap items-center gap-2 text-gray-700">
+              <li key={`n-${n.trip.kind}-${n.trip.id}`} className="flex flex-wrap items-center gap-2 text-ink-muted">
                 <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => pick(n.trip)}>
                   <Link2 className="mr-1 h-3 w-3" />Link anyway
                 </Button>

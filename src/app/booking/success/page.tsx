@@ -183,15 +183,15 @@ function SuccessContent() {
         <div className="mx-auto max-w-2xl">
           {loading ? (
             <div className="text-center py-12">
-              <Loader2 className="mx-auto h-8 w-8 text-purple-600 animate-spin" />
-              <p className="mt-4 text-gray-500">Loading your booking details...</p>
+              <Loader2 className="mx-auto h-8 w-8 text-violet-600 animate-spin" />
+              <p className="mt-4 text-ink-dim">Loading your booking details...</p>
             </div>
           ) : fetchError ? (
             <Card className="mb-6">
               <CardContent className="p-6 text-center">
-                <p className="text-gray-500 mb-2">We couldn&apos;t load your booking details, but your payment was processed successfully.</p>
-                <p className="text-sm text-gray-400">Your booking ID: <span className="font-mono font-bold text-purple-600">{bookingId || "—"}</span></p>
-                <p className="text-sm text-gray-400 mt-1">Please save this ID for your records. You can also check your email for a confirmation.</p>
+                <p className="text-ink-dim mb-2">We couldn&apos;t load your booking details, but your payment was processed successfully.</p>
+                <p className="text-sm text-ink-dim/75">Your booking ID: <span className="font-mono font-bold text-violet-600">{bookingId || "—"}</span></p>
+                <p className="text-sm text-ink-dim/75 mt-1">Please save this ID for your records. You can also check your email for a confirmation.</p>
                 <Button className="mt-4" onClick={handleRetryFetch} variant="outline">
                   Try Again
                 </Button>
@@ -202,50 +202,50 @@ function SuccessContent() {
               <Card className="mb-6">
                 <CardContent className="p-6">
                   <div className="text-center mb-6">
-                    <p className="text-sm text-gray-500 mb-1">Booking ID</p>
-                    <p className="text-2xl font-mono font-bold text-purple-600">
+                    <p className="text-sm text-ink-dim mb-1">Booking ID</p>
+                    <p className="text-2xl font-mono font-bold text-violet-600">
                       {bookingId || "—"}
                     </p>
                   </div>
 
                   {booking && (
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                        <span className="flex items-center gap-2 text-sm text-gray-500">
+                      <div className="flex items-center justify-between py-3 border-b border-hairline">
+                        <span className="flex items-center gap-2 text-sm text-ink-dim">
                           <Car className="h-4 w-4" /> Vehicle
                         </span>
-                        <span className="text-sm font-medium text-gray-900">
+                        <span className="text-sm font-medium text-ink">
                           {booking.vehicle_name}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                        <span className="flex items-center gap-2 text-sm text-gray-500">
+                      <div className="flex items-center justify-between py-3 border-b border-hairline">
+                        <span className="flex items-center gap-2 text-sm text-ink-dim">
                           <Calendar className="h-4 w-4" /> Dates & Times
                         </span>
                         <div className="text-right">
                           <div className="text-xl font-bold">
-                            <span className="text-gray-900">{formatDate(booking.pickup_date)}</span> at <span className="text-purple-600">{booking.pickup_time ? formatTime(booking.pickup_time) : "—"}</span>
+                            <span className="text-ink">{formatDate(booking.pickup_date)}</span> at <span className="text-violet-600">{booking.pickup_time ? formatTime(booking.pickup_time) : "—"}</span>
                           </div>
                           <div className="text-xl font-bold">
-                            <span className="text-gray-900">{formatDate(booking.return_date)}</span> at <span className="text-purple-600">{booking.return_time ? formatTime(booking.return_time) : "—"}</span>
+                            <span className="text-ink">{formatDate(booking.return_date)}</span> at <span className="text-violet-600">{booking.return_time ? formatTime(booking.return_time) : "—"}</span>
                           </div>
                         </div>
                       </div>
                       {booking.pickup_location_name && (
-                        <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                          <span className="flex items-center gap-2 text-sm text-gray-500">
+                        <div className="flex items-center justify-between py-3 border-b border-hairline">
+                          <span className="flex items-center gap-2 text-sm text-ink-dim">
                             <MapPin className="h-4 w-4" /> Location
                           </span>
                           <div className="text-right">
-                            <span className="text-sm font-medium text-gray-900">{booking.pickup_location_name}</span>
+                            <span className="text-sm font-medium text-ink">{booking.pickup_location_name}</span>
                             {booking.return_location_name && booking.return_location_name !== booking.pickup_location_name && (
-                              <span className="block text-xs text-gray-500">Return: {booking.return_location_name}</span>
+                              <span className="block text-xs text-ink-dim">Return: {booking.return_location_name}</span>
                             )}
                           </div>
                         </div>
                       )}
-                      <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                        <span className="flex items-center gap-2 text-sm text-gray-500">
+                      <div className="flex items-center justify-between py-3 border-b border-hairline">
+                        <span className="flex items-center gap-2 text-sm text-ink-dim">
                           <CreditCard className="h-4 w-4" /> Amount Paid
                         </span>
                         <span className="text-sm font-semibold text-green-600">
@@ -253,16 +253,16 @@ function SuccessContent() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between py-3">
-                        <span className="text-sm text-gray-500">Total</span>
-                        <span className="text-lg font-bold text-purple-600">
+                        <span className="text-sm text-ink-dim">Total</span>
+                        <span className="text-lg font-bold text-violet-600">
                           ${(booking.total_price ?? 0).toFixed(2)}
                         </span>
                       </div>
                     </div>
                   )}
 
-                  <div className="mt-6 rounded-lg bg-purple-50 p-4">
-                    <p className="text-sm text-purple-800">
+                  <div className="mt-6 rounded-lg bg-violet-50 p-4">
+                    <p className="text-sm text-violet-800">
                       <strong>What&apos;s next?</strong> A confirmation email has been sent to your email address.
                       Please bring a valid driver&apos;s license and the credit card used for payment at vehicle pickup.
                     </p>
@@ -275,16 +275,16 @@ function SuccessContent() {
                 <Card className={`mb-6 ${
                   agreementStatus === "signed" ? "border-green-200 bg-gradient-to-r from-green-50 to-emerald-50" :
                   agreementStatus === "error" ? "border-red-200 bg-gradient-to-r from-red-50 to-orange-50" :
-                  "border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50"
+                  "border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50"
                 }`}>
                   <CardContent className="p-6 text-center">
                     {agreementStatus === "signing" && (
                       <>
-                        <Loader2 className="mx-auto h-8 w-8 text-purple-600 mb-2 animate-spin" />
-                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                        <Loader2 className="mx-auto h-8 w-8 text-violet-600 mb-2 animate-spin" />
+                        <h3 className="text-lg font-semibold text-ink mb-1">
                           Generating Your Rental Agreement...
                         </h3>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-ink-dim">
                           Applying your signatures to the rental agreement PDF.
                         </p>
                       </>
@@ -292,10 +292,10 @@ function SuccessContent() {
                     {agreementStatus === "signed" && (
                       <>
                         <FileCheck className="mx-auto h-8 w-8 text-green-600 mb-2" />
-                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                        <h3 className="text-lg font-semibold text-ink mb-1">
                           Rental Agreement Signed!
                         </h3>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-ink-dim">
                           Your signed rental agreement has been saved to your booking.
                         </p>
                       </>
@@ -303,14 +303,14 @@ function SuccessContent() {
                     {agreementStatus === "error" && bookingId && (
                       <>
                         <FileCheck className="mx-auto h-8 w-8 text-red-500 mb-2" />
-                        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                        <h3 className="text-lg font-semibold text-ink mb-1">
                           Agreement Processing Issue
                         </h3>
-                        <p className="text-sm text-gray-500 mb-3">
+                        <p className="text-sm text-ink-dim mb-3">
                           There was an issue generating your signed agreement. Don&apos;t worry — you can sign it later.
                         </p>
                         <Link href={`/booking/agreement/${bookingId}`}>
-                          <Button className="bg-purple-600 hover:bg-purple-700">
+                          <Button className="bg-violet-600 hover:bg-violet-700">
                             Sign Agreement Now
                             <ArrowRight className="h-4 w-4 ml-2" />
                           </Button>
@@ -346,7 +346,7 @@ export default function BookingSuccessPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-24">
-          <Loader2 className="h-8 w-8 text-purple-600 animate-spin" />
+          <Loader2 className="h-8 w-8 text-violet-600 animate-spin" />
         </div>
       }
     >

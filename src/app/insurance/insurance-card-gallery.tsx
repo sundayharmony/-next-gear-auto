@@ -22,7 +22,7 @@ export function InsuranceCardGallery({ images, vehicleName }: InsuranceCardGalle
             key={url}
             type="button"
             onClick={() => setPreviewIndex(idx)}
-            className="relative w-16 h-16 rounded-lg border border-gray-200 overflow-hidden bg-gray-50 hover:border-purple-400 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+            className="relative w-16 h-16 rounded-lg border border-hairline overflow-hidden bg-fill-subtle hover:border-violet-400 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2"
             aria-label={`View insurance card ${idx + 1} for ${vehicleName}`}
           >
             <img

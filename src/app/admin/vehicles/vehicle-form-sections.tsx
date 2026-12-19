@@ -176,10 +176,10 @@ export function IdentificationSection({
         </Field>
       </div>
       <div>
-        <p className="mb-2 text-xs font-medium text-gray-600">Registration</p>
+        <p className="mb-2 text-xs font-medium text-ink-muted">Registration</p>
         <VehicleRegistrationManager vehicleId={formKey} onChange={onRegistrationChange} onError={onError} disabled={isSaving} />
       </div>
-      <div className="border-t border-gray-100 pt-4">
+      <div className="border-t border-hairline pt-4">
         <InsuranceCardManager
           vehicleId={formKey}
           images={form.insuranceCardUrls || []}

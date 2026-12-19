@@ -93,7 +93,7 @@ export function StaffBottomTabBar({
       {showMore ? (
         <>
           <div
-            className="fixed inset-0 z-[89] bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-[89] bg-[rgba(20,12,40,0.22)] backdrop-blur-[6px]"
             onClick={() => setShowMore(false)}
             aria-hidden
           />
@@ -105,38 +105,38 @@ export function StaffBottomTabBar({
             aria-labelledby={moreTitleId}
             ref={sheetRef}
           >
-            <div className="mx-2 mb-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] flex max-h-[min(72dvh,calc(100dvh-8rem))] flex-col overflow-hidden rounded-2xl border border-gray-200/50 bg-white/95 shadow-2xl backdrop-blur-xl">
-              <div className="flex shrink-0 items-center justify-between px-4 py-2.5 border-b border-gray-100">
-                <span id={moreTitleId} className="text-sm font-semibold text-gray-900">
+            <div className="mx-2 mb-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] flex max-h-[min(72dvh,calc(100dvh-8rem))] flex-col overflow-hidden rounded-[24px] glass-thick">
+              <div className="flex shrink-0 items-center justify-between px-4 py-2.5 border-b border-hairline">
+                <span id={moreTitleId} className="text-sm font-semibold text-ink">
                   More
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowMore(false)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-fill hover:bg-fill-strong active:bg-fill-strong transition-colors"
                   aria-label="Close menu"
                 >
-                  <X className="h-5 w-5 text-gray-600" />
+                  <X className="h-5 w-5 text-ink-muted" />
                 </button>
               </div>
 
-              <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between border-b border-hairline px-4 py-3">
                 <div className="flex items-center gap-2">
-                  {isDark ? <Moon className="h-4 w-4 text-purple-400" /> : <Sun className="h-4 w-4 text-yellow-500" />}
-                  <span className="text-sm font-medium text-gray-800">{isDark ? "Dark Mode" : "Light Mode"}</span>
+                  {isDark ? <Moon className="h-4 w-4 text-violet-400" /> : <Sun className="h-4 w-4 text-yellow-500" />}
+                  <span className="text-sm font-medium text-ink">{isDark ? "Dark Mode" : "Light Mode"}</span>
                 </div>
                 <button
                   type="button"
                   onClick={toggleTheme}
                   className={cn(
                     "relative inline-flex h-8 w-12 items-center rounded-full transition-colors",
-                    isDark ? "bg-purple-600" : "bg-gray-300"
+                    isDark ? "bg-violet-600" : "bg-gray-300"
                   )}
                   aria-label="Toggle dark mode"
                 >
                   <span
                     className={cn(
-                      "inline-block h-6 w-6 rounded-full bg-white shadow-sm transition-transform",
+                      "inline-block h-6 w-6 rounded-full surface transition-transform",
                       isDark ? "translate-x-5" : "translate-x-1"
                     )}
                   />
@@ -156,16 +156,16 @@ export function StaffBottomTabBar({
                         aria-current={active ? "page" : undefined}
                         className={cn(
                           "relative flex min-h-[72px] flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl transition-all active:scale-95",
-                          active ? "bg-purple-50 text-purple-600" : "text-gray-600 hover:bg-gray-50 active:bg-gray-100"
+                          active ? "bg-violet-50 text-violet-ink" : "text-ink-muted hover:bg-fill-subtle active:bg-fill"
                         )}
                       >
-                        <item.icon className={cn("h-5 w-5", active && "text-purple-600")} />
+                        <item.icon className={cn("h-5 w-5", active && "text-violet-ink")} />
                         {item.badge != null && item.badge > 0 && (
-                          <span className="absolute right-3 top-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-purple-600 px-1 text-[9px] font-bold text-white">
+                          <span className="absolute right-3 top-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[9px] font-bold text-white">
                             {item.badge}
                           </span>
                         )}
-                        <span className={cn("text-[11px] font-medium leading-tight text-center", active && "text-purple-600")}>
+                        <span className={cn("text-[11px] font-medium leading-tight text-center", active && "text-violet-ink")}>
                           {item.label}
                         </span>
                       </Link>
@@ -179,8 +179,10 @@ export function StaffBottomTabBar({
       ) : null}
 
       <nav className="fixed inset-x-0 bottom-0 shrink-0 z-[91] lg:hidden" aria-label={ariaLabel}>
-        <div className="border-t border-gray-200/50 bg-white/85 shadow-[0_-2px_20px_rgba(0,0,0,0.06)] backdrop-blur-xl">
-          <div className="flex items-stretch justify-around px-1 pb-[calc(env(safe-area-inset-bottom,0px)+2px)]">
+        {/* Floating glass tab bar, inset above the home indicator. */}
+        <div className="px-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.375rem)]">
+        <div className="glass rounded-[26px]">
+          <div className="flex items-stretch justify-around px-1">
             {primaryTabs.map((tab) => {
               const active = isActive(tab.href);
               return (
@@ -191,18 +193,18 @@ export function StaffBottomTabBar({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 px-2 min-w-[56px] transition-all active:scale-90",
-                    active ? "text-purple-600" : "text-gray-400"
+                    active ? "text-violet-ink" : "text-ink-dim/75"
                   )}
                 >
                   <div
                     className={cn(
                       "relative flex items-center justify-center w-7 h-7 rounded-full transition-all",
-                      active && "bg-purple-100"
+                      active && "bg-violet-wash"
                     )}
                   >
-                    <tab.icon className={cn("h-[22px] w-[22px] transition-all", active && "text-purple-600")} />
+                    <tab.icon className={cn("h-[22px] w-[22px] transition-all", active && "text-violet-ink")} />
                     {tab.badge != null && tab.badge > 0 && (
-                      <span className="absolute -right-1 -top-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-purple-600 px-0.5 text-[8px] font-bold text-white">
+                      <span className="absolute -right-1 -top-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-violet-600 px-0.5 text-[8px] font-bold text-white">
                         {tab.badge}
                       </span>
                     )}
@@ -210,7 +212,7 @@ export function StaffBottomTabBar({
                   <span
                     className={cn(
                       "text-[10px] font-semibold leading-tight transition-colors",
-                      active ? "text-purple-600" : "text-gray-400"
+                      active ? "text-violet-ink" : "text-ink-dim/75"
                     )}
                   >
                     {tab.label}
@@ -227,23 +229,23 @@ export function StaffBottomTabBar({
               onClick={() => setShowMore(!showMore)}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 px-2 min-w-[56px] transition-all active:scale-90",
-                moreIsActive || showMore ? "text-purple-600" : "text-gray-400"
+                moreIsActive || showMore ? "text-violet-ink" : "text-ink-dim/75"
               )}
             >
               <div
                 className={cn(
                   "relative flex items-center justify-center w-7 h-7 rounded-full transition-all",
-                  (moreIsActive || showMore) && "bg-purple-100"
+                  (moreIsActive || showMore) && "bg-violet-wash"
                 )}
               >
                 <MoreHorizontal
-                  className={cn("h-[22px] w-[22px] transition-all", (moreIsActive || showMore) && "text-purple-600")}
+                  className={cn("h-[22px] w-[22px] transition-all", (moreIsActive || showMore) && "text-violet-ink")}
                 />
               </div>
               <span
                 className={cn(
                   "text-[10px] font-semibold leading-tight transition-colors",
-                  moreIsActive || showMore ? "text-purple-600" : "text-gray-400"
+                  moreIsActive || showMore ? "text-violet-ink" : "text-ink-dim/75"
                 )}
               >
                 More
@@ -251,6 +253,7 @@ export function StaffBottomTabBar({
             </button>
           </div>
         </div>
+      </div>
       </nav>
     </>
   );

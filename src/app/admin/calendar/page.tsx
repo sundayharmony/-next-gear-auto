@@ -327,7 +327,7 @@ export default function AdminCalendarPage({
               <Button
                 onClick={() => setShowCreateForm(true)}
                 size="sm"
-                className="inline-flex gap-2 bg-white text-purple-900 hover:bg-purple-50"
+                className="inline-flex gap-2 bg-white text-violet-900 hover:bg-violet-50"
               >
                 <Plus className="w-4 h-4" />
                 New booking
@@ -359,7 +359,7 @@ export default function AdminCalendarPage({
           <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-5">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex gap-1 rounded-lg border border-gray-200 bg-white p-1 shadow-sm">
+                <div className="inline-flex gap-1 rounded-lg surface p-1">
                   <Button
                     onClick={() => setView("timeline")}
                     variant={view === "timeline" ? "default" : "ghost"}
@@ -383,9 +383,9 @@ export default function AdminCalendarPage({
                   onClick={handleRefresh}
                   disabled={loading}
                   aria-label="Refresh calendar"
-                  className="sm:hidden p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 transition-colors"
+                  className="sm:hidden p-2 rounded-lg hover:bg-fill active:bg-fill-strong disabled:opacity-50 transition-colors"
                 >
-                  <RefreshCw className={`w-4 h-4 text-gray-500 ${loading ? "animate-spin" : ""}`} />
+                  <RefreshCw className={`w-4 h-4 text-ink-dim ${loading ? "animate-spin" : ""}`} />
                 </button>
               </div>
 
@@ -395,7 +395,7 @@ export default function AdminCalendarPage({
                   role="group"
                   aria-labelledby="calendar-status-filter-label"
                 >
-                  <span id="calendar-status-filter-label" className="text-xs font-medium text-gray-500 shrink-0 mr-1">
+                  <span id="calendar-status-filter-label" className="text-xs font-medium text-ink-dim shrink-0 mr-1">
                     Status
                   </span>
                   {["all", "pending_approval", "pending", "confirmed", "active", "completed"].map((status) => (
@@ -414,7 +414,7 @@ export default function AdminCalendarPage({
                 </div>
 
                 <div className="flex gap-2 items-center min-w-0">
-                  <span className="text-xs font-medium text-gray-500 shrink-0">Vehicle</span>
+                  <span className="text-xs font-medium text-ink-dim shrink-0">Vehicle</span>
                   <Select
                     value={vehicleFilter}
                     onChange={(e) => setVehicleFilter(e.target.value)}
@@ -439,9 +439,9 @@ export default function AdminCalendarPage({
                 role="status"
                 aria-label="Loading calendar"
                 aria-live="polite"
-                className="animate-spin h-8 w-8 border-4 border-purple-600 border-t-transparent rounded-full mx-auto"
+                className="animate-spin h-8 w-8 border-4 border-violet-600 border-t-transparent rounded-full mx-auto"
               />
-              <p className="mt-4 text-gray-500">Loading calendar...</p>
+              <p className="mt-4 text-ink-dim">Loading calendar...</p>
             </div>
           )}
 

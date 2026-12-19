@@ -57,7 +57,7 @@ export function CustomerProfileHeader({
   const actionClass = "h-auto min-h-9 whitespace-normal px-2 py-2 text-left leading-tight";
 
   return (
-    <div className="shrink-0 border-b border-gray-200 bg-white px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:px-5 sm:pt-4">
+    <div className="shrink-0 border-b border-hairline bg-white px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:px-5 sm:pt-4">
       {showBack ? (
         <div className="mb-3 flex items-center justify-between xl:hidden">
           <Button type="button" variant="ghost" size="sm" className="h-8 px-2 -ml-2" onClick={onClose}>
@@ -66,7 +66,7 @@ export function CustomerProfileHeader({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-dim/75 hover:bg-fill hover:text-ink-muted"
             aria-label="Close customer details"
           >
             <X className="h-5 w-5" aria-hidden />
@@ -80,31 +80,31 @@ export function CustomerProfileHeader({
           <img
             src={detail.profilePictureUrl}
             alt=""
-            className="h-14 w-14 shrink-0 rounded-full border-2 border-purple-200 object-cover"
+            className="h-14 w-14 shrink-0 rounded-full border-2 border-violet-200 object-cover"
           />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-purple-100 text-xl font-bold text-purple-700">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xl font-bold text-violet-700">
             {customer.name?.charAt(0)?.toUpperCase() || "?"}
           </div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="break-words text-lg font-semibold leading-tight text-gray-900 normal-case">
+            <h2 className="break-words text-lg font-semibold leading-tight text-ink normal-case">
               {customer.name}
             </h2>
             {(customer.role === "admin" || customer.role === "manager") && (
-              <Badge className="shrink-0 bg-purple-100 text-xs text-purple-700">
+              <Badge className="shrink-0 bg-violet-100 text-xs text-violet-700">
                 <Shield className="mr-0.5 h-3 w-3" aria-hidden />
                 {customer.role === "admin" ? "Admin" : "Manager"}
               </Badge>
             )}
           </div>
-          <p className="mt-1 flex items-start gap-1.5 break-all text-sm text-gray-500">
+          <p className="mt-1 flex items-start gap-1.5 break-all text-sm text-ink-dim">
             <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             {customer.email}
           </p>
           {customer.phone ? (
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-500">
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-dim">
               <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {customer.phone}
             </p>

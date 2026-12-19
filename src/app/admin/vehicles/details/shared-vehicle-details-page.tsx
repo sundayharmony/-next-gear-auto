@@ -189,8 +189,8 @@ export function SharedVehicleDetailsPage({
         <AdminPageHeader title="Vehicle details" backHref={backHref} backLabel="Back to Vehicles" />
         <AdminPageBody>
           <div className="space-y-3" role="status" aria-label="Loading vehicle details">
-            <div className="h-24 animate-pulse rounded-xl border border-gray-200/80 bg-white" />
-            <div className="h-48 animate-pulse rounded-xl border border-gray-200/80 bg-white" />
+            <div className="h-24 animate-pulse rounded-xl surface" />
+            <div className="h-48 animate-pulse rounded-xl surface" />
           </div>
         </AdminPageBody>
       </>
@@ -222,7 +222,7 @@ export function SharedVehicleDetailsPage({
             {sale ? (
               <Badge className="bg-slate-800 text-white">Sold {formatDate(sale.saleDate)}</Badge>
             ) : null}
-            <Badge className={vehicle.isAvailable ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"}>
+            <Badge className={vehicle.isAvailable ? "bg-green-100 text-green-700" : "bg-fill-strong text-ink-muted"}>
               {vehicle.isAvailable ? "Available" : "Unavailable"}
             </Badge>
             <Badge className={vehicle.isPublished ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"}>
@@ -262,12 +262,12 @@ export function SharedVehicleDetailsPage({
       <AdminPageBody>
         <AdminCard>
           <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div><span className="text-gray-500">Daily rate:</span> ${Number(vehicle.dailyRate ?? 0).toFixed(2)}</div>
-            <div><span className="text-gray-500">Mileage:</span> {vehicle.mileage != null ? `${Number(vehicle.mileage).toLocaleString()} mi` : "—"}</div>
-            <div><span className="text-gray-500">Plate:</span> {vehicle.licensePlate || "—"}</div>
-            <div><span className="text-gray-500">VIN:</span> {vehicle.vin || "—"}</div>
+            <div><span className="text-ink-dim">Daily rate:</span> ${Number(vehicle.dailyRate ?? 0).toFixed(2)}</div>
+            <div><span className="text-ink-dim">Mileage:</span> {vehicle.mileage != null ? `${Number(vehicle.mileage).toLocaleString()} mi` : "—"}</div>
+            <div><span className="text-ink-dim">Plate:</span> {vehicle.licensePlate || "—"}</div>
+            <div><span className="text-ink-dim">VIN:</span> {vehicle.vin || "—"}</div>
           </div>
-          {vehicle.description ? <p className="mt-4 text-sm text-gray-700">{vehicle.description}</p> : null}
+          {vehicle.description ? <p className="mt-4 text-sm text-ink-muted">{vehicle.description}</p> : null}
         </AdminCard>
 
         {isAdminPanel ? (
@@ -329,21 +329,21 @@ export function SharedVehicleDetailsPage({
                 return (
                   <div key={b.id} className={cn(adminListItemClass, "flex flex-wrap items-center justify-between gap-2")}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge className={isTuro ? "bg-teal-100 text-teal-800" : "bg-gray-100 text-gray-700"}>
+                      <Badge className={isTuro ? "bg-teal-100 text-teal-800" : "bg-fill text-ink-muted"}>
                         {isTuro ? "Turo" : "Reservation"}
                       </Badge>
                       <div>
-                        <p className="font-medium text-gray-900">{b.customer_name || "Guest"}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="font-medium text-ink">{b.customer_name || "Guest"}</p>
+                        <p className="text-xs text-ink-dim">
                           {formatDate(b.pickup_date)} → {formatDate(b.return_date)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge className={statusColors[b.status || ""] || "bg-gray-100 text-gray-700"}>
+                      <Badge className={statusColors[b.status || ""] || "bg-fill text-ink-muted"}>
                         {b.status ? formatStatusLabel(b.status) : "Unknown"}
                       </Badge>
-                      <span className="text-sm font-semibold text-gray-800">{priceLabel}</span>
+                      <span className="text-sm font-semibold text-ink">{priceLabel}</span>
                     </div>
                   </div>
                 );
@@ -354,7 +354,7 @@ export function SharedVehicleDetailsPage({
             </div>
 
             <div className="mt-4 flex items-center justify-between">
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-dim">
                 Page {bookings?.page || 1} of {Math.max(1, Math.ceil((bookings?.total || 0) / (bookings?.limit || 25)))}
               </p>
               <div className="flex gap-2">

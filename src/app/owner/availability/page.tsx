@@ -140,7 +140,7 @@ export default function OwnerAvailabilityPage() {
       <AdminPageHeader title="Availability" subtitle="Block dates when your vehicle is unavailable" />
       <AdminPageBody>
         {loading && vehicles.length === 0 ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-purple-600" role="status" aria-label="Loading availability" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-violet-600" role="status" aria-label="Loading availability" /></div>
         ) : vehicles.length === 0 ? (
           <AdminEmptyState title="No vehicles assigned to your account yet." />
         ) : (
@@ -207,8 +207,8 @@ export default function OwnerAvailabilityPage() {
                         "flex min-h-[44px] items-center justify-center rounded-lg border text-sm",
                         st === "booked" ? "border-red-200 bg-red-50 text-red-700"
                           : st === "blocked" ? "border-amber-200 bg-amber-50 text-amber-700"
-                          : "border-green-100 bg-green-50/50 text-gray-600",
-                        isToday && "ring-2 ring-purple-400"
+                          : "border-green-100 bg-green-50/50 text-ink-muted",
+                        isToday && "ring-2 ring-violet-400"
                       )}
                     >
                       {date.getDate()}
@@ -228,8 +228,8 @@ export default function OwnerAvailabilityPage() {
                     return (
                       <div key={b.id} className={cn(adminListItemClass, "flex items-center justify-between gap-3")}>
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-gray-900">{v ? `${v.year} ${v.make} ${v.model}` : "Vehicle"}</p>
-                          <p className="text-xs text-gray-500">{formatDate(b.startDate)} → {formatDate(b.endDate)}{b.reason ? ` · ${b.reason}` : ""}</p>
+                          <p className="truncate font-medium text-ink">{v ? `${v.year} ${v.make} ${v.model}` : "Vehicle"}</p>
+                          <p className="text-xs text-ink-dim">{formatDate(b.startDate)} → {formatDate(b.endDate)}{b.reason ? ` · ${b.reason}` : ""}</p>
                         </div>
                         <button onClick={() => removeBlock(b.id)} className="rounded-lg p-2 text-red-500 hover:bg-red-50" aria-label="Remove block">
                           <Trash2 className="h-4 w-4" />

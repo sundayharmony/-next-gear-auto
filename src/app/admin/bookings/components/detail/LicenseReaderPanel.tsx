@@ -203,18 +203,18 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
     const href = url ? isAllowedExternalHref(url) : null;
     return (
       <div className="space-y-1">
-        <p className="text-xs font-medium text-gray-500">{label}</p>
+        <p className="text-xs font-medium text-ink-dim">{label}</p>
         {href ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className="block">
             {/\.pdf($|\?)/i.test(href) ? (
               <span className="text-sm text-blue-600">Open PDF</span>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={href} alt={label} className="h-28 w-full rounded-lg border border-gray-200 object-cover" />
+              <img src={href} alt={label} className="h-28 w-full rounded-lg border border-hairline object-cover" />
             )}
           </a>
         ) : (
-          <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-gray-300 text-xs text-gray-400">
+          <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-hairline-strong text-xs text-ink-dim/75">
             {loaded ? "Not on file" : "Loading..."}
           </div>
         )}
@@ -250,7 +250,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
         )}
       </h3>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-ink-dim">
         Saved on the customer&apos;s profile and used for all their bookings.
       </p>
       <div className="grid grid-cols-2 gap-2">
@@ -267,7 +267,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
         >
           {busy === "read" ? "Reading..." : "Read barcode from back photo"}
         </button>
-        <label className="cursor-pointer rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+        <label className="cursor-pointer rounded-lg border border-hairline-strong px-3 py-1.5 text-xs font-medium text-ink-muted hover:bg-fill-subtle">
           <input
             ref={fileRef}
             type="file"
@@ -286,7 +286,7 @@ export function LicenseReaderPanel({ bookingId, frontUrl, backUrl, agreementSign
         </label>
       </div>
       {!back && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-dim">
           Upload the back of the license above to read its barcode, or type the details in from the front photo.
         </p>
       )}

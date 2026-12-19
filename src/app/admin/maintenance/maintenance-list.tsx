@@ -33,8 +33,8 @@ export function MaintenanceList({
   if (loading) {
     return (
       <div className="text-center py-12" role="status" aria-live="polite">
-        <Loader2 className="h-8 w-8 text-purple-600 animate-spin mx-auto" />
-        <p className="mt-4 text-gray-500">Loading records...</p>
+        <Loader2 className="h-8 w-8 text-violet-600 animate-spin mx-auto" />
+        <p className="mt-4 text-ink-dim">Loading records...</p>
       </div>
     );
   }
@@ -59,22 +59,22 @@ export function MaintenanceList({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Maintenance records</caption>
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-fill-subtle border-b border-hairline">
             <tr>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Vehicle</th>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Title</th>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Status</th>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Cost</th>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Start Date</th>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Completed</th>
-              <th scope="col" className="px-6 py-3 text-left font-semibold text-gray-900">Photos</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Vehicle</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Title</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Status</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Cost</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Start Date</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Completed</th>
+              <th scope="col" className="px-6 py-3 text-left font-semibold text-ink">Photos</th>
             </tr>
           </thead>
           <tbody>
             {filteredRecords.map((record) => (
               <tr
                 key={record.id}
-                className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
+                className="border-b border-hairline hover:bg-fill-subtle transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500"
                 onClick={() => onOpenDetail(record)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -87,11 +87,11 @@ export function MaintenanceList({
                 aria-label={`View ${record.title} for ${record.vehicleName || "unknown vehicle"}`}
               >
                 <td className="px-6 py-3 max-w-[180px]">
-                  <span className="font-medium text-gray-900 truncate block" title={record.vehicleName || undefined}>
+                  <span className="font-medium text-ink truncate block" title={record.vehicleName || undefined}>
                     {record.vehicleId ? (
                       <Link
                         href={getStaffVehicleDetailsHref(record.vehicleId, panelBase)}
-                        className="hover:text-purple-700 hover:underline"
+                        className="hover:text-violet-700 hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {record.vehicleName || "—"}
@@ -101,10 +101,10 @@ export function MaintenanceList({
                     )}
                   </span>
                 </td>
-                <td className="px-6 py-3 text-gray-700 max-w-[200px]">
+                <td className="px-6 py-3 text-ink-muted max-w-[200px]">
                   <span className="truncate block" title={record.title}>{record.title}</span>
                   {record.description && (
-                    <span className="text-xs text-gray-400 truncate block" title={record.description}>
+                    <span className="text-xs text-ink-dim/75 truncate block" title={record.description}>
                       {record.description}
                     </span>
                   )}
@@ -127,31 +127,31 @@ export function MaintenanceList({
                     {formatStatusLabel(record.status)}
                   </Badge>
                 </td>
-                <td className="px-6 py-3 text-gray-700 font-medium">
+                <td className="px-6 py-3 text-ink-muted font-medium">
                   {record.cost !== null ? (
                     `$${record.cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                   ) : (
-                    <span className="text-gray-400 font-normal">—</span>
+                    <span className="text-ink-dim/75 font-normal">—</span>
                   )}
                 </td>
-                <td className="px-6 py-3 text-gray-600 text-xs">
+                <td className="px-6 py-3 text-ink-muted text-xs">
                   {record.startedDate ? (
                     new Date(record.startedDate + "T12:00:00").toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
                     })
                   ) : (
-                    <span className="text-gray-400">—</span>
+                    <span className="text-ink-dim/75">—</span>
                   )}
                 </td>
-                <td className="px-6 py-3 text-gray-600 text-xs">
+                <td className="px-6 py-3 text-ink-muted text-xs">
                   {record.completedDate ? (
                     new Date(record.completedDate + "T12:00:00").toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
                     })
                   ) : (
-                    <span className="text-gray-400">—</span>
+                    <span className="text-ink-dim/75">—</span>
                   )}
                 </td>
                 <td className="px-6 py-3">
@@ -160,7 +160,7 @@ export function MaintenanceList({
                       {record.photoUrls.length} photo{record.photoUrls.length !== 1 ? "s" : ""}
                     </Badge>
                   ) : (
-                    <span className="text-gray-400 text-xs">No photos</span>
+                    <span className="text-ink-dim/75 text-xs">No photos</span>
                   )}
                 </td>
               </tr>

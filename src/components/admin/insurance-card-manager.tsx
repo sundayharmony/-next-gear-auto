@@ -114,16 +114,16 @@ export function InsuranceCardManager({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-dim">
           Insurance Card Images
         </span>
         {images.length > 0 && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-ink-dim">
             ({images.length}/{MAX_INSURANCE_CARDS})
           </span>
         )}
         {busy && (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-500" aria-hidden />
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-500" aria-hidden />
         )}
       </div>
 
@@ -132,7 +132,7 @@ export function InsuranceCardManager({
           {images.map((url, idx) => (
             <div
               key={url}
-              className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-xl border border-gray-200 overflow-hidden bg-gray-50"
+              className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-xl border border-hairline overflow-hidden bg-fill-subtle"
             >
               <button
                 type="button"
@@ -188,15 +188,15 @@ export function InsuranceCardManager({
           }}
           className={`cursor-pointer block rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
             dragOver
-              ? "border-purple-500 bg-purple-50"
-              : "border-gray-300 hover:border-purple-400 hover:bg-gray-50"
+              ? "border-violet-500 bg-violet-50"
+              : "border-hairline-strong hover:border-violet-400 hover:bg-fill-subtle"
           } ${disabled || busy ? "opacity-60 pointer-events-none" : ""}`}
         >
-          <Upload className="h-6 w-6 mx-auto mb-1 text-gray-400" />
-          <p className="text-sm text-gray-600">
+          <Upload className="h-6 w-6 mx-auto mb-1 text-ink-dim/75" />
+          <p className="text-sm text-ink-muted">
             {busy ? "Uploading..." : "Upload insurance card image"}
           </p>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-ink-dim/75 mt-0.5">
             Front and back of insurance card
           </p>
           <input
@@ -219,12 +219,12 @@ export function InsuranceCardManager({
         ariaLabel="Remove insurance card confirmation"
         className="w-full max-w-sm rounded-xl bg-white p-4 shadow-lg space-y-3"
       >
-        <h4 className="font-semibold text-gray-900">Remove this image?</h4>
-        <p className="text-sm text-gray-600">The file will be deleted. This cannot be undone.</p>
+        <h4 className="font-semibold text-ink">Remove this image?</h4>
+        <p className="text-sm text-ink-muted">The file will be deleted. This cannot be undone.</p>
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-300 hover:bg-gray-50"
+            className="px-3 py-1.5 text-sm rounded-lg border border-hairline-strong hover:bg-fill-subtle"
             onClick={() => setConfirmRemoveUrl(null)}
           >
             Cancel

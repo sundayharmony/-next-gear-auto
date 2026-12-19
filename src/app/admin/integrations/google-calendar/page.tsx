@@ -206,7 +206,7 @@ export default function GoogleCalendarIntegrationPage() {
         <Card>
           <CardContent className="p-6 space-y-5">
             {loading ? (
-              <div className="flex items-center gap-2 text-gray-500">
+              <div className="flex items-center gap-2 text-ink-dim">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Loading connection status…
               </div>
@@ -252,7 +252,7 @@ export default function GoogleCalendarIntegrationPage() {
                         Register this redirect URI under <strong>Credentials</strong> → your Web
                         client → <strong>Authorized redirect URIs</strong>:
                         {oauthRedirectUri ? (
-                          <code className="mt-1 block text-xs bg-white border border-blue-200 rounded px-2 py-1 break-all">
+                          <code className="mt-1 block text-xs surface border-blue-200 rounded px-2 py-1 break-all">
                             {oauthRedirectUri}
                           </code>
                         ) : null}
@@ -262,8 +262,8 @@ export default function GoogleCalendarIntegrationPage() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2 text-gray-900 font-medium">
-                    <Calendar className="h-5 w-5 text-purple-600" />
+                  <div className="flex items-center gap-2 text-ink font-medium">
+                    <Calendar className="h-5 w-5 text-violet-600" />
                     {status?.connected
                       ? status.calendarSummary || status.calendarId
                       : "Not connected"}
@@ -277,7 +277,7 @@ export default function GoogleCalendarIntegrationPage() {
                       Connected
                     </span>
                   ) : (
-                    <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+                    <span className="text-xs px-2 py-1 rounded-full bg-fill text-ink-muted">
                       Disconnected
                     </span>
                   )}
@@ -303,7 +303,7 @@ export default function GoogleCalendarIntegrationPage() {
                 )}
 
                 {status?.connected && (
-                  <div className="text-sm text-gray-600 space-y-1">
+                  <div className="text-sm text-ink-muted space-y-1">
                     {status.connectedAt && (
                       <p>Connected: {new Date(status.connectedAt).toLocaleString()}</p>
                     )}
@@ -321,7 +321,7 @@ export default function GoogleCalendarIntegrationPage() {
 
                 {status?.connected && calendars.length > 0 && (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700" htmlFor="fleet-calendar">
+                    <label className="text-sm font-medium text-ink-muted" htmlFor="fleet-calendar">
                       Fleet calendar
                     </label>
                     <Select
@@ -370,7 +370,7 @@ export default function GoogleCalendarIntegrationPage() {
                   )}
                 </div>
 
-                <p className="text-xs text-gray-500 pt-2">
+                <p className="text-xs text-ink-dim pt-2">
                   Events include pickup locations when available. Past-ended Turo trips are not
                   re-synced to protect finances. A daily reconcile cron runs as a backup (use Sync now anytime).
                 </p>

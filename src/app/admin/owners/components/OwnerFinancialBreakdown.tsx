@@ -40,9 +40,9 @@ function BreakdownRow({
   strong?: boolean;
 }) {
   return (
-    <div className={`flex items-center justify-between gap-4 py-2 ${strong ? "border-t border-gray-100 pt-3 font-semibold" : ""}`}>
-      <span className="text-sm text-gray-600">{label}</span>
-      <span className={`tabular-nums ${negative ? "text-red-600" : "text-gray-900"} ${strong ? "text-base" : "text-sm"}`}>
+    <div className={`flex items-center justify-between gap-4 py-2 ${strong ? "border-t border-hairline pt-3 font-semibold" : ""}`}>
+      <span className="text-sm text-ink-muted">{label}</span>
+      <span className={`tabular-nums ${negative ? "text-red-600" : "text-ink"} ${strong ? "text-base" : "text-sm"}`}>
         {value}
       </span>
     </div>
@@ -58,7 +58,7 @@ function TotalsCard({
 }) {
   return (
     <AdminCard>
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{title}</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-dim">{title}</p>
       <BreakdownRow label="Gross revenue" value={formatCurrency(totals.grossRevenue)} />
       <BreakdownRow label="Processing fees" value={`− ${formatCurrency(totals.processingFees)}`} negative />
       <BreakdownRow label="Other expenses" value={`− ${formatCurrency(totals.otherExpenses)}`} negative />
@@ -67,7 +67,7 @@ function TotalsCard({
       <BreakdownRow label="Owner profit" value={formatCurrency(totals.profit)} strong />
       <BreakdownRow label="Vehicle financing" value={`− ${formatCurrency(totals.financing)}`} negative />
       <BreakdownRow label="Revenue after financing" value={formatCurrency(totals.revenueAfterFinancing)} strong />
-      <p className="mt-3 text-xs text-gray-500">{totals.bookingCount} revenue booking(s)</p>
+      <p className="mt-3 text-xs text-ink-dim">{totals.bookingCount} revenue booking(s)</p>
     </AdminCard>
   );
 }
@@ -106,7 +106,7 @@ export function OwnerFinancialBreakdownPanel({
       </div>
 
       <AdminCard className="mt-4">
-        <p className="mb-3 text-sm font-semibold text-gray-900">Monthly revenue & profit</p>
+        <p className="mb-3 text-sm font-semibold text-ink">Monthly revenue & profit</p>
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={breakdown.monthly} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
@@ -124,18 +124,18 @@ export function OwnerFinancialBreakdownPanel({
 
       <div className="mt-6 space-y-3">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">By vehicle</h3>
-          <p className="text-sm text-gray-500">Revenue and profit per assigned vehicle, including financing.</p>
+          <h3 className="text-base font-semibold text-ink">By vehicle</h3>
+          <p className="text-sm text-ink-dim">Revenue and profit per assigned vehicle, including financing.</p>
         </div>
         {breakdown.byVehicle.length === 0 ? (
           <AdminCard>
-            <p className="py-6 text-center text-sm text-gray-500">No vehicles assigned.</p>
+            <p className="py-6 text-center text-sm text-ink-dim">No vehicles assigned.</p>
           </AdminCard>
         ) : (
           <AdminTableWrap>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr className="border-b border-hairline text-left text-xs uppercase tracking-wide text-ink-dim">
                   <th className="px-4 py-3 font-semibold">Vehicle</th>
                   <th className="px-4 py-3 text-right font-semibold">Gross</th>
                   <th className="px-4 py-3 text-right font-semibold">Fees</th>
@@ -147,10 +147,10 @@ export function OwnerFinancialBreakdownPanel({
               </thead>
               <tbody>
                 {breakdown.byVehicle.map((row) => (
-                  <tr key={row.vehicleId} className="border-b border-gray-100">
+                  <tr key={row.vehicleId} className="border-b border-hairline">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900">{row.vehicleName}</div>
-                      <div className="text-xs text-gray-500">
+                      <div className="font-medium text-ink">{row.vehicleName}</div>
+                      <div className="text-xs text-ink-dim">
                         {row.ownerPercentage}% owner share
                         {row.isFinanced ? ` · ${formatCurrency(row.monthlyPayment)}/mo` : ""}
                       </div>
@@ -165,10 +165,10 @@ export function OwnerFinancialBreakdownPanel({
                     <td className="px-4 py-3 text-right tabular-nums font-medium">
                       {formatCurrency(row.revenueAfterFinancing)}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-purple-700">
+                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-violet-700">
                       {formatCurrency(row.profit)}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-gray-600">{row.bookingCount}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-ink-muted">{row.bookingCount}</td>
                   </tr>
                 ))}
               </tbody>
@@ -180,8 +180,8 @@ export function OwnerFinancialBreakdownPanel({
       <div className="mt-6 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-gray-900">All bookings</h3>
-            <p className="text-sm text-gray-500">{revenueBookings.length} booking(s) on this owner&apos;s vehicles.</p>
+            <h3 className="text-base font-semibold text-ink">All bookings</h3>
+            <p className="text-sm text-ink-dim">{revenueBookings.length} booking(s) on this owner&apos;s vehicles.</p>
           </div>
           {
           breakdown.byVehicle.length > 1 ? (
@@ -203,13 +203,13 @@ export function OwnerFinancialBreakdownPanel({
         </div>
         {revenueBookings.length === 0 ? (
           <AdminCard>
-            <p className="py-6 text-center text-sm text-gray-500">No bookings yet.</p>
+            <p className="py-6 text-center text-sm text-ink-dim">No bookings yet.</p>
           </AdminCard>
         ) : (
           <AdminTableWrap>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr className="border-b border-hairline text-left text-xs uppercase tracking-wide text-ink-dim">
                   <th className="px-4 py-3 font-semibold">Booking</th>
                   <th className="px-4 py-3 font-semibold">Vehicle</th>
                   <th className="px-4 py-3 font-semibold">Dates</th>
@@ -225,18 +225,18 @@ export function OwnerFinancialBreakdownPanel({
                 {revenueBookings.map((b) => {
                   const isTuro = isOwnerTuroBooking(b);
                   return (
-                    <tr key={b.id} className="border-b border-gray-100">
+                    <tr key={b.id} className="border-b border-hairline">
                       <td className="px-4 py-3">
-                        <div className="font-mono text-xs text-gray-500">{b.id}</div>
-                        <div className="text-gray-700">{b.customerName}</div>
+                        <div className="font-mono text-xs text-ink-dim">{b.id}</div>
+                        <div className="text-ink-muted">{b.customerName}</div>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <span className="text-gray-900">{b.vehicleName}</span>
+                          <span className="text-ink">{b.vehicleName}</span>
                           {isTuro ? <Badge className="border-teal-200 bg-teal-100 text-teal-800">Turo</Badge> : null}
                         </div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                      <td className="px-4 py-3 whitespace-nowrap text-ink-muted">
                         {formatDate(b.pickupDate)} → {formatDate(b.returnDate)}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(b.grossRevenue)}</td>
@@ -244,7 +244,7 @@ export function OwnerFinancialBreakdownPanel({
                         {formatCurrency(b.processingFees + b.otherExpenses)}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(b.netRevenue)}</td>
-                      <td className="px-4 py-3 text-right font-semibold tabular-nums text-purple-700">
+                      <td className="px-4 py-3 text-right font-semibold tabular-nums text-violet-700">
                         {formatCurrency(b.ownerPayout)}
                       </td>
                       <td className="px-4 py-3">
@@ -254,7 +254,7 @@ export function OwnerFinancialBreakdownPanel({
                         {!isTuro ? (
                           <Link
                             href={`/admin/bookings?highlight=${encodeURIComponent(b.id)}`}
-                            className="inline-flex items-center gap-0.5 text-sm font-medium text-purple-600 hover:text-purple-800"
+                            className="inline-flex items-center gap-0.5 text-sm font-medium text-violet-600 hover:text-violet-800"
                           >
                             View <ChevronRight className="h-4 w-4" />
                           </Link>

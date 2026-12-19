@@ -140,7 +140,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
           viewer can't see financials, so managers without per-booking access
           get a clean layout with no empty gaps. */}
       {canViewPricing && (
-      <div className="bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
+      <div className="bg-fill-subtle rounded-lg p-4 space-y-3 border border-hairline">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
@@ -155,14 +155,14 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
           <div className="space-y-3">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim">
                   Total Price
                 </label>
                 <button
                   type="button"
                   onClick={handleRecalculatePrice}
                   title="Recalculate price from vehicle rate, dates & extras"
-                  className="p-1 rounded-md text-purple-600 hover:bg-purple-100 hover:text-purple-800 transition-colors"
+                  className="p-1 rounded-md text-violet-600 hover:bg-violet-100 hover:text-violet-800 transition-colors"
                 >
                   <Calculator className="w-4 h-4" />
                 </button>
@@ -182,7 +182,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                 Deposit
               </label>
               <Input
@@ -198,7 +198,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                 Payment Method
               </label>
               <Select
@@ -222,7 +222,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
         ) : (
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">
+              <span className="text-ink-muted">
                 {recurringBilling ? rateLabel : "Total Price"}
               </span>
               <span className="font-semibold">
@@ -231,7 +231,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
             </div>
             {recurringBilling && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">
+                <span className="text-ink-muted">
                   Contract to date ({recurringBilling.weeksDue}{" "}
                   {recurringBilling.weeksDue === 1 ? periodNoun : periodNounPlural})
                 </span>
@@ -239,7 +239,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               </div>
             )}
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Amount Received</span>
+              <span className="text-ink-muted">Amount Received</span>
               <span className="font-semibold">
                 ${(booking.deposit ?? 0).toFixed(2)}
               </span>
@@ -254,33 +254,33 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
             </div>
 
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Balance Due</span>
+              <span className="text-ink-muted">Balance Due</span>
               <span className={`font-semibold ${balanceDue > 0 ? "text-red-600" : "text-green-600"}`}>
                 ${balanceDue.toFixed(2)}
               </span>
             </div>
 
             {booking.payment_method && (
-              <div className="text-xs text-gray-600 pt-2">
+              <div className="text-xs text-ink-muted pt-2">
                 Method: <span className="font-medium">{methodLabel}</span>
               </div>
             )}
 
             {canSendInvoice && canManageRow && (
-              <div className="pt-2 border-t border-gray-300 space-y-2">
+              <div className="pt-2 border-t border-hairline-strong space-y-2">
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => setShowSendInvoiceModal(true)}
                   disabled={!hasCustomerEmail}
                   title={hasCustomerEmail ? "Email invoice to customer" : "Customer email required"}
-                  className="w-full text-xs border-purple-300 text-purple-700 hover:bg-purple-50"
+                  className="w-full text-xs border-violet-300 text-violet-700 hover:bg-violet-50"
                 >
                   <Mail className="w-3 h-3 mr-1" />
                   Send Invoice
                 </Button>
                 {invoiceSummary && (
-                  <p className="text-xs text-gray-600">
+                  <p className="text-xs text-ink-muted">
                     Last sent{" "}
                     {invoiceSummary.sent_at
                       ? new Date(invoiceSummary.sent_at).toLocaleDateString("en-US", {
@@ -296,7 +296,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                     {" · "}
                     <Link
                       href={`${invoicesPagePath}?invoice=${invoiceSummary.id}`}
-                      className="text-purple-600 hover:underline"
+                      className="text-violet-600 hover:underline"
                     >
                       View invoice
                     </Link>
@@ -307,8 +307,8 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
 
             {/* Payment History */}
             {canManagePayments && payments.length > 0 && (
-              <div className="pt-2 border-t border-gray-300 space-y-1">
-                <p className="text-xs font-semibold text-gray-700 mb-1">Payment History</p>
+              <div className="pt-2 border-t border-hairline-strong space-y-1">
+                <p className="text-xs font-semibold text-ink-muted mb-1">Payment History</p>
                 {payments.map((p) => {
                   const pMethod = PAYMENT_METHODS.find((m) => m.value === p.method)?.label || p.method;
                   const pDate = p.received_at
@@ -317,14 +317,14 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                   return (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between bg-white border border-gray-200 rounded px-2 py-1.5 group"
+                      className="flex items-center justify-between surface rounded px-2 py-1.5 group"
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-semibold text-gray-900">${(p.amount ?? 0).toFixed(2)}</span>
-                          <span className="text-gray-500">{pMethod}</span>
+                          <span className="font-semibold text-ink">${(p.amount ?? 0).toFixed(2)}</span>
+                          <span className="text-ink-dim">{pMethod}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-gray-400">
+                        <div className="flex items-center gap-2 text-[10px] text-ink-dim/75">
                           {pDate && <span>{pDate}</span>}
                           {p.note && <span className="truncate">• {p.note}</span>}
                         </div>
@@ -333,7 +333,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                         type="button"
                         onClick={() => handleDeletePayment(p.id)}
                         disabled={saving}
-                        className="ml-2 p-1 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="ml-2 p-1 rounded text-ink-dim/75 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
                         title="Remove payment"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -377,7 +377,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
 
             {/* Record payment button and form */}
             {canManagePayments && (
-              <div className="pt-2 border-t border-gray-300">
+              <div className="pt-2 border-t border-hairline-strong">
               {!showRecordPayment ? (
                 <Button
                   size="sm"
@@ -467,10 +467,10 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
 
       {/* Extend Booking */}
       {canExtendBooking && ["confirmed", "active"].includes(booking.status) && !editMode && (
-        <div className="mt-4 border-t border-gray-200 pt-4">
+        <div className="mt-4 border-t border-hairline pt-4">
           <button
             onClick={() => setShowExtend(!showExtend)}
-            className="flex items-center gap-2 text-sm font-medium text-purple-600 hover:text-purple-700"
+            className="flex items-center gap-2 text-sm font-medium text-violet-600 hover:text-violet-700"
           >
             <CalendarPlus className="h-4 w-4" />
             Extend Booking
@@ -478,15 +478,15 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
           </button>
 
           {showExtend && (
-            <div className="mt-3 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
-              <p className="text-xs text-gray-500">
-                Current return: <span className="font-medium text-gray-700">{formatDate(displayReturnDate)}</span>
+            <div className="mt-3 space-y-3 rounded-lg border border-hairline bg-fill-subtle p-4">
+              <p className="text-xs text-ink-dim">
+                Current return: <span className="font-medium text-ink-muted">{formatDate(displayReturnDate)}</span>
                 {booking.return_time && ` at ${formatTime(booking.return_time)}`}
               </p>
 
               {!isRecurringExtend && (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">Days to extend</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-muted">Days to extend</label>
                   <input
                     type="number"
                     min="1"
@@ -494,10 +494,10 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                     value={extendDaysCount > 0 ? extendDaysCount : ""}
                     onChange={(e) => applyExtendDays(Number(e.target.value))}
                     placeholder="1"
-                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm"
+                    className="w-full rounded-md border-hairline-strong surface px-3 py-1.5 text-sm"
                   />
                   {vehicleDailyRate > 0 && extendDaysCount > 0 && (
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-ink-dim">
                       {extendDaysCount} day{extendDaysCount === 1 ? "" : "s"} × $
                       {vehicleDailyRate.toFixed(2)}/day = $
                       {suggestDailyExtensionAmount(extendDaysCount, vehicleDailyRate).toFixed(2)}
@@ -507,7 +507,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600">New Return Date</label>
+                <label className="mb-1 block text-xs font-medium text-ink-muted">New Return Date</label>
                 <DatePicker
                   value={extendDate}
                   min={addCalendarDaysYyyyMmDd(extendBaseReturn, 1)}
@@ -516,12 +516,12 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600">New Return Time (optional)</label>
+                <label className="mb-1 block text-xs font-medium text-ink-muted">New Return Time (optional)</label>
                 <TimeSelect value={extendTime} onChange={setExtendTime} emptyLabel="Keep current time" aria-label="New return time" />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600">
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
                   {isRecurringExtend ? `New ${rateLabel.toLowerCase()} ($)` : "Extension Charge ($)"}
                 </label>
                 <input
@@ -531,9 +531,9 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                   value={extendAmount}
                   onChange={(e) => setExtendAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm"
+                  className="w-full rounded-md border-hairline-strong surface px-3 py-1.5 text-sm"
                 />
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-ink-dim/75 mt-1">
                   {isRecurringExtend
                     ? `Leave 0 to keep the current ${rateLabel.toLowerCase()}. A non-zero amount replaces the ${rateLabel.toLowerCase()}.`
                     : "Auto-filled from daily rate; edit anytime. Enter 0 for a free extension."}
@@ -541,8 +541,8 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               </div>
 
               {extendDate && extendDate > extendBaseReturn && (
-                <div className="rounded-md border border-gray-200 bg-white p-3 text-xs space-y-1">
-                  <p className="text-gray-600">
+                <div className="rounded-md surface p-3 text-xs space-y-1">
+                  <p className="text-ink-muted">
                     Extension:{" "}
                     <span className="font-medium">
                       {extensionCalendarDays(extendBaseReturn, extendDate)} day(s)
@@ -550,13 +550,13 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                   </p>
                   {!isRecurringExtend && (
                     <>
-                      <p className="text-gray-600">
+                      <p className="text-ink-muted">
                         Additional charge:{" "}
-                        <span className="font-medium text-purple-600">
+                        <span className="font-medium text-violet-600">
                           ${parseFloat(extendAmount || "0").toFixed(2)}
                         </span>
                       </p>
-                      <p className="text-gray-600">
+                      <p className="text-ink-muted">
                         New total:{" "}
                         <span className="font-medium">
                           ${(Number(booking.total_price) + parseFloat(extendAmount || "0")).toFixed(2)}
@@ -571,7 +571,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                 <button
                   onClick={handleExtendBooking}
                   disabled={extending || !extendDate}
-                  className="flex-1 rounded-md bg-purple-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex-1 rounded-md bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {extending
                     ? "Extending..."
@@ -581,7 +581,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                 </button>
                 <button
                   onClick={() => { setShowExtend(false); setExtendResult(null); }}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100"
+                  className="rounded-md border border-hairline-strong px-3 py-1.5 text-sm text-ink-muted hover:bg-fill"
                 >
                   Cancel
                 </button>
@@ -597,7 +597,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                       href={isAllowedExternalHref(extendResult.paymentUrl) ?? "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-block text-xs text-purple-600 underline hover:text-purple-700"
+                      className="mt-2 inline-block text-xs text-violet-600 underline hover:text-violet-700"
                     >
                       View payment link →
                     </a>
@@ -610,7 +610,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
       )}
 
       {/* Recurring Long-Term */}
-      <div className="space-y-3 border-t border-gray-200 pt-4">
+      <div className="space-y-3 border-t border-hairline pt-4">
         <h3 className="text-sm font-semibold flex items-center gap-2">
           <CalendarPlus className="w-4 h-4" />
           Recurring Long-Term
@@ -618,21 +618,21 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
 
         {editMode ? (
           <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
               <input
                 type="checkbox"
                 checked={recurringMeta.isRecurringLongTerm}
                 onChange={(e) =>
                   updateRecurringMeta({ isRecurringLongTerm: e.target.checked })
                 }
-                className="rounded border-gray-300 accent-purple-600"
+                className="rounded border-hairline-strong accent-violet-600"
               />
               Mark this booking as recurring long-term
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+                <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                   Period type
                 </label>
                 <Select
@@ -657,7 +657,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
               </div>
               {getRecurringPeriodType(recurringMeta) === "weekly" ? (
                 <div>
-                  <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 block mb-1">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim block mb-1">
                     Weekly Due Day
                   </label>
                   <Select
@@ -686,19 +686,19 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
           <div className="space-y-2">
             {recurringMeta.isRecurringLongTerm ? (
               <>
-                <Badge className="bg-purple-100 text-purple-800">
+                <Badge className="bg-violet-100 text-violet-800">
                   Recurring Long-Term:{" "}
                   {recurringPeriodType === "daily" ? "Day to day" : "Week to week"}
                 </Badge>
                 {recurringPeriodType === "weekly" ? (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-ink-muted">
                     Weekly due day:{" "}
-                    <span className="font-medium text-gray-800">
+                    <span className="font-medium text-ink">
                       {recurringMeta.weeklyDueDay || "Not set"}
                     </span>
                   </p>
                 ) : (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-ink-muted">
                     Billed daily at the daily rate through today.
                   </p>
                 )}
@@ -723,7 +723,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                     >
                       Continue next {periodNoun} (to {nextRecurringPeriodEnd})
                     </Button>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ink-dim">
                       Rolls the period end forward without changing the{" "}
                       {rateLabel.toLowerCase()}. Use “Mark {periodAdjective} payments caught up”
                       separately for money.
@@ -749,7 +749,7 @@ export function DetailPaymentsSection({ ctx }: DetailPaymentsSectionProps) {
                 ) : null}
               </>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 Not marked as recurring long-term.
               </p>
             )}

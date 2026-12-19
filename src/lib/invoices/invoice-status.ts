@@ -36,5 +36,5 @@ export const INVOICE_STATUS_COLORS: Record<InvoicePaymentStatus, string> = {
   paid: "bg-green-100 text-green-700 border-green-200",
   overdue: "bg-red-100 text-red-700 border-red-200",
   partial: "bg-amber-100 text-amber-700 border-amber-200",
-  unpaid: "bg-gray-100 text-gray-700 border-gray-200",
+  unpaid: "bg-fill text-ink-muted border-hairline",
 };

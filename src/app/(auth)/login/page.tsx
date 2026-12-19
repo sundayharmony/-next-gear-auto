@@ -108,13 +108,13 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="flex min-h-[80vh] items-center justify-center bg-fill-subtle px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
             <img src="/images/logo.png" alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
-          <p className="mt-2 text-gray-500">
+          <p className="mt-2 text-ink-dim">
             {staffOnly ? "Staff sign in (admin or manager)" : "Sign in to manage your rentals"}
           </p>
         </div>
@@ -129,11 +129,11 @@ function LoginFormInner() {
               )}
 
               <div>
-                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink-muted">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input
                     id="email"
                     type="email"
@@ -150,11 +150,11 @@ function LoginFormInner() {
               </div>
 
               <div>
-                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink-muted">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -170,7 +170,7 @@ function LoginFormInner() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-purple-500 rounded outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-violet-500 rounded outline-none"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -180,14 +180,14 @@ function LoginFormInner() {
 
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" className="rounded border-gray-300 text-purple-600 focus:ring-purple-500 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2" />
-                  <span className="text-gray-600">Remember me</span>
+                  <input type="checkbox" className="rounded border-hairline-strong text-violet-600 focus:ring-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2" />
+                  <span className="text-ink-muted">Remember me</span>
                 </label>
                 <button
                   type="button"
                   onClick={handleForgotPassword}
                   disabled={forgotPasswordSending}
-                  className="text-sm text-purple-600 hover:text-purple-700 font-medium disabled:opacity-50"
+                  className="text-sm text-violet-600 hover:text-violet-700 font-medium disabled:opacity-50"
                 >
                   {forgotPasswordSending ? "Sending..." : "Forgot password?"}
                 </button>
@@ -209,19 +209,19 @@ function LoginFormInner() {
         </Card>
 
         {!staffOnly ? (
-          <p className="mt-6 text-center text-sm text-gray-500">
+          <p className="mt-6 text-center text-sm text-ink-dim">
             Don&apos;t have an account?{" "}
-            <Link href="/signup" className="font-medium text-purple-600 hover:text-purple-700">
+            <Link href="/signup" className="font-medium text-violet-600 hover:text-violet-700">
               Create one now
             </Link>
           </p>
         ) : (
-          <p className="mt-6 text-center text-sm text-gray-500">
-            <Link href="/login" className="font-medium text-purple-600 hover:text-purple-700">
+          <p className="mt-6 text-center text-sm text-ink-dim">
+            <Link href="/login" className="font-medium text-violet-600 hover:text-violet-700">
               Customer sign in
             </Link>
             {" · "}
-            <Link href="/staff" className="font-medium text-purple-600 hover:text-purple-700">
+            <Link href="/staff" className="font-medium text-violet-600 hover:text-violet-700">
               Staff home
             </Link>
           </p>
@@ -235,8 +235,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4">
-          <Loader2 className="h-10 w-10 animate-spin text-purple-600" aria-label="Loading" />
+        <div className="flex min-h-[80vh] items-center justify-center bg-fill-subtle px-4">
+          <Loader2 className="h-10 w-10 animate-spin text-violet-600" aria-label="Loading" />
         </div>
       }
     >

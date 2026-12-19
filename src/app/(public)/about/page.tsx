@@ -69,8 +69,8 @@ export default async function AboutPage() {
   ];
 
   const team = [
-    { name: "Marcus Johnson", role: "Founder & CEO", bio: "With over 15 years in the automotive industry, Marcus founded NextGearAuto to make quality car rentals accessible and affordable.", gradient: "from-purple-500 to-indigo-600" },
-    { name: "Sarah Chen", role: "Operations Manager", bio: "Sarah ensures every vehicle meets our high standards and every booking runs smoothly from start to finish.", gradient: "from-pink-500 to-purple-600" },
+    { name: "Marcus Johnson", role: "Founder & CEO", bio: "With over 15 years in the automotive industry, Marcus founded NextGearAuto to make quality car rentals accessible and affordable.", gradient: "from-violet-500 to-indigo-600" },
+    { name: "Sarah Chen", role: "Operations Manager", bio: "Sarah ensures every vehicle meets our high standards and every booking runs smoothly from start to finish.", gradient: "from-pink-500 to-violet-600" },
     { name: "David Rodriguez", role: "Customer Relations", bio: "David is your go-to for any questions or special requests. He is dedicated to making every customer feel valued.", gradient: "from-indigo-500 to-blue-600" },
   ];
 
@@ -92,9 +92,9 @@ export default async function AboutPage() {
           <div className="grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-4">
             {stats.map((stat) => (
               <Card key={stat.label} className="text-center p-5 shadow-lg">
-                <stat.icon className="mx-auto h-6 w-6 text-purple-600 mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
-                <div className="text-xs text-gray-500 mt-0.5">{stat.label}</div>
+                <stat.icon className="mx-auto h-6 w-6 text-violet-600 mb-2" />
+                <div className="text-2xl font-bold text-ink">{stat.value}</div>
+                <div className="text-xs text-ink-dim mt-0.5">{stat.label}</div>
               </Card>
             ))}
           </div>
@@ -104,8 +104,8 @@ export default async function AboutPage() {
       {/* Our Story */}
       <PageContainer className="py-16">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold text-gray-900">Our Story</h2>
-          <div className="mt-6 space-y-4 text-gray-600 leading-relaxed">
+          <h2 className="text-3xl font-bold text-ink">Our Story</h2>
+          <div className="mt-6 space-y-4 text-ink-muted leading-relaxed">
             <p>
               NextGearAuto was born from a simple idea: car rentals should be easy, affordable, and stress-free.
               Based in Jersey City, New Jersey, we started with a passion for helping people get where they
@@ -126,20 +126,20 @@ export default async function AboutPage() {
       </PageContainer>
 
       {/* Mission & Values */}
-      <section className="bg-purple-50 py-16">
+      <section className="bg-violet-50 py-16">
         <PageContainer>
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-gray-900">Our Values</h2>
-            <p className="mt-2 text-gray-500">The principles that guide everything we do</p>
+            <h2 className="text-3xl font-bold text-ink">Our Values</h2>
+            <p className="mt-2 text-ink-dim">The principles that guide everything we do</p>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((value) => (
               <Card key={value.title} className="border-0 bg-white p-6 text-center shadow-sm card-hover">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
-                  <value.icon className="h-6 w-6 text-purple-600" />
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100">
+                  <value.icon className="h-6 w-6 text-violet-600" />
                 </div>
-                <h3 className="font-semibold text-gray-900">{value.title}</h3>
-                <p className="mt-2 text-sm text-gray-500 leading-relaxed">{value.description}</p>
+                <h3 className="font-semibold text-ink">{value.title}</h3>
+                <p className="mt-2 text-sm text-ink-dim leading-relaxed">{value.description}</p>
               </Card>
             ))}
           </div>
@@ -149,8 +149,8 @@ export default async function AboutPage() {
       {/* Team */}
       <PageContainer className="py-16">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-gray-900">Meet Our Team</h2>
-          <p className="mt-2 text-gray-500">The people behind NextGearAuto</p>
+          <h2 className="text-3xl font-bold text-ink">Meet Our Team</h2>
+          <p className="mt-2 text-ink-dim">The people behind NextGearAuto</p>
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 max-w-4xl mx-auto">
           {team.map((member) => {
@@ -162,9 +162,9 @@ export default async function AboutPage() {
                   {initials || "?"}
                 </span>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900">{member.name}</h3>
-              <p className="text-sm font-medium text-purple-600 mb-3">{member.role}</p>
-              <p className="text-sm text-gray-500 leading-relaxed">{member.bio}</p>
+              <h3 className="text-lg font-semibold text-ink">{member.name}</h3>
+              <p className="text-sm font-medium text-violet-600 mb-3">{member.role}</p>
+              <p className="text-sm text-ink-dim leading-relaxed">{member.bio}</p>
             </Card>
             );
           })}
@@ -172,15 +172,15 @@ export default async function AboutPage() {
       </PageContainer>
 
       {/* CTA */}
-      <section className="bg-gradient-to-r from-purple-600 to-purple-800 py-16 text-white">
+      <section className="bg-gradient-to-r from-violet-600 to-violet-800 py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center">
           <h2 className="text-3xl font-bold">Ready to Experience the Difference?</h2>
-          <p className="mt-3 text-lg text-purple-100">
+          <p className="mt-3 text-lg text-violet-100">
             Browse our fleet and see why our customers trust NextGearAuto.
           </p>
           <div className="mt-8 flex justify-center gap-4">
             <Link href="/fleet">
-              <Button size="lg" className="bg-white text-purple-900 hover:bg-gray-100">
+              <Button size="lg" className="bg-white text-violet-900 hover:bg-fill">
                 View Our Fleet <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>

@@ -28,7 +28,7 @@ export function CustomerBookingsCard({
     <AdminSection title={`Booking history (${bookings.length})`}>
       <AdminCard padding="sm">
         {bookings.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-6">No bookings found for this customer.</p>
+          <p className="text-sm text-ink-dim/75 text-center py-6">No bookings found for this customer.</p>
         ) : (
           <div className="space-y-2">
             {sorted.map((b) => (
@@ -36,36 +36,36 @@ export function CustomerBookingsCard({
                 key={b.id}
                 type="button"
                 onClick={() => router.push(staffBookingsHref(panelBase, `booking=${b.id}`))}
-                className="w-full text-left rounded-lg border border-gray-200 p-3 hover:border-purple-300 hover:bg-purple-50/30 transition-colors"
+                className="w-full text-left rounded-lg border border-hairline p-3 hover:border-violet-300 hover:bg-violet-50/30 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-900 truncate">{b.vehicleName || "Unknown vehicle"}</p>
-                    <p className="text-xs font-mono text-gray-400 truncate">{b.id}</p>
+                    <p className="font-semibold text-ink truncate">{b.vehicleName || "Unknown vehicle"}</p>
+                    <p className="text-xs font-mono text-ink-dim/75 truncate">{b.id}</p>
                   </div>
-                  <Badge className={statusColors[b.status] || "bg-gray-100 text-gray-600"}>{formatStatusLabel(b.status)}</Badge>
+                  <Badge className={statusColors[b.status] || "bg-fill text-ink-muted"}>{formatStatusLabel(b.status)}</Badge>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div>
-                    <span className="text-gray-400">Pickup</span>
-                    <p className="font-medium text-gray-900">{formatDate(b.pickup_date)}</p>
-                    {b.pickup_time ? <p className="text-gray-500">{formatTime(b.pickup_time)}</p> : null}
+                    <span className="text-ink-dim/75">Pickup</span>
+                    <p className="font-medium text-ink">{formatDate(b.pickup_date)}</p>
+                    {b.pickup_time ? <p className="text-ink-dim">{formatTime(b.pickup_time)}</p> : null}
                   </div>
                   <div>
-                    <span className="text-gray-400">Return</span>
-                    <p className="font-medium text-gray-900">{formatDate(b.return_date)}</p>
-                    {b.return_time ? <p className="text-gray-500">{formatTime(b.return_time)}</p> : null}
+                    <span className="text-ink-dim/75">Return</span>
+                    <p className="font-medium text-ink">{formatDate(b.return_date)}</p>
+                    {b.return_time ? <p className="text-ink-dim">{formatTime(b.return_time)}</p> : null}
                   </div>
                   <div>
-                    <span className="text-gray-400">Total</span>
+                    <span className="text-ink-dim/75">Total</span>
                     <p className="font-semibold text-green-600">${(b.total_price ?? 0).toFixed(2)}</p>
                   </div>
                   <div>
-                    <span className="text-gray-400">Booked</span>
-                    <p className="font-medium text-gray-900">{formatDate(b.created_at)}</p>
+                    <span className="text-ink-dim/75">Booked</span>
+                    <p className="font-medium text-ink">{formatDate(b.created_at)}</p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-3 mt-2 pt-2 border-t border-gray-100 text-xs">
+                <div className="flex flex-wrap gap-3 mt-2 pt-2 border-t border-hairline text-xs">
                   <DocFlag ok={idOnFile || !!b.id_document_url} label="ID" />
                   <DocFlag ok={!!b.insurance_proof_url} label="Insurance" />
                   <DocFlag ok={!!b.agreement_signed_at} label="Agreement" />
@@ -75,7 +75,7 @@ export function CustomerBookingsCard({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-purple-600 hover:text-purple-800 ml-auto flex items-center gap-1"
+                      className="text-violet-600 hover:text-violet-800 ml-auto flex items-center gap-1"
                     >
                       <FileText className="h-3 w-3" /> View agreement
                     </a>
@@ -92,7 +92,7 @@ export function CustomerBookingsCard({
 
 function DocFlag({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`flex items-center gap-1 ${ok ? "text-green-600" : "text-gray-400"}`}>
+    <span className={`flex items-center gap-1 ${ok ? "text-green-600" : "text-ink-dim/75"}`}>
       {ok ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
       {label}
     </span>

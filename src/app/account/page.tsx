@@ -51,7 +51,7 @@ const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-700 border-yellow-200",
   confirmed: "bg-green-100 text-green-700 border-green-200",
   active: "bg-blue-100 text-blue-700 border-blue-200",
-  completed: "bg-gray-100 text-gray-700 border-gray-200",
+  completed: "bg-fill text-ink-muted border-hairline",
   cancelled: "bg-red-100 text-red-700 border-red-200",
   "no-show": "bg-red-100 text-red-700 border-red-200",
 };
@@ -261,8 +261,8 @@ export default function AccountPage() {
     return (
       <PageContainer className="py-20">
         <div className="mx-auto max-w-md text-center">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-purple-600 mb-4" />
-          <p className="text-gray-500">Loading your account…</p>
+          <Loader2 className="mx-auto h-10 w-10 animate-spin text-violet-600 mb-4" />
+          <p className="text-ink-dim">Loading your account…</p>
         </div>
       </PageContainer>
     );
@@ -273,8 +273,8 @@ export default function AccountPage() {
       <PageContainer className="py-20">
         <div className="mx-auto max-w-md text-center">
           <User className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Sign In Required</h1>
-          <p className="text-gray-500 mb-6">Please sign in to access your account and manage your rentals.</p>
+          <h1 className="text-2xl font-bold text-ink mb-2">Sign In Required</h1>
+          <p className="text-ink-dim mb-6">Please sign in to access your account and manage your rentals.</p>
           <Link href="/login">
             <Button size="lg">Sign In</Button>
           </Link>
@@ -306,13 +306,13 @@ export default function AccountPage() {
           <CardContent className="p-5">
             <div className="animate-pulse space-y-3">
               <div className="flex justify-between">
-                <div className="h-5 w-40 rounded bg-gray-200" />
-                <div className="h-5 w-20 rounded bg-gray-200" />
+                <div className="h-5 w-40 rounded bg-fill-strong" />
+                <div className="h-5 w-20 rounded bg-fill-strong" />
               </div>
-              <div className="h-4 w-64 rounded bg-gray-100" />
+              <div className="h-4 w-64 rounded bg-fill" />
               <div className="flex gap-2">
-                <div className="h-8 w-24 rounded bg-gray-100" />
-                <div className="h-8 w-24 rounded bg-gray-100" />
+                <div className="h-8 w-24 rounded bg-fill" />
+                <div className="h-8 w-24 rounded bg-fill" />
               </div>
             </div>
           </CardContent>
@@ -327,7 +327,7 @@ export default function AccountPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-purple-500/30 text-xl font-bold">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-500/30 text-xl font-bold">
                 {initials}
               </div>
               <div>
@@ -361,10 +361,10 @@ export default function AccountPage() {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 outline-none",
+                    "flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 outline-none",
                     activeTab === tab.id
-                      ? "bg-purple-50 text-purple-700"
-                      : "text-gray-600 hover:bg-gray-50"
+                      ? "bg-violet-50 text-violet-700"
+                      : "text-ink-muted hover:bg-fill-subtle"
                   )}
                 >
                   <span className="flex items-center gap-2">
@@ -384,7 +384,7 @@ export default function AccountPage() {
             {/* Upcoming */}
             {activeTab === "upcoming" && (
               <>
-                <h2 className="text-xl font-semibold text-gray-900">Upcoming Rentals</h2>
+                <h2 className="text-xl font-semibold text-ink">Upcoming Rentals</h2>
                 {loading ? (
                   <LoadingSkeleton />
                 ) : loadingError ? (
@@ -401,7 +401,7 @@ export default function AccountPage() {
                   <Card>
                     <CardContent className="py-12 text-center">
                       <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-                      <p className="text-gray-500 mb-4">No upcoming rentals.</p>
+                      <p className="text-ink-dim mb-4">No upcoming rentals.</p>
                       <Link href="/fleet"><Button>Browse Fleet</Button></Link>
                     </CardContent>
                   </Card>
@@ -411,10 +411,10 @@ export default function AccountPage() {
                       <CardContent className="p-5">
                         <div className="flex items-start justify-between mb-3">
                           <div>
-                            <h3 className="font-semibold text-gray-900">
+                            <h3 className="font-semibold text-ink">
                               {getVehicleName(booking.vehicle_id, booking.vehicle_name)}
                             </h3>
-                            <p className="text-xs text-gray-400 mt-0.5">Booking #{booking.id}</p>
+                            <p className="text-xs text-ink-dim/75 mt-0.5">Booking #{booking.id}</p>
                           </div>
                           <Badge className={statusColors[booking.status] || statusColors.pending}>
                             {booking.status}
@@ -422,23 +422,23 @@ export default function AccountPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-sm mb-4">
                           <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2 text-gray-500">
+                            <div className="flex items-center gap-2 text-ink-dim">
                               <Calendar className="h-4 w-4" />
                               <div>
-                                <div className="text-lg font-bold"><span className="text-gray-900">{formatDate(booking.pickup_date)}</span> at <span className="text-purple-600">{formatTime(booking.pickup_time)}</span></div>
-                                <div className="text-lg font-bold">to <span className="text-gray-900">{formatDate(booking.return_date)}</span> at <span className="text-purple-600">{formatTime(booking.return_time)}</span></div>
+                                <div className="text-lg font-bold"><span className="text-ink">{formatDate(booking.pickup_date)}</span> at <span className="text-violet-600">{formatTime(booking.pickup_time)}</span></div>
+                                <div className="text-lg font-bold">to <span className="text-ink">{formatDate(booking.return_date)}</span> at <span className="text-violet-600">{formatTime(booking.return_time)}</span></div>
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 text-gray-500">
+                          <div className="flex items-center gap-2 text-ink-dim">
                             <BarChart3 className="h-4 w-4" />
-                            <span className="font-medium text-gray-900">${booking.total_price}</span>
+                            <span className="font-medium text-ink">${booking.total_price}</span>
                           </div>
                         </div>
                         <div className="flex gap-2 flex-wrap">
                           {booking.status === "confirmed" && !booking.agreement_signed_at && (
                             <Link href={`/booking/agreement/${booking.id}`}>
-                              <Button size="sm" variant="outline" className="text-purple-600 hover:bg-purple-50">
+                              <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
                                 <FileText className="h-3.5 w-3.5 mr-1" /> Sign Agreement
                               </Button>
                             </Link>
@@ -448,7 +448,7 @@ export default function AccountPage() {
                               <Badge className="bg-green-100 text-green-700 border-green-200">Agreement Signed</Badge>
                               {booking.rental_agreement_url && (
                                 <a href={booking.rental_agreement_url} target="_blank" rel="noopener noreferrer">
-                                  <Button size="sm" variant="outline" className="text-purple-600 hover:bg-purple-50">
+                                  <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
                                     <Download className="h-3.5 w-3.5 mr-1" /> View Agreement
                                   </Button>
                                 </a>
@@ -483,7 +483,7 @@ export default function AccountPage() {
                             <span className="text-amber-800 flex-1">Cancel this booking? This action cannot be undone.</span>
                             <div className="flex gap-1.5 ml-auto">
                               <button onClick={() => performCancelBooking(booking.id)} className="px-3 py-1 bg-red-600 text-white rounded text-xs font-medium hover:bg-red-700">Yes, Cancel</button>
-                              <button onClick={() => setConfirmingCancel(null)} className="px-3 py-1 bg-gray-200 text-gray-700 rounded text-xs font-medium hover:bg-gray-300">No, Keep</button>
+                              <button onClick={() => setConfirmingCancel(null)} className="px-3 py-1 bg-fill-strong text-ink-muted rounded text-xs font-medium hover:bg-gray-300">No, Keep</button>
                             </div>
                           </div>
                         )}
@@ -497,7 +497,7 @@ export default function AccountPage() {
             {/* Past Rentals */}
             {activeTab === "past" && (
               <>
-                <h2 className="text-xl font-semibold text-gray-900">Past Rentals</h2>
+                <h2 className="text-xl font-semibold text-ink">Past Rentals</h2>
                 {loading ? (
                   <LoadingSkeleton />
                 ) : loadingError ? (
@@ -514,7 +514,7 @@ export default function AccountPage() {
                   <Card>
                     <CardContent className="py-12 text-center">
                       <Clock className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-                      <p className="text-gray-500">No past rentals yet.</p>
+                      <p className="text-ink-dim">No past rentals yet.</p>
                     </CardContent>
                   </Card>
                 ) : (
@@ -525,8 +525,8 @@ export default function AccountPage() {
                         <CardContent className="p-5">
                           <div className="flex items-start justify-between mb-3">
                             <div>
-                              <h3 className="font-semibold text-gray-900">{vehicleName}</h3>
-                              <p className="text-xs text-gray-400">Booking #{booking.id}</p>
+                              <h3 className="font-semibold text-ink">{vehicleName}</h3>
+                              <p className="text-xs text-ink-dim/75">Booking #{booking.id}</p>
                             </div>
                             <Badge className={statusColors[booking.status] || statusColors.completed}>
                               {booking.status}
@@ -534,10 +534,10 @@ export default function AccountPage() {
                           </div>
                           <div className="flex flex-col gap-2 text-sm mb-3">
                             <div>
-                              <div className="text-lg font-bold"><span className="text-gray-900">{formatDate(booking.pickup_date)}</span> at <span className="text-purple-600">{formatTime(booking.pickup_time)}</span></div>
-                              <div className="text-lg font-bold">to <span className="text-gray-900">{formatDate(booking.return_date)}</span> at <span className="text-purple-600">{formatTime(booking.return_time)}</span></div>
+                              <div className="text-lg font-bold"><span className="text-ink">{formatDate(booking.pickup_date)}</span> at <span className="text-violet-600">{formatTime(booking.pickup_time)}</span></div>
+                              <div className="text-lg font-bold">to <span className="text-ink">{formatDate(booking.return_date)}</span> at <span className="text-violet-600">{formatTime(booking.return_time)}</span></div>
                             </div>
-                            <span className="font-medium text-gray-900">${booking.total_price}</span>
+                            <span className="font-medium text-ink">${booking.total_price}</span>
                           </div>
                           <div className="flex gap-2">
                             <Button
@@ -555,7 +555,7 @@ export default function AccountPage() {
                               <Download className="h-3.5 w-3.5 mr-1" /> Receipt
                             </Button>
                             <Link href={`/fleet/${booking.vehicle_id}`}>
-                              <Button size="sm" variant="outline" className="text-purple-600 hover:bg-purple-50">
+                              <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
                                 <RefreshCw className="h-3.5 w-3.5 mr-1" /> Book Again
                               </Button>
                             </Link>
@@ -602,11 +602,11 @@ export default function AccountPage() {
               <>
               <Card>
                 <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-6">Profile Settings</h2>
+                  <h2 className="text-xl font-semibold text-ink mb-6">Profile Settings</h2>
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">Full Name</label>
+                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
                         <Input
                           value={profileForm.name}
                           onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
@@ -614,14 +614,14 @@ export default function AccountPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">Email</label>
-                        <Input type="email" value={user.email} disabled className="bg-gray-50" />
-                        <p className="mt-1 text-xs text-gray-400">Email cannot be changed</p>
+                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
+                        <Input type="email" value={user.email} disabled className="bg-fill-subtle" />
+                        <p className="mt-1 text-xs text-ink-dim/75">Email cannot be changed</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">Phone</label>
+                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Phone</label>
                         <Input
                           type="tel"
                           value={profileForm.phone}
@@ -630,7 +630,7 @@ export default function AccountPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">Date of Birth</label>
+                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Date of Birth</label>
                         <DatePicker
                           value={profileForm.dob}
                           onChange={(val) => setProfileForm((p) => ({ ...p, dob: val }))}
@@ -662,8 +662,8 @@ export default function AccountPage() {
               {/* My Documents */}
               <Card className="mt-6">
                 <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">My Documents</h2>
-                  <p className="text-sm text-gray-500 mb-4">Documents uploaded during your bookings are stored here for easy access.</p>
+                  <h2 className="text-xl font-semibold text-ink mb-4">My Documents</h2>
+                  <p className="text-sm text-ink-dim mb-4">Documents uploaded during your bookings are stored here for easy access.</p>
 
                   {(() => {
                     const latestIdDoc = user?.idDocumentUrl || bookings.find((b) => b.id_document_url)?.id_document_url;
@@ -672,7 +672,7 @@ export default function AccountPage() {
 
                     if (!hasAnyDoc) {
                       return (
-                        <div className="text-center py-8 text-gray-400">
+                        <div className="text-center py-8 text-ink-dim/75">
                           <FileText className="mx-auto h-10 w-10 mb-3" />
                           <p className="text-sm">No documents uploaded yet.</p>
                           <p className="text-xs mt-1">Documents will appear here after you complete a booking.</p>
@@ -683,36 +683,36 @@ export default function AccountPage() {
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {/* ID Document */}
-                        <div className={`rounded-xl border-2 p-4 ${latestIdDoc ? "border-green-200 bg-green-50" : "border-gray-200 bg-gray-50"}`}>
+                        <div className={`rounded-xl border-2 p-4 ${latestIdDoc ? "border-green-200 bg-green-50" : "border-hairline bg-fill-subtle"}`}>
                           <div className="flex items-center gap-2 mb-3">
-                            <Shield className={`h-5 w-5 ${latestIdDoc ? "text-green-600" : "text-gray-400"}`} />
-                            <span className="font-medium text-gray-900">Driver&apos;s License</span>
+                            <Shield className={`h-5 w-5 ${latestIdDoc ? "text-green-600" : "text-ink-dim/75"}`} />
+                            <span className="font-medium text-ink">Driver&apos;s License</span>
                             {latestIdDoc && <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto" />}
                           </div>
                           {latestIdDoc ? (
                             <a href={latestIdDoc} target="_blank" rel="noopener noreferrer" className="block">
-                              <img src={latestIdDoc} alt="Uploaded driver's license document" loading="lazy" className="rounded-lg border max-h-32 w-full object-contain bg-white" />
-                              <p className="text-xs text-purple-600 mt-2 font-medium">Click to view full size</p>
+                              <img src={latestIdDoc} alt="Uploaded driver's license document" loading="lazy" className="rounded-lg max-h-32 w-full object-contain surface" />
+                              <p className="text-xs text-violet-600 mt-2 font-medium">Click to view full size</p>
                             </a>
                           ) : (
-                            <p className="text-xs text-gray-400 italic">Not yet uploaded</p>
+                            <p className="text-xs text-ink-dim/75 italic">Not yet uploaded</p>
                           )}
                         </div>
 
                         {/* Insurance Proof */}
-                        <div className={`rounded-xl border-2 p-4 ${latestInsDoc ? "border-green-200 bg-green-50" : "border-gray-200 bg-gray-50"}`}>
+                        <div className={`rounded-xl border-2 p-4 ${latestInsDoc ? "border-green-200 bg-green-50" : "border-hairline bg-fill-subtle"}`}>
                           <div className="flex items-center gap-2 mb-3">
-                            <ShieldCheck className={`h-5 w-5 ${latestInsDoc ? "text-green-600" : "text-gray-400"}`} />
-                            <span className="font-medium text-gray-900">Insurance Proof</span>
+                            <ShieldCheck className={`h-5 w-5 ${latestInsDoc ? "text-green-600" : "text-ink-dim/75"}`} />
+                            <span className="font-medium text-ink">Insurance Proof</span>
                             {latestInsDoc && <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto" />}
                           </div>
                           {latestInsDoc ? (
                             <a href={latestInsDoc} target="_blank" rel="noopener noreferrer" className="block">
-                              <img src={latestInsDoc} alt="Uploaded auto insurance proof document" loading="lazy" className="rounded-lg border max-h-32 w-full object-contain bg-white" />
-                              <p className="text-xs text-purple-600 mt-2 font-medium">Click to view full size</p>
+                              <img src={latestInsDoc} alt="Uploaded auto insurance proof document" loading="lazy" className="rounded-lg max-h-32 w-full object-contain surface" />
+                              <p className="text-xs text-violet-600 mt-2 font-medium">Click to view full size</p>
                             </a>
                           ) : (
-                            <p className="text-xs text-gray-400 italic">Not yet uploaded</p>
+                            <p className="text-xs text-ink-dim/75 italic">Not yet uploaded</p>
                           )}
                         </div>
                       </div>
@@ -726,61 +726,61 @@ export default function AccountPage() {
             {/* Overview Dashboard */}
             {activeTab === "overview" && (
               <>
-                <h2 className="text-xl font-semibold text-gray-900">Dashboard Overview</h2>
+                <h2 className="text-xl font-semibold text-ink">Dashboard Overview</h2>
 
                 {/* Quick Stats */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <Card className="focus-visible:ring-2 focus-visible:ring-purple-500" tabIndex={0}>
+                  <Card className="focus-visible:ring-2 focus-visible:ring-violet-500" tabIndex={0}>
                     <CardContent className="p-4 text-center">
-                      <Calendar className="mx-auto h-6 w-6 text-purple-500 mb-2" />
-                      <p className="text-2xl font-bold text-gray-900">{upcomingBookings.length}</p>
-                      <p className="text-xs text-gray-500">Upcoming</p>
+                      <Calendar className="mx-auto h-6 w-6 text-violet-500 mb-2" />
+                      <p className="text-2xl font-bold text-ink">{upcomingBookings.length}</p>
+                      <p className="text-xs text-ink-dim">Upcoming</p>
                     </CardContent>
                   </Card>
-                  <Card className="focus-visible:ring-2 focus-visible:ring-purple-500" tabIndex={0}>
+                  <Card className="focus-visible:ring-2 focus-visible:ring-violet-500" tabIndex={0}>
                     <CardContent className="p-4 text-center">
                       <Clock className="mx-auto h-6 w-6 text-blue-500 mb-2" />
-                      <p className="text-2xl font-bold text-gray-900">{pastBookings.length}</p>
-                      <p className="text-xs text-gray-500">Completed</p>
+                      <p className="text-2xl font-bold text-ink">{pastBookings.length}</p>
+                      <p className="text-xs text-ink-dim">Completed</p>
                     </CardContent>
                   </Card>
-                  <Card className="focus-visible:ring-2 focus-visible:ring-purple-500" tabIndex={0}>
+                  <Card className="focus-visible:ring-2 focus-visible:ring-violet-500" tabIndex={0}>
                     <CardContent className="p-4 text-center">
                       <Car className="mx-auto h-6 w-6 text-green-500 mb-2" />
-                      <p className="text-2xl font-bold text-gray-900">{bookings.length}</p>
-                      <p className="text-xs text-gray-500">Total Rentals</p>
+                      <p className="text-2xl font-bold text-ink">{bookings.length}</p>
+                      <p className="text-xs text-ink-dim">Total Rentals</p>
                     </CardContent>
                   </Card>
-                  <Card className="focus-visible:ring-2 focus-visible:ring-purple-500" tabIndex={0}>
+                  <Card className="focus-visible:ring-2 focus-visible:ring-violet-500" tabIndex={0}>
                     <CardContent className="p-4 text-center">
                       <BarChart3 className="mx-auto h-6 w-6 text-amber-500 mb-2" />
-                      <p className="text-2xl font-bold text-gray-900">
+                      <p className="text-2xl font-bold text-ink">
                         ${(bookings.reduce((sum, b) => sum + (b.total_price ?? 0), 0) || 0).toFixed(0)}
                       </p>
-                      <p className="text-xs text-gray-500">Total Spent</p>
+                      <p className="text-xs text-ink-dim">Total Spent</p>
                     </CardContent>
                   </Card>
                 </div>
 
-                <Card className="border-purple-200">
+                <Card className="border-violet-200">
                   <CardContent className="p-5">
-                    <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                      <Gift className="h-4 w-4 text-purple-600" />
+                    <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
+                      <Gift className="h-4 w-4 text-violet-600" />
                       Refer Friends & Earn Credit
                     </h3>
                     {referralLoading ? (
-                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <div className="flex items-center gap-2 text-sm text-ink-dim">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Loading referral details…
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-ink-muted">
                           Share your code for 7.5% off a friend&apos;s booking. When they complete their rental, you earn that discount amount as account credit.
                         </p>
                         {referralCode ? (
                           <div className="flex flex-wrap items-center gap-3">
-                            <code className="rounded-lg bg-purple-50 px-3 py-2 text-lg font-bold tracking-wide text-purple-700">
+                            <code className="rounded-lg bg-violet-50 px-3 py-2 text-lg font-bold tracking-wide text-violet-700">
                               {referralCode}
                             </code>
                             <Button size="sm" variant="outline" onClick={handleCopyReferralCode}>
@@ -796,25 +796,25 @@ export default function AccountPage() {
                             </Button>
                           </div>
                         ) : (
-                          <p className="text-sm text-gray-500">Your referral code will appear once your account password is set.</p>
+                          <p className="text-sm text-ink-dim">Your referral code will appear once your account password is set.</p>
                         )}
-                        <div className="rounded-lg bg-gray-50 px-4 py-3">
-                          <p className="text-xs uppercase tracking-wide text-gray-500">Account credit balance</p>
-                          <p className="text-2xl font-bold text-gray-900">${creditBalance.toFixed(2)}</p>
+                        <div className="rounded-lg bg-fill-subtle px-4 py-3">
+                          <p className="text-xs uppercase tracking-wide text-ink-dim">Account credit balance</p>
+                          <p className="text-2xl font-bold text-ink">${creditBalance.toFixed(2)}</p>
                         </div>
                         {creditLedger.length > 0 && (
                           <div>
-                            <p className="text-sm font-medium text-gray-700 mb-2">Recent activity</p>
+                            <p className="text-sm font-medium text-ink-muted mb-2">Recent activity</p>
                             <ul className="space-y-2 text-sm">
                               {creditLedger.slice(0, 5).map((entry) => (
-                                <li key={entry.id} className="flex items-center justify-between text-gray-600">
+                                <li key={entry.id} className="flex items-center justify-between text-ink-muted">
                                   <span>
                                     {entry.sourceType === "referral_reward" && "Referral reward"}
                                     {entry.sourceType === "booking_redemption" && "Applied to booking"}
                                     {entry.sourceType === "admin_adjustment" && "Account adjustment"}
                                     {entry.sourceBookingId ? ` · ${entry.sourceBookingId}` : ""}
                                   </span>
-                                  <span className={entry.amount >= 0 ? "text-green-600 font-medium" : "text-gray-900 font-medium"}>
+                                  <span className={entry.amount >= 0 ? "text-green-600 font-medium" : "text-ink font-medium"}>
                                     {entry.amount >= 0 ? "+" : ""}${entry.amount.toFixed(2)}
                                   </span>
                                 </li>
@@ -829,10 +829,10 @@ export default function AccountPage() {
 
                 {/* Next Upcoming Rental */}
                 {upcomingBookings.length > 0 && (
-                  <Card className="border-purple-200 bg-purple-50/50">
+                  <Card className="border-violet-200 bg-violet-50/50">
                     <CardContent className="p-5">
-                      <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-purple-600" /> Your Next Rental
+                      <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-violet-600" /> Your Next Rental
                       </h3>
                       {(() => {
                         const next = upcomingBookings[0];
@@ -840,17 +840,17 @@ export default function AccountPage() {
                           <div>
                             <div className="flex items-start justify-between mb-2">
                               <div>
-                                <p className="font-bold text-lg text-gray-900">
+                                <p className="font-bold text-lg text-ink">
                                   {getVehicleName(next.vehicle_id, next.vehicle_name)}
                                 </p>
-                                <p className="text-xs text-gray-400">Booking #{next.id}</p>
+                                <p className="text-xs text-ink-dim/75">Booking #{next.id}</p>
                               </div>
                               <Badge className={statusColors[next.status] || statusColors.pending}>
                                 {next.status}
                               </Badge>
                             </div>
                             <div className="text-lg font-bold mb-3">
-                              <span className="text-gray-900">{formatDate(next.pickup_date)}</span> at <span className="text-purple-600">{formatTime(next.pickup_time)}</span> → <span className="text-gray-900">{formatDate(next.return_date)}</span> at <span className="text-purple-600">{formatTime(next.return_time)}</span>
+                              <span className="text-ink">{formatDate(next.pickup_date)}</span> at <span className="text-violet-600">{formatTime(next.pickup_time)}</span> → <span className="text-ink">{formatDate(next.return_date)}</span> at <span className="text-violet-600">{formatTime(next.return_time)}</span>
                             </div>
                             <div className="flex gap-2 items-center">
                               <Button size="sm" variant="outline" onClick={() => setActiveTab("upcoming")}>
@@ -858,7 +858,7 @@ export default function AccountPage() {
                               </Button>
                               {next.status === "confirmed" && !next.agreement_signed_at && (
                                 <Link href={`/booking/agreement/${next.id}`}>
-                                  <Button size="sm" variant="outline" className="text-purple-600 hover:bg-purple-50">
+                                  <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
                                     <FileText className="h-3.5 w-3.5 mr-1" /> Sign Agreement
                                   </Button>
                                 </Link>
@@ -868,7 +868,7 @@ export default function AccountPage() {
                                   <Badge className="bg-green-100 text-green-700 border-green-200">Agreement Signed</Badge>
                                   {next.rental_agreement_url && (
                                     <a href={next.rental_agreement_url} target="_blank" rel="noopener noreferrer">
-                                      <Button size="sm" variant="outline" className="text-purple-600 hover:bg-purple-50">
+                                      <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
                                         <Download className="h-3.5 w-3.5 mr-1" /> View Agreement
                                       </Button>
                                     </a>
@@ -886,14 +886,14 @@ export default function AccountPage() {
                 {/* Quick Actions */}
                 <Card>
                   <CardContent className="p-5">
-                    <h3 className="font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                    <h3 className="font-semibold text-ink mb-4">Quick Actions</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <Link href="/fleet">
                         <Button variant="outline" className="w-full justify-start gap-2 h-12">
-                          <Car className="h-5 w-5 text-purple-600" />
+                          <Car className="h-5 w-5 text-violet-600" />
                           <div className="text-left">
                             <p className="text-sm font-medium">Browse Fleet</p>
-                            <p className="text-xs text-gray-400">Find your next ride</p>
+                            <p className="text-xs text-ink-dim/75">Find your next ride</p>
                           </div>
                         </Button>
                       </Link>
@@ -901,14 +901,14 @@ export default function AccountPage() {
                         <User className="h-5 w-5 text-blue-600" />
                         <div className="text-left">
                           <p className="text-sm font-medium">Edit Profile</p>
-                          <p className="text-xs text-gray-400">Update your info</p>
+                          <p className="text-xs text-ink-dim/75">Update your info</p>
                         </div>
                       </Button>
                       <Button variant="outline" className="w-full justify-start gap-2 h-12" onClick={() => setActiveTab("past")}>
                         <RefreshCw className="h-5 w-5 text-green-600" />
                         <div className="text-left">
                           <p className="text-sm font-medium">Rent Again</p>
-                          <p className="text-xs text-gray-400">View past vehicles</p>
+                          <p className="text-xs text-ink-dim/75">View past vehicles</p>
                         </div>
                       </Button>
                     </div>
@@ -918,15 +918,15 @@ export default function AccountPage() {
                 {/* Contact / Support */}
                 <Card>
                   <CardContent className="p-5">
-                    <h3 className="font-semibold text-gray-900 mb-3">Need Help?</h3>
-                    <div className="flex flex-col sm:flex-row gap-4 text-sm text-gray-600">
-                      <a href="tel:+15514293472" className="flex items-center gap-2 hover:text-purple-600 transition-colors">
+                    <h3 className="font-semibold text-ink mb-3">Need Help?</h3>
+                    <div className="flex flex-col sm:flex-row gap-4 text-sm text-ink-muted">
+                      <a href="tel:+15514293472" className="flex items-center gap-2 hover:text-violet-600 transition-colors">
                         <Phone className="h-4 w-4" /> Call Us
                       </a>
-                      <a href="mailto:contact@rentnextgearauto.com" className="flex items-center gap-2 hover:text-purple-600 transition-colors">
+                      <a href="mailto:contact@rentnextgearauto.com" className="flex items-center gap-2 hover:text-violet-600 transition-colors">
                         <Mail className="h-4 w-4" /> contact@rentnextgearauto.com
                       </a>
-                      <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-purple-600 transition-colors">
+                      <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-violet-600 transition-colors">
                         <MapPin className="h-4 w-4" /> Visit Us
                       </a>
                     </div>

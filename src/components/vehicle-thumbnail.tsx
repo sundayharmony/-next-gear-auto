@@ -40,7 +40,7 @@ export function VehicleThumbnail({
     return (
       <div
         className={cn(
-          "flex h-full w-full items-center justify-center bg-gradient-to-br from-purple-50 to-gray-100",
+          "flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-50 to-gray-100",
           className
         )}
       >
@@ -53,7 +53,7 @@ export function VehicleThumbnail({
     <div
       className={cn(
         "relative h-full w-full overflow-hidden",
-        showPulseUntilLoad && !loaded && "animate-pulse bg-gradient-to-br from-purple-50 to-gray-100",
+        showPulseUntilLoad && !loaded && "animate-pulse bg-gradient-to-br from-violet-50 to-gray-100",
         className
       )}
     >

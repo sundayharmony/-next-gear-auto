@@ -44,7 +44,7 @@ export default function OwnerCreateBookingPage() {
 
         {loading && vehicles.length === 0 ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" role="status" aria-label="Loading vehicles" />
+            <Loader2 className="h-8 w-8 animate-spin text-violet-600" role="status" aria-label="Loading vehicles" />
           </div>
         ) : error ? (
           <AdminCard>

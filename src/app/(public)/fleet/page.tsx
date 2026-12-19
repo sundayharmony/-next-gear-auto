@@ -18,7 +18,7 @@ export default async function FleetPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-24" role="status" aria-label="Loading fleet page">
-          <div className="animate-spin h-8 w-8 border-4 border-purple-600 border-t-transparent rounded-full" aria-hidden="true" />
+          <div className="animate-spin h-8 w-8 border-4 border-violet-600 border-t-transparent rounded-full" aria-hidden="true" />
         </div>
       }
     >

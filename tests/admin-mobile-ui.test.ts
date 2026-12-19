@@ -73,11 +73,17 @@ test("mobile overlays scroll internally and lock the page", () => {
 });
 
 test("globals keep staff-panel scroll and dark-mode contrast tokens", () => {
-  const css = read("src/app/globals.css");
+  // globals.css imports the partials in src/app/styles/; check them together.
+  const stylesDir = path.join(root, "src/app/styles");
+  const css = [
+    read("src/app/globals.css"),
+    ...fs.readdirSync(stylesDir).filter((f) => f.endsWith(".css")).map((f) => read(`src/app/styles/${f}`)),
+  ].join("\n");
   assert.match(css, /html\.nga-staff-panel:has\(\.nga-staff-panel-root\)/);
   assert.match(css, /html\.admin-dark/);
   assert.match(css, /\.nga-overlay-scroll/);
   assert.match(css, /\.admin-dark \.text-gray-300 \{ color: #cbd5e1/);
+  assert.match(css, /html\.admin-dark \{[^}]*--ng-ink:/);
   assert.match(css, /\.admin-dark \.bg-white\\\/85/);
   assert.match(css, /\.admin-dark \.nga-panel-header h1/);
   assert.match(css, /html\.nga-staff-panel \.nga-staff-scroll \.page-hero/);

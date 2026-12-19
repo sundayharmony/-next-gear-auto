@@ -97,13 +97,13 @@ export function InvoiceCreateForm({
   return (
     <AdminCard className="space-y-4 max-w-5xl">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">New invoice</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <h2 className="text-lg font-semibold text-ink">New invoice</h2>
+        <p className="text-sm text-ink-dim mt-1">
           Each booking has one invoice. Line items you add are what get billed — the trip balance is not included unless you add it as a line. Creating one for a booking that already has an invoice opens that invoice so you can edit and send it.
         </p>
       </div>
       <div>
-        <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Find booking</label>
+        <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Find booking</label>
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -111,11 +111,11 @@ export function InvoiceCreateForm({
         />
       </div>
       {loading ? (
-        <p className="text-sm text-gray-500">Loading bookings…</p>
+        <p className="text-sm text-ink-dim">Loading bookings…</p>
       ) : (
-        <div className="max-h-56 overflow-y-auto border border-gray-200 rounded-lg divide-y">
+        <div className="max-h-56 overflow-y-auto border border-hairline rounded-lg divide-y">
           {filtered.length === 0 ? (
-            <p className="p-3 text-sm text-gray-500">No bookings match.</p>
+            <p className="p-3 text-sm text-ink-dim">No bookings match.</p>
           ) : (
             filtered.map((b) => (
               <button
@@ -123,19 +123,19 @@ export function InvoiceCreateForm({
                 type="button"
                 onClick={() => setBookingId(b.id)}
                 className={`w-full text-left px-3 py-2 text-sm ${
-                  bookingId === b.id ? "bg-purple-50" : "hover:bg-gray-50"
+                  bookingId === b.id ? "bg-violet-50" : "hover:bg-fill-subtle"
                 }`}
               >
-                <span className="font-medium text-gray-900">{b.customer_name || "Customer"}</span>
-                <span className="text-gray-500"> · {b.pickup_date || "—"} → {b.return_date || "—"}</span>
-                <span className="block text-xs text-gray-400 font-mono">{b.id}</span>
+                <span className="font-medium text-ink">{b.customer_name || "Customer"}</span>
+                <span className="text-ink-dim"> · {b.pickup_date || "—"} → {b.return_date || "—"}</span>
+                <span className="block text-xs text-ink-dim/75 font-mono">{b.id}</span>
               </button>
             ))
           )}
         </div>
       )}
       <div className="max-w-xs">
-        <label className="text-xs font-semibold uppercase text-gray-500 block mb-1">Due date</label>
+        <label className="text-xs font-semibold uppercase text-ink-dim block mb-1">Due date</label>
         <DatePicker value={dueDate} onChange={setDueDate} />
       </div>
       <DocumentLineItemsEditor drafts={drafts} onChange={setDrafts} showCreditToggle />

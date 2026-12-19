@@ -35,8 +35,8 @@ export function RecordsHubTabs({
           className={cn(
             "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
             active === tab.id
-              ? "bg-white text-purple-900 shadow-sm"
-              : "text-purple-100 hover:text-white hover:bg-white/10"
+              ? "bg-white text-violet-900 shadow-sm"
+              : "text-violet-100 hover:text-white hover:bg-white/10"
           )}
         >
           {tab.label}

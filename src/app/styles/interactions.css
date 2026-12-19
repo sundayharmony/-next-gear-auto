@@ -1,0 +1,203 @@
+/* Prevent iOS auto-zoom on form inputs (requires 16px minimum font-size) */
+@media screen and (max-width: 767px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* ═══ Touch-target accessibility (WCAG 2.5.5 / Apple HIG ≥ 44px) ═══
+   Scoped to touch (coarse) pointers so desktop density is untouched.
+   Add `data-no-touch-target` to opt a control out (e.g. inline text links). */
+@media (pointer: coarse) {
+  button:not([data-no-touch-target]),
+  [role="button"]:not([data-no-touch-target]),
+  a[role="button"],
+  select,
+  summary,
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 44px;
+  }
+
+  /* Icon-only / square controls also need a 44px tap width */
+  button:not([data-no-touch-target]):empty,
+  [aria-label][role="button"]:not([data-no-touch-target]) {
+    min-width: 44px;
+  }
+
+  /* Comfortable hit area for icon buttons that only contain an svg */
+  button:not([data-no-touch-target]):has(> svg:only-child) {
+    min-width: 44px;
+  }
+}
+
+/* PWA standalone safe-area padding */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .pwa-safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pwa-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Hide scrollbar utility (no-scrollbar kept as an alias) */
+.scrollbar-hide,
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scrollbars: hidden on every inner scroll area (tables, sidebars, tab
+   strips, modals). Scrolling by wheel, trackpad, touch and keyboard still
+   works. Only the page itself keeps a slim, track-less scrollbar so people
+   can see how long the page is. */
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+html::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+html::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.45);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.7);
+}
+
+/* ═══ Native App Animations ═══ */
+
+/* Tailwind animate-in extensions */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in-from-bottom {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+.animate-in {
+  animation-duration: 300ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.fade-in {
+  animation-name: fade-in;
+}
+.slide-in-from-bottom-2 {
+  animation-name: fade-in, slide-in-from-bottom;
+}
+.duration-200 {
+  animation-duration: 200ms;
+}
+.duration-300 {
+  animation-duration: 300ms;
+}
+
+/* iOS-style active press effect for interactive cards */
+@media screen and (max-width: 1023px) {
+  .admin-card-press {
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .admin-card-press:active {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+}
+
+/* Admin data tables — header row sits on a thin glass band, rows on the card. */
+.admin-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.admin-table-wrap thead th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ng-ink-dim);
+  background-color: var(--ng-glass-thin);
+  border-bottom: 1px solid var(--ng-hairline);
+  white-space: nowrap;
+}
+
+/* Sortable headers are buttons; preflight resets text-transform on buttons. */
+.admin-table-wrap thead th button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-size: inherit;
+}
+
+.admin-table-wrap tbody td {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ng-hairline);
+}
+
+.admin-table-wrap tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-table-wrap tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.admin-table-wrap tbody tr:hover {
+  background-color: var(--ng-violet-wash);
+}
+
+/* Native-feel haptic button feedback */
+@media screen and (max-width: 1023px) {
+  .native-btn {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .native-btn:active {
+    transform: scale(0.95);
+  }
+}
+
+/* Overscroll containment for admin main scroll area */
+.overscroll-contain {
+  overscroll-behavior-y: contain;
+}
+
+/* iOS standalone mode: extra padding on notch devices */
+@media all and (display-mode: standalone) {
+  .pwa-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pwa-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+

@@ -495,7 +495,7 @@ export default function BlockedDatesPage() {
                 setShowManualForm(!showManualForm);
                 setShowEmailForm(false);
               }}
-              className="bg-white text-purple-900 hover:bg-purple-50"
+              className="bg-white text-violet-900 hover:bg-violet-50"
             >
               {showManualForm ? (
                 <>

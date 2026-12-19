@@ -168,47 +168,47 @@ export default function AdminOwnersPage() {
       />
       <AdminPageBody>
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-purple-600" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-violet-600" /></div>
         ) : (
           <>
             <AdminSection title="Owner accounts" description={`${owners.length} owner(s)`}>
               {owners.length === 0 ? (
-                <AdminCard><p className="py-6 text-center text-sm text-gray-500">No owners yet. Add one to get started.</p></AdminCard>
+                <AdminCard><p className="py-6 text-center text-sm text-ink-dim">No owners yet. Add one to get started.</p></AdminCard>
               ) : (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {owners.map((o) => (
                     <AdminCard key={o.id} hover className="group relative p-0 overflow-hidden">
                       <Link
                         href={`/admin/owners/${o.id}`}
-                        className="block cursor-pointer p-5 transition-colors hover:bg-purple-50/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500"
+                        className="block cursor-pointer p-5 transition-colors hover:bg-violet-50/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-gray-900 group-hover:text-purple-900">
+                            <p className="truncate font-semibold text-ink group-hover:text-violet-900">
                               {o.name}
                             </p>
-                            <p className="truncate text-xs text-gray-500">{o.email}</p>
+                            <p className="truncate text-xs text-ink-dim">{o.email}</p>
                           </div>
                           <ChevronRight
-                            className="h-5 w-5 shrink-0 text-gray-300 transition-colors group-hover:text-purple-500"
+                            className="h-5 w-5 shrink-0 text-gray-300 transition-colors group-hover:text-violet-500"
                             aria-hidden
                           />
                         </div>
                         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                          <div className="rounded-lg bg-gray-50 p-2">
-                            <p className="flex items-center justify-center gap-1 text-sm font-bold text-gray-900">
-                              <Car className="h-3.5 w-3.5 text-purple-600" />
+                          <div className="rounded-lg bg-fill-subtle p-2">
+                            <p className="flex items-center justify-center gap-1 text-sm font-bold text-ink">
+                              <Car className="h-3.5 w-3.5 text-violet-600" />
                               {o.vehicleCount}
                             </p>
-                            <p className="text-[11px] text-gray-500">Vehicles</p>
+                            <p className="text-[11px] text-ink-dim">Vehicles</p>
                           </div>
-                          <div className="rounded-lg bg-gray-50 p-2">
-                            <p className="text-sm font-bold text-gray-900">{formatCurrency(o.lifetimeRevenue)}</p>
-                            <p className="text-[11px] text-gray-500">Revenue</p>
+                          <div className="rounded-lg bg-fill-subtle p-2">
+                            <p className="text-sm font-bold text-ink">{formatCurrency(o.lifetimeRevenue)}</p>
+                            <p className="text-[11px] text-ink-dim">Revenue</p>
                           </div>
                           <div className="rounded-lg bg-emerald-50 p-2">
                             <p className="text-sm font-bold text-emerald-700">{formatCurrency(o.lifetimePayouts)}</p>
-                            <p className="text-[11px] text-gray-500">Profit</p>
+                            <p className="text-[11px] text-ink-dim">Profit</p>
                           </div>
                         </div>
                       </Link>
@@ -413,7 +413,7 @@ function VehicleAssignments({
   };
 
   if (vehicles.length === 0) {
-    return <AdminCard><p className="py-6 text-center text-sm text-gray-500">No vehicles found.</p></AdminCard>;
+    return <AdminCard><p className="py-6 text-center text-sm text-ink-dim">No vehicles found.</p></AdminCard>;
   }
 
   return (
@@ -421,7 +421,7 @@ function VehicleAssignments({
       <AdminTableWrap>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-hairline text-left text-xs uppercase tracking-wide text-ink-dim">
               <th className="px-4 py-3 font-semibold">Vehicle</th>
               <th className="px-4 py-3 font-semibold">Owner</th>
               <th className="px-4 py-3 font-semibold">Owner %</th>
@@ -433,8 +433,8 @@ function VehicleAssignments({
               const draft = getDraft(v.id);
               const isCompanyOwned = draft.ownerId === COMPANY_OWNED_OWNER_ID;
               return (
-                <tr key={v.id} className="border-b border-gray-100">
-                  <td className="px-4 py-3 text-gray-900">{v.year} {v.make} {v.model}</td>
+                <tr key={v.id} className="border-b border-hairline">
+                  <td className="px-4 py-3 text-ink">{v.year} {v.make} {v.model}</td>
                   <td className="px-4 py-3">
                     <Select
                       value={draft.ownerId}
@@ -453,7 +453,7 @@ function VehicleAssignments({
                   </td>
                   <td className="px-4 py-3">
                     {isCompanyOwned ? (
-                      <span className="text-sm text-gray-500">—</span>
+                      <span className="text-sm text-ink-dim">—</span>
                     ) : (
                       <Input
                         type="number"
@@ -567,7 +567,7 @@ function AddOwnerModal({ open, onClose, onCreated }: { open: boolean; onClose: (
             onChange={(e) => setPassword(e.target.value)}
             hint={`Leave blank to let them set it via password reset. If set: ${PASSWORD_REQUIREMENTS}`}
           />
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink-dim">
             If the email already exists (including managers), that account is granted owner portal access.
           </p>
         </div>

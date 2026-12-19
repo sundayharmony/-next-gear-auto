@@ -126,8 +126,8 @@ export default function BookingFilters({
             aria-label={`Filter by ${formatStatusFilterLabel(status)}${statusFilter === status ? " (current)" : ""}`}
             className={`px-3.5 py-1.5 rounded-full font-medium text-sm transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 outline-none ${
               statusFilter === status
-                ? "bg-purple-600 text-white focus-visible:outline-purple-700"
-                : "border border-gray-200 bg-white text-gray-700 hover:border-purple-200 hover:bg-purple-50 focus-visible:outline-purple-600"
+                ? "bg-violet-600 text-white focus-visible:outline-violet-700"
+                : "border border-hairline bg-white text-ink-muted hover:border-violet-200 hover:bg-violet-50 focus-visible:outline-violet-600"
             }`}
           >
             {formatStatusFilterLabel(status)}
@@ -140,14 +140,14 @@ export default function BookingFilters({
         {/* Search input — full width on mobile */}
         <div className="flex-1 relative">
           <label htmlFor="search-input" className="sr-only">Search bookings</label>
-          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" aria-hidden="true" />
+          <Search className="pointer-events-none absolute z-10 left-3 top-1/2 transform -translate-y-1/2 text-ink-dim/75 w-4 h-4" aria-hidden="true" />
           <Input
             id="search-input"
             type="text"
             placeholder="Search by customer name, email, phone..."
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            className="pl-10 focus-visible:outline-2 focus-visible:outline-purple-600 focus-visible:outline-offset-0"
+            className="pl-10 focus-visible:outline-2 focus-visible:outline-violet-600 focus-visible:outline-offset-0"
             aria-label="Search bookings by customer name, email, or phone"
           />
         </div>
@@ -195,7 +195,7 @@ export default function BookingFilters({
             <Button
               onClick={onCreateNew}
               size="sm"
-              className="bg-purple-600 hover:bg-purple-700 text-white"
+              className="bg-violet-600 hover:bg-violet-700 text-white"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               New Booking
@@ -206,8 +206,8 @@ export default function BookingFilters({
 
       {/* Bulk action bar */}
       {selectedCount > 0 && (canBulkUpdate || canBulkEmail) && (
-        <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-purple-50 border border-purple-200 rounded-lg">
-          <span className="text-sm font-medium text-purple-900">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-violet-50 border border-violet-200 rounded-lg">
+          <span className="text-sm font-medium text-violet-900">
             {selectedCount} selected
           </span>
           <div className="flex-1" />
@@ -218,7 +218,7 @@ export default function BookingFilters({
                 disabled={bulkUpdating}
                 title="Confirm selected bookings"
                 aria-label={`Confirm ${selectedCount} selected booking${selectedCount !== 1 ? "s" : ""}`}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-purple-700 rounded-full hover:bg-purple-100 active:bg-purple-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-violet-700 rounded-full hover:bg-violet-100 active:bg-violet-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Check className="w-4 h-4" aria-hidden="true" />
                 Confirm
@@ -228,7 +228,7 @@ export default function BookingFilters({
                 disabled={bulkUpdating}
                 title="Start selected bookings"
                 aria-label={`Start ${selectedCount} selected booking${selectedCount !== 1 ? "s" : ""}`}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-purple-700 rounded-full hover:bg-purple-100 active:bg-purple-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-violet-700 rounded-full hover:bg-violet-100 active:bg-violet-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Check className="w-4 h-4" aria-hidden="true" />
                 Start
@@ -238,7 +238,7 @@ export default function BookingFilters({
                 disabled={bulkUpdating}
                 title="Complete selected bookings"
                 aria-label={`Complete ${selectedCount} selected booking${selectedCount !== 1 ? "s" : ""}`}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-purple-700 rounded-full hover:bg-purple-100 active:bg-purple-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-violet-700 rounded-full hover:bg-violet-100 active:bg-violet-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Check className="w-4 h-4" aria-hidden="true" />
                 Complete
@@ -261,7 +261,7 @@ export default function BookingFilters({
               disabled={bulkUpdating}
               title="Send email to selected"
               aria-label={`Send email to ${selectedCount} selected booking${selectedCount !== 1 ? "s" : ""}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-purple-700 rounded-full hover:bg-purple-100 active:bg-purple-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-violet-700 rounded-full hover:bg-violet-100 active:bg-violet-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
               Email
@@ -272,7 +272,7 @@ export default function BookingFilters({
             disabled={bulkUpdating}
             title="Clear selection"
             aria-label="Clear selection"
-            className="inline-flex items-center p-1.5 text-gray-500 rounded-full hover:bg-gray-200 active:bg-gray-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center p-1.5 text-ink-dim rounded-full hover:bg-fill-strong active:bg-gray-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <X className="w-4 h-4" />
           </button>
@@ -280,7 +280,7 @@ export default function BookingFilters({
       )}
 
       {/* Results count */}
-      <div className="text-sm text-gray-600">
+      <div className="text-sm text-ink-muted">
         <span className="font-medium">
           {bookingCount} {bookingCount === 1 ? "booking" : "bookings"}
         </span>

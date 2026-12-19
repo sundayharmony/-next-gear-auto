@@ -279,7 +279,7 @@ export default function AdminManagersPage() {
 
         <AdminCard>
             <h2 className={`${adminSectionTitleClass} mb-4 flex items-center gap-2`}>
-              <Plus className="h-4 w-4 text-purple-600" /> Add manager
+              <Plus className="h-4 w-4 text-violet-600" /> Add manager
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <Input
@@ -306,11 +306,11 @@ export default function AdminManagersPage() {
 
         <AdminCard>
             <h2 className={`${adminSectionTitleClass} mb-4 flex items-center gap-2`}>
-              <Shield className="h-4 w-4 text-purple-600" /> Current managers
+              <Shield className="h-4 w-4 text-violet-600" /> Current managers
             </h2>
             {loading ? (
               <div className="text-center py-8">
-                <RefreshCw className="h-6 w-6 animate-spin text-purple-600 mx-auto" />
+                <RefreshCw className="h-6 w-6 animate-spin text-violet-600 mx-auto" />
               </div>
             ) : managers.length === 0 ? (
               <AdminEmptyState
@@ -354,7 +354,7 @@ export default function AdminManagersPage() {
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-semibold text-gray-900 capitalize">{manager.name}</p>
+                            <p className="font-semibold text-ink capitalize">{manager.name}</p>
                             {manager.account_activated ? (
                               <Badge className="bg-green-100 text-green-800 border-green-200">
                                 <CheckCircle2 className="h-3 w-3 mr-1" aria-hidden />
@@ -367,7 +367,7 @@ export default function AdminManagersPage() {
                               </Badge>
                             )}
                             {manager.has_owner_access ? (
-                              <Badge className="bg-purple-100 text-purple-900 border-purple-200">
+                              <Badge className="bg-violet-100 text-violet-900 border-violet-200">
                                 <Car className="h-3 w-3 mr-1" aria-hidden />
                                 Also owner
                               </Badge>
@@ -380,9 +380,9 @@ export default function AdminManagersPage() {
                             </p>
                           ) : null}
                           {manager.phone ? (
-                            <p className="text-sm text-gray-600 mt-0.5">{manager.phone}</p>
+                            <p className="text-sm text-ink-muted mt-0.5">{manager.phone}</p>
                           ) : (
-                            <p className="text-xs text-gray-500 mt-0.5">No phone on file</p>
+                            <p className="text-xs text-ink-dim mt-0.5">No phone on file</p>
                           )}
                         </div>
                         <AdminListActionBar>
@@ -395,7 +395,7 @@ export default function AdminManagersPage() {
                           />
                           <AdminIconActionButton
                             label={`Edit ${manager.name}`}
-                            className="border-gray-300 text-gray-700 hover:bg-gray-100 sm:w-auto"
+                            className="border-hairline-strong text-ink-muted hover:bg-fill sm:w-auto"
                             onClick={() => startEdit(manager)}
                           >
                             <Pencil className="h-4 w-4" aria-hidden />

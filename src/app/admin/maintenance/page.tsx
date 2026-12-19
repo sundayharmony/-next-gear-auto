@@ -371,7 +371,7 @@ export default function AdminMaintenancePage({
         actions={
           <Button
             onClick={() => setShowAddForm(!showAddForm)}
-            className="bg-white text-purple-900 hover:bg-purple-50"
+            className="bg-white text-violet-900 hover:bg-violet-50"
             aria-expanded={showAddForm}
           >
             {showAddForm ? (
@@ -396,12 +396,12 @@ export default function AdminMaintenancePage({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-8">
           <Card className="transition-shadow hover:shadow-md">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="rounded-lg bg-purple-100 p-2">
-                <Wrench className="h-5 w-5 text-purple-600" aria-hidden="true" />
+              <div className="rounded-lg bg-violet-100 p-2">
+                <Wrench className="h-5 w-5 text-violet-600" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-gray-900">{statusCounts.all}</div>
-                <p className="text-sm text-gray-600">Total Records</p>
+                <div className="text-2xl font-bold text-ink">{statusCounts.all}</div>
+                <p className="text-sm text-ink-muted">Total Records</p>
               </div>
             </CardContent>
           </Card>
@@ -412,7 +412,7 @@ export default function AdminMaintenancePage({
               </div>
               <div>
                 <div className="text-2xl font-bold text-yellow-600">{statusCounts.pending}</div>
-                <p className="text-sm text-gray-600">Pending</p>
+                <p className="text-sm text-ink-muted">Pending</p>
               </div>
             </CardContent>
           </Card>
@@ -423,7 +423,7 @@ export default function AdminMaintenancePage({
               </div>
               <div>
                 <div className="text-2xl font-bold text-blue-600">{statusCounts["in-progress"]}</div>
-                <p className="text-sm text-gray-600">In Progress</p>
+                <p className="text-sm text-ink-muted">In Progress</p>
               </div>
             </CardContent>
           </Card>
@@ -434,20 +434,20 @@ export default function AdminMaintenancePage({
               </div>
               <div>
                 <div className="text-2xl font-bold text-green-600">{statusCounts.completed}</div>
-                <p className="text-sm text-gray-600">Completed</p>
+                <p className="text-sm text-ink-muted">Completed</p>
               </div>
             </CardContent>
           </Card>
           <Card className="transition-shadow hover:shadow-md">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className="rounded-lg bg-gray-100 p-2">
-                <DollarSign className="h-5 w-5 text-gray-600" aria-hidden="true" />
+              <div className="rounded-lg bg-fill p-2">
+                <DollarSign className="h-5 w-5 text-ink-muted" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-gray-900">
+                <div className="text-2xl font-bold text-ink">
                   ${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <p className="text-sm text-gray-600">Total Cost</p>
+                <p className="text-sm text-ink-muted">Total Cost</p>
               </div>
             </CardContent>
           </Card>
@@ -469,7 +469,7 @@ export default function AdminMaintenancePage({
 
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div className="relative flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-dim/75" aria-hidden="true" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -479,7 +479,7 @@ export default function AdminMaintenancePage({
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" />
@@ -492,10 +492,10 @@ export default function AdminMaintenancePage({
                 key={status}
                 onClick={() => setStatusFilter(status)}
                 aria-pressed={statusFilter === status}
-                className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                   statusFilter === status
-                    ? "bg-purple-600 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    ? "bg-violet-600 text-white"
+                    : "bg-fill text-ink-muted hover:bg-fill-strong"
                 }`}
               >
                 {status === "all" ? "All" : formatStatusLabel(status)}{" "}
@@ -506,12 +506,12 @@ export default function AdminMaintenancePage({
         </div>
 
         {vehicleIdFilter ? (
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-medium text-purple-800">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-medium text-violet-800">
             Vehicle: {records.find((r) => r.vehicleId === vehicleIdFilter)?.vehicleName || vehicles.find((v) => v.id === vehicleIdFilter)?.make || "selected vehicle"}
             <button
               type="button"
               onClick={() => setVehicleIdFilter(null)}
-              className="rounded-full p-0.5 hover:bg-purple-100"
+              className="rounded-full p-0.5 hover:bg-violet-100"
               aria-label="Show all vehicles"
             >
               <X className="h-3.5 w-3.5" />
@@ -520,7 +520,7 @@ export default function AdminMaintenancePage({
         ) : null}
 
         {!loading && filteredRecords.length > 0 && (
-          <p className="text-xs text-gray-500 mb-3">
+          <p className="text-xs text-ink-dim mb-3">
             Showing {filteredRecords.length} of {records.length} record{records.length !== 1 ? "s" : ""}
             {searchQuery && <> matching &ldquo;{searchQuery}&rdquo;</>}
           </p>

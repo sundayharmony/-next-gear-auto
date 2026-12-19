@@ -46,14 +46,14 @@ export function ProfilePictureCropModal({
       elevated
       className="w-[calc(100vw-1.5rem)] max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-0 shadow-xl"
     >
-      <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-          <Crop className="h-4 w-4 text-purple-600" /> Profile photo
+      <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+          <Crop className="h-4 w-4 text-violet-600" /> Profile photo
         </h2>
         <button
           type="button"
           onClick={crop.closeCropModal}
-          className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
+          className="rounded-full p-1.5 text-ink-dim hover:bg-fill"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -68,8 +68,8 @@ export function ProfilePictureCropModal({
         ) : null}
 
         {crop.cropLoading ? (
-          <div className="flex items-center justify-center py-16 text-sm text-gray-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-purple-600" /> Loading photo…
+          <div className="flex items-center justify-center py-16 text-sm text-ink-dim">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-violet-600" /> Loading photo…
           </div>
         ) : ready ? (
           <Cropper
@@ -83,7 +83,7 @@ export function ProfilePictureCropModal({
             onSave={crop.saveProfilePicture}
           />
         ) : !crop.cropError ? (
-          <p className="py-10 text-center text-sm text-gray-500">No photo selected.</p>
+          <p className="py-10 text-center text-sm text-ink-dim">No photo selected.</p>
         ) : null}
       </div>
     </StaffCenterModal>
@@ -221,7 +221,7 @@ function Cropper({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-ink-dim">
         From {sourceLabel.toLowerCase()}. Drag to move, scroll or pinch to zoom.
       </p>
 
@@ -235,7 +235,7 @@ function Cropper({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
-        className="relative mx-auto aspect-square w-full max-w-[340px] cursor-grab touch-none select-none overflow-hidden rounded-xl bg-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-purple-500 active:cursor-grabbing"
+        className="relative mx-auto aspect-square w-full max-w-[340px] cursor-grab touch-none select-none overflow-hidden rounded-xl bg-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-violet-500 active:cursor-grabbing"
       >
         {viewport > 0 ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -258,7 +258,7 @@ function Cropper({
       <div className="flex items-center gap-3">
         <button
           type="button"
-          className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
+          className="rounded-full p-1.5 text-ink-dim hover:bg-fill"
           onClick={() => setRect((r) => zoomCrop(r, 1 / 1.2, img))}
           aria-label="Zoom out"
         >
@@ -270,12 +270,12 @@ function Cropper({
           max={100}
           value={Math.round(level * 100)}
           onChange={(e) => setRect((r) => cropAtZoomLevel(r, Number(e.target.value) / 100, img))}
-          className="h-1.5 flex-1 cursor-pointer accent-purple-600"
+          className="h-1.5 flex-1 cursor-pointer accent-violet-600"
           aria-label="Zoom"
         />
         <button
           type="button"
-          className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
+          className="rounded-full p-1.5 text-ink-dim hover:bg-fill"
           onClick={() => setRect((r) => zoomCrop(r, 1.2, img))}
           aria-label="Zoom in"
         >
@@ -283,7 +283,7 @@ function Cropper({
         </button>
         <button
           type="button"
-          className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
+          className="rounded-full p-1.5 text-ink-dim hover:bg-fill"
           onClick={() => setRect(start)}
           aria-label="Reset crop"
           title="Reset"
@@ -292,7 +292,7 @@ function Cropper({
         </button>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5">
+      <div className="flex items-center gap-3 rounded-xl bg-fill-subtle px-3 py-2.5">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-white shadow">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -303,7 +303,7 @@ function Cropper({
             style={placed(56)}
           />
         </div>
-        <p className="text-xs text-gray-500">This is how the profile photo will look.</p>
+        <p className="text-xs text-ink-dim">This is how the profile photo will look.</p>
       </div>
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}

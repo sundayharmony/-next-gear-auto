@@ -21,16 +21,16 @@ export default function Error({
           <AlertTriangle className="h-10 w-10 text-red-500" />
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold text-ink sm:text-3xl">
           Something Went Wrong
         </h1>
-        <p className="mt-3 text-gray-500">
+        <p className="mt-3 text-ink-dim">
           We hit an unexpected bump in the road. Don&apos;t worry — your booking
           data is safe. Please try again or contact our support team.
         </p>
 
         {error.digest && (
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-xs text-ink-dim/75">
             Error ID: {error.digest}
           </p>
         )}
@@ -50,13 +50,13 @@ export default function Error({
         </div>
 
         {/* Contact Support */}
-        <div className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-4">
-          <p className="text-sm text-gray-600">
+        <div className="mt-8 rounded-xl border border-hairline bg-fill-subtle p-4">
+          <p className="text-sm text-ink-muted">
             Need help? Contact our support team:
           </p>
           <a
             href={`tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`}
-            className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-purple-600 hover:text-purple-700 transition-colors"
+            className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-violet-600 hover:text-violet-700 transition-colors"
           >
             <Phone className="h-4 w-4" />
             {CONTACT_INFO.phone}

@@ -85,8 +85,8 @@ export function CampaignBodyEditor({
   };
 
   return (
-    <div className={cn("rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900", className)}>
-      <div className="flex flex-wrap items-center gap-1 border-b border-gray-200 p-2 dark:border-gray-700">
+    <div className={cn("rounded-lg surface dark:border-gray-700 dark:bg-gray-900", className)}>
+      <div className="flex flex-wrap items-center gap-1 border-b border-hairline p-2 dark:border-gray-700">
         <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleFormat("bold")} aria-label="Bold">
           <Bold className="h-4 w-4" />
         </Button>
@@ -101,7 +101,7 @@ export function CampaignBodyEditor({
         </Button>
       </div>
       {linkOpen && (
-        <div className="flex flex-wrap items-start gap-2 border-b border-gray-200 bg-gray-50 p-2 dark:border-gray-700">
+        <div className="flex flex-wrap items-start gap-2 border-b border-hairline bg-fill-subtle p-2 dark:border-gray-700">
           <div className="min-w-[12rem] flex-1">
             <Input
               autoFocus
@@ -134,8 +134,8 @@ export function CampaignBodyEditor({
         aria-label="Email body"
         data-placeholder={placeholder}
         className={cn(
-          "min-h-[200px] max-h-[360px] overflow-y-auto px-4 py-3 text-sm text-gray-800 outline-none dark:text-gray-100",
-          "empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]",
+          "min-h-[200px] max-h-[360px] overflow-y-auto px-4 py-3 text-sm text-ink outline-none dark:text-gray-100",
+          "empty:before:pointer-events-none empty:before:text-ink-dim/75 empty:before:content-[attr(data-placeholder)]",
         )}
         onInput={syncHtml}
         onBlur={syncHtml}

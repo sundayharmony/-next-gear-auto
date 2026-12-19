@@ -42,10 +42,10 @@ export default function LocationPage() {
           {/* Contact Info + Map */}
           <div className="lg:col-span-2 space-y-8">
             {/* Google Maps Embed */}
-            <Card className="overflow-hidden relative bg-gray-100">
+            <Card className="overflow-hidden relative bg-fill">
               <noscript>
-                <div className="flex h-96 items-center justify-center bg-gray-200 text-center">
-                  <p className="text-gray-600">Map requires JavaScript. <a href="https://maps.google.com/maps?q=92+Forrest+Street,+Jersey+City,+NJ+07304" className="text-purple-600 hover:underline">View on Google Maps</a></p>
+                <div className="flex h-96 items-center justify-center bg-fill-strong text-center">
+                  <p className="text-ink-muted">Map requires JavaScript. <a href="https://maps.google.com/maps?q=92+Forrest+Street,+Jersey+City,+NJ+07304" className="text-violet-600 hover:underline">View on Google Maps</a></p>
                 </div>
               </noscript>
               <iframe
@@ -66,12 +66,12 @@ export default function LocationPage() {
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100">
-                      <MapPin className="h-5 w-5 text-purple-600" aria-hidden="true" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-100">
+                      <MapPin className="h-5 w-5 text-violet-600" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Address</h3>
-                      <address className="mt-1 text-sm text-gray-500 not-italic">
+                      <h3 className="font-semibold text-ink">Address</h3>
+                      <address className="mt-1 text-sm text-ink-dim not-italic">
                         {CONTACT_INFO.address}<br />
                         {CONTACT_INFO.city}, {CONTACT_INFO.state} {CONTACT_INFO.zip}
                       </address>
@@ -83,13 +83,13 @@ export default function LocationPage() {
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100">
-                      <Phone className="h-5 w-5 text-purple-600" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-100">
+                      <Phone className="h-5 w-5 text-violet-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Phone</h3>
-                      <p className="mt-1 text-sm text-gray-500">{CONTACT_INFO.phone}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">Call or text anytime during business hours</p>
+                      <h3 className="font-semibold text-ink">Phone</h3>
+                      <p className="mt-1 text-sm text-ink-dim">{CONTACT_INFO.phone}</p>
+                      <p className="text-xs text-ink-dim mt-0.5">Call or text anytime during business hours</p>
                     </div>
                   </div>
                 </CardContent>
@@ -98,13 +98,13 @@ export default function LocationPage() {
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100">
-                      <Mail className="h-5 w-5 text-purple-600" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-100">
+                      <Mail className="h-5 w-5 text-violet-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Email</h3>
-                      <p className="mt-1 text-sm text-gray-500">{CONTACT_INFO.email}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">We respond within 24 hours</p>
+                      <h3 className="font-semibold text-ink">Email</h3>
+                      <p className="mt-1 text-sm text-ink-dim">{CONTACT_INFO.email}</p>
+                      <p className="text-xs text-ink-dim mt-0.5">We respond within 24 hours</p>
                     </div>
                   </div>
                 </CardContent>
@@ -113,12 +113,12 @@ export default function LocationPage() {
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100">
-                      <Clock className="h-5 w-5 text-purple-600" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-100">
+                      <Clock className="h-5 w-5 text-violet-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Business Hours</h3>
-                      <div className="mt-1 space-y-0.5 text-sm text-gray-500">
+                      <h3 className="font-semibold text-ink">Business Hours</h3>
+                      <div className="mt-1 space-y-0.5 text-sm text-ink-dim">
                         <p>Mon–Fri: {CONTACT_INFO.hours.weekday}</p>
                         <p>Saturday: {CONTACT_INFO.hours.saturday}</p>
                         <p>Sunday: {CONTACT_INFO.hours.sunday}</p>
@@ -132,18 +132,18 @@ export default function LocationPage() {
             {/* Directions */}
             <Card>
               <CardContent className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-3">Getting Here</h2>
-                <div className="space-y-3 text-sm text-gray-600">
+                <h2 className="text-xl font-semibold text-ink mb-3">Getting Here</h2>
+                <div className="space-y-3 text-sm text-ink-muted">
                   <div className="flex items-start gap-2">
-                    <Navigation className="h-4 w-4 mt-0.5 text-purple-500 shrink-0" />
+                    <Navigation className="h-4 w-4 mt-0.5 text-violet-500 shrink-0" />
                     <p><strong>From Manhattan:</strong> Take the Holland Tunnel to NJ-139 W. Merge onto US-1/9 S, then turn right onto Forrest Street. We are on the left.</p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <Navigation className="h-4 w-4 mt-0.5 text-purple-500 shrink-0" />
+                    <Navigation className="h-4 w-4 mt-0.5 text-violet-500 shrink-0" />
                     <p><strong>From Newark Airport (EWR):</strong> Take US-1/9 N toward Jersey City. Exit at Forrest Street. About 20 minutes depending on traffic.</p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <Car className="h-4 w-4 mt-0.5 text-purple-500 shrink-0" />
+                    <Car className="h-4 w-4 mt-0.5 text-violet-500 shrink-0" />
                     <p><strong>Parking:</strong> Free customer parking available on-site. Look for the NextGearAuto sign.</p>
                   </div>
                 </div>
@@ -155,8 +155,8 @@ export default function LocationPage() {
           <div>
             <Card className="sticky top-24">
               <CardContent className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-1">Send Us a Message</h2>
-                <p className="text-sm text-gray-500 mb-6">Have a question? We would love to hear from you.</p>
+                <h2 className="text-xl font-semibold text-ink mb-1">Send Us a Message</h2>
+                <p className="text-sm text-ink-dim mb-6">Have a question? We would love to hear from you.</p>
                 <ContactForm />
               </CardContent>
             </Card>

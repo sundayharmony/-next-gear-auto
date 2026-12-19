@@ -126,13 +126,13 @@ export function TicketImportPanel({
       <CardContent className="p-4 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Upload ticket or court notice</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-lg font-bold text-ink">Upload ticket or court notice</h2>
+            <p className="text-sm text-ink-dim">
               PDF scans or photos, one or many pages. Each ticket is filled in, matched to its trip by plate and date, and
               gets its own notice PDF for the court packet. Nothing is saved until you press Save.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 text-gray-400 hover:text-gray-700" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded p-1 text-ink-dim/75 hover:text-ink-muted" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -145,10 +145,10 @@ export function TicketImportPanel({
         )}
 
         {phase === "pick" && (
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-purple-200 bg-purple-50/40 px-4 py-10 text-center hover:bg-purple-50">
-            <Upload className="h-8 w-8 text-purple-500" />
-            <span className="font-medium text-gray-800">Choose ticket PDFs or photos</span>
-            <span className="text-xs text-gray-500">Multi-page scans with several notices are fine.</span>
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-violet-200 bg-violet-50/40 px-4 py-10 text-center hover:bg-violet-50">
+            <Upload className="h-8 w-8 text-violet-500" />
+            <span className="font-medium text-ink">Choose ticket PDFs or photos</span>
+            <span className="text-xs text-ink-dim">Multi-page scans with several notices are fine.</span>
             <input
               type="file"
               multiple
@@ -160,8 +160,8 @@ export function TicketImportPanel({
         )}
 
         {(phase === "reading" || phase === "saving") && (
-          <div className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-6 text-sm text-gray-700">
-            <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
+          <div className="flex items-center gap-3 rounded-lg bg-fill-subtle px-4 py-6 text-sm text-ink-muted">
+            <Loader2 className="h-5 w-5 animate-spin text-violet-600" />
             {phase === "reading"
               ? progress.total
                 ? `Reading page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}… (${mode === "free" ? "a few seconds per page" : "about 20 seconds per few pages"})`
@@ -175,7 +175,7 @@ export function TicketImportPanel({
             {warning && (
               <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{warning}</div>
             )}
-            <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-gray-700">
+            <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-ink-muted">
               <span>
                 {rows.length} ticket{rows.length === 1 ? "" : "s"} found · {rows.filter((r) => !r.existing).length} new ·{" "}
                 {rows.filter((r) => r.existing).length} already tracked
@@ -202,7 +202,7 @@ export function TicketImportPanel({
                 />
               ))}
             </div>
-            <div className="sticky bottom-0 mt-4 flex flex-wrap justify-end gap-2 border-t bg-white pt-3">
+            <div className="sticky bottom-0 mt-4 flex flex-wrap justify-end gap-2 border-t glass-bar pt-3">
               <Button variant="outline" onClick={onClose}>{phase === "done" ? "Close" : "Cancel"}</Button>
               {(phase === "review" || failed > 0) && (
                 <Button onClick={saveAll} disabled={!included.length}>

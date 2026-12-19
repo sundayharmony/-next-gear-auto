@@ -129,7 +129,7 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
                 setShowAddForm(!showAddForm);
                 setEditingId(null);
               }}
-              className="bg-white text-purple-900 hover:bg-gray-100"
+              className="bg-white text-violet-900 hover:bg-fill"
             >
               {showAddForm ? (
                 <><X className="h-4 w-4 mr-2" /> Cancel</>
@@ -167,8 +167,8 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
             label="Total Vehicles"
             value={stats.total}
             icon={Car}
-            iconClassName="text-gray-600"
-            iconBgClassName="bg-gray-100"
+            iconClassName="text-ink-muted"
+            iconBgClassName="bg-fill"
           />
           <AdminStatCard
             label="Available"
@@ -188,8 +188,8 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
             label="Avg Daily Rate"
             value={`$${stats.avgRate}`}
             icon={DollarSign}
-            iconClassName="text-purple-600"
-            iconBgClassName="bg-purple-100"
+            iconClassName="text-violet-600"
+            iconBgClassName="bg-violet-100"
           />
         </div>
 

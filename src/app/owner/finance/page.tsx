@@ -84,7 +84,7 @@ export default function OwnerFinancePage() {
       <AdminPageHeader title="Revenue & Profit" subtitle="Vehicle revenue after financing. Profit is your share after fees." />
       <AdminPageBody>
         {loading && bookings.length === 0 ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-purple-600" role="status" aria-label="Loading finance" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-violet-600" role="status" aria-label="Loading finance" /></div>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -132,7 +132,7 @@ export default function OwnerFinancePage() {
               <div className="mt-4 space-y-3 sm:hidden">
                 {filtered.length === 0 ? (
                   <AdminCard padding="sm">
-                    <p className="py-6 text-center text-sm text-gray-500">No matching bookings.</p>
+                    <p className="py-6 text-center text-sm text-ink-dim">No matching bookings.</p>
                   </AdminCard>
                 ) : (
                   filtered.map((b) => (
@@ -144,35 +144,35 @@ export default function OwnerFinancePage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-gray-900">{b.vehicleName}</p>
-                          <p className="font-mono text-xs text-gray-400">{b.id}</p>
+                          <p className="truncate font-medium text-ink">{b.vehicleName}</p>
+                          <p className="font-mono text-xs text-ink-dim/75">{b.id}</p>
                         </div>
                         <PayoutStatusBadge status={b.payoutStatus} />
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        <div className="flex justify-between border-b border-gray-50 pb-1">
-                          <span className="text-gray-500">Gross</span>
-                          <span className="tabular-nums text-gray-900">{formatCurrency(b.grossRevenue)}</span>
+                        <div className="flex justify-between border-b border-hairline pb-1">
+                          <span className="text-ink-dim">Gross</span>
+                          <span className="tabular-nums text-ink">{formatCurrency(b.grossRevenue)}</span>
                         </div>
-                        <div className="flex justify-between border-b border-gray-50 pb-1">
-                          <span className="text-gray-500">Fees/Exp.</span>
+                        <div className="flex justify-between border-b border-hairline pb-1">
+                          <span className="text-ink-dim">Fees/Exp.</span>
                           <span className="tabular-nums text-red-600">{formatCurrency(b.processingFees + b.otherExpenses)}</span>
                         </div>
-                        <div className="flex justify-between border-b border-gray-50 pb-1">
-                          <span className="text-gray-500">Net</span>
-                          <span className="tabular-nums text-gray-900">{formatCurrency(b.netRevenue)}</span>
+                        <div className="flex justify-between border-b border-hairline pb-1">
+                          <span className="text-ink-dim">Net</span>
+                          <span className="tabular-nums text-ink">{formatCurrency(b.netRevenue)}</span>
                         </div>
-                        <div className="flex justify-between border-b border-gray-50 pb-1">
-                          <span className="text-gray-500">Owner %</span>
-                          <span className="tabular-nums text-gray-900">{b.ownerPercentage}%</span>
+                        <div className="flex justify-between border-b border-hairline pb-1">
+                          <span className="text-ink-dim">Owner %</span>
+                          <span className="tabular-nums text-ink">{b.ownerPercentage}%</span>
                         </div>
                         <div className="col-span-2 flex items-center justify-between pt-1">
-                          <span className="font-medium text-gray-700">Profit</span>
-                          <span className="text-base font-bold tabular-nums text-purple-700">{formatCurrency(b.ownerPayout)}</span>
+                          <span className="font-medium text-ink-muted">Profit</span>
+                          <span className="text-base font-bold tabular-nums text-violet-700">{formatCurrency(b.ownerPayout)}</span>
                         </div>
                       </div>
                       {b.payoutDate && (
-                        <p className="mt-2 text-xs text-gray-400">Paid {formatDate(b.payoutDate)}</p>
+                        <p className="mt-2 text-xs text-ink-dim/75">Paid {formatDate(b.payoutDate)}</p>
                       )}
                     </button>
                   ))
@@ -182,7 +182,7 @@ export default function OwnerFinancePage() {
               <AdminTableWrap className="mt-4 hidden sm:block">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                    <tr className="border-b border-hairline text-left text-xs uppercase tracking-wide text-ink-dim">
                       <th className="px-4 py-3 font-semibold">Booking</th>
                       <th className="px-4 py-3 font-semibold">Vehicle</th>
                       <th className="px-4 py-3 text-right font-semibold">Gross</th>
@@ -196,23 +196,23 @@ export default function OwnerFinancePage() {
                   </thead>
                   <tbody>
                     {filtered.length === 0 ? (
-                      <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-500">No matching bookings.</td></tr>
+                      <tr><td colSpan={9} className="px-4 py-8 text-center text-ink-dim">No matching bookings.</td></tr>
                     ) : (
                       filtered.map((b) => (
                         <tr
                           key={b.id}
                           onClick={() => setSelected(b)}
-                          className="cursor-pointer border-b border-gray-100 transition-colors hover:bg-purple-50/40"
+                          className="cursor-pointer border-b border-hairline transition-colors hover:bg-violet-50/40"
                         >
-                          <td className="px-4 py-3 font-mono text-xs text-gray-500">{b.id}</td>
-                          <td className="px-4 py-3 text-gray-900">{b.vehicleName}</td>
+                          <td className="px-4 py-3 font-mono text-xs text-ink-dim">{b.id}</td>
+                          <td className="px-4 py-3 text-ink">{b.vehicleName}</td>
                           <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(b.grossRevenue)}</td>
                           <td className="px-4 py-3 text-right tabular-nums text-red-600">{formatCurrency(b.processingFees + b.otherExpenses)}</td>
                           <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(b.netRevenue)}</td>
                           <td className="px-4 py-3 text-right tabular-nums">{b.ownerPercentage}%</td>
-                          <td className="px-4 py-3 text-right font-semibold tabular-nums text-gray-900">{formatCurrency(b.ownerPayout)}</td>
+                          <td className="px-4 py-3 text-right font-semibold tabular-nums text-ink">{formatCurrency(b.ownerPayout)}</td>
                           <td className="px-4 py-3"><PayoutStatusBadge status={b.payoutStatus} /></td>
-                          <td className="px-4 py-3 whitespace-nowrap text-gray-500">{b.payoutDate ? formatDate(b.payoutDate) : "—"}</td>
+                          <td className="px-4 py-3 whitespace-nowrap text-ink-dim">{b.payoutDate ? formatDate(b.payoutDate) : "—"}</td>
                         </tr>
                       ))
                     )}

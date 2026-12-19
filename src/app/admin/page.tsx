@@ -148,15 +148,15 @@ export default function AdminDashboardPage() {
         ) : error ? (
           <AdminCard className="py-12 text-center">
             <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" aria-hidden />
-            <p className="font-medium text-gray-900">Failed to load dashboard data.</p>
-            <p className="mt-1 text-sm text-gray-500">Check your connection and try again.</p>
+            <p className="font-medium text-ink">Failed to load dashboard data.</p>
+            <p className="mt-1 text-sm text-ink-dim">Check your connection and try again.</p>
             <Button className="mt-4" onClick={() => fetchData()}>Retry</Button>
           </AdminCard>
         ) : data ? (
           <>
             {attentionCount > 0 ? (
               <section aria-label="Needs attention" className="flex flex-wrap items-center gap-2">
-                <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700">
+                <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
                   <AlertTriangle className="h-4 w-4 text-amber-500" aria-hidden />
                   Needs attention
                 </span>
@@ -231,7 +231,7 @@ export default function AdminDashboardPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gray-200/80 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                 >
                   <item.icon className="h-3.5 w-3.5" aria-hidden />
                   {item.label}
@@ -244,7 +244,7 @@ export default function AdminDashboardPage() {
               compactOnMobile
               description="Pending, awaiting-approval and active rentals — newest first"
               actions={
-                <Button asChild variant="outline" size="sm" className="gap-1 text-purple-700 border-purple-200 hover:bg-purple-50 hover:border-purple-300 max-lg:h-8 max-lg:px-2.5 max-lg:text-xs">
+                <Button asChild variant="outline" size="sm" className="gap-1 text-violet-700 border-violet-200 hover:bg-violet-50 hover:border-violet-300 max-lg:h-8 max-lg:px-2.5 max-lg:text-xs">
                   <Link href="/admin/bookings">
                     View all <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -254,16 +254,16 @@ export default function AdminDashboardPage() {
               {data.recentBookings.length === 0 ? (
                 <AdminCard className="py-12 text-center">
                   <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-green-400" aria-hidden />
-                  <p className="font-medium text-gray-700">All caught up</p>
-                  <p className="mt-1 text-sm text-gray-500">When new bookings need action or vehicles are out, they will appear here.</p>
+                  <p className="font-medium text-ink-muted">All caught up</p>
+                  <p className="mt-1 text-sm text-ink-dim">When new bookings need action or vehicles are out, they will appear here.</p>
                 </AdminCard>
               ) : (
-                <AdminCard padding="none" className="divide-y divide-gray-100 overflow-hidden">
+                <AdminCard padding="none" className="divide-y divide-hairline overflow-hidden">
                   {data.recentBookings.map((booking) => (
                     <Link
                       key={booking.id}
                       href={`/admin/bookings?booking=${booking.id}`}
-                      className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50 focus-visible:bg-purple-50 focus-visible:outline-none sm:px-5"
+                      className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-fill-subtle focus-visible:bg-violet-50 focus-visible:outline-none sm:px-5"
                     >
                       <span
                         className={cn(
@@ -275,26 +275,26 @@ export default function AdminDashboardPage() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <span className="truncate text-sm font-semibold text-gray-900 group-hover:text-purple-700">
+                          <span className="truncate text-sm font-semibold text-ink group-hover:text-violet-700">
                             {booking.customer_name || "Unknown customer"}
                           </span>
-                          <span className={cn("text-[11px] font-semibold uppercase tracking-wide", STATUS_TEXT[booking.status] || "text-gray-500")}>
+                          <span className={cn("text-[11px] font-semibold uppercase tracking-wide", STATUS_TEXT[booking.status] || "text-ink-dim")}>
                             {formatStatusLabel(booking.status)}
                           </span>
                           {booking.is_overdue ? (
                             <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700">Overdue</span>
                           ) : null}
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-gray-500">
+                        <p className="mt-0.5 truncate text-xs text-ink-dim">
                           {booking.vehicleName || "—"} · {formatDateShort(booking.pickup_date)}
                           {booking.pickup_time ? ` ${formatTime(booking.pickup_time)}` : ""} → {formatDateShort(booking.return_date)}
                           {booking.return_time ? ` ${formatTime(booking.return_time)}` : ""}
                         </p>
                       </div>
-                      <span className="shrink-0 text-sm font-bold tabular-nums text-gray-900">
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-ink">
                         {formatCurrency(booking.total_price ?? 0)}
                       </span>
-                      <ArrowRight className="hidden h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-purple-500 sm:block" aria-hidden />
+                      <ArrowRight className="hidden h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-violet-500 sm:block" aria-hidden />
                     </Link>
                   ))}
                 </AdminCard>
@@ -303,12 +303,12 @@ export default function AdminDashboardPage() {
 
             <AdminCard padding="sm" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
                   <FileText className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-gray-900">Week-to-week contracts</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-semibold text-ink">Week-to-week contracts</p>
+                  <p className="text-xs text-ink-dim">
                     Open a booking and mark it as Recurring Long-Term to generate the week-to-week contract from that booking.
                   </p>
                 </div>

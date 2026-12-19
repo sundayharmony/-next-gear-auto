@@ -144,7 +144,7 @@ export function FinancesDailyRevenueView({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500 text-xs uppercase tracking-wider">
+                  <tr className="border-b text-left text-ink-dim text-xs uppercase tracking-wider">
                     <th scope="col" className="pb-3 font-medium">
                       Date
                     </th>
@@ -158,8 +158,8 @@ export function FinancesDailyRevenueView({
                 </thead>
                 <tbody className="divide-y">
                   {allTimeDailyRevenue.map((day) => (
-                    <tr key={day.date} className="hover:bg-gray-50 transition-colors">
-                      <td className="py-3 font-medium text-gray-900">
+                    <tr key={day.date} className="hover:bg-fill-subtle transition-colors">
+                      <td className="py-3 font-medium text-ink">
                         {new Date(day.date + "T00:00:00").toLocaleDateString("en-US", {
                           weekday: "short",
                           month: "short",
@@ -179,8 +179,8 @@ export function FinancesDailyRevenueView({
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-gray-200">
-                    <td className="py-3 font-bold text-gray-900">Total</td>
+                  <tr className="border-t-2 border-hairline">
+                    <td className="py-3 font-bold text-ink">Total</td>
                     <td className="py-3 text-center font-bold">{totalBookings}</td>
                     <td className="py-3 text-right font-bold text-green-600">
                       ${totalAllTime.toLocaleString()}

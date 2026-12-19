@@ -271,12 +271,12 @@ export function LocationCombobox({
 
   return (
     <div ref={rootRef} className="relative">
-      <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
-        <MapPin className="h-3 w-3 text-purple-500" />
+      <label className="mb-1.5 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-ink-dim">
+        <MapPin className="h-3 w-3 text-violet-500" />
         {label}
       </label>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
         <input
           ref={inputRef}
           type="text"
@@ -297,10 +297,10 @@ export function LocationCombobox({
             if (value) onChange("");
           }}
           onKeyDown={onKeyDown}
-          className="w-full rounded-md border border-gray-200 py-2 pl-9 pr-9 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-60"
+          className="w-full rounded-md border border-hairline py-2 pl-9 pr-9 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-60"
         />
         {(searching || saving) && (
-          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-purple-500" />
+          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-violet-500" />
         )}
       </div>
 
@@ -308,10 +308,10 @@ export function LocationCombobox({
         <div
           id={listId}
           role="listbox"
-          className="nga-overlay-scroll absolute z-50 mt-1 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border border-gray-200 bg-white shadow-lg"
+          className="nga-overlay-scroll absolute z-50 mt-1 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border border-hairline bg-white shadow-lg"
         >
           {filteredLocations.length > 0 && (
-            <div className="border-b border-gray-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+            <div className="border-b border-hairline px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-dim/75">
               Saved locations
             </div>
           )}
@@ -324,13 +324,13 @@ export function LocationCombobox({
                 role="option"
                 aria-selected={value === loc.id}
                 className={`flex w-full flex-col gap-0.5 px-3 py-2 text-left text-sm transition-colors ${
-                  active || value === loc.id ? "bg-purple-50" : "hover:bg-gray-50"
+                  active || value === loc.id ? "bg-violet-50" : "hover:bg-fill-subtle"
                 }`}
                 onMouseEnter={() => setHighlight(index)}
                 onClick={() => pickSaved(loc)}
               >
-                <span className="font-medium text-gray-900">{locationLabel(loc)}</span>
-                <span className="truncate text-xs text-gray-500">{locationSubtitle(loc)}</span>
+                <span className="font-medium text-ink">{locationLabel(loc)}</span>
+                <span className="truncate text-xs text-ink-dim">{locationSubtitle(loc)}</span>
               </button>
             );
           })}
@@ -338,7 +338,7 @@ export function LocationCombobox({
           {enableAddressSearch && (
             <>
               {(suggestions.length > 0 || searching || query.trim().length >= 3) && (
-                <div className="border-b border-t border-gray-100 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                <div className="border-b border-t border-hairline px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-dim/75">
                   Recommended addresses
                 </div>
               )}
@@ -353,20 +353,20 @@ export function LocationCombobox({
                     role="option"
                     aria-selected={false}
                     className={`flex w-full items-start gap-2 px-3 py-2 text-left text-sm transition-colors ${
-                      active ? "bg-purple-50" : "hover:bg-gray-50"
+                      active ? "bg-violet-50" : "hover:bg-fill-subtle"
                     }`}
                     onMouseEnter={() => setHighlight(index)}
                     onClick={() => void pickSuggestion(suggestion)}
                     disabled={saving}
                   >
                     {alreadySaved ? (
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-purple-500" />
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" />
                     ) : (
                       <Plus className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
                     )}
                     <span className="min-w-0">
-                      <span className="block font-medium text-gray-900">{suggestion.formatted}</span>
-                      <span className="block text-xs text-gray-500">
+                      <span className="block font-medium text-ink">{suggestion.formatted}</span>
+                      <span className="block text-xs text-ink-dim">
                         {alreadySaved ? "Use saved location" : "Add as location and use"}
                       </span>
                     </span>
@@ -377,23 +377,23 @@ export function LocationCombobox({
                 query.trim().length >= 3 &&
                 suggestions.length === 0 &&
                 filteredLocations.length === 0 && (
-                  <p className="px-3 py-3 text-sm text-gray-500">No matching locations or addresses.</p>
+                  <p className="px-3 py-3 text-sm text-ink-dim">No matching locations or addresses.</p>
                 )}
               {query.trim().length > 0 && query.trim().length < 3 && filteredLocations.length === 0 && (
-                <p className="px-3 py-3 text-sm text-gray-500">Keep typing for address suggestions…</p>
+                <p className="px-3 py-3 text-sm text-ink-dim">Keep typing for address suggestions…</p>
               )}
             </>
           )}
 
           {!enableAddressSearch && filteredLocations.length === 0 && (
-            <p className="px-3 py-3 text-sm text-gray-500">No matching saved locations.</p>
+            <p className="px-3 py-3 text-sm text-ink-dim">No matching saved locations.</p>
           )}
         </div>
       )}
 
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
       {selected && !open && (
-        <p className="mt-1 truncate text-xs text-gray-500">{locationSubtitle(selected)}</p>
+        <p className="mt-1 truncate text-xs text-ink-dim">{locationSubtitle(selected)}</p>
       )}
     </div>
   );

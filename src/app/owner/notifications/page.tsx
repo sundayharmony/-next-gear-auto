@@ -57,7 +57,7 @@ export default function OwnerNotificationsPage() {
       />
       <AdminPageBody>
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-purple-600" role="status" aria-label="Loading notifications" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-violet-600" role="status" aria-label="Loading notifications" /></div>
         ) : notifications.length === 0 ? (
           <AdminEmptyState title="No notifications yet." />
         ) : (
@@ -72,19 +72,19 @@ export default function OwnerNotificationsPage() {
                   className={cn(
                     adminListItemClass,
                     "flex w-full items-start gap-3 text-left",
-                    !n.isRead && "border-purple-200 bg-purple-50/40"
+                    !n.isRead && "border-violet-200 bg-violet-50/40"
                   )}
                 >
-                  <span className={cn("mt-0.5 rounded-lg p-2", ICON_STYLE[n.type] ?? "text-gray-600 bg-gray-100")}>
+                  <span className={cn("mt-0.5 rounded-lg p-2", ICON_STYLE[n.type] ?? "text-ink-muted bg-fill")}>
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium text-gray-900">{n.title}</p>
-                      {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-purple-600" />}
+                      <p className="font-medium text-ink">{n.title}</p>
+                      {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-violet-600" />}
                     </div>
-                    {n.message && <p className="mt-0.5 text-sm text-gray-500">{n.message}</p>}
-                    <p className="mt-1 text-xs text-gray-400">{formatDate(n.createdAt)}</p>
+                    {n.message && <p className="mt-0.5 text-sm text-ink-dim">{n.message}</p>}
+                    <p className="mt-1 text-xs text-ink-dim/75">{formatDate(n.createdAt)}</p>
                   </div>
                 </button>
               );

@@ -81,7 +81,7 @@ function flatOptions(items: Array<ParsedOption | ParsedGroup>): ParsedOption[] {
 }
 
 const ITEM_CLASS =
-  "nga-select-item relative flex w-full cursor-pointer select-none items-center rounded-lg py-2 pl-3 pr-9 text-sm text-gray-700 outline-none transition-colors data-[highlighted]:bg-purple-50 data-[highlighted]:text-purple-700 data-[state=checked]:font-semibold data-[state=checked]:text-purple-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40";
+  "nga-select-item relative flex w-full cursor-pointer select-none items-center rounded-[10px] py-2 pl-3 pr-9 text-sm text-ink-muted outline-none transition-colors data-[highlighted]:bg-violet-wash data-[highlighted]:text-violet-ink data-[state=checked]:font-semibold data-[state=checked]:text-violet-ink data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40";
 
 function renderItem(o: ParsedOption) {
   return (
@@ -159,7 +159,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className={cn("w-full", wrapperClassName)}>
         {label && (
-          <label htmlFor={id} className="nga-label mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <label htmlFor={id} className="nga-label mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-dim">
             {label}
           </label>
         )}
@@ -176,23 +176,23 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               onFocus={onFocus as unknown as React.FocusEventHandler<HTMLButtonElement>}
               className={cn(
                 inputBase,
-                "nga-select-trigger items-center justify-between gap-2 text-left cursor-pointer pr-10 data-[state=open]:border-purple-500 data-[state=open]:bg-white data-[state=open]:ring-[3px] data-[state=open]:ring-purple-500/20",
+                "nga-select-trigger items-center justify-between gap-2 text-left cursor-pointer pr-10 data-[state=open]:border-violet-500 data-[state=open]:bg-white data-[state=open]:ring-[3px] data-[state=open]:ring-violet-500/20",
                 icon && "pl-10",
                 error
                   ? "border-red-400 focus:ring-red-500/20 focus:border-red-500 bg-red-50/50"
-                  : "border-gray-200 hover:border-purple-300 hover:bg-white",
+                  : "border-hairline hover:border-violet/40 hover:bg-white/90",
                 className,
               )}
             >
               {icon && (
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">{icon}</span>
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-dim/75">{icon}</span>
               )}
-              <span className={cn("block min-w-0 flex-1 truncate", selected && !selected.disabled ? "" : "text-gray-400")}>
+              <span className={cn("block min-w-0 flex-1 truncate", selected && !selected.disabled ? "" : "text-ink-dim/75")}>
                 <SelectPrimitive.Value>{selected ? selected.label : current}</SelectPrimitive.Value>
               </span>
               <SelectPrimitive.Icon asChild>
                 <ChevronDown
-                  className="nga-select-chevron pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 transition-transform duration-200 [[data-state=open]>&]:rotate-180"
+                  className="nga-select-chevron pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75 transition-transform duration-200 [[data-state=open]>&]:rotate-180"
                   aria-hidden="true"
                 />
               </SelectPrimitive.Icon>
@@ -203,19 +203,19 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                 sideOffset={6}
                 collisionPadding={12}
                 className={cn(
-                  "nga-select-content relative z-[1000] max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl shadow-purple-900/10",
+                  "nga-select-content relative z-[1000] max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[14px] glass-thick",
                   "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
                   contentClassName,
                 )}
               >
-                <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-gray-400">
+                <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-ink-dim/75">
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
                 </SelectPrimitive.ScrollUpButton>
                 <SelectPrimitive.Viewport className="p-1.5">
                   {items.map((item, i) =>
                     item.kind === "group" ? (
                       <SelectPrimitive.Group key={`g-${i}`}>
-                        <SelectPrimitive.Label className="nga-select-group px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                        <SelectPrimitive.Label className="nga-select-group px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-dim/75">
                           {item.label}
                         </SelectPrimitive.Label>
                         {item.options.map(renderItem)}
@@ -225,7 +225,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                     ),
                   )}
                 </SelectPrimitive.Viewport>
-                <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-gray-400">
+                <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-ink-dim/75">
                   <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </SelectPrimitive.ScrollDownButton>
               </SelectPrimitive.Content>
@@ -248,7 +248,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           </select>
         </div>
         {error && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-500">{error}</p>}
-        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-gray-400">{hint}</p>}
+        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink-dim/75">{hint}</p>}
       </div>
     );
   },

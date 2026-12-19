@@ -21,7 +21,7 @@ export interface CashFlowPoint {
 
 export default function FinancesOverviewCharts({ data }: { data: CashFlowPoint[] }) {
   if (!data.length) {
-    return <p className="text-sm text-gray-500 text-center py-8">No cash-flow data for this range.</p>;
+    return <p className="text-sm text-ink-dim text-center py-8">No cash-flow data for this range.</p>;
   }
 
   return (

@@ -92,8 +92,8 @@ function InvoiceHtmlPreview({
   }, [detail, additionalItems, dueDate]);
 
   return (
-    <div className="border rounded-lg overflow-hidden max-h-80 overflow-y-auto bg-white">
-      {loadingHtml && <p className="p-4 text-sm text-gray-500 text-center">Rendering preview…</p>}
+    <div className="rounded-lg overflow-hidden max-h-80 overflow-y-auto surface">
+      {loadingHtml && <p className="p-4 text-sm text-ink-dim text-center">Rendering preview…</p>}
       {htmlError && <p className="p-4 text-sm text-red-600">{htmlError}</p>}
       {!loadingHtml && !htmlError && htmlPreview && (
         <div className="p-2 text-sm" dangerouslySetInnerHTML={{ __html: htmlPreview }} />
@@ -130,16 +130,16 @@ export function InvoicePreviewPanel({
     <div className="w-full max-w-5xl">
       <Card>
         <CardContent className="p-4 sm:p-6 space-y-4">
-          <div className="text-center pb-2 border-b border-gray-200">
+          <div className="text-center pb-2 border-b border-hairline">
             <img src="/images/logo.png" alt="NextGearAuto" className="mx-auto mb-3 h-auto w-56 max-w-full" />
-            <p className="text-sm text-gray-600">Next Gear Auto LLC · 92 Forrest Street, Jersey City, NJ 07304</p>
+            <p className="text-sm text-ink-muted">Next Gear Auto LLC · 92 Forrest Street, Jersey City, NJ 07304</p>
           </div>
           {detailLoading || !detail ? (
-            <p className="text-sm text-gray-500 py-6 text-center">Loading…</p>
+            <p className="text-sm text-ink-dim py-6 text-center">Loading…</p>
           ) : (
             <>
-              <p className="text-sm text-gray-500">
-                Invoice # <span className="font-mono font-semibold text-gray-900">{displayDocumentNumber(detail.id)}</span>
+              <p className="text-sm text-ink-dim">
+                Invoice # <span className="font-mono font-semibold text-ink">{displayDocumentNumber(detail.id)}</span>
               </p>
               <DocumentPdfActions
                 previewUrl={`/api/admin/invoices/${detail.id}/pdf`}
@@ -150,28 +150,28 @@ export function InvoicePreviewPanel({
 
               <div className="text-sm space-y-1">
                 <p>
-                  <span className="text-gray-500">Booking:</span>{" "}
+                  <span className="text-ink-dim">Booking:</span>{" "}
                   <Link
                     href={`${bookingsHref}?highlight=${detail.booking_id}`}
-                    className="text-purple-600 hover:underline font-mono text-xs"
+                    className="text-violet-600 hover:underline font-mono text-xs"
                   >
                     {detail.booking_id}
                   </Link>
                 </p>
                 <p>
-                  <span className="text-gray-500">Sends:</span> {detail.send_count}
+                  <span className="text-ink-dim">Sends:</span> {detail.send_count}
                 </p>
                 <Badge className={INVOICE_STATUS_COLORS[detail.paymentStatus]}>
                   {INVOICE_STATUS_LABELS[detail.paymentStatus]} — balance {fmt(detail.liveBalance)}
                 </Badge>
               </div>
 
-              <div className="flex gap-1 p-1 bg-gray-100 rounded-lg">
+              <div className="flex gap-1 p-1 bg-fill rounded-lg">
                 <button
                   type="button"
                   onClick={() => setDetailTab("edit")}
                   className={`flex-1 px-3 py-1.5 text-sm font-medium rounded-md ${
-                    detailTab === "edit" ? "bg-purple-600 text-white" : "text-gray-600 hover:bg-purple-50"
+                    detailTab === "edit" ? "bg-violet-600 text-white" : "text-ink-muted hover:bg-violet-50"
                   }`}
                 >
                   Edit
@@ -180,7 +180,7 @@ export function InvoicePreviewPanel({
                   type="button"
                   onClick={() => setDetailTab("preview")}
                   className={`flex-1 px-3 py-1.5 text-sm font-medium rounded-md ${
-                    detailTab === "preview" ? "bg-purple-600 text-white" : "text-gray-600 hover:bg-purple-50"
+                    detailTab === "preview" ? "bg-violet-600 text-white" : "text-ink-muted hover:bg-violet-50"
                   }`}
                 >
                   Preview
@@ -206,7 +206,7 @@ export function InvoicePreviewPanel({
 
               <Link
                 href={`${bookingsHref}?highlight=${detail.booking_id}`}
-                className="flex items-center justify-center gap-1 text-sm text-purple-600 hover:underline"
+                className="flex items-center justify-center gap-1 text-sm text-violet-600 hover:underline"
               >
                 Open booking
                 <ExternalLink className="h-3 w-3" />
@@ -214,8 +214,8 @@ export function InvoicePreviewPanel({
 
               {detail.sendHistory.length > 0 && (
                 <div className="pt-3 border-t">
-                  <p className="text-xs font-semibold text-gray-700 mb-2">Send history</p>
-                  <ul className="space-y-2 max-h-32 overflow-y-auto text-xs text-gray-600">
+                  <p className="text-xs font-semibold text-ink-muted mb-2">Send history</p>
+                  <ul className="space-y-2 max-h-32 overflow-y-auto text-xs text-ink-muted">
                     {detail.sendHistory.map((h) => (
                       <li key={h.id}>
                         {formatDate(h.created_at)} — {h.performed_by || "Staff"}

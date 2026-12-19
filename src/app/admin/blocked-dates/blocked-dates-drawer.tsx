@@ -68,14 +68,14 @@ export function BlockedDatesManualForm({
   if (!show) return null;
 
   return (
-    <Card className="mb-6 border-purple-200 bg-purple-50/30">
+    <Card className="mb-6 border-violet-200 bg-violet-50/30">
       <CardContent className="p-5">
-        <h3 className="text-sm font-semibold text-purple-800 mb-3 flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-violet-800 mb-3 flex items-center gap-2">
           <Calendar className="h-4 w-4" /> Block Date Range
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
               Vehicle
             </label>
             <Select
@@ -92,13 +92,13 @@ export function BlockedDatesManualForm({
             </Select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
               Start Date
             </label>
             <DatePicker value={manualStartDate} min={today} onChange={onManualStartDateChange} />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
               End Date
             </label>
             <DatePicker
@@ -108,7 +108,7 @@ export function BlockedDatesManualForm({
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+            <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
               Reason (optional)
             </label>
             <Input
@@ -173,7 +173,7 @@ export function BlockedDatesEmailForm({
         <h3 className="text-sm font-semibold text-blue-800 mb-3 flex items-center gap-2">
           <Mail className="h-4 w-4" /> Paste Turo Booking Email
         </h3>
-        <p className="text-xs text-gray-500 mb-3">
+        <p className="text-xs text-ink-dim mb-3">
           Copy the full text of the Turo booking confirmation email and paste it below. The system
           will extract the vehicle, dates, and guest name automatically.
         </p>
@@ -195,7 +195,7 @@ export function BlockedDatesEmailForm({
         </div>
 
         {parseResult && (
-          <div className="mt-4 p-4 bg-white rounded-lg border">
+          <div className="mt-4 p-4 surface rounded-lg">
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               <Badge
                 className={
@@ -215,7 +215,7 @@ export function BlockedDatesEmailForm({
                 <Badge className="bg-blue-100 text-blue-800">Extension</Badge>
               )}
               {parseResult.rawMatches.length > 0 && (
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-ink-dim/75">
                   Found: {parseResult.rawMatches.join(" · ")}
                 </span>
               )}
@@ -223,39 +223,39 @@ export function BlockedDatesEmailForm({
 
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <label className="text-xs font-medium text-gray-500">Start Date</label>
+                <label className="text-xs font-medium text-ink-dim">Start Date</label>
                 <p className="font-semibold">
                   {parseResult.startDate || <span className="text-red-500">Not found</span>}
                 </p>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500">End Date</label>
+                <label className="text-xs font-medium text-ink-dim">End Date</label>
                 <p className="font-semibold">
                   {parseResult.endDate || <span className="text-red-500">Not found</span>}
                 </p>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500">Guest</label>
+                <label className="text-xs font-medium text-ink-dim">Guest</label>
                 <p className="font-semibold">{parseResult.guestName || "—"}</p>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500">Vehicle Detected</label>
+                <label className="text-xs font-medium text-ink-dim">Vehicle Detected</label>
                 <p className="font-semibold">{parseResult.vehicleDescription || "—"}</p>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500">Pickup Time</label>
+                <label className="text-xs font-medium text-ink-dim">Pickup Time</label>
                 <p className="font-semibold">
                   {parseResult.pickupTime ? formatBlockedTime(parseResult.pickupTime) : "—"}
                 </p>
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-500">Return Time</label>
+                <label className="text-xs font-medium text-ink-dim">Return Time</label>
                 <p className="font-semibold">
                   {parseResult.returnTime ? formatBlockedTime(parseResult.returnTime) : "—"}
                 </p>
               </div>
               <div className="col-span-2">
-                <label className="text-xs font-medium text-gray-500">Pickup Location</label>
+                <label className="text-xs font-medium text-ink-dim">Pickup Location</label>
                 <p className="font-semibold">{displayBlockedDateLocation(parseResult.location) || "—"}</p>
               </div>
             </div>
@@ -286,7 +286,7 @@ export function BlockedDatesEmailForm({
 
             {parseResult.startDate && parseResult.endDate && !parseResult.isCancellation && (
               <div className="mt-4 pt-3 border-t">
-                <label className="text-xs font-semibold text-gray-700 block mb-1">
+                <label className="text-xs font-semibold text-ink-muted block mb-1">
                   Select Vehicle to Block
                 </label>
                 <Select
@@ -402,11 +402,11 @@ export function BlockedDatesEditDrawer({
 
   return (
     <StaffSidePanel onClose={onCancel} ariaLabel="Edit blocked date" maxWidthClassName="lg:max-w-xl">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Edit Blocked Date</h2>
+        <div className="sticky top-0 glass-bar border-b border-hairline p-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-ink">Edit Blocked Date</h2>
           <button
             onClick={onCancel}
-            className="p-2 text-gray-400 hover:text-gray-600 -mr-2"
+            className="p-2 text-ink-dim/75 hover:text-ink-muted -mr-2"
             aria-label="Close edit drawer"
           >
             <X className="h-5 w-5" />
@@ -476,7 +476,7 @@ export function BlockedDatesEditDrawer({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Vehicle
               </label>
               <Select
@@ -493,13 +493,13 @@ export function BlockedDatesEditDrawer({
               </Select>
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Start Date
               </label>
               <DatePicker value={editStartDate} onChange={onEditStartDateChange} />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 End Date
                 {isExtending && (
                   <span className="ml-1 text-blue-600 normal-case font-normal">(extending)</span>
@@ -508,7 +508,7 @@ export function BlockedDatesEditDrawer({
               <DatePicker value={editEndDate} min={editStartDate} onChange={onEditEndDateChange} />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Reason
               </label>
               <Input
@@ -518,19 +518,19 @@ export function BlockedDatesEditDrawer({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Pickup Time
               </label>
               <TimeSelect value={editPickupTime} onChange={onEditPickupTimeChange} aria-label="Pickup time" />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Return Time
               </label>
               <TimeSelect value={editReturnTime} onChange={onEditReturnTimeChange} aria-label="Return time" />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Location
               </label>
               <Input
@@ -540,7 +540,7 @@ export function BlockedDatesEditDrawer({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1 block">
+              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1 block">
                 Earnings ($)
               </label>
               <Input
@@ -598,11 +598,11 @@ export function BlockedDatesDetailDrawer({
 
   return (
     <StaffSidePanel onClose={onClose} ariaLabel="Blocked trip details">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Blocked Trip Details</h2>
+        <div className="sticky top-0 glass-bar border-b border-hairline p-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-ink">Blocked Trip Details</h2>
           <button
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 -mr-2"
+            className="p-2 text-ink-dim/75 hover:text-ink-muted -mr-2"
             aria-label="Close blocked trip details"
           >
             <X className="h-5 w-5" />
@@ -610,11 +610,11 @@ export function BlockedDatesDetailDrawer({
         </div>
         <div className="p-5 space-y-4">
           <div>
-            <p className="text-xs text-gray-500">Vehicle</p>
+            <p className="text-xs text-ink-dim">Vehicle</p>
             <p className="font-semibold">
               <Link
                 href={getStaffVehicleDetailsHref(block.vehicle_id, pathname)}
-                className="hover:text-purple-700 hover:underline"
+                className="hover:text-violet-700 hover:underline"
               >
                 {getVehicleName(block.vehicle_id)}
               </Link>
@@ -622,18 +622,18 @@ export function BlockedDatesDetailDrawer({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-gray-500">Start</p>
+              <p className="text-xs text-ink-dim">Start</p>
               <p className="font-medium">{formatBlockedDate(block.start_date)}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 {block.pickup_time
                   ? formatBlockedTime(block.pickup_time)
                   : "Time not provided"}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">End</p>
+              <p className="text-xs text-ink-dim">End</p>
               <p className="font-medium">{formatBlockedDate(block.end_date)}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-dim">
                 {block.return_time
                   ? formatBlockedTime(block.return_time)
                   : "Time not provided"}
@@ -641,17 +641,17 @@ export function BlockedDatesDetailDrawer({
             </div>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Driver</p>
+            <p className="text-xs text-ink-dim">Driver</p>
             <p className="font-medium">
               {getTuroDriverFromReason(block.reason) || "Unknown"}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Pickup Location</p>
+            <p className="text-xs text-ink-dim">Pickup Location</p>
             <p className="font-medium">{displayBlockedDateLocation(block.location) || "Not available"}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Earnings</p>
+            <p className="text-xs text-ink-dim">Earnings</p>
             <p className="font-medium">
               {block.earnings != null
                 ? `$${Number(block.earnings).toFixed(2)}`
@@ -672,14 +672,14 @@ export function BlockedDatesDetailDrawer({
             </div>
           )}
           <div>
-            <p className="text-xs text-gray-500">Source</p>
+            <p className="text-xs text-ink-dim">Source</p>
             <p className="font-medium">
               {block.source === "turo-email" ? "Turo Email" : "Manual"}
             </p>
           </div>
           {block.reason && (
             <div>
-              <p className="text-xs text-gray-500">Notes</p>
+              <p className="text-xs text-ink-dim">Notes</p>
               <p className="font-medium">{block.reason}</p>
             </div>
           )}

@@ -82,12 +82,12 @@ export function ReviewForm({
 
   if (submitted) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
+      <div className="rounded-xl surface p-6 text-center">
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
           <Star className="h-6 w-6 text-green-600" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-900">Thank You!</h3>
-        <p className="mt-1 text-sm text-gray-500">
+        <h3 className="text-lg font-semibold text-ink">Thank You!</h3>
+        <p className="mt-1 text-sm text-ink-dim">
           Your review has been submitted and will appear after approval.
         </p>
         <Button variant="outline" className="mt-4" onClick={onClose}>
@@ -98,15 +98,15 @@ export function ReviewForm({
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6">
+    <div className="rounded-xl surface p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">
+        <h3 className="text-lg font-semibold text-ink">
           Review: {vehicleName}
         </h3>
         <button
           onClick={onClose}
           aria-label="Close review form"
-          className="text-gray-400 hover:text-gray-600 transition-colors"
+          className="text-ink-dim/75 hover:text-ink-muted transition-colors"
         >
           <X className="h-5 w-5" />
         </button>
@@ -115,7 +115,7 @@ export function ReviewForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Star rating */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-ink-muted mb-2">
             Rating
           </label>
           <div className="flex gap-1">
@@ -147,7 +147,7 @@ export function ReviewForm({
           <div>
             <label
               htmlFor="reviewer-name"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-ink-muted mb-1"
             >
               Your Name
             </label>
@@ -158,7 +158,7 @@ export function ReviewForm({
               onChange={(e) => { setCustomerName(e.target.value); setError(""); }}
               placeholder="John Doe"
               maxLength={100}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+              className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
             />
           </div>
         )}
@@ -167,7 +167,7 @@ export function ReviewForm({
         <div>
           <label
             htmlFor="review-text"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-ink-muted mb-1"
           >
             Your Review
           </label>
@@ -178,9 +178,9 @@ export function ReviewForm({
             placeholder="Share your experience..."
             maxLength={500}
             rows={4}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 resize-none"
+            className="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 resize-none"
           />
-          <p className="mt-1 text-xs text-gray-400">{text.length}/500</p>
+          <p className="mt-1 text-xs text-ink-dim/75">{text.length}/500</p>
         </div>
 
         {error && (

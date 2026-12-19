@@ -55,16 +55,16 @@ export function AgendaDateStrip({ days, selectedDate, onSelectDate, className }:
             className={cn(
               "flex min-w-[46px] flex-1 flex-col items-center rounded-xl border-0 px-1 py-2 transition-all active:scale-95",
               selected
-                ? "bg-purple-600 text-white shadow-md shadow-purple-200"
+                ? "bg-violet-600 text-white shadow-md shadow-violet-200"
                 : day.isToday
-                  ? "bg-purple-50 text-purple-700"
-                  : "text-gray-600 hover:bg-gray-50 bg-transparent"
+                  ? "bg-violet-50 text-violet-700"
+                  : "text-ink-muted hover:bg-fill-subtle bg-transparent"
             )}
           >
             <span
               className={cn(
                 "text-[10px] font-medium uppercase leading-none",
-                selected ? "text-purple-200" : day.isToday ? "text-purple-500" : "text-gray-400"
+                selected ? "text-violet-200" : day.isToday ? "text-violet-500" : "text-ink-dim/75"
               )}
             >
               {day.label}
@@ -76,7 +76,7 @@ export function AgendaDateStrip({ days, selectedDate, onSelectDate, className }:
               <div
                 className={cn(
                   "mt-0.5 h-1.5 w-1.5 rounded-full",
-                  selected ? "bg-white" : "bg-purple-400"
+                  selected ? "bg-white" : "bg-violet-400"
                 )}
               />
             ) : null}

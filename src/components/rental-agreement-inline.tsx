@@ -74,7 +74,7 @@ const formatTime = (t: string | undefined | null) => {
 
 const Field = ({ value, width = "auto" }: { value?: string | number | null; width?: string }) => (
   <span
-    className="inline-block border-b border-gray-400 min-w-[60px] px-1 text-gray-900 font-medium"
+    className="inline-block border-b border-gray-400 min-w-[60px] px-1 text-ink font-medium"
     style={{ width, maxWidth: "100%" }}
   >
     {value || "\u00A0"}
@@ -108,20 +108,20 @@ function Page1({
       {/* Header */}
       <div className="text-center mb-6">
         <img src="/images/logo.png" alt="NextGearAuto" className="mx-auto mb-3 h-auto w-56 max-w-full" />
-        <h2 className="text-xl font-bold text-gray-900 mb-1">
+        <h2 className="text-xl font-bold text-ink mb-1">
           {isWeeklyRecurring ? "WEEK-TO-WEEK LONG-TERM RENTAL AGREEMENT" : "VEHICLE RENTAL AGREEMENT"}
         </h2>
-        <p className="text-sm text-gray-600">Next Gear Auto LLC</p>
-        <p className="text-sm text-gray-600">92 Forrest Street, Jersey City, NJ 07304</p>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-muted">Next Gear Auto LLC</p>
+        <p className="text-sm text-ink-muted">92 Forrest Street, Jersey City, NJ 07304</p>
+        <p className="text-sm text-ink-muted">
           Phone: (551) 429-3472 | Email: contact@rentnextgearauto.com
         </p>
-        <p className="text-[11px] text-gray-400 mt-1">Agreement version {AGREEMENT_VERSION}</p>
+        <p className="text-[11px] text-ink-dim/75 mt-1">Agreement version {AGREEMENT_VERSION}</p>
       </div>
 
       {/* Vehicle Information */}
       <div className="mb-5">
-        <h3 className="font-bold text-sm text-gray-900 border-b border-gray-300 pb-1 mb-3">
+        <h3 className="font-bold text-sm text-ink border-b border-hairline-strong pb-1 mb-3">
           VEHICLE INFORMATION
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 sm:gap-x-6 gap-y-2">
@@ -136,7 +136,7 @@ function Page1({
           <span className="font-semibold">Condition:</span>{" "}
           <span className="inline-flex gap-3 ml-2">
             <label className="inline-flex items-center gap-1"><span role="img" aria-label="unchecked" className="w-3.5 h-3.5 border border-gray-400 rounded-sm inline-block" /> Excellent</label>
-            <label className="inline-flex items-center gap-1"><span role="img" aria-label="checked" className="w-3.5 h-3.5 border border-gray-400 rounded-sm inline-block bg-purple-600" /> Good</label>
+            <label className="inline-flex items-center gap-1"><span role="img" aria-label="checked" className="w-3.5 h-3.5 border border-gray-400 rounded-sm inline-block bg-violet-600" /> Good</label>
             <label className="inline-flex items-center gap-1"><span role="img" aria-label="unchecked" className="w-3.5 h-3.5 border border-gray-400 rounded-sm inline-block" /> Fair</label>
             <label className="inline-flex items-center gap-1"><span role="img" aria-label="unchecked" className="w-3.5 h-3.5 border border-gray-400 rounded-sm inline-block" /> Poor</label>
           </span>
@@ -145,8 +145,8 @@ function Page1({
 
       {/* Section 1 */}
       <div className="mb-5">
-        <h3 className="font-bold text-sm text-gray-900 border-b border-gray-300 pb-1 mb-2">1. PARTIES & IDENTIFICATION</h3>
-        <p className="mb-3 text-gray-700">
+        <h3 className="font-bold text-sm text-ink border-b border-hairline-strong pb-1 mb-2">1. PARTIES & IDENTIFICATION</h3>
+        <p className="mb-3 text-ink-muted">
           This Vehicle Rental Agreement (&quot;Agreement&quot;) is entered into between Next Gear Auto LLC
           (&quot;Lessor&quot;) and the individual listed as Renter below. Renter affirms that all provided
           information is accurate and complete. Any misrepresentation voids all liability protections.
@@ -161,7 +161,7 @@ function Page1({
 
       {/* Section 2 */}
       <div className="mb-5">
-        <h3 className="font-bold text-sm text-gray-900 border-b border-gray-300 pb-1 mb-2">
+        <h3 className="font-bold text-sm text-ink border-b border-hairline-strong pb-1 mb-2">
           {isWeeklyRecurring ? "2. WEEKLY RENTAL TERM, RENEWAL & LATE FEES" : "2. RENTAL PERIOD & LATE FEES"}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 sm:gap-x-6 gap-y-2 mb-2">
@@ -175,7 +175,7 @@ function Page1({
           </div>
         </div>
         {(bookingContext?.pickupLocationName || bookingContext?.returnLocationName) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1 mb-2 text-gray-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1 mb-2 text-ink-muted">
             {bookingContext.pickupLocationName && (
               <div>
                 <span className="font-semibold">Pickup location:</span> {bookingContext.pickupLocationName}
@@ -189,23 +189,23 @@ function Page1({
           </div>
         )}
         {isWeeklyRecurring ? (
-          <p className="text-gray-700">
+          <p className="text-ink-muted">
             This agreement is structured for recurring 7-day terms. Each weekly rebooking uses the same rate unless updated in writing before renewal.
-            <span className="font-semibold text-gray-900"> Late Fee Policy: $75 per hour. Any time after 59 minutes late may be charged as a full additional rental day.</span>
+            <span className="font-semibold text-ink"> Late Fee Policy: $75 per hour. Any time after 59 minutes late may be charged as a full additional rental day.</span>
           </p>
         ) : (
-          <p className="font-semibold text-gray-900">Late Fee Policy: $75 per hour. Any time after 59 minutes late will be charged as a full additional rental day.</p>
+          <p className="font-semibold text-ink">Late Fee Policy: $75 per hour. Any time after 59 minutes late will be charged as a full additional rental day.</p>
         )}
       </div>
 
       {/* Section 3 */}
       <div className="mb-5">
-        <h3 className="font-bold text-sm text-gray-900 border-b border-gray-300 pb-1 mb-2">3. AUTHORIZED DRIVERS</h3>
+        <h3 className="font-bold text-sm text-ink border-b border-hairline-strong pb-1 mb-2">3. AUTHORIZED DRIVERS</h3>
         <div className="grid grid-cols-1 gap-y-2 mb-2">
           <div className="flex flex-wrap gap-y-1"><span className="font-semibold">Primary Renter (age 18+):</span>{" "}<Field value={customerName} width="200px" /><span className="ml-4 font-semibold">Driver&apos;s Lic:</span>{" "}<Field width="120px" /></div>
           <div className="flex flex-wrap gap-y-1"><span className="font-semibold">Additional Driver (age 18+):</span>{" "}<Field width="200px" /><span className="ml-4 font-semibold">Driver&apos;s Lic:</span>{" "}<Field width="120px" /></div>
         </div>
-        <p className="text-gray-700 max-w-prose">
+        <p className="text-ink-muted max-w-prose">
           Only these two drivers are authorized to operate this vehicle. Any operation by an unauthorized
           driver voids insurance protections, triggers $750 in liquidated damages, makes Renter fully liable for all
           damage and third-party claims, and authorizes immediate termination and lawful vehicle recovery.
@@ -214,7 +214,7 @@ function Page1({
 
       {/* Section 4 */}
       <div className="mb-5">
-        <h3 className="font-bold text-sm text-gray-900 border-b border-gray-300 pb-1 mb-2">
+        <h3 className="font-bold text-sm text-ink border-b border-hairline-strong pb-1 mb-2">
           {isWeeklyRecurring ? "4. WEEKLY RECURRING RATE & PAYMENT TERMS" : "4. RENTAL RATES & PAYMENT TERMS"}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 sm:gap-x-6 gap-y-2 mb-2">
@@ -230,26 +230,26 @@ function Page1({
           <div><span className="font-semibold">Balance Due at Pickup: $</span>{" "}<Field value={balanceDue && Number.isFinite(balanceDue) && balanceDue > 0 ? balanceDue.toFixed(2) : "0.00"} width="100px" /></div>
         </div>
         {isWeeklyRecurring && (
-          <p className="text-gray-700 mb-2">
+          <p className="text-ink-muted mb-2">
             Renewal Billing: Weekly recurring payment is due at the start of each new 7-day term.
           </p>
         )}
         {isWeeklyRecurring && weeklyDueDay && (
-          <p className="text-gray-700 mb-2">
-            Weekly payment due every <span className="font-semibold text-gray-900">{weeklyDueDay}</span>.
+          <p className="text-ink-muted mb-2">
+            Weekly payment due every <span className="font-semibold text-ink">{weeklyDueDay}</span>.
           </p>
         )}
         <div className="mb-2">
           <span className="font-semibold">Payment Method:</span>{" "}
-          <span className="text-gray-900 font-medium">{paymentLabel}</span>
+          <span className="text-ink font-medium">{paymentLabel}</span>
         </div>
         {bookingContext?.extrasSummary && (
-          <p className="text-gray-700 mb-1">
+          <p className="text-ink-muted mb-1">
             <span className="font-semibold">Extras:</span> {bookingContext.extrasSummary}
           </p>
         )}
         {bookingContext?.promoCode && (
-          <p className="text-gray-700 mb-1">
+          <p className="text-ink-muted mb-1">
             <span className="font-semibold">Promo:</span> {bookingContext.promoCode}
             {bookingContext.discountAmount
               ? ` (−$${bookingContext.discountAmount.toFixed(2)})`
@@ -257,29 +257,29 @@ function Page1({
           </p>
         )}
         {bookingContext?.insuranceProofOnFile ? (
-          <p className="text-gray-700 mb-1">
+          <p className="text-ink-muted mb-1">
             <span className="font-semibold">Insurance:</span> Renter&apos;s own policy — proof on file for this booking.
           </p>
         ) : (
-          <p className="text-gray-700 mb-1">
+          <p className="text-ink-muted mb-1">
             <span className="font-semibold">Insurance:</span> No proof of insurance on file. Unless proof is provided
             before or at pickup, the ${UNINSURED_DRIVER_FEE_USD} Uninsured Driver Fee applies and Renter pays out of pocket for any
             and all damage.
           </p>
         )}
-        <p className="text-gray-700"><strong>Included:</strong> 200 miles per day</p>
-        <p className="text-gray-700"><strong>Extra Miles:</strong> $0.39 per mile over 200/day</p>
+        <p className="text-ink-muted"><strong>Included:</strong> 200 miles per day</p>
+        <p className="text-ink-muted"><strong>Extra Miles:</strong> $0.39 per mile over 200/day</p>
         {RENTAL_AGREEMENT_SECTION_4_PAYMENT_ADDENDUM.paragraphs.map((p) => (
-          <p key={p.slice(0, 40)} className="text-gray-700 mt-2 max-w-prose">{p}</p>
+          <p key={p.slice(0, 40)} className="text-ink-muted mt-2 max-w-prose">{p}</p>
         ))}
-        <p className="font-semibold text-gray-900 mt-3 mb-1">{RENTAL_AGREEMENT_SECTION_4A_AUTHORIZED.title}</p>
+        <p className="font-semibold text-ink mt-3 mb-1">{RENTAL_AGREEMENT_SECTION_4A_AUTHORIZED.title}</p>
         {RENTAL_AGREEMENT_SECTION_4A_AUTHORIZED.paragraphs.map((p) => (
-          <p key={p.slice(0, 40)} className="text-gray-700 max-w-prose">{p}</p>
+          <p key={p.slice(0, 40)} className="text-ink-muted max-w-prose">{p}</p>
         ))}
       </div>
 
-      <div className="border-t border-dashed border-gray-300 my-4" />
-      <p className="text-center text-[11px] text-gray-400 italic">Page 1 of 3 — Renter Signature Required</p>
+      <div className="border-t border-dashed border-hairline-strong my-4" />
+      <p className="text-center text-[11px] text-ink-dim/75 italic">Page 1 of 3 — Renter Signature Required</p>
     </div>
   );
 }
@@ -300,8 +300,8 @@ function Page2() {
         </AgreementInlineSection>
       ))}
 
-      <div className="border-t border-dashed border-gray-300 my-4" />
-      <p className="text-center text-[11px] text-gray-400 italic">Page 2 of 3 — GPS Acknowledgement & Renter Signatures Required</p>
+      <div className="border-t border-dashed border-hairline-strong my-4" />
+      <p className="text-center text-[11px] text-ink-dim/75 italic">Page 2 of 3 — GPS Acknowledgement & Renter Signatures Required</p>
     </div>
   );
 }
@@ -316,8 +316,8 @@ function Page3({ customerName }: { customerName?: string }) {
 
       {/* Signatures Section */}
       <div className="mb-4">
-        <h3 className="font-bold text-sm text-gray-900 border-b-2 border-gray-900 pb-1 mb-2">SIGNATURES & ACKNOWLEDGMENT</h3>
-        <p className="italic text-gray-700 mb-4 max-w-prose">
+        <h3 className="font-bold text-sm text-ink border-b-2 border-gray-900 pb-1 mb-2">SIGNATURES & ACKNOWLEDGMENT</h3>
+        <p className="italic text-ink-muted mb-4 max-w-prose">
           By signing below, Renter acknowledges reading, understanding, and agreeing to all terms including
           payment obligations, unpaid balance remedies, GPS tracking, and indemnification.
         </p>
@@ -337,8 +337,8 @@ function Page3({ customerName }: { customerName?: string }) {
         </div>
       </div>
 
-      <div className="border-t border-dashed border-gray-300 my-4" />
-      <p className="text-center text-[11px] text-gray-400 italic">Page 3 of 3 — Renter Signatures Required</p>
+      <div className="border-t border-dashed border-hairline-strong my-4" />
+      <p className="text-center text-[11px] text-ink-dim/75 italic">Page 3 of 3 — Renter Signatures Required</p>
     </div>
   );
 }
@@ -381,7 +381,7 @@ export function RentalAgreementInline({
   const page = currentPage || 1;
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 text-[13px] leading-relaxed text-gray-800">
+    <div className="surface rounded-lg text-[13px] leading-relaxed text-ink">
       {page === 1 && <Page1 {...pageProps} />}
       {page === 2 && <Page2 />}
       {page === 3 && <Page3 customerName={customerName} />}
@@ -392,7 +392,7 @@ export function RentalAgreementInline({
           <div
             key={p}
             className={`h-2 w-8 rounded-full transition-colors ${
-              p === page ? "bg-purple-600" : "bg-gray-200"
+              p === page ? "bg-violet-600" : "bg-fill-strong"
             }`}
           />
         ))}

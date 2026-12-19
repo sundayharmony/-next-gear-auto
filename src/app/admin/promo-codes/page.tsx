@@ -212,7 +212,7 @@ export default function AdminPromoCodesPage({
               <RefreshCw className={`h-3.5 w-3.5 sm:mr-1 ${loading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
-            <Button size="sm" onClick={() => setShowAddForm(!showAddForm)} className="bg-white text-purple-900 hover:bg-gray-100">
+            <Button size="sm" onClick={() => setShowAddForm(!showAddForm)} className="bg-white text-violet-900 hover:bg-fill">
               <Plus className="h-4 w-4 mr-1" /> New code
             </Button>
           </>
@@ -226,40 +226,40 @@ export default function AdminPromoCodesPage({
 
         {/* Add Form */}
         {showAddForm && (
-          <Card className="border-purple-200">
+          <Card className="border-violet-200">
             <CardContent className="p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">Create Promo Code</h3>
+              <h3 className="font-semibold text-ink mb-4">Create Promo Code</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Code <span className="text-red-500">*</span></label>
-                  <Input value={newCode.code || ""} onChange={(e) => setNewCode({ ...newCode, code: e.target.value.toUpperCase() })} placeholder="e.g. SUMMER20" className="uppercase focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Code <span className="text-red-500">*</span></label>
+                  <Input value={newCode.code || ""} onChange={(e) => setNewCode({ ...newCode, code: e.target.value.toUpperCase() })} placeholder="e.g. SUMMER20" className="uppercase focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Discount Type</label>
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Discount Type</label>
                   <Select value={newCode.discountType} onChange={(e) => setNewCode({ ...newCode, discountType: e.target.value as "percentage" | "fixed" })}>
                     <option value="percentage">Percentage (%)</option>
                     <option value="fixed">Fixed Amount ($)</option>
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Discount Value</label>
-                  <Input type="number" value={newCode.discountValue || 0} onChange={(e) => setNewCode({ ...newCode, discountValue: Number(e.target.value) })} className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Discount Value</label>
+                  <Input type="number" value={newCode.discountValue || 0} onChange={(e) => setNewCode({ ...newCode, discountValue: Number(e.target.value) })} className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Min Booking ($)</label>
-                  <Input type="number" value={newCode.minBookingAmount || 0} onChange={(e) => setNewCode({ ...newCode, minBookingAmount: Number(e.target.value) })} className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Min Booking ($)</label>
+                  <Input type="number" value={newCode.minBookingAmount || 0} onChange={(e) => setNewCode({ ...newCode, minBookingAmount: Number(e.target.value) })} className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Max Uses</label>
-                  <Input type="number" value={newCode.maxUses || 100} onChange={(e) => setNewCode({ ...newCode, maxUses: Number(e.target.value) })} className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Max Uses</label>
+                  <Input type="number" value={newCode.maxUses || 100} onChange={(e) => setNewCode({ ...newCode, maxUses: Number(e.target.value) })} className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Expires At</label>
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Expires At</label>
                   <DatePicker min={new Date().toISOString().split('T')[0]} value={newCode.expiresAt || ""} onChange={(val) => setNewCode({ ...newCode, expiresAt: val })} />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Description</label>
-                  <Input value={newCode.description || ""} onChange={(e) => setNewCode({ ...newCode, description: e.target.value })} placeholder="e.g. Summer 2026 special offer" className="focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                  <label className="text-xs font-medium text-ink-dim mb-1 block">Description</label>
+                  <Input value={newCode.description || ""} onChange={(e) => setNewCode({ ...newCode, description: e.target.value })} placeholder="e.g. Summer 2026 special offer" className="focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
               </div>
               <div className="mt-4 flex gap-2">
@@ -272,7 +272,7 @@ export default function AdminPromoCodesPage({
 
         {loading && codes.length === 0 ? (
           <div className="space-y-2" role="status" aria-label="Loading promo codes">
-            {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl border border-gray-200/80 bg-white" />)}
+            {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl surface" />)}
           </div>
         ) : codes.length === 0 ? (
           <AdminEmptyState
@@ -291,32 +291,32 @@ export default function AdminPromoCodesPage({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-gray-50">
-                  <th className="px-4 py-3 text-left font-medium text-gray-500">Code</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-500">Discount</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-500">Min Amount</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-500">Usage</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-500">Expires</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-500">Actions</th>
+                <tr className="border-b bg-fill-subtle">
+                  <th className="px-4 py-3 text-left font-medium text-ink-dim">Code</th>
+                  <th className="px-4 py-3 text-left font-medium text-ink-dim">Discount</th>
+                  <th className="px-4 py-3 text-left font-medium text-ink-dim">Min Amount</th>
+                  <th className="px-4 py-3 text-left font-medium text-ink-dim">Usage</th>
+                  <th className="px-4 py-3 text-left font-medium text-ink-dim">Expires</th>
+                  <th className="px-4 py-3 text-left font-medium text-ink-dim">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {codes.map((c) => (
-                    <tr key={c.code} className="border-b last:border-0 hover:bg-gray-50 transition-colors">
+                    <tr key={c.code} className="border-b last:border-0 hover:bg-fill-subtle transition-colors">
                       {editingCode === c.code ? (
                         <>
-                          <td className="px-4 py-3"><Badge className="bg-purple-100 text-purple-700 font-mono">{c.code}</Badge></td>
+                          <td className="px-4 py-3"><Badge className="bg-violet-100 text-violet-700 font-mono">{c.code}</Badge></td>
                           <td className="px-4 py-3">
                             <div className="flex gap-1">
                               <Select value={editForm.discountType || c.discountType} onChange={(e) => setEditForm({ ...editForm, discountType: e.target.value as "percentage" | "fixed" })} className="h-8 text-xs px-1 py-1">
                                 <option value="percentage">%</option>
                                 <option value="fixed">$</option>
                               </Select>
-                              <Input type="number" value={editForm.discountValue ?? c.discountValue} onChange={(e) => setEditForm({ ...editForm, discountValue: Number(e.target.value) })} className="h-8 text-sm w-16 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                              <Input type="number" value={editForm.discountValue ?? c.discountValue} onChange={(e) => setEditForm({ ...editForm, discountValue: Number(e.target.value) })} className="h-8 text-sm w-16 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                             </div>
                           </td>
-                          <td className="px-4 py-3"><Input type="number" value={editForm.minBookingAmount ?? c.minBookingAmount} onChange={(e) => setEditForm({ ...editForm, minBookingAmount: Number(e.target.value) })} className="h-8 text-sm w-20 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" /></td>
-                          <td className="px-4 py-3"><Input type="number" value={editForm.maxUses ?? c.maxUses} onChange={(e) => setEditForm({ ...editForm, maxUses: Number(e.target.value) })} className="h-8 text-sm w-16 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" /></td>
+                          <td className="px-4 py-3"><Input type="number" value={editForm.minBookingAmount ?? c.minBookingAmount} onChange={(e) => setEditForm({ ...editForm, minBookingAmount: Number(e.target.value) })} className="h-8 text-sm w-20 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" /></td>
+                          <td className="px-4 py-3"><Input type="number" value={editForm.maxUses ?? c.maxUses} onChange={(e) => setEditForm({ ...editForm, maxUses: Number(e.target.value) })} className="h-8 text-sm w-16 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" /></td>
                           <td className="px-4 py-3"><DatePicker min={new Date().toISOString().split('T')[0]} value={expiryDay(editForm.expiresAt ?? c.expiresAt)} onChange={(val) => setEditForm({ ...editForm, expiresAt: val })} className="h-8 text-sm" /></td>
                           <td className="px-4 py-3">
                             <div className="flex gap-1">
@@ -329,23 +329,23 @@ export default function AdminPromoCodesPage({
                         <>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <Badge className="bg-purple-100 text-purple-700 font-mono font-medium tracking-wide">{c.code}</Badge>
+                              <Badge className="bg-violet-100 text-violet-700 font-mono font-medium tracking-wide">{c.code}</Badge>
                             </div>
-                            {c.description && <p className="text-xs text-gray-400 mt-0.5">{c.description}</p>}
+                            {c.description && <p className="text-xs text-ink-dim/75 mt-0.5">{c.description}</p>}
                           </td>
                           <td className="px-4 py-3 font-medium">
                             {c.discountType === "percentage" ? `${c.discountValue}%` : `$${c.discountValue}`}
                           </td>
-                          <td className="px-4 py-3 text-gray-600">${c.minBookingAmount || 0}</td>
+                          <td className="px-4 py-3 text-ink-muted">${c.minBookingAmount || 0}</td>
                           <td className="px-4 py-3">
-                            <span className="text-gray-900">{c.usedCount || 0}</span>
-                            <span className="text-gray-400"> / {c.maxUses ?? "∞"}</span>
+                            <span className="text-ink">{c.usedCount || 0}</span>
+                            <span className="text-ink-dim/75"> / {c.maxUses ?? "∞"}</span>
                           </td>
                           <td className="px-4 py-3 text-xs">
                             <div className="flex items-center gap-2">
                               {c.expiresAt ? (
                                 <>
-                                  <span className={isExpired(c.expiresAt) ? "text-red-600 line-through font-medium" : "text-gray-600"}>
+                                  <span className={isExpired(c.expiresAt) ? "text-red-600 line-through font-medium" : "text-ink-muted"}>
                                     {formatDate(expiryDay(c.expiresAt))}
                                   </span>
                                   {isExpired(c.expiresAt) && (
@@ -353,7 +353,7 @@ export default function AdminPromoCodesPage({
                                   )}
                                 </>
                               ) : (
-                                <span className="text-gray-500">No expiry</span>
+                                <span className="text-ink-dim">No expiry</span>
                               )}
                             </div>
                           </td>

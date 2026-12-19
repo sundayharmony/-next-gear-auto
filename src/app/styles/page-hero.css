@@ -1,0 +1,205 @@
+/* ═══ Page heroes ═══
+   Public pages: a violet tinted glass panel inset from the edges (solid tint, no
+   gradient). Staff panels: `page-hero--plain`, a large ink title straight on the
+   backdrop, so tables and cards carry the colour instead. */
+
+.page-hero {
+  --hero-text: #faf7ff;
+  --hero-text-muted: rgba(245, 240, 255, 0.86);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--hero-text);
+  margin: 0.75rem 0.75rem 0;
+  border-radius: var(--ng-radius-sheet);
+  background-color: var(--ng-violet-glass);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--ng-shadow-lg);
+  animation: pageHeroEnter 0.6s var(--ng-ease) both;
+}
+
+@media (min-width: 640px) {
+  .page-hero {
+    margin: 1.25rem 1.25rem 0;
+  }
+}
+
+/* Line up with the nav bar (80rem) on wide screens. */
+@media (min-width: 82.5rem) {
+  .page-hero {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 80rem;
+  }
+}
+
+/* A soft light leak on the top-left edge: the glass catching light. */
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(40rem 18rem at 0% 0%, rgba(255, 255, 255, 0.16), transparent 70%);
+}
+
+.page-hero--compact {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .page-hero--compact {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-hero--compact {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}
+
+.page-hero--sm {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.page-hero--md {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .page-hero--md {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+.page-hero--lg {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.page-hero--xl {
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+
+.page-hero--success {
+  background-color: rgba(4, 120, 87, 0.86);
+}
+
+.page-hero--muted {
+  background-color: rgba(55, 50, 72, 0.86);
+}
+
+.page-hero-subtitle {
+  color: var(--hero-text-muted);
+}
+
+.page-hero-btn-outline {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.page-hero-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-color: #ffffff !important;
+}
+
+.page-hero-btn-danger {
+  color: #fecaca !important;
+  border-color: rgba(252, 165, 165, 0.7) !important;
+}
+
+.page-hero-btn-danger:hover {
+  color: #ffffff !important;
+  background: rgba(239, 68, 68, 0.28) !important;
+  border-color: rgba(252, 165, 165, 0.95) !important;
+}
+
+/* ── Plain variant: every hero inside a staff panel, or opt in with page-hero--plain ── */
+:is(.page-hero.page-hero--plain, .nga-staff-panel-root .page-hero) {
+  --hero-text: var(--ng-ink);
+  --hero-text-muted: var(--ng-ink-dim);
+  margin: 0;
+  max-width: none;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero)::before {
+  display: none;
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) h1 {
+  letter-spacing: -0.028em;
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .text-white {
+  color: var(--ng-ink);
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .text-purple-100,
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .text-purple-200,
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .text-purple-300 {
+  color: var(--ng-ink-dim);
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .page-hero-back:hover {
+  color: var(--ng-violet-ink);
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .page-hero-btn-outline {
+  color: var(--ng-ink) !important;
+  border-color: var(--ng-glass-edge) !important;
+  background: var(--ng-glass) !important;
+  box-shadow: var(--ng-highlight), 0 0 0 1px var(--ng-hairline), var(--ng-shadow-sm);
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .page-hero-btn-outline:hover {
+  background: var(--ng-glass-hover) !important;
+}
+
+:is(.page-hero--plain, .nga-staff-panel-root .page-hero) .page-hero-btn-danger {
+  color: #b91c1c !important;
+}
+
+.admin-dark :is(.page-hero--plain, .nga-staff-panel-root .page-hero) .page-hero-btn-danger {
+  color: #fca5a5 !important;
+}
+
+/* Inline / card-sized hero blocks */
+.page-hero-card {
+  color: #faf7ff;
+  border-radius: var(--ng-radius-card);
+  background-color: var(--ng-violet-glass);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), var(--ng-shadow);
+}
+
+@keyframes pageHeroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

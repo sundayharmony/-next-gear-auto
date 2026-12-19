@@ -44,7 +44,7 @@ export function BlockedDatesFilters({
   return (
     <>
       {turoSyncStatus && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-600">
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-hairline bg-fill-subtle px-4 py-2 text-xs text-ink-muted">
           <span>
             Turo sync: {turoSyncStatus.active} active, {turoSyncStatus.cancelled} cancelled
             {typeof turoSyncStatus.activeMissingLocation === "number" &&
@@ -78,7 +78,7 @@ export function BlockedDatesFilters({
             href={TURO_RUNBOOK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto text-purple-700 hover:underline"
+            className="ml-auto text-violet-700 hover:underline"
           >
             Turo runbook
           </a>
@@ -86,7 +86,7 @@ export function BlockedDatesFilters({
       )}
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
-      <div className="flex rounded-lg border border-gray-200 overflow-hidden" role="group" aria-label="Show blocked dates">
+      <div className="flex rounded-lg border border-hairline overflow-hidden" role="group" aria-label="Show blocked dates">
         {(["all", "manual", "turo", "cancelled"] as const).map((tab) => (
           <button
             key={tab}
@@ -95,8 +95,8 @@ export function BlockedDatesFilters({
             aria-pressed={listTab === tab}
             className={`px-3 py-1.5 text-xs font-medium transition-colors ${
               listTab === tab
-                ? "bg-purple-600 text-white"
-                : "bg-white text-gray-600 hover:bg-gray-50"
+                ? "bg-violet-600 text-white"
+                : "bg-white text-ink-muted hover:bg-fill-subtle"
             }`}
           >
             {tab === "all"
@@ -123,19 +123,19 @@ export function BlockedDatesFilters({
           </option>
         ))}
       </Select>
-      <span className="text-xs text-gray-400">
+      <span className="text-xs text-ink-dim/75">
         {filteredCount} blocked range{filteredCount !== 1 ? "s" : ""}
         {listTab === "turo" && upcomingTuroCount > 0 && (
-          <span className="text-gray-500"> · {upcomingTuroCount} upcoming</span>
+          <span className="text-ink-dim"> · {upcomingTuroCount} upcoming</span>
         )}
       </span>
       {listTab === "turo" && (
-        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
           <input
             type="checkbox"
             checked={showPastTuroTrips}
             onChange={(e) => onShowPastTuroTripsChange(e.target.checked)}
-            className="rounded border-gray-300"
+            className="rounded border-hairline-strong"
           />
           Show past trips
         </label>

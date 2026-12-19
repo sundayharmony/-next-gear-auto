@@ -31,15 +31,15 @@ export function DetailTuroSection({ ctx }: DetailTuroSectionProps) {
   return (
     <>
       {hasTuroMetadata && (
-        <div className="space-y-3 border-t border-gray-200 pt-4">
+        <div className="space-y-3 border-t border-hairline pt-4">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <MapPin className="w-4 h-4" />
             Turo Metadata
           </h3>
           {booking.turo_location ? (
             <div>
-              <p className="text-xs text-gray-500">Pickup location</p>
-              <p className="text-sm font-medium text-gray-800">{booking.turo_location}</p>
+              <p className="text-xs text-ink-dim">Pickup location</p>
+              <p className="text-sm font-medium text-ink">{booking.turo_location}</p>
             </div>
           ) : null}
           {booking.turo_is_extension ? (
@@ -49,8 +49,8 @@ export function DetailTuroSection({ ctx }: DetailTuroSectionProps) {
           ) : null}
           {notesDisplay ? (
             <div>
-              <p className="text-xs text-gray-500">Notes</p>
-              <p className="text-sm text-gray-800 whitespace-pre-wrap">{notesDisplay}</p>
+              <p className="text-xs text-ink-dim">Notes</p>
+              <p className="text-sm text-ink whitespace-pre-wrap">{notesDisplay}</p>
             </div>
           ) : null}
         </div>
@@ -58,7 +58,7 @@ export function DetailTuroSection({ ctx }: DetailTuroSectionProps) {
 
       {/* Tickets */}
       {bookingTickets.length > 0 && (
-        <div className="space-y-3 border-t border-gray-200 pt-4">
+        <div className="space-y-3 border-t border-hairline pt-4">
           <h3 className="text-sm font-semibold flex items-center gap-2">
             <Ticket className="w-4 h-4" />
             Tickets ({bookingTickets.length})
@@ -77,10 +77,10 @@ export function DetailTuroSection({ ctx }: DetailTuroSectionProps) {
                     {ticket.status}
                   </Badge>
                 </div>
-                <p className="text-gray-600">
+                <p className="text-ink-muted">
                   {ticket.municipality}, {ticket.state}
                 </p>
-                <p className="text-gray-600">
+                <p className="text-ink-muted">
                   {formatDate(ticket.violationDate)}
                 </p>
                 <p className="font-semibold text-red-600">

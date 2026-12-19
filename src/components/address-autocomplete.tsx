@@ -208,7 +208,7 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
   if (!apiKey) {
     return (
       <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className={`w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent ${className || ""}`} />
+        className={`w-full rounded-md border border-hairline px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent ${className || ""}`} />
     );
   }
 
@@ -218,9 +218,9 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
       {/* Input + Map button */}
       <div className="flex gap-2">
         <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Enter address or search on map →"
-          className={`flex-1 rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent ${className || ""}`} />
+          className={`flex-1 rounded-md border border-hairline px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent ${className || ""}`} />
         <button type="button" onClick={() => setOpen(true)} title="Pick on map"
-          className="px-3 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors flex items-center gap-1.5 text-sm font-medium shrink-0">
+          className="px-3 py-2 bg-violet-600 text-white rounded-md hover:bg-violet-700 transition-colors flex items-center gap-1.5 text-sm font-medium shrink-0">
           <MapPin className="w-4 h-4" /> Map
         </button>
       </div>
@@ -231,11 +231,11 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col" style={{ maxHeight: "85vh" }}>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50 rounded-t-xl">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-purple-600" /> Find Address on Map
+            <div className="flex items-center justify-between px-4 py-3 border-b bg-fill-subtle rounded-t-xl">
+              <h3 className="font-semibold text-ink flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-violet-600" /> Find Address on Map
               </h3>
-              <button type="button" onClick={close} className="p-1 rounded hover:bg-gray-200 text-gray-500">
+              <button type="button" onClick={close} className="p-1 rounded hover:bg-fill-strong text-ink-dim">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -244,22 +244,22 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
             <div className="px-4 py-3 border-b">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-dim/75" />
                   <input ref={inputRef} type="text" value={query} onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } }}
-                    placeholder="Search address, city, or zip..." className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                    placeholder="Search address, city, or zip..." className="w-full pl-9 pr-3 py-2 border border-hairline-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <button type="button" onClick={doSearch} disabled={busy || !query.trim()}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium">
+                  className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium">
                   {busy ? "Searching..." : "Search"}
                 </button>
               </div>
               {err && <p className="text-xs text-red-600 mt-2">{err}</p>}
               {results.length > 1 && (
-                <div className="mt-2 max-h-32 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100">
+                <div className="mt-2 max-h-32 overflow-y-auto border border-hairline rounded-lg divide-y divide-hairline">
                   {results.map((item, i) => (
                     <button key={i} type="button" onClick={() => flyTo(item)}
-                      className={`w-full text-left px-3 py-2 text-xs hover:bg-purple-50 transition-colors ${picked?.formatted === item.formatted ? "bg-purple-50 font-medium" : ""}`}>
+                      className={`w-full text-left px-3 py-2 text-xs hover:bg-violet-50 transition-colors ${picked?.formatted === item.formatted ? "bg-violet-50 font-medium" : ""}`}>
                       {item.formatted}
                     </button>
                   ))}
@@ -271,15 +271,15 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
             <div style={{ height: 400, position: "relative" }}>
               <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
               {!mapReady && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                  <div className="flex items-center gap-2 text-gray-500 text-sm">
-                    <div className="w-5 h-5 border-2 border-purple-300 border-t-purple-600 rounded-full animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center bg-fill">
+                  <div className="flex items-center gap-2 text-ink-dim text-sm">
+                    <div className="w-5 h-5 border-2 border-violet-300 border-t-purple-600 rounded-full animate-spin" />
                     Loading map...
                   </div>
                 </div>
               )}
               {mapReady && !picked && results.length === 0 && (
-                <div className="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur rounded-lg px-3 py-2 text-xs text-gray-600 text-center shadow">
+                <div className="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur rounded-lg px-3 py-2 text-xs text-ink-muted text-center shadow">
                   Search for an address above, or click anywhere on the map to pick a location
                 </div>
               )}
@@ -287,17 +287,17 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
 
             {/* Selection bar */}
             {picked && (
-              <div className="px-4 py-3 border-t bg-purple-50 flex items-center gap-3 rounded-b-xl">
+              <div className="px-4 py-3 border-t bg-violet-50 flex items-center gap-3 rounded-b-xl">
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-purple-600 font-medium">Selected Address</p>
-                  <p className="text-sm font-semibold text-gray-900 truncate">{picked.result.address || picked.formatted}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-violet-600 font-medium">Selected Address</p>
+                  <p className="text-sm font-semibold text-ink truncate">{picked.result.address || picked.formatted}</p>
+                  <p className="text-xs text-ink-dim">
                     {[picked.result.city, picked.result.state, picked.result.zip].filter(Boolean).join(", ")}
                     {picked.result.lat ? ` · ${picked.result.lat.toFixed(4)}, ${picked.result.lng.toFixed(4)}` : ""}
                   </p>
                 </div>
                 <button type="button" onClick={confirm}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium flex items-center gap-1.5 shrink-0">
+                  className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 text-sm font-medium flex items-center gap-1.5 shrink-0">
                   <Check className="w-4 h-4" /> Use This
                 </button>
               </div>

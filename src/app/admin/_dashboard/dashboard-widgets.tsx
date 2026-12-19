@@ -229,38 +229,38 @@ export function HighlightColumn({
       <div className="mb-2 flex items-center justify-between gap-2">
         <Link
           href={href}
-          className="flex min-w-0 items-center gap-2 rounded-md text-sm font-semibold text-gray-900 transition-colors hover:text-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+          className="flex min-w-0 items-center gap-2 rounded-md text-sm font-semibold text-ink transition-colors hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
         >
-          <Icon className="h-4 w-4 shrink-0 text-purple-600" aria-hidden />
+          <Icon className="h-4 w-4 shrink-0 text-violet-600" aria-hidden />
           <span className="truncate">{title}</span>
         </Link>
         <span
           className={cn(
             "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums",
-            items.length ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-400"
+            items.length ? "bg-violet-100 text-violet-700" : "bg-fill text-ink-dim/75"
           )}
         >
           {items.length}
         </span>
       </div>
       {items.length === 0 ? (
-        <p className="px-1 py-2 text-xs text-gray-500">{emptyText}</p>
+        <p className="px-1 py-2 text-xs text-ink-dim">{emptyText}</p>
       ) : (
         <ul className="space-y-1">
           {items.slice(0, 6).map((item) => (
             <li key={item.key}>
               <Link
                 href={item.href}
-                className="block rounded-lg px-2 py-1.5 -mx-1 transition-colors hover:bg-purple-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="block rounded-lg px-2 py-1.5 -mx-1 transition-colors hover:bg-violet-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
               >
-                <p className="truncate text-sm font-medium text-gray-900">{item.label}</p>
-                <p className="truncate text-xs text-gray-500">{item.sub}</p>
+                <p className="truncate text-sm font-medium text-ink">{item.label}</p>
+                <p className="truncate text-xs text-ink-dim">{item.sub}</p>
               </Link>
             </li>
           ))}
           {items.length > 6 ? (
             <li>
-              <Link href={href} className="block px-1 pt-1 text-xs font-medium text-purple-700 hover:underline">
+              <Link href={href} className="block px-1 pt-1 text-xs font-medium text-violet-700 hover:underline">
                 +{items.length - 6} more
               </Link>
             </li>
@@ -293,7 +293,7 @@ export function AttentionChip({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500",
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500",
         tones[tone]
       )}
     >
@@ -317,17 +317,17 @@ export function FleetStatusCard({ fleet }: { fleet: FleetStatus }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <Link
           href="/admin/vehicles"
-          className="flex items-center gap-2 rounded-md text-sm font-semibold text-gray-900 hover:text-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+          className="flex items-center gap-2 rounded-md text-sm font-semibold text-ink hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
         >
-          <Car className="h-4 w-4 text-purple-600" aria-hidden />
+          <Car className="h-4 w-4 text-violet-600" aria-hidden />
           Fleet status
         </Link>
-        <span className="text-xs text-gray-500">
-          <span className="font-semibold text-gray-900 tabular-nums">{utilization}%</span> on rent today
+        <span className="text-xs text-ink-dim">
+          <span className="font-semibold text-ink tabular-nums">{utilization}%</span> on rent today
         </span>
       </div>
       <div
-        className="flex h-2.5 w-full overflow-hidden rounded-full bg-gray-100"
+        className="flex h-2.5 w-full overflow-hidden rounded-full bg-fill"
         role="img"
         aria-label={`${fleet.onRent} on rent, ${fleet.available} available, ${fleet.service} needing service, of ${fleet.total} vehicles`}
       >
@@ -340,11 +340,11 @@ export function FleetStatusCard({ fleet }: { fleet: FleetStatus }) {
       <dl className="mt-3 grid grid-cols-3 gap-2">
         {segments.map((s) => (
           <div key={s.key} className="min-w-0">
-            <dt className="flex items-center gap-1.5 truncate text-[11px] text-gray-500">
+            <dt className="flex items-center gap-1.5 truncate text-[11px] text-ink-dim">
               <span className={cn("h-2 w-2 shrink-0 rounded-full", s.dot)} aria-hidden />
               {s.label}
             </dt>
-            <dd className="text-lg font-bold tabular-nums text-gray-900">{s.value}</dd>
+            <dd className="text-lg font-bold tabular-nums text-ink">{s.value}</dd>
           </div>
         ))}
       </dl>

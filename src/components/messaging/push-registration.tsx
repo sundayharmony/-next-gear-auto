@@ -135,11 +135,11 @@ export function MessagingPushRegistration({ className }: { className?: string })
   };
 
   return (
-    <div className={cn("rounded-lg border border-gray-200 bg-white p-3", className)}>
+    <div className={cn("rounded-lg surface p-3", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-gray-900">iPhone Push Notifications</p>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-sm font-semibold text-ink">iPhone Push Notifications</p>
+          <p className="text-xs text-ink-dim mt-0.5">
             {status === "unsupported" && "This browser does not support push notifications."}
             {status === "checking" && "Checking push notification support..."}
             {status === "blocked" && "Notifications are blocked in browser settings."}

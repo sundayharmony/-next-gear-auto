@@ -36,7 +36,7 @@ export function RecordsHubChip({
       onClick={onClick}
       className={cn(
         "px-3 py-1.5 text-xs rounded-md transition-colors capitalize",
-        active ? "bg-white text-gray-900 font-medium shadow-sm" : "text-gray-500 hover:text-gray-700",
+        active ? "bg-white text-ink font-medium shadow-sm" : "text-ink-dim hover:text-ink-muted",
       )}
     >
       {children}
@@ -45,7 +45,7 @@ export function RecordsHubChip({
 }
 
 export function RecordsHubChipGroup({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-1 bg-gray-100 rounded-lg p-1">{children}</div>;
+  return <div className="flex flex-wrap gap-1 bg-fill rounded-lg p-1">{children}</div>;
 }
 
 /** Same tappable row used on Tickets, Invoices, and Incident reports. */
@@ -68,7 +68,7 @@ export function RecordsHubRecordRow({
 }) {
   return (
     <Card
-      className="cursor-pointer hover:shadow-md hover:border-purple-200 transition-all focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 outline-none"
+      className="cursor-pointer hover:shadow-md hover:border-violet-200 transition-all focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 outline-none"
       onClick={onClick}
       tabIndex={0}
       onKeyDown={(e) => {
@@ -85,10 +85,10 @@ export function RecordsHubRecordRow({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-gray-900">{title}</span>
+              <span className="font-semibold text-ink">{title}</span>
               {badges}
             </div>
-            {meta ? <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 flex-wrap">{meta}</div> : null}
+            {meta ? <div className="flex items-center gap-3 mt-1 text-xs text-ink-dim flex-wrap">{meta}</div> : null}
           </div>
           {trailing ? <div className="text-right shrink-0">{trailing}</div> : null}
         </div>

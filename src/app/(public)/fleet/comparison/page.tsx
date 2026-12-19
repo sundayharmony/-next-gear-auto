@@ -45,10 +45,10 @@ function ComparisonContent() {
         <PageContainer className="py-16">
           <div className="text-center">
             <Car className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-700">
+            <h2 className="text-xl font-semibold text-ink-muted">
               Select at least 2 vehicles to compare
             </h2>
-            <p className="mt-2 text-gray-500">
+            <p className="mt-2 text-ink-dim">
               Go to the fleet page and use the compare checkboxes to select vehicles.
             </p>
             <Link href="/fleet">
@@ -87,7 +87,7 @@ function ComparisonContent() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/fleet"
-            className="inline-flex items-center gap-1.5 text-sm text-purple-300 hover:text-white transition-colors mb-4"
+            className="inline-flex items-center gap-1.5 text-sm text-violet-300 hover:text-white transition-colors mb-4"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Fleet
           </Link>
@@ -99,18 +99,18 @@ function ComparisonContent() {
       </section>
 
       <PageContainer className="py-8">
-        <div className="overflow-x-auto rounded-xl border border-gray-200">
+        <div className="overflow-x-auto rounded-xl border border-hairline">
           <table className="w-full min-w-[640px]">
             {/* Vehicle Headers */}
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 w-40 bg-white p-3 text-left text-sm font-medium text-gray-500 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
+                <th className="sticky left-0 z-10 w-40 bg-white p-3 text-left text-sm font-medium text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
                   Vehicle
                 </th>
                 {selectedVehicles.map((v) => (
                   <th key={v.id} className="p-3 text-center">
                     <Link href={`/fleet/${v.id}`} className="group">
-                      <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-xl overflow-hidden bg-purple-50 group-hover:bg-purple-100 transition-colors">
+                      <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-xl overflow-hidden bg-violet-50 group-hover:bg-violet-100 transition-colors">
                         {v.images && v.images.length > 0 ? (
                           <img
                             src={v.images[0]}
@@ -121,10 +121,10 @@ function ComparisonContent() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <Car className="h-10 w-10 text-purple-400" />
+                          <Car className="h-10 w-10 text-violet-400" />
                         )}
                       </div>
-                      <p className="font-semibold text-gray-900 group-hover:text-purple-600 transition-colors">
+                      <p className="font-semibold text-ink group-hover:text-violet-600 transition-colors">
                         {v.year} {v.make} {v.model}
                       </p>
                       <Badge className="mt-1">{v.category}</Badge>
@@ -139,7 +139,7 @@ function ComparisonContent() {
               <tr>
                 <td
                   colSpan={selectedVehicles.length + 1}
-                  className="px-3 pt-6 pb-2 text-sm font-semibold uppercase tracking-wider text-purple-600"
+                  className="px-3 pt-6 pb-2 text-sm font-semibold uppercase tracking-wider text-violet-600"
                 >
                   Pricing
                 </td>
@@ -149,8 +149,8 @@ function ComparisonContent() {
                   ...selectedVehicles.map((v) => parseDisplayPrice(row.getValue(v) || ""))
                 );
                 return (
-                  <tr key={row.label} className="border-b border-gray-100">
-                    <td className="sticky left-0 z-10 bg-white p-3 text-sm text-gray-500 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">{row.label}</td>
+                  <tr key={row.label} className="border-b border-hairline">
+                    <td className="sticky left-0 z-10 bg-white p-3 text-sm text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">{row.label}</td>
                     {selectedVehicles.map((v) => {
                       const value = row.getValue(v) || "";
                       const numValue = parseDisplayPrice(value);
@@ -159,7 +159,7 @@ function ComparisonContent() {
                         <td
                           key={v.id}
                           className={`p-3 text-center text-sm font-medium ${
-                            isLowest ? "text-green-600 font-bold" : "text-gray-900"
+                            isLowest ? "text-green-600 font-bold" : "text-ink"
                           }`}
                         >
                           {value}
@@ -177,19 +177,19 @@ function ComparisonContent() {
               <tr>
                 <td
                   colSpan={selectedVehicles.length + 1}
-                  className="px-3 pt-6 pb-2 text-sm font-semibold uppercase tracking-wider text-purple-600"
+                  className="px-3 pt-6 pb-2 text-sm font-semibold uppercase tracking-wider text-violet-600"
                 >
                   Specifications
                 </td>
               </tr>
               {specRows.map((row) => (
-                <tr key={row.label} className="border-b border-gray-100">
-                  <td className="sticky left-0 z-10 bg-white p-3 text-sm text-gray-500 flex items-center gap-2 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
-                    <row.icon className="h-4 w-4 text-gray-500" />
+                <tr key={row.label} className="border-b border-hairline">
+                  <td className="sticky left-0 z-10 bg-white p-3 text-sm text-ink-dim flex items-center gap-2 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
+                    <row.icon className="h-4 w-4 text-ink-dim" />
                     {row.label}
                   </td>
                   {selectedVehicles.map((v) => (
-                    <td key={v.id} className="p-3 text-center text-sm text-gray-900">
+                    <td key={v.id} className="p-3 text-center text-sm text-ink">
                       {row.getValue(v)}
                     </td>
                   ))}
@@ -200,14 +200,14 @@ function ComparisonContent() {
               <tr>
                 <td
                   colSpan={selectedVehicles.length + 1}
-                  className="px-3 pt-6 pb-2 text-sm font-semibold uppercase tracking-wider text-purple-600"
+                  className="px-3 pt-6 pb-2 text-sm font-semibold uppercase tracking-wider text-violet-600"
                 >
                   Features
                 </td>
               </tr>
               {allFeatures.map((feature) => (
-                <tr key={feature} className="border-b border-gray-100">
-                  <td className="p-3 text-sm text-gray-500">{feature}</td>
+                <tr key={feature} className="border-b border-hairline">
+                  <td className="p-3 text-sm text-ink-dim">{feature}</td>
                   {selectedVehicles.map((v) => (
                     <td key={v.id} className="p-3 text-center">
                       {v.features.includes(feature) ? (
@@ -234,9 +234,9 @@ function ComparisonContent() {
           {selectedVehicles.map((v) => (
             <Card key={v.id}>
               <CardContent className="p-4 text-center">
-                <p className="font-semibold text-gray-900">{v.year} {v.make} {v.model}</p>
-                <p className="text-2xl font-bold text-purple-600 mt-1">
-                  ${v.dailyRate}<span className="text-sm text-gray-500">/day</span>
+                <p className="font-semibold text-ink">{v.year} {v.make} {v.model}</p>
+                <p className="text-2xl font-bold text-violet-600 mt-1">
+                  ${v.dailyRate}<span className="text-sm text-ink-dim">/day</span>
                 </p>
                 <Link href={`/booking?vehicleId=${v.id}`} className="block mt-3">
                   <Button className="w-full gap-2" size="sm">
@@ -257,7 +257,7 @@ export default function ComparisonPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-24">
-          <div className="animate-spin h-8 w-8 border-4 border-purple-600 border-t-transparent rounded-full" />
+          <div className="animate-spin h-8 w-8 border-4 border-violet-600 border-t-transparent rounded-full" />
         </div>
       }
     >

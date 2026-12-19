@@ -79,10 +79,10 @@ export function MaintenancePhotoGallery({
 
   if (!photos || photos.length === 0) {
     return (
-      <div className="flex items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6">
+      <div className="flex items-center justify-center rounded-lg border border-dashed border-hairline bg-fill-subtle p-6">
         <div className="text-center">
           <ImageIcon className="mx-auto h-8 w-8 text-gray-300" />
-          <p className="mt-1 text-xs text-gray-400">No photos yet</p>
+          <p className="mt-1 text-xs text-ink-dim/75">No photos yet</p>
         </div>
       </div>
     );
@@ -95,13 +95,13 @@ export function MaintenancePhotoGallery({
         {photos.map((photo, i) => (
           <div
             key={photo}
-            className="relative group h-20 w-20 rounded-lg overflow-hidden border border-gray-200 cursor-pointer hover:border-purple-400 transition-colors"
+            className="relative group h-20 w-20 rounded-lg overflow-hidden border border-hairline cursor-pointer hover:border-violet-400 transition-colors"
             onClick={() => openLightbox(i)}
           >
             {isPdf(photo) ? (
-              <div className="h-full w-full bg-gray-100 flex flex-col items-center justify-center">
+              <div className="h-full w-full bg-fill flex flex-col items-center justify-center">
                 <FileText className="h-6 w-6 text-red-400" />
-                <span className="text-[10px] text-gray-500 mt-0.5">PDF</span>
+                <span className="text-[10px] text-ink-dim mt-0.5">PDF</span>
               </div>
             ) : (
               <img
@@ -220,7 +220,7 @@ export function MaintenancePhotoGallery({
                   }}
                   className={`h-12 w-16 rounded overflow-hidden border-2 transition-all flex-shrink-0 ${
                     i === activeIndex
-                      ? "border-purple-500 opacity-100"
+                      ? "border-violet-500 opacity-100"
                       : "border-transparent opacity-60 hover:opacity-80"
                   }`}
                 >

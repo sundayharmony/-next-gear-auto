@@ -172,7 +172,7 @@ export function DatePicker({
       {label && (
         <label
           htmlFor={id}
-          className="nga-label mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500"
+          className="nga-label mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-dim"
         >
           {label}
         </label>
@@ -186,11 +186,11 @@ export function DatePicker({
             className={cn(
               inputBase,
               "text-left justify-between items-center gap-2",
-              !value && "text-gray-400",
+              !value && "text-ink-dim/75",
               error
                 ? "border-red-400 focus:ring-red-500/20 focus:border-red-500 bg-red-50/50"
-                : "border-gray-200 hover:border-purple-300 hover:bg-white",
-              disabled && "cursor-not-allowed bg-gray-100 text-gray-400",
+                : "border-hairline hover:border-violet/40 hover:bg-white/90",
+              disabled && "cursor-not-allowed bg-fill text-ink-dim/75",
               className
             )}
             aria-invalid={error ? "true" : undefined}
@@ -198,13 +198,13 @@ export function DatePicker({
             <span className="truncate">
               {value ? formatDisplay(value) : placeholder}
             </span>
-            <Calendar className="h-4 w-4 shrink-0 text-gray-400" />
+            <Calendar className="h-4 w-4 shrink-0 text-ink-dim/75" />
           </button>
         </Popover.Trigger>
 
         <Popover.Portal>
           <Popover.Content
-            className="z-[9999] w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-gray-200 bg-white p-3 shadow-lg animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+            className="z-[9999] w-[min(20rem,calc(100vw-2rem))] rounded-card glass-thick p-3 animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
             sideOffset={4}
             align="start"
             collisionPadding={16}
@@ -214,17 +214,17 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={prevMonth}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 sm:h-8 sm:w-8"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-dim transition-colors hover:bg-fill hover:text-ink sm:h-8 sm:w-8"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <span className="text-sm font-semibold text-gray-900">
+              <span className="text-sm font-semibold text-ink">
                 {MONTHS[viewMonth]} {viewYear}
               </span>
               <button
                 type="button"
                 onClick={nextMonth}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 sm:h-8 sm:w-8"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-dim transition-colors hover:bg-fill hover:text-ink sm:h-8 sm:w-8"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -235,7 +235,7 @@ export function DatePicker({
               {DAYS.map((d) => (
                 <span
                   key={d}
-                  className="text-[10px] font-medium uppercase text-gray-400"
+                  className="text-[10px] font-medium uppercase text-ink-dim/75"
                 >
                   {d}
                 </span>
@@ -262,11 +262,11 @@ export function DatePicker({
                     className={cn(
                       "flex h-10 w-full items-center justify-center rounded-lg text-sm transition-colors sm:h-8",
                       sel
-                        ? "bg-purple-600 font-semibold text-white"
+                        ? "bg-violet font-semibold text-white"
                         : today
-                          ? "font-semibold text-purple-600"
-                          : "text-gray-700",
-                      !sel && !off && "hover:bg-purple-50 hover:text-purple-700",
+                          ? "font-semibold text-violet-600"
+                          : "text-ink-muted",
+                      !sel && !off && "hover:bg-violet-50 hover:text-violet-700",
                       off && "cursor-not-allowed text-gray-300"
                     )}
                   >
@@ -277,12 +277,12 @@ export function DatePicker({
             </div>
 
             {/* Today shortcut */}
-            <div className="mt-2 border-t border-gray-100 pt-2">
+            <div className="mt-2 border-t border-hairline pt-2">
               <button
                 type="button"
                 onClick={() => selectDate(new Date())}
                 disabled={isDisabled(new Date())}
-                className="w-full rounded-lg py-1.5 text-xs font-medium text-purple-600 transition-colors hover:bg-purple-50 disabled:cursor-not-allowed disabled:text-gray-300"
+                className="w-full rounded-lg py-1.5 text-xs font-medium text-violet-600 transition-colors hover:bg-violet-50 disabled:cursor-not-allowed disabled:text-gray-300"
               >
                 Today
               </button>

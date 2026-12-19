@@ -21,7 +21,7 @@ function AdminTicketsPageInner({
 
   if (hubTab === "invoices") {
     return (
-      <Suspense fallback={<p className="p-8 text-center text-sm text-gray-500">Loading invoices…</p>}>
+      <Suspense fallback={<p className="p-8 text-center text-sm text-ink-dim">Loading invoices…</p>}>
         <InvoicesPageClient
           bookingsHref={`${panelBase}/bookings`}
           isAdmin={panelBase === "/admin"}
@@ -37,7 +37,7 @@ function AdminTicketsPageInner({
 
 export default function AdminTicketsPage(props: { panelConfig?: StaffPanelConfig }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-sm text-gray-500">Loading…</p>}>
+    <Suspense fallback={<p className="p-8 text-center text-sm text-ink-dim">Loading…</p>}>
       <AdminTicketsPageInner {...props} />
     </Suspense>
   );

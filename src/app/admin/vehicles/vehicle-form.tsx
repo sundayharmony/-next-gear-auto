@@ -58,22 +58,22 @@ export function VehicleForm({
   };
 
   return (
-    <div className="mb-4 rounded-2xl border border-purple-200 bg-gray-50/70 shadow-sm">
-      <div className="flex flex-col gap-2 border-b border-purple-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 rounded-t-2xl">
+    <div className="mb-4 rounded-2xl border border-violet-200 bg-fill-subtle shadow-sm">
+      <div className="flex flex-col gap-2 border-b border-violet-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 rounded-t-2xl">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-purple-600">{isNew ? "New vehicle" : "Editing vehicle"}</p>
-          <h3 className="truncate text-lg font-semibold text-gray-900">{title || "Untitled vehicle"}</h3>
+          <p className="text-xs font-medium uppercase tracking-wide text-violet-600">{isNew ? "New vehicle" : "Editing vehicle"}</p>
+          <h3 className="truncate text-lg font-semibold text-ink">{title || "Untitled vehicle"}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {form.licensePlate && !hideSensitiveFields ? (
-            <span className="rounded-md border border-gray-300 bg-white px-2 py-0.5 font-mono font-semibold tracking-wide text-gray-800">
+            <span className="rounded-md border-hairline-strong surface px-2 py-0.5 font-mono font-semibold tracking-wide text-ink">
               {form.licensePlate}
             </span>
           ) : null}
-          <span className={`rounded-full border px-2 py-0.5 font-medium ${form.isAvailable ? "border-green-200 bg-green-50 text-green-700" : "border-gray-200 bg-gray-100 text-gray-600"}`}>
+          <span className={`rounded-full border px-2 py-0.5 font-medium ${form.isAvailable ? "border-green-200 bg-green-50 text-green-700" : "border-hairline bg-fill text-ink-muted"}`}>
             {form.isAvailable ? "Available" : "Unavailable"}
           </span>
-          <span className={`rounded-full border px-2 py-0.5 font-medium ${form.isPublished !== false ? "border-blue-200 bg-blue-50 text-blue-700" : "border-gray-200 bg-gray-100 text-gray-600"}`}>
+          <span className={`rounded-full border px-2 py-0.5 font-medium ${form.isPublished !== false ? "border-blue-200 bg-blue-50 text-blue-700" : "border-hairline bg-fill text-ink-muted"}`}>
             {form.isPublished !== false ? "On website" : "Hidden"}
           </span>
           {!hideSensitiveFields && !isNew ? (
@@ -130,15 +130,15 @@ export function VehicleForm({
         />
       </div>
 
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+3.75rem)] z-20 flex items-center justify-between gap-2 rounded-b-2xl border-t border-purple-100 bg-white/95 px-4 py-3 backdrop-blur sm:px-5 lg:bottom-0">
-        <p className="hidden text-xs text-gray-500 sm:block">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+3.75rem)] z-20 flex items-center justify-between gap-2 rounded-b-2xl border-t border-violet-100 glass-bar px-4 py-3 sm:px-5 lg:bottom-0">
+        <p className="hidden text-xs text-ink-dim sm:block">
           {isNew ? "Photos upload now; everything else saves when you add the vehicle." : "Photos and registration save as you upload. Other changes save here."}
         </p>
         <div className="flex w-full gap-2 sm:w-auto">
           <Button variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
             <X className="mr-1 h-4 w-4" /> Cancel
           </Button>
-          <Button onClick={onSave} disabled={!canSave} className="flex-1 bg-purple-600 hover:bg-purple-700 sm:flex-none">
+          <Button onClick={onSave} disabled={!canSave} className="flex-1 bg-violet-600 hover:bg-violet-700 sm:flex-none">
             {isSaving ? (
               <><RefreshCw className="mr-1 h-4 w-4 animate-spin" /> Saving...</>
             ) : (

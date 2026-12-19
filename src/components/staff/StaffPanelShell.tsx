@@ -97,8 +97,8 @@ function StaffPanelShellInner({
   if (authLoading) {
     return (
       <PageContainer as="main" className="py-16 text-center">
-        <Loader2 className="mx-auto h-10 w-10 animate-spin text-purple-600 mb-4" />
-        <p className="text-gray-500">Verifying access…</p>
+        <Loader2 className="mx-auto h-10 w-10 animate-spin text-violet-600 mb-4" />
+        <p className="text-ink-dim">Verifying access…</p>
       </PageContainer>
     );
   }
@@ -106,8 +106,8 @@ function StaffPanelShellInner({
   if (!hasAccess) {
     return (
       <PageContainer as="main" className="py-16 text-center">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
-        <p className="text-gray-500 mb-4">
+        <h1 className="text-2xl font-bold text-ink mb-2">Access Denied</h1>
+        <p className="text-ink-dim mb-4">
           {isAuthenticated
             ? `Your account does not have ${requiredRole} access.`
             : `Sign in with a ${requiredRole} account to continue.`}
@@ -130,22 +130,22 @@ function StaffPanelShellInner({
         )}
       >
         {/* Mobile header — safe-area inset is on this bar so the background fills the notch zone */}
-        <div className="nga-panel-header relative z-50 shrink-0 border-b border-purple-500/10 pt-[env(safe-area-inset-top,0px)] lg:hidden">
+        <div className="nga-panel-header relative z-50 shrink-0 border-b border-violet-500/10 pt-[env(safe-area-inset-top,0px)] lg:hidden">
             <div className="flex h-11 items-center justify-between px-3">
-              <h1 className="min-w-0 flex-1 truncate pr-2 text-[15px] font-semibold leading-tight text-gray-900 tracking-tight">
+              <h1 className="min-w-0 flex-1 truncate pr-2 text-[15px] font-semibold leading-tight text-ink tracking-tight">
                 {currentTitle}
               </h1>
               <div className="flex shrink-0 items-center gap-0">
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-fill active:bg-fill-strong active:scale-90 transition-all"
                   aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
                 >
                   {isDark ? (
-                    <Sun className="h-5 w-5 text-gray-500" />
+                    <Sun className="h-5 w-5 text-ink-dim" />
                   ) : (
-                    <Moon className="h-5 w-5 text-gray-500" />
+                    <Moon className="h-5 w-5 text-ink-dim" />
                   )}
                 </button>
                 {pendingBookingsNotifications ? (
@@ -155,13 +155,13 @@ function StaffPanelShellInner({
                   type="button"
                   disabled={loggingOut}
                   onClick={handleLogout}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all disabled:opacity-50"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-fill active:bg-fill-strong active:scale-90 transition-all disabled:opacity-50"
                   aria-label="Sign out"
                 >
                   {loggingOut ? (
-                    <Loader2 className="h-5 w-5 text-gray-400 animate-spin" />
+                    <Loader2 className="h-5 w-5 text-ink-dim/75 animate-spin" />
                   ) : (
-                    <LogOut className="h-5 w-5 text-gray-500" />
+                    <LogOut className="h-5 w-5 text-ink-dim" />
                   )}
                 </button>
               </div>
@@ -169,22 +169,18 @@ function StaffPanelShellInner({
         </div>
 
         {/* Desktop sidebar */}
-        <div className="hidden lg:block w-64 shrink-0" />
-        <aside
-          className={cn(
-            "fixed z-40 top-0 bottom-0 left-0 w-64 text-white flex-col transition-transform duration-300 ease-in-out hidden lg:flex lg:translate-x-0",
-            isDark ? "bg-[#111111] border-r border-[#222222]" : "bg-gray-900"
-          )}
-        >
-          <div className={cn("px-5 py-4 border-b shrink-0", isDark ? "border-[#222222]" : "border-gray-800")}>
+        {/* Floating glass sidebar (macOS style): inset from the window edge. */}
+        <div className="hidden lg:block w-[17rem] shrink-0" />
+        <aside className="glass fixed bottom-3 left-3 top-3 z-40 hidden w-64 flex-col rounded-[22px] text-ink lg:flex">
+          <div className="shrink-0 border-b border-hairline px-4 py-4">
             <div className="flex items-center justify-between gap-2">
-              <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-sm font-bold tracking-tight text-white shadow-sm shadow-purple-900/30">
+              <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-violet text-sm font-bold tracking-tight text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_10px_-4px_rgba(109,40,217,0.6)]">
                   NG
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-tight">{panelTitle}</span>
-                  <span className="block truncate text-xs text-gray-400 max-w-[140px]" title={user?.email}>
+                  <span className="block text-[15px] font-semibold leading-tight tracking-[-0.01em]">{panelTitle}</span>
+                  <span className="block truncate text-xs text-ink-dim max-w-[140px]" title={user?.email}>
                     {user?.email}
                   </span>
                 </span>
@@ -199,7 +195,7 @@ function StaffPanelShellInner({
             {navGroups.map((group, groupIndex) => (
               <div key={group.section} className={cn(groupIndex > 0 && "mt-4")}>
                 {group.section !== "Overview" ? (
-                  <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+                  <p className="px-3 pb-1.5 text-[11px] font-semibold text-ink-dim">
                     {group.section}
                   </p>
                 ) : null}
@@ -213,18 +209,16 @@ function StaffPanelShellInner({
                           href={item.href}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "group/nav flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400",
+                            "group/nav flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
                             active
-                              ? "bg-purple-600 text-white shadow-sm shadow-purple-900/20"
-                              : isDark
-                                ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white"
-                                : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                              ? "bg-violet text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-6px_rgba(109,40,217,0.7)]"
+                              : "text-ink-muted hover:bg-fill hover:text-ink"
                           )}
                         >
                           <item.icon
                             className={cn(
                               "h-4 w-4 shrink-0",
-                              active ? "text-white" : "text-gray-500 group-hover/nav:text-gray-200"
+                              active ? "text-white" : "text-ink-dim group-hover/nav:text-ink"
                             )}
                           />
                           <span className="truncate">{item.label}</span>
@@ -232,7 +226,7 @@ function StaffPanelShellInner({
                             <span
                               className={cn(
                                 "ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
-                                active ? "bg-white text-purple-700" : "bg-purple-500 text-white"
+                                active ? "bg-white text-violet-700" : "bg-violet text-white"
                               )}
                               aria-label={`${badgeUnreadCount} unread`}
                             >
@@ -250,14 +244,11 @@ function StaffPanelShellInner({
             ))}
           </nav>
 
-          <div className={cn("px-3 py-3 border-t space-y-0.5 shrink-0", isDark ? "border-[#222222]" : "border-gray-800")}>
+          <div className="shrink-0 space-y-0.5 border-t border-hairline px-3 py-3">
             {requiredRole === "manager" && userHasRole(user, "owner") ? (
               <Link
                 href="/owner/finance"
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
-                )}
+                className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-fill hover:text-ink"
               >
                 <DollarSign className="h-4.5 w-4.5" />
                 Revenue & profit
@@ -266,10 +257,7 @@ function StaffPanelShellInner({
             {requiredRole === "owner" && userHasRole(user, "manager") ? (
               <Link
                 href="/manager"
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
-                )}
+                className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-fill hover:text-ink"
               >
                 <ChevronRight className="h-4.5 w-4.5" />
                 Manager panel
@@ -278,23 +266,20 @@ function StaffPanelShellInner({
             <button
               type="button"
               onClick={toggleTheme}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
-              )}
+              className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-fill hover:text-ink"
               aria-label="Toggle dark mode"
             >
               {isDark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
-              {isDark ? "Light Mode" : "Dark Mode"}
+              {isDark ? "Light mode" : "Dark mode"}
               <span
                 className={cn(
                   "ml-auto relative inline-flex h-5 w-9 items-center rounded-full transition-colors",
-                  isDark ? "bg-purple-600" : "bg-gray-600"
+                  isDark ? "bg-violet" : "bg-fill-strong"
                 )}
               >
                 <span
                   className={cn(
-                    "inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                    "inline-block h-3.5 w-3.5 rounded-full bg-[rgb(255,255,255)] shadow-sm transition-transform",
                     isDark ? "translate-x-4" : "translate-x-0.5"
                   )}
                 />
@@ -304,13 +289,10 @@ function StaffPanelShellInner({
               type="button"
               disabled={loggingOut}
               onClick={handleLogout}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
-                isDark ? "text-gray-300 hover:bg-[#1a1a1a] hover:text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
-              )}
+              className={cn("flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-fill hover:text-ink", "disabled:cursor-not-allowed disabled:opacity-50")}
             >
               {loggingOut ? <Loader2 className="h-4.5 w-4.5 animate-spin" /> : <LogOut className="h-4.5 w-4.5" />}
-              {loggingOut ? "Signing out…" : "Sign Out"}
+              {loggingOut ? "Signing out…" : "Sign out"}
             </button>
           </div>
         </aside>

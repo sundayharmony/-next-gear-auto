@@ -28,7 +28,7 @@ export default function SignupPage() {
   };
 
   const passwordStrength = (pw: string): { label: string; color: string; width: string } => {
-    if (pw.length === 0) return { label: "", color: "bg-gray-200", width: "w-0" };
+    if (pw.length === 0) return { label: "", color: "bg-fill-strong", width: "w-0" };
     if (pw.length < 8) return { label: "Weak", color: "bg-red-500", width: "w-1/4" };
     if (pw.length < 12) return { label: "Fair", color: "bg-yellow-500", width: "w-1/2" };
     const hasUpper = /[A-Z]/.test(pw);
@@ -70,14 +70,14 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="flex min-h-[80vh] items-center justify-center bg-fill-subtle px-4 py-12">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
             <img src="/images/logo.png" alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
-          <p className="mt-2 text-gray-500">Create your account to start booking</p>
+          <p className="mt-2 text-ink-dim">Create your account to start booking</p>
         </div>
 
         <Card>
@@ -91,50 +91,50 @@ export default function SignupPage() {
 
               {/* Name */}
               <div>
-                <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-gray-700">Full Name</label>
+                <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input id="name" placeholder="John Doe" value={formData.name} onChange={(e) => updateField("name", e.target.value)} className="pl-10" />
                 </div>
               </div>
 
               {/* Email */}
               <div>
-                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-gray-700">Email Address</label>
+                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink-muted">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input id="email" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => updateField("email", e.target.value)} className="pl-10" />
                 </div>
               </div>
 
               {/* Phone */}
               <div>
-                <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-gray-700">Phone Number</label>
+                <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-ink-muted">Phone Number</label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input id="phone" type="tel" placeholder="(555) 123-4567" value={formData.phone} onChange={(e) => updateField("phone", e.target.value)} className="pl-10" />
                 </div>
               </div>
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-gray-700">Password</label>
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink-muted">Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input id="password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={formData.password} onChange={(e) => updateField("password", e.target.value)} className="pl-10 pr-10" />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600" aria-label={showPassword ? "Hide password" : "Show password"}>
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-dim/75 hover:text-ink-muted" aria-label={showPassword ? "Hide password" : "Show password"}>
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
                 {/* Strength meter */}
                 {formData.password && (
                   <div className="mt-2" aria-live="polite">
-                    <div className="h-1.5 w-full rounded-full bg-gray-200">
+                    <div className="h-1.5 w-full rounded-full bg-fill-strong">
                       <div className={`h-1.5 rounded-full transition-all ${strength.color} ${strength.width}`} />
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">Password strength: {strength.label}</p>
+                    <p className="mt-1 text-xs text-ink-dim">Password strength: {strength.label}</p>
                     {strength.label !== "Strong" && (
-                      <p className="mt-0.5 text-xs text-gray-400">Min 12 chars with uppercase, lowercase, number &amp; special character</p>
+                      <p className="mt-0.5 text-xs text-ink-dim/75">Min 12 chars with uppercase, lowercase, number &amp; special character</p>
                     )}
                   </div>
                 )}
@@ -142,9 +142,9 @@ export default function SignupPage() {
 
               {/* Confirm */}
               <div>
-                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-gray-700">Confirm Password</label>
+                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-ink-muted">Confirm Password</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim/75" />
                   <Input id="confirmPassword" type="password" placeholder="Confirm your password" value={formData.confirmPassword} onChange={(e) => updateField("confirmPassword", e.target.value)} className="pl-10" />
                   {formData.confirmPassword && formData.password === formData.confirmPassword && (
                     <Check className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-green-500" />
@@ -162,12 +162,12 @@ export default function SignupPage() {
 
               {/* Terms */}
               <div className="flex items-start gap-2 text-sm">
-                <input type="checkbox" id="terms" checked={agreedToTerms} onChange={(e) => setAgreedToTerms(e.target.checked)} className="mt-0.5 rounded border-gray-300 text-purple-600 focus:ring-purple-500" />
-                <label htmlFor="terms" className="text-gray-600 cursor-pointer">
+                <input type="checkbox" id="terms" checked={agreedToTerms} onChange={(e) => setAgreedToTerms(e.target.checked)} className="mt-0.5 rounded border-hairline-strong text-violet-600 focus:ring-violet-500" />
+                <label htmlFor="terms" className="text-ink-muted cursor-pointer">
                   I agree to the{" "}
-                  <Link href="/terms" className="text-purple-600 hover:text-purple-700">Terms of Service</Link>{" "}
+                  <Link href="/terms" className="text-violet-600 hover:text-violet-700">Terms of Service</Link>{" "}
                   and{" "}
-                  <Link href="/privacy" className="text-purple-600 hover:text-purple-700">Privacy Policy</Link>
+                  <Link href="/privacy" className="text-violet-600 hover:text-violet-700">Privacy Policy</Link>
                 </label>
               </div>
 
@@ -180,9 +180,9 @@ export default function SignupPage() {
           </CardContent>
         </Card>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <p className="mt-6 text-center text-sm text-ink-dim">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-purple-600 hover:text-purple-700">Sign in</Link>
+          <Link href="/login" className="font-medium text-violet-600 hover:text-violet-700">Sign in</Link>
         </p>
       </div>
     </div>

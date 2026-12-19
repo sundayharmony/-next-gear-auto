@@ -13,7 +13,7 @@ import type { PublicVehicleJson } from "@/lib/vehicles/public-vehicle-fields";
 
 const stepLoading = () => (
   <div className="flex justify-center py-16" role="status" aria-label="Loading step">
-    <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-600 border-t-transparent" />
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-600 border-t-transparent" />
   </div>
 );
 

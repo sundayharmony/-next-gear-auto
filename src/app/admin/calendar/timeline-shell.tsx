@@ -15,9 +15,9 @@ const TimelineView = dynamic(
         <div
           role="status"
           aria-label="Loading timeline"
-          className="animate-spin h-8 w-8 border-4 border-purple-600 border-t-transparent rounded-full mx-auto"
+          className="animate-spin h-8 w-8 border-4 border-violet-600 border-t-transparent rounded-full mx-auto"
         />
-        <p className="mt-4 text-gray-500">Loading timeline...</p>
+        <p className="mt-4 text-ink-dim">Loading timeline...</p>
       </div>
     ),
   }

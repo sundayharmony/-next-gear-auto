@@ -77,10 +77,10 @@ export function CustomerListPanel({
 
   return (
     <div className="flex min-h-0 flex-col xl:h-full">
-      <div className="shrink-0 space-y-3 border-b border-gray-200 p-3">
+      <div className="shrink-0 space-y-3 border-b border-hairline p-3">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-dim/75" aria-hidden />
             <Input
               type="search"
               value={searchInput}
@@ -93,7 +93,7 @@ export function CustomerListPanel({
               <button
                 type="button"
                 onClick={() => onSearchInputChange("")}
-                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-gray-400 hover:text-gray-600"
+                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center text-ink-dim/75 hover:text-ink-muted"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -123,17 +123,17 @@ export function CustomerListPanel({
               className={cn(
                 "shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
                 filter === f.key
-                  ? "border-purple-300 bg-purple-100 text-purple-800"
-                  : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                  ? "border-violet-300 bg-violet-100 text-violet-800"
+                  : "border-hairline text-ink-muted hover:bg-fill-subtle"
               )}
             >
               {f.label}
-              {!loading ? <span className="ml-1 text-gray-400">{filterCounts[f.key]}</span> : null}
+              {!loading ? <span className="ml-1 text-ink-dim/75">{filterCounts[f.key]}</span> : null}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+        <div className="flex items-center justify-between gap-2 text-xs text-ink-dim">
           <span aria-live="polite">
             {loading ? "" : `${visibleCustomers.length} of ${allCount} shown`}
           </span>
@@ -196,7 +196,7 @@ export function CustomerListPanel({
             />
           </div>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-hairline">
             {paginatedCustomers.map((c) => (
               <CustomerListItem
                 key={c.id}
@@ -211,7 +211,7 @@ export function CustomerListPanel({
       </div>
 
       {!loading && visibleCustomers.length > 0 ? (
-        <div className="shrink-0 border-t border-gray-200 p-2">
+        <div className="shrink-0 border-t border-hairline p-2">
           <Pagination
             currentPage={currentPage}
             totalItems={visibleCustomers.length}
@@ -248,21 +248,21 @@ function CustomerListItem({
         onClick={onOpen}
         aria-current={selected ? "true" : undefined}
         className={cn(
-          "flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-gray-50",
-          selected && "border-l-4 border-l-purple-600 bg-purple-50 pl-[calc(0.75rem-4px)] hover:bg-purple-50"
+          "flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-fill-subtle",
+          selected && "border-l-4 border-l-purple-600 bg-violet-50 pl-[calc(0.75rem-4px)] hover:bg-violet-50"
         )}
       >
         {c.profilePictureUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.profilePictureUrl} alt="" className="h-10 w-10 shrink-0 rounded-full border border-gray-200 object-cover" />
+          <img src={c.profilePictureUrl} alt="" className="h-10 w-10 shrink-0 rounded-full border border-hairline object-cover" />
         ) : (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-semibold text-purple-700">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">
             {c.name?.charAt(0)?.toUpperCase() || "?"}
           </div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-medium text-gray-900" title={c.name}>
+            <p className="truncate text-sm font-medium text-ink" title={c.name}>
               {c.name || "No name"}
             </p>
             {isStaffRole(c.role) ? (
@@ -271,11 +271,11 @@ function CustomerListItem({
               </Badge>
             ) : null}
           </div>
-          <p className="truncate text-xs text-gray-500" title={c.email}>
+          <p className="truncate text-xs text-ink-dim" title={c.email}>
             {c.email}
             {c.phone ? ` · ${c.phone}` : ""}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-dim">
             {status ? <LicenseStatusBadge status={status} showLicense={showLicense} /> : null}
             {age !== null ? (
               <span className={cn(age < 25 && "font-medium text-amber-700")}>Age {age}</span>

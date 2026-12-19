@@ -83,13 +83,13 @@ export function VehicleList({
     <>
         {loading ? (
           <div className="text-center py-12">
-            <Loader2 className="h-8 w-8 text-purple-500 animate-spin mx-auto mb-3" />
-            <p className="text-gray-500">Loading vehicles...</p>
+            <Loader2 className="h-8 w-8 text-violet-500 animate-spin mx-auto mb-3" />
+            <p className="text-ink-dim">Loading vehicles...</p>
           </div>
         ) : filteredVehicles.length === 0 ? (
           <div className="text-center py-12">
             <Car className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 mb-3">
+            <p className="text-ink-dim mb-3">
               {vehicles.length === 0
                 ? "No vehicles yet. Add your first vehicle!"
                 : "No vehicles match your search."}
@@ -100,7 +100,7 @@ export function VehicleList({
                   onShowAddForm();
                   onCancelEdit();
                 }}
-                className="bg-purple-600 hover:bg-purple-700"
+                className="bg-violet-600 hover:bg-violet-700"
               >
                 <Plus className="h-4 w-4 mr-2" /> Add Your First Vehicle
               </Button>
@@ -121,9 +121,9 @@ export function VehicleList({
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredVehicles.map((vehicle) => (
-              <Card key={vehicle.id} className={`overflow-hidden hover:shadow-lg transition-shadow ${editingId === vehicle.id ? "ring-2 ring-purple-500 ring-offset-2" : ""}`}>
+              <Card key={vehicle.id} className={`overflow-hidden hover:shadow-lg transition-shadow ${editingId === vehicle.id ? "ring-2 ring-violet-500 ring-offset-2" : ""}`}>
                 {/* Image */}
-                <div className="relative h-48 bg-gray-100 overflow-hidden">
+                <div className="relative h-48 bg-fill overflow-hidden">
                   {vehicle.images && vehicle.images.length > 0 ? (
                     <img
                       src={vehicle.images[0]}
@@ -137,7 +137,7 @@ export function VehicleList({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
-                      <Car className="h-16 w-16 text-gray-400" />
+                      <Car className="h-16 w-16 text-ink-dim/75" />
                     </div>
                   )}
 
@@ -171,10 +171,10 @@ export function VehicleList({
                 {/* Content */}
                 <CardContent className="p-4">
                   {/* Title */}
-                  <h3 className="font-semibold text-gray-900 mb-2 text-lg truncate" title={getVehicleDisplayName(vehicle)}>
+                  <h3 className="font-semibold text-ink mb-2 text-lg truncate" title={getVehicleDisplayName(vehicle)}>
                     <Link
                       href={getStaffVehicleDetailsHref(vehicle.id, pathname)}
-                      className="hover:text-purple-700 hover:underline"
+                      className="hover:text-violet-700 hover:underline"
                     >
                       {getVehicleDisplayName(vehicle)}
                     </Link>
@@ -182,7 +182,7 @@ export function VehicleList({
 
                   {/* Description snippet */}
                   {vehicle.description && (
-                    <p className="text-sm text-gray-500 mb-2 line-clamp-2">
+                    <p className="text-sm text-ink-dim mb-2 line-clamp-2">
                       {vehicle.description}
                     </p>
                   )}
@@ -191,32 +191,32 @@ export function VehicleList({
                   <div className="flex items-center gap-2 mb-3">
                     <Badge variant="secondary" className="capitalize">{vehicle.category}</Badge>
                     <div
-                      className="w-4 h-4 rounded-full border border-gray-300"
+                      className="w-4 h-4 rounded-full border border-hairline-strong"
                       aria-hidden="true"
                       style={{
                         backgroundColor: COLOR_HEX_MAP[vehicle.color] || "#666666",
                       }}
                       title={vehicle.color}
                     />
-                    <span className="text-xs text-gray-600">{vehicle.color}</span>
+                    <span className="text-xs text-ink-muted">{vehicle.color}</span>
                   </div>
 
                   {/* Pricing */}
                   <div className={`mb-3 grid gap-2 ${hideSensitiveFields ? "grid-cols-1" : "grid-cols-2"}`}>
-                    <div className="p-2 bg-purple-50 rounded-lg">
-                      <div className="text-lg font-bold text-purple-600">
+                    <div className="p-2 bg-violet-50 rounded-lg">
+                      <div className="text-lg font-bold text-violet-600">
                         ${vehicle.dailyRate}
                       </div>
-                      <div className="text-xs text-gray-600">Daily Rate</div>
+                      <div className="text-xs text-ink-muted">Daily Rate</div>
                     </div>
                     {!hideSensitiveFields && (
-                      <div className="p-2 bg-gray-50 rounded-lg">
-                        <div className="text-lg font-bold text-gray-700">
+                      <div className="p-2 bg-fill-subtle rounded-lg">
+                        <div className="text-lg font-bold text-ink-muted">
                           {vehicle.purchasePrice ? `$${vehicle.purchasePrice.toLocaleString()}` : "—"}
                         </div>
-                        <div className="text-xs text-gray-600">
+                        <div className="text-xs text-ink-muted">
                           {vehicle.isFinanced ? (
-                            <span className="text-purple-600 font-medium">
+                            <span className="text-violet-600 font-medium">
                               Financed · ${(vehicle.monthlyPayment ?? 0).toLocaleString()}/mo
                             </span>
                           ) : (
@@ -228,7 +228,7 @@ export function VehicleList({
                   </div>
 
                   {/* Mileage and Specs */}
-                  <div className="space-y-1 mb-3 text-sm text-gray-600">
+                  <div className="space-y-1 mb-3 text-sm text-ink-muted">
                     <div className="flex justify-between">
                       <span>Mileage:</span>
                       <span className="font-medium">
@@ -258,7 +258,7 @@ export function VehicleList({
 
                   {/* Maintenance + registration status */}
                   <div className="mb-4 flex flex-wrap items-center gap-2">
-                    <Wrench className="h-3 w-3 text-gray-600" aria-hidden="true" />
+                    <Wrench className="h-3 w-3 text-ink-muted" aria-hidden="true" />
                     <Badge
                       variant="outline"
                       className={
@@ -308,7 +308,7 @@ export function VehicleList({
 
                   {/* License Plate and VIN */}
                   {!hideSensitiveFields && (
-                    <div className="mb-4 text-xs text-gray-500 space-y-1">
+                    <div className="mb-4 text-xs text-ink-dim space-y-1">
                       <div>
                         <span className="font-medium">License Plate:</span>{" "}
                         {vehicle.licensePlate || "—"}
@@ -329,7 +329,7 @@ export function VehicleList({
                       <Button
                         size="sm"
                         variant={editingId === vehicle.id ? "default" : "outline"}
-                        className={`flex-1 ${editingId === vehicle.id ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}`}
+                        className={`flex-1 ${editingId === vehicle.id ? "bg-violet-600 hover:bg-violet-700 text-white" : ""}`}
                         onClick={() => editingId === vehicle.id ? onCancelEdit() : onStartEdit(vehicle)}
                       >
                         <Pencil className="h-3 w-3 mr-1" /> {editingId === vehicle.id ? "Editing" : "Edit"}

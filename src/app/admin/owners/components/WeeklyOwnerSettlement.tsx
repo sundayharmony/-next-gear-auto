@@ -90,10 +90,10 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-sm font-medium text-ink">
             {data ? formatWeekLabel(data.weekStart, data.weekEnd) : "This week"}
           </p>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-ink-dim mt-0.5">
             Sunday is payout day. Insurance is prorated for the week; platform keeps{" "}
             {data ? `${Math.round(data.platformFeeRate * 100)}%` : "its fee"}, owner receives{" "}
             {data ? `${Math.round(data.ownerShareRate * 100)}%` : "the rest"} of net.
@@ -134,7 +134,7 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
 
       {loading && (
         <div className="flex justify-center py-10">
-          <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
+          <Loader2 className="h-6 w-6 animate-spin text-violet-600" />
         </div>
       )}
 
@@ -160,7 +160,7 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
 
           {data.owners.length === 0 ? (
             <AdminCard>
-              <p className="py-6 text-center text-sm text-gray-500">
+              <p className="py-6 text-center text-sm text-ink-dim">
                 No owner vehicles for this week.
               </p>
             </AdminCard>
@@ -168,7 +168,7 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
             <AdminTableWrap>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                  <tr className="border-b border-hairline text-left text-xs uppercase tracking-wide text-ink-dim">
                     <th className="px-4 py-3 font-semibold">Owner</th>
                     <th className="px-4 py-3 font-semibold text-right">Gross</th>
                     <th className="px-4 py-3 font-semibold text-right">Insurance</th>
@@ -181,11 +181,11 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
                     const open = !!expanded[owner.ownerId];
                     return (
                       <React.Fragment key={owner.ownerId}>
-                        <tr className="border-b border-gray-100">
+                        <tr className="border-b border-hairline">
                           <td className="px-4 py-3">
                             <button
                               type="button"
-                              className="flex items-center gap-2 text-left font-medium text-gray-900 hover:text-purple-700"
+                              className="flex items-center gap-2 text-left font-medium text-ink hover:text-violet-700"
                               onClick={() =>
                                 setExpanded((prev) => ({
                                   ...prev,
@@ -198,7 +198,7 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
                               />
                               <span>
                                 {owner.ownerName}
-                                <span className="block text-xs font-normal text-gray-500">
+                                <span className="block text-xs font-normal text-ink-dim">
                                   {owner.ownerEmail}
                                 </span>
                               </span>
@@ -207,27 +207,27 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
                           <td className="px-4 py-3 text-right tabular-nums">
                             {formatCurrency(owner.grossWeek)}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-gray-600">
+                          <td className="px-4 py-3 text-right tabular-nums text-ink-muted">
                             {formatCurrency(owner.insuranceWeek)}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-gray-600">
+                          <td className="px-4 py-3 text-right tabular-nums text-ink-muted">
                             {formatCurrency(owner.platformFee)}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-purple-700">
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-violet-700">
                             {formatCurrency(owner.ownerPayout)}
                           </td>
                         </tr>
                         {open &&
                           owner.vehicles.map((v) => (
-                            <tr key={v.vehicleId} className="border-b border-gray-50 bg-gray-50/70">
-                              <td className="px-4 py-2 pl-12 text-gray-700">
+                            <tr key={v.vehicleId} className="border-b border-hairline bg-fill-subtle">
+                              <td className="px-4 py-2 pl-12 text-ink-muted">
                                 {v.vehicleName}
-                                <span className="block text-xs text-gray-500">
+                                <span className="block text-xs text-ink-dim">
                                   Insurance ${v.monthlyInsurance.toFixed(2)}/mo ·{" "}
                                   {v.trips.length} trip(s)
                                 </span>
                                 {v.trips.length > 0 && (
-                                  <ul className="mt-1 space-y-0.5 text-xs text-gray-500">
+                                  <ul className="mt-1 space-y-0.5 text-xs text-ink-dim">
                                     {v.trips.map((t) => (
                                       <li key={t.id}>
                                         {t.kind === "turo" ? "Turo" : "Booking"} · {t.customerName} ·{" "}
@@ -239,16 +239,16 @@ export function WeeklyOwnerSettlement({ ownerId }: { ownerId?: string }) {
                                   </ul>
                                 )}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums text-gray-600">
+                              <td className="px-4 py-2 text-right tabular-nums text-ink-muted">
                                 {formatCurrency(v.grossWeek)}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums text-gray-600">
+                              <td className="px-4 py-2 text-right tabular-nums text-ink-muted">
                                 {formatCurrency(v.insuranceWeek)}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums text-gray-600">
+                              <td className="px-4 py-2 text-right tabular-nums text-ink-muted">
                                 {formatCurrency(v.platformFee)}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums text-gray-800">
+                              <td className="px-4 py-2 text-right tabular-nums text-ink">
                                 {formatCurrency(v.ownerPayout)}
                               </td>
                             </tr>
@@ -277,10 +277,10 @@ function Stat({
 }) {
   return (
     <AdminCard className="p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-dim">{label}</p>
       <p
         className={`mt-1 text-base font-semibold tabular-nums ${
-          emphasize ? "text-purple-700" : "text-gray-900"
+          emphasize ? "text-violet-700" : "text-ink"
         }`}
       >
         {value}

@@ -58,19 +58,19 @@ export function AddCustomerModal({
         </ModalHeader>
         <div className="space-y-3">
           <div>
-            <label className="text-xs text-gray-600 font-semibold">
+            <label className="text-xs text-ink-muted font-semibold">
               Full Name <span className="text-red-500">*</span>
             </label>
             <Input value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="John Doe" className="mt-1" />
           </div>
           <div>
-            <label className="text-xs text-gray-600 font-semibold">
+            <label className="text-xs text-ink-muted font-semibold">
               Email <span className="text-red-500">*</span>
             </label>
             <Input type="email" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} placeholder="john@example.com" className="mt-1" />
           </div>
           <div>
-            <label className="text-xs text-gray-600 font-semibold">Phone (optional)</label>
+            <label className="text-xs text-ink-muted font-semibold">Phone (optional)</label>
             <Input value={formPhone} onChange={(e) => setFormPhone(e.target.value)} placeholder="+1 (555) 000-0000" className="mt-1" />
           </div>
         </div>

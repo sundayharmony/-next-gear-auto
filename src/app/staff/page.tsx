@@ -37,12 +37,12 @@ function StaffLandingInner() {
 
   return (
     <PageContainer className="py-16 text-center">
-      <Loader2 className="mx-auto h-10 w-10 animate-spin text-purple-600 mb-4" aria-hidden />
-      <p className="text-gray-600">Opening staff panel…</p>
-      <p className="mt-4 text-sm text-gray-500">
-        <Link href="/login" className="text-purple-600 hover:underline">Sign in</Link>
+      <Loader2 className="mx-auto h-10 w-10 animate-spin text-violet-600 mb-4" aria-hidden />
+      <p className="text-ink-muted">Opening staff panel…</p>
+      <p className="mt-4 text-sm text-ink-dim">
+        <Link href="/login" className="text-violet-600 hover:underline">Sign in</Link>
         {" · "}
-        <Link href="/" className="text-purple-600 hover:underline">Home</Link>
+        <Link href="/" className="text-violet-600 hover:underline">Home</Link>
       </p>
     </PageContainer>
   );
@@ -53,8 +53,8 @@ export default function StaffLandingPage() {
     <Suspense
       fallback={
         <PageContainer className="py-16 text-center">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-purple-600 mb-4" />
-          <p className="text-gray-600">Loading…</p>
+          <Loader2 className="mx-auto h-10 w-10 animate-spin text-violet-600 mb-4" />
+          <p className="text-ink-muted">Loading…</p>
         </PageContainer>
       }
     >
