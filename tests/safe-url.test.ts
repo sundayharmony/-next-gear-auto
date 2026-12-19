@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  bookingCustomerOrFilter,
   isAllowedExternalHref,
   sanitizePostgrestSearch,
   validateInstagramPostUrl,
@@ -83,5 +84,16 @@ test("bookings search filter keeps spaces and @ intact on the wire (quality revi
   assert.equal(
     sent,
     '(customer_name.ilike."%John Smith john@gmail.com%",customer_email.ilike."%John Smith john@gmail.com%",id.eq."John Smith john@gmail.com")',
+  );
+});
+
+test("bookingCustomerOrFilter quotes values and escapes LIKE wildcards", () => {
+  assert.equal(
+    bookingCustomerOrFilter("c123", "john_doe+x@gmail.com"),
+    'customer_id.eq."c123",customer_email.ilike."john\\\\_doe+x@gmail.com"'
+  );
+  assert.equal(
+    bookingCustomerOrFilter('c"1', "a*b@x.com"),
+    'customer_id.eq."c\\"1",customer_email.eq."a*b@x.com"'
   );
 });
