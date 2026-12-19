@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdmin } from "@/lib/auth/admin-check";
-import { sumBookingPaymentAmounts } from "@/lib/bookings/payments";
+import { parsePaymentAmount, sumBookingPaymentAmounts } from "@/lib/bookings/payments";
 import { syncRecurringPaymentsToDate } from "@/lib/bookings/recurring-payments";
 import { logger } from "@/lib/utils/logger";
 
@@ -92,15 +92,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    const parsedAmount = parsePaymentAmount(amount);
+    if (parsedAmount === null) {
       return NextResponse.json(
-        { success: false, message: "amount must be a positive number" },
+        { success: false, message: "amount must be a positive number up to 100,000" },
         { status: 400 }
       );
     }
 
-    if (!method) {
+    if (!method || typeof method !== "string" || method.length > 40) {
       return NextResponse.json(
         { success: false, message: "method is required" },
         { status: 400 }
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
       booking_id,
       amount: parsedAmount,
       method,
-      note: note || null,
+      note: typeof note === "string" && note.trim() ? note.trim().slice(0, 1000) : null,
     };
 
     const { data: paymentData, error: paymentError } = await supabase

@@ -307,7 +307,7 @@ export default function CreateBookingForm({
         selectedExtras: form.selectedExtras,
         paymentMethod: form.paymentMethod,
         pickup_location_id: pickupLocationId || null,
-        return_location_id: differentDropoff ? returnLocationId : pickupLocationId || null,
+        return_location_id: (differentDropoff ? returnLocationId : pickupLocationId) || null,
         pickup_location_name: pickupLoc?.name || null,
         return_location_name: returnLoc?.name || null,
         location_surcharge: pickupSurcharge + returnSurcharge,
@@ -338,24 +338,29 @@ export default function CreateBookingForm({
       const data = await res.json();
       const bookingId = data.data?.id || data.id;
 
-      // Upload ID document if provided
+      // Upload ID document if provided (a failed upload never fails the booking)
+      let idUploadFailed = false;
       if (idDocument && bookingId) {
         try {
           const formData = new FormData();
           formData.append("file", idDocument);
           formData.append("bookingId", bookingId);
           formData.append("type", "id_document");
-          await adminFetch("/api/bookings/upload", {
+          const uploadRes = await adminFetch("/api/bookings/upload", {
             method: "POST",
             body: formData,
           });
+          idUploadFailed = !uploadRes.ok;
         } catch {
-          // Don't fail the whole booking if upload fails
-          onError("Booking created but ID upload failed. You can upload it later from the booking details.");
+          idUploadFailed = true;
         }
       }
 
-      onSuccess("Booking created successfully");
+      if (idUploadFailed) {
+        onError("Booking created, but the ID upload failed. You can upload it later from the booking details.");
+      } else {
+        onSuccess("Booking created successfully");
+      }
       setForm(emptyForm);
       customerSearch.setSearchValue("");
       setManualPriceOverride(false);

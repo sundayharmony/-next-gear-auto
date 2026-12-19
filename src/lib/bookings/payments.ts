@@ -5,3 +5,17 @@
 export function sumBookingPaymentAmounts(rows: { amount: number | null | undefined }[]): number {
   return rows.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 }
+
+/** Largest single payment staff can record (guards typos like an extra zero row of digits). */
+export const MAX_RECORDED_PAYMENT = 100_000;
+
+/**
+ * Parse a staff-entered payment amount. Rejects partial numbers ("12abc"), Infinity,
+ * zero/negative and absurd values; rounds to cents.
+ */
+export function parsePaymentAmount(value: unknown): number | null {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  if (!Number.isFinite(n) || n <= 0 || n > MAX_RECORDED_PAYMENT) return null;
+  const cents = Math.round(n * 100) / 100;
+  return cents > 0 ? cents : null;
+}
