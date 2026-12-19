@@ -5,6 +5,7 @@ import path from "node:path";
 import { calculatePricing } from "@/lib/utils/price-calculator";
 import {
   confirmFreeBooking,
+  validatePromoEligibility,
   redeemBookingPromo,
   validateAndApplyPromo,
   type PromoCodeRow,
@@ -202,4 +203,16 @@ test("redemption SQL increments by promo code and is idempotent per booking", ()
   assert.match(migration, /SET used_count = COALESCE\(used_count, 0\) \+ 1/);
   assert.match(migration, /SET promo_redemption_counted = true/);
   assert.match(migration, /PERFORM redeem_booking_promo\(p_booking_id\)/);
+});
+
+test("date-only promo expiry lasts through the end of that day in New Jersey", () => {
+  const promo = { ...basePromo, expires_at: "2026-12-31" };
+  // 9 PM Eastern on Dec 31 (02:00 UTC Jan 1): still valid
+  assert.equal(validatePromoEligibility(promo, 100, new Date("2027-01-01T02:00:00Z")).ok, true);
+  // 12:30 AM Eastern on Jan 1: expired
+  assert.equal(validatePromoEligibility(promo, 100, new Date("2027-01-01T05:30:00Z")).ok, false);
+  // Full timestamps keep their exact instant
+  const timed = { ...basePromo, expires_at: "2026-12-31T12:00:00Z" };
+  assert.equal(validatePromoEligibility(timed, 100, new Date("2026-12-31T11:59:00Z")).ok, true);
+  assert.equal(validatePromoEligibility(timed, 100, new Date("2026-12-31T12:01:00Z")).ok, false);
 });

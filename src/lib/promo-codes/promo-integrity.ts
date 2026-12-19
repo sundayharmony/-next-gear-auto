@@ -38,8 +38,20 @@ type PromoEligibilityResult =
   | { ok: true }
   | { ok: false; message: string };
 
-function promoExpiry(expiresAt: string): Date {
-  return new Date(expiresAt.includes("T") ? expiresAt : `${expiresAt}T23:59:59`);
+const BUSINESS_TIME_ZONE = "America/New_York";
+
+/**
+ * expires_at is usually a plain YYYY-MM-DD (admin date picker). Such a code is
+ * valid through the end of that day in New Jersey; parsing "T23:59:59" on the
+ * server (UTC) used to end it at 6-7 PM Eastern on its last day.
+ */
+function isPromoExpired(expiresAt: string, now: Date): boolean {
+  const day = /^\d{4}-\d{2}-\d{2}$/.exec(expiresAt.trim())?.[0];
+  if (day) {
+    return now.toLocaleDateString("en-CA", { timeZone: BUSINESS_TIME_ZONE }) > day;
+  }
+  const at = new Date(expiresAt);
+  return !Number.isNaN(at.getTime()) && at < now;
 }
 
 export function validatePromoEligibility(
@@ -61,7 +73,7 @@ export function validatePromoEligibility(
     return { ok: false, message: "You cannot use your own referral code" };
   }
 
-  if (promo.expires_at && promoExpiry(promo.expires_at) < now) {
+  if (promo.expires_at && isPromoExpired(promo.expires_at, now)) {
     return { ok: false, message: "This promo code has expired" };
   }
 

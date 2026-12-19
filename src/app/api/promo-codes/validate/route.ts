@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { escapeLike } from "@/lib/db/escape-like";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { promoLimiter, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
 import { logger } from "@/lib/utils/logger";
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
     const { data: promo, error } = await supabase
       .from("promo_codes")
       .select("*")
-      .ilike("code", safeCode)
+      .ilike("code", escapeLike(safeCode))
       .maybeSingle();
 
     if (error || !promo) {
