@@ -13,6 +13,7 @@ import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
 import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 interface Review {
   id: string;
@@ -99,8 +100,7 @@ export default function AdminReviewsPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         // Under a status filter, a moderated review no longer belongs in the list.
         setReviews((prev) =>
@@ -110,7 +110,7 @@ export default function AdminReviewsPage({
         );
         setSuccess(status === "approved" ? "Review approved and published" : "Review rejected");
       } else {
-        setError(data.error || "Failed to update review");
+        setError(data.message || "Failed to update review");
       }
     } catch {
       setError("Network error — could not update review");
@@ -134,7 +134,7 @@ export default function AdminReviewsPage({
         setReviews((prev) => prev.filter((r) => r.id !== id));
         setSuccess("Review deleted");
       } else {
-        setError(data.error || "Failed to delete review");
+        setError(data.message || "Failed to delete review");
       }
     } catch {
       setError("Network error — could not delete review");

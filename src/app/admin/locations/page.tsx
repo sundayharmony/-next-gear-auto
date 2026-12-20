@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedback";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
 import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 /* ── Types ────────────────────────────────────── */
 
@@ -103,8 +104,7 @@ export default function AdminLocationsPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...addForm, state: (addForm.state || "").toUpperCase() }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
+      const json = await readApiJson(res);
       if (json.success) { await load(); setShowAdd(false); setAddForm({ ...blank }); ok("Location added!"); }
       else fail(json.message || "Failed to add");
     } catch { fail("Network error"); }
@@ -124,8 +124,7 @@ export default function AdminLocationsPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: editId, ...editForm, state: (editForm.state || "").toUpperCase() }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
+      const json = await readApiJson(res);
       if (json.success && json.data) {
         setLocations((prev) => prev.map((l) => (l.id === editId ? { ...l, ...json.data } : l)));
         setEditId(null); ok("Location updated!");

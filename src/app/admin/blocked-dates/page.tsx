@@ -26,6 +26,7 @@ import { useTuroSyncActions, invalidateTuroDependentQueries } from "./use-turo-s
 import { useFilteredBlockedDates, useDisplayBlockedDates } from "./use-filtered-blocked-dates";
 import { isBlockedDateCancelled } from "@/lib/utils/blocked-dates";
 import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 export default function BlockedDatesPage() {
   const confirmAction = useConfirm();
@@ -145,8 +146,7 @@ export default function BlockedDatesPage() {
           reason: manualReason.trim() || null,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setSuccess(`Dates blocked for ${getVehicleName(manualVehicleId)}`);
         setBlockedDates((prev) =>
@@ -179,8 +179,7 @@ export default function BlockedDatesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ emailText }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setParseResult(data.data);
         if (data.data.vehicleDescription) {
@@ -223,8 +222,7 @@ export default function BlockedDatesPage() {
             purgeAlreadyCancelled: true,
           }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await readApiJson(res);
         if (data.success) {
           const removed = data.data.deleted + data.data.marked;
           if (removed > 0) {
@@ -285,8 +283,7 @@ export default function BlockedDatesPage() {
           reason,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setSuccess(`Turo dates blocked for ${getVehicleName(emailVehicleId)}`);
         setBlockedDates((prev) =>
