@@ -61,3 +61,11 @@ test("excludeBookingRow removes one id", () => {
   assert.equal(excludeBookingRow(rows, "a")[0].id, "b");
   assert.equal(excludeBookingRow(rows, undefined).length, 2);
 });
+
+test("isYyyyMmDd rejects dates that do not exist", () => {
+  assert.equal(isYyyyMmDd("2026-02-31"), false);
+  assert.equal(isYyyyMmDd("2026-04-31"), false);
+  assert.equal(isYyyyMmDd("2027-02-29"), false);
+  assert.equal(isYyyyMmDd("2028-02-29"), true);
+  assert.equal(isYyyyMmDd("2026-12-31"), true);
+});
