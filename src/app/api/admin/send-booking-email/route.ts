@@ -7,13 +7,15 @@ import { logger } from "@/lib/utils/logger";
 import { getVehicleDisplayName } from "@/lib/types";
 import { isManagerRole } from "@/lib/auth/roles";
 import { preserveSignedAgreementBeforeReset } from "@/lib/agreement/signed-agreement";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminOrManager(req);
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { bookingId, resetAgreement } = body;
 
     if (!bookingId) {

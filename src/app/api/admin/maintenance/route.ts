@@ -3,6 +3,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { getVehicleDisplayName } from "@/lib/types";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 // GET: List all maintenance records with optional filters
 export async function GET(req: NextRequest) {
@@ -240,7 +241,8 @@ export async function PUT(req: NextRequest) {
   const supabase = getServiceSupabase();
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { id, ...updates } = body;
 
     if (!id) {

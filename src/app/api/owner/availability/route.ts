@@ -11,6 +11,7 @@ import {
   isActiveCalendarBlock,
   TURO_BLOCKED_SOURCE,
 } from "@/lib/utils/blocked-dates";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -87,7 +88,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const supabase = getServiceSupabase();
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { vehicleId, startDate, endDate, reason } = body;
 
     if (!vehicleId || !startDate || !endDate) {

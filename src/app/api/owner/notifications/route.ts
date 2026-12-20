@@ -3,6 +3,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyOwnerWithPortalAccess } from "@/lib/owner/owner-check";
 import type { OwnerNotification } from "@/lib/types";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 /** GET /api/owner/notifications → the owner's notifications (newest first). */
 export async function GET(req: NextRequest) {
@@ -55,7 +56,8 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const supabase = getServiceSupabase();
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
 
     if (body.all === true) {
       const { error } = await supabase
