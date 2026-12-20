@@ -188,38 +188,33 @@ export function Header() {
               Call {CONTACT_INFO.phone}
             </a>
             <div className="flex gap-2 border-t border-hairline pt-3">
-              <Link href="/booking" className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button className="w-full" size="sm">
+              <Button asChild className="flex-1" size="sm">
+                <Link href="/booking" onClick={() => setIsMobileMenuOpen(false)}>
                   Book Now
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               {!authLoading &&
                 (isAuthenticated && user ? (
                   <>
                     {panelLinks.map((panelLink) => (
-                      <Link
-                        key={panelLink.href}
-                        href={panelLink.href}
-                        className="flex-1"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                      >
-                        <Button variant="glass" className="w-full" size="sm">
+                      <Button asChild key={panelLink.href} variant="glass" className="flex-1" size="sm">
+                        <Link href={panelLink.href} onClick={() => setIsMobileMenuOpen(false)}>
                           {panelLink.staff ? (
                             <Shield className="h-3.5 w-3.5 mr-1" />
                           ) : (
                             <User className="h-3.5 w-3.5 mr-1" />
                           )}{" "}
                           {panelLink.label}
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                     ))}
                   </>
                 ) : (
-                  <Link href="/login" className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
-                    <Button variant="glass" className="w-full" size="sm">
+                  <Button asChild variant="glass" className="flex-1" size="sm">
+                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>
                       Sign In
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 ))}
             </div>
           </div>
