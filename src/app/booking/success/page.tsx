@@ -150,7 +150,7 @@ function SuccessContent() {
         return;
       }
       try {
-        const res = await fetch(`/api/bookings?id=${bookingId}`);
+        const res = await fetch(`/api/bookings?id=${encodeURIComponent(bookingId)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.success && data.data) {
