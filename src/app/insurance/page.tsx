@@ -72,6 +72,7 @@ export default async function InsurancePage() {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "America/New_York",
   });
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface InsuranceCardGalleryProps {
@@ -10,6 +10,28 @@ interface InsuranceCardGalleryProps {
 
 export function InsuranceCardGallery({ images, vehicleName }: InsuranceCardGalleryProps) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const isOpen = previewIndex !== null;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  // Keyboard support for the viewer: focus moves in on open and back to the
+  // thumbnail on close; Escape closes, arrow keys page through the cards.
+  useEffect(() => {
+    if (!isOpen) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewIndex(null);
+      else if (images.length > 1 && e.key === "ArrowLeft")
+        setPreviewIndex((i) => (i === null ? i : (i - 1 + images.length) % images.length));
+      else if (images.length > 1 && e.key === "ArrowRight")
+        setPreviewIndex((i) => (i === null ? i : (i + 1) % images.length));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      openerRef.current?.focus();
+    };
+  }, [isOpen, images.length]);
 
   if (images.length === 0) return null;
 
@@ -21,7 +43,10 @@ export function InsuranceCardGallery({ images, vehicleName }: InsuranceCardGalle
           <button
             key={url}
             type="button"
-            onClick={() => setPreviewIndex(idx)}
+            onClick={(e) => {
+              openerRef.current = e.currentTarget;
+              setPreviewIndex(idx);
+            }}
             className="relative w-16 h-16 rounded-lg border border-hairline overflow-hidden bg-fill-subtle hover:border-violet-400 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2"
             aria-label={`View insurance card ${idx + 1} for ${vehicleName}`}
           >
@@ -54,6 +79,7 @@ export function InsuranceCardGallery({ images, vehicleName }: InsuranceCardGalle
           onClick={() => setPreviewIndex(null)}
         >
           <button
+            ref={closeRef}
             type="button"
             className="absolute top-4 right-4 text-white rounded-full bg-black/50 p-2 hover:bg-black/70 z-10"
             onClick={() => setPreviewIndex(null)}
