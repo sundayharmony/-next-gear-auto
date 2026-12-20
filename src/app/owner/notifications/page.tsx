@@ -81,7 +81,11 @@ export default function OwnerNotificationsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-medium text-ink">{n.title}</p>
-                      {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-violet-600" />}
+                      {!n.isRead && (
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-violet-600">
+                          <span className="sr-only">Unread</span>
+                        </span>
+                      )}
                     </div>
                     {n.message && <p className="mt-0.5 text-sm text-ink-dim">{n.message}</p>}
                     <p className="mt-1 text-xs text-ink-dim">{formatDate(n.createdAt)}</p>
