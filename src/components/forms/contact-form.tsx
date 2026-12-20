@@ -71,17 +71,17 @@ export function ContactForm() {
       <p className="text-xs text-ink-dim -mt-1 mb-2">We typically respond within 2-4 hours during business hours.</p>
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-ink-muted mb-1">Full Name *</label>
-        <Input {...form.register("name")} id="name" placeholder="John Doe" aria-label="Full Name" aria-required="true" />
+        <Input {...form.register("name")} id="name" autoComplete="name" placeholder="John Doe" aria-label="Full Name" aria-required="true" />
         {form.errors.name && <p className="mt-1 text-xs text-red-600" role="alert">{form.errors.name}</p>}
       </div>
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-ink-muted mb-1">Email *</label>
-        <Input {...form.register("email")} id="email" type="email" placeholder="john@example.com" aria-label="Email" aria-required="true" />
+        <Input {...form.register("email")} id="email" type="email" autoComplete="email" placeholder="john@example.com" aria-label="Email" aria-required="true" />
         {form.errors.email && <p className="mt-1 text-xs text-red-600" role="alert">{form.errors.email}</p>}
       </div>
       <div>
         <label htmlFor="phone" className="block text-sm font-medium text-ink-muted mb-1">Phone</label>
-        <Input {...form.register("phone")} id="phone" type="tel" placeholder="(555) 123-4567" aria-label="Phone" />
+        <Input {...form.register("phone")} id="phone" type="tel" autoComplete="tel" placeholder="(555) 123-4567" aria-label="Phone" />
         {form.errors.phone && <p className="mt-1 text-xs text-red-600" role="alert">{form.errors.phone}</p>}
       </div>
       <div>
