@@ -116,17 +116,17 @@ export function TuroTripDetailPanel({ booking, onClose }: TuroTripDetailPanelPro
 
           <div className="pt-4 border-t border-hairline flex flex-wrap gap-2">
             {panelConfig.capabilities.canViewBlockedDatesLink ? (
-              <Link href={`${panelConfig.panelBase}/blocked-dates`}>
-                <Button type="button" size="sm" variant="outline">
+              <Button asChild size="sm" variant="outline">
+                <Link href={`${panelConfig.panelBase}/blocked-dates`}>
                   Open blocked dates
-                </Button>
-              </Link>
-            ) : null}
-            <Link href={getStaffVehicleDetailsHref(booking.vehicle_id, panelConfig.panelBase)}>
-              <Button type="button" size="sm" variant="default">
-                Vehicle page
+                </Link>
               </Button>
-            </Link>
+            ) : null}
+            <Button asChild size="sm" variant="default">
+              <Link href={getStaffVehicleDetailsHref(booking.vehicle_id, panelConfig.panelBase)}>
+                Vehicle page
+              </Link>
+            </Button>
           </div>
         </div>
     </StaffSidePanel>

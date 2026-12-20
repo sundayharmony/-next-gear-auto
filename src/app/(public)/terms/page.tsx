@@ -478,12 +478,12 @@ export default function TermsPage() {
                 <h3 className="text-xl font-bold text-ink">Ready to Rent?</h3>
                 <p className="mt-2 text-ink-muted">Browse our fleet and book your next vehicle today.</p>
                 <div className="mt-6 flex justify-center gap-4">
-                  <Link href="/fleet">
-                    <Button>View Our Fleet <ArrowRight className="h-4 w-4" /></Button>
-                  </Link>
-                  <Link href="/location">
-                    <Button variant="outline">Contact Us</Button>
-                  </Link>
+                  <Button asChild>
+                    <Link href="/fleet">View Our Fleet <ArrowRight className="h-4 w-4" /></Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/location">Contact Us</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

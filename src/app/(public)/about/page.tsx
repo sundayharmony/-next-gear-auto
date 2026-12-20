@@ -179,16 +179,16 @@ export default async function AboutPage() {
             Browse our fleet and see why our customers trust NextGearAuto.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Link href="/fleet">
-              <Button size="lg" className="bg-white text-violet-900 hover:bg-fill">
+            <Button asChild size="lg" className="bg-white text-violet-900 hover:bg-fill">
+              <Link href="/fleet">
                 View Our Fleet <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/location">
-              <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">
+              <Link href="/location">
                 Visit Us
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

@@ -41,12 +41,12 @@ export default function Error({
             <RefreshCw className="h-4 w-4" />
             Try Again
           </Button>
-          <Link href="/">
-            <Button variant="outline" className="gap-2">
+          <Button asChild variant="outline" className="gap-2">
+            <Link href="/">
               <ArrowLeft className="h-4 w-4" />
               Back to Home
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
 
         {/* Contact Support */}

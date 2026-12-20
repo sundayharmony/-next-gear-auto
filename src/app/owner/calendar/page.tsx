@@ -75,12 +75,12 @@ export default function OwnerCalendarPage() {
         title="Booking Calendar"
         subtitle="Turo trips for your vehicles"
         actions={
-          <Link href="/owner/bookings/create">
-            <Button size="sm" className="gap-1 bg-white text-violet-700 hover:bg-violet-50">
+          <Button asChild size="sm" className="gap-1 bg-white text-violet-700 hover:bg-violet-50">
+            <Link href="/owner/bookings/create">
               <Plus className="h-4 w-4" />
               New booking
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         }
       />
       <AdminPageBody>

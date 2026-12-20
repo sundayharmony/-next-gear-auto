@@ -26,12 +26,12 @@ export default function OwnerCreateBookingPage() {
         title="Create Booking"
         subtitle="Reserve one of your vehicles for a guest"
         actions={
-          <Link href="/owner/calendar">
-            <Button variant="outline" size="sm" className="page-hero-btn-outline gap-1">
+          <Button asChild variant="outline" size="sm" className="page-hero-btn-outline gap-1">
+            <Link href="/owner/calendar">
               <ArrowLeft className="h-4 w-4" />
               Calendar
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         }
       />
       <AdminPageBody>

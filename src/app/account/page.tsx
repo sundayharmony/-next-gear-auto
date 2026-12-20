@@ -277,9 +277,9 @@ export default function AccountPage() {
           <User className="mx-auto h-16 w-16 text-gray-300 mb-4" />
           <h1 className="text-2xl font-bold text-ink mb-2">Sign In Required</h1>
           <p className="text-ink-dim mb-6">Please sign in to access your account and manage your rentals.</p>
-          <Link href="/login">
-            <Button size="lg">Sign In</Button>
-          </Link>
+          <Button asChild size="lg">
+            <Link href="/login">Sign In</Link>
+          </Button>
         </div>
       </PageContainer>
     );
@@ -339,11 +339,11 @@ export default function AccountPage() {
             </div>
             <div className="flex items-center gap-3">
               {user.role === "admin" && (
-                <Link href="/admin">
-                  <Button size="sm" variant="outline" className="page-hero-btn-outline">
+                <Button asChild size="sm" variant="outline" className="page-hero-btn-outline">
+                  <Link href="/admin">
                     <Shield className="h-4 w-4 mr-1" /> Admin Dashboard
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               )}
               <Button size="sm" variant="outline" className="page-hero-btn-outline" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-1" /> Sign Out
@@ -404,7 +404,7 @@ export default function AccountPage() {
                     <CardContent className="py-12 text-center">
                       <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-3" />
                       <p className="text-ink-dim mb-4">No upcoming rentals.</p>
-                      <Link href="/fleet"><Button>Browse Fleet</Button></Link>
+                      <Button asChild><Link href="/fleet">Browse Fleet</Link></Button>
                     </CardContent>
                   </Card>
                 ) : (
@@ -439,21 +439,21 @@ export default function AccountPage() {
                         </div>
                         <div className="flex gap-2 flex-wrap">
                           {booking.status === "confirmed" && !booking.agreement_signed_at && (
-                            <Link href={`/booking/agreement/${booking.id}`}>
-                              <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                            <Button asChild size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                              <Link href={`/booking/agreement/${booking.id}`}>
                                 <FileText className="h-3.5 w-3.5 mr-1" /> Sign Agreement
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           )}
                           {booking.agreement_signed_at && (
                             <>
                               <Badge className="bg-green-100 text-green-700 border-green-200">Agreement Signed</Badge>
                               {booking.rental_agreement_url && (
-                                <a href={booking.rental_agreement_url} target="_blank" rel="noopener noreferrer">
-                                  <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                                <Button asChild size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                                  <a href={booking.rental_agreement_url} target="_blank" rel="noopener noreferrer">
                                     <Download className="h-3.5 w-3.5 mr-1" /> View Agreement
-                                  </Button>
-                                </a>
+                                  </a>
+                                </Button>
                               )}
                             </>
                           )}
@@ -556,11 +556,11 @@ export default function AccountPage() {
                             >
                               <Download className="h-3.5 w-3.5 mr-1" /> Receipt
                             </Button>
-                            <Link href={`/fleet/${booking.vehicle_id}`}>
-                              <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                            <Button asChild size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                              <Link href={`/fleet/${booking.vehicle_id}`}>
                                 <RefreshCw className="h-3.5 w-3.5 mr-1" /> Book Again
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                             {booking.status === "completed" && (
                               <Button
                                 size="sm"
@@ -865,21 +865,21 @@ export default function AccountPage() {
                                 View Details
                               </Button>
                               {next.status === "confirmed" && !next.agreement_signed_at && (
-                                <Link href={`/booking/agreement/${next.id}`}>
-                                  <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                                <Button asChild size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                                  <Link href={`/booking/agreement/${next.id}`}>
                                     <FileText className="h-3.5 w-3.5 mr-1" /> Sign Agreement
-                                  </Button>
-                                </Link>
+                                  </Link>
+                                </Button>
                               )}
                               {next.agreement_signed_at && (
                                 <>
                                   <Badge className="bg-green-100 text-green-700 border-green-200">Agreement Signed</Badge>
                                   {next.rental_agreement_url && (
-                                    <a href={next.rental_agreement_url} target="_blank" rel="noopener noreferrer">
-                                      <Button size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                                    <Button asChild size="sm" variant="outline" className="text-violet-600 hover:bg-violet-50">
+                                      <a href={next.rental_agreement_url} target="_blank" rel="noopener noreferrer">
                                         <Download className="h-3.5 w-3.5 mr-1" /> View Agreement
-                                      </Button>
-                                    </a>
+                                      </a>
+                                    </Button>
                                   )}
                                 </>
                               )}
@@ -896,15 +896,15 @@ export default function AccountPage() {
                   <CardContent className="p-5">
                     <h3 className="font-semibold text-ink mb-4">Quick Actions</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <Link href="/fleet">
-                        <Button variant="outline" className="w-full justify-start gap-2 h-12">
+                      <Button asChild variant="outline" className="w-full justify-start gap-2 h-12">
+                        <Link href="/fleet">
                           <Car className="h-5 w-5 text-violet-600" />
                           <div className="text-left">
                             <p className="text-sm font-medium">Browse Fleet</p>
                             <p className="text-xs text-ink-dim">Find your next ride</p>
                           </div>
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                       <Button variant="outline" className="w-full justify-start gap-2 h-12" onClick={() => setActiveTab("profile")}>
                         <User className="h-5 w-5 text-blue-600" />
                         <div className="text-left">

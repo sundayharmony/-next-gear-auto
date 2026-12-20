@@ -233,12 +233,12 @@ export default function FAQPage() {
             <h3 className="text-xl font-bold text-ink">Still Have Questions?</h3>
             <p className="mt-2 text-ink-dim">Our team is happy to help with anything not covered here.</p>
             <div className="mt-6 flex justify-center gap-4">
-              <Link href="/location">
-                <Button>Contact Us <ArrowRight className="h-4 w-4" /></Button>
-              </Link>
-              <Link href="/fleet">
-                <Button variant="outline">Browse Fleet</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/location">Contact Us <ArrowRight className="h-4 w-4" /></Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/fleet">Browse Fleet</Link>
+              </Button>
             </div>
           </Card>
         </div>

@@ -235,24 +235,24 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
             <p className="text-ink-dim max-w-md mx-auto mb-6">
               We&apos;re connecting our Instagram feed. In the meantime, follow us for the latest updates.
             </p>
-            <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noopener noreferrer">
-              <Button className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:opacity-90">
+            <Button asChild className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:opacity-90">
+              <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noopener noreferrer">
                 <Instagram className="h-4 w-4 mr-2" />
                 Follow @{INSTAGRAM_HANDLE}
-              </Button>
-            </a>
+              </a>
+            </Button>
           </div>
         )}
 
         {posts.length > 0 && (
           <div className="mt-12 text-center">
-            <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:opacity-90">
+            <Button asChild size="lg" className="bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:opacity-90">
+              <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noopener noreferrer">
                 <Instagram className="h-4 w-4 mr-2" />
                 See More on Instagram
                 <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
-            </a>
+              </a>
+            </Button>
           </div>
         )}
       </PageContainer>
@@ -321,16 +321,16 @@ export function InstagramClient({ initialPosts }: { initialPosts: InstagramPost[
           <h2 className="text-3xl font-bold">Ready to Hit the Road?</h2>
           <p className="mt-3 text-lg text-violet-100">Browse our fleet and book your next rental today.</p>
           <div className="mt-8 flex justify-center gap-4">
-            <Link href="/fleet">
-              <Button size="lg" className="bg-white text-violet-900 hover:bg-fill">
+            <Button asChild size="lg" className="bg-white text-violet-900 hover:bg-fill">
+              <Link href="/fleet">
                 View Our Fleet <ArrowRight className="h-4 w-4 ml-1" />
-              </Button>
-            </Link>
-            <Link href="/booking">
-              <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">
+              <Link href="/booking">
                 Book Now
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

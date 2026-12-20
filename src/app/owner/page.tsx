@@ -52,12 +52,12 @@ export default function OwnerDashboardPage() {
         title="Owner Dashboard"
         subtitle="Performance across your vehicles"
         actions={
-          <Link href="/owner/bookings/create">
-            <Button size="sm" variant="outline" className="page-hero-btn-outline gap-1">
+          <Button asChild size="sm" variant="outline" className="page-hero-btn-outline gap-1">
+            <Link href="/owner/bookings/create">
               <Plus className="h-4 w-4" />
               New booking
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         }
       />
       <AdminPageBody>
