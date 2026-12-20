@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, X, ChevronLeft, ChevronRight, FileText, Download } from "lucide-react";
 import { useLockBodyScroll } from "@/lib/hooks/use-lock-body-scroll";
 
@@ -23,6 +23,8 @@ export function MaintenancePhotoGallery({
 }: MaintenancePhotoGalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   useLockBodyScroll(lightboxOpen);
 
   const openLightbox = (index: number) => {
@@ -30,11 +32,21 @@ export function MaintenancePhotoGallery({
       window.open(photos[index], "_blank", "noopener,noreferrer");
       return;
     }
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setActiveIndex(index);
     setLightboxOpen(true);
   };
 
-  const closeLightbox = () => setLightboxOpen(false);
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    // Return focus to the thumbnail that opened the lightbox.
+    requestAnimationFrame(() => openerRef.current?.focus());
+  };
+
+  // Move focus into the lightbox so Escape and arrow keys work right away.
+  useEffect(() => {
+    if (lightboxOpen) closeButtonRef.current?.focus();
+  }, [lightboxOpen]);
 
   const goNext = () => {
     // Skip PDFs in lightbox navigation
@@ -95,9 +107,14 @@ export function MaintenancePhotoGallery({
         {photos.map((photo, i) => (
           <div
             key={photo}
-            className="relative group h-20 w-20 rounded-lg overflow-hidden border border-hairline cursor-pointer hover:border-violet-400 transition-colors"
-            onClick={() => openLightbox(i)}
+            className="relative group h-20 w-20 rounded-lg overflow-hidden border border-hairline hover:border-violet-400 transition-colors"
           >
+            <button
+              type="button"
+              onClick={() => openLightbox(i)}
+              aria-label={isPdf(photo) ? `Open PDF ${i + 1}` : `View photo ${i + 1} of ${photos.length}`}
+              className="block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-violet/50"
+            >
             {isPdf(photo) ? (
               <div className="h-full w-full bg-fill flex flex-col items-center justify-center">
                 <FileText className="h-6 w-6 text-red-400" />
@@ -111,13 +128,15 @@ export function MaintenancePhotoGallery({
                 className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
             )}
+            </button>
             {showDelete && onDeletePhoto && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDeletePhoto(photo);
                 }}
-                className="absolute top-0.5 right-0.5 rounded-full bg-red-500 p-0.5 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-0.5 right-0.5 rounded-full bg-red-500 p-0.5 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                 title="Remove photo"
                 aria-label="Remove photo"
               >
@@ -140,6 +159,8 @@ export function MaintenancePhotoGallery({
         >
           {/* Close button */}
           <button
+            ref={closeButtonRef}
+            type="button"
             onClick={closeLightbox}
             aria-label="Close lightbox"
             className="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"

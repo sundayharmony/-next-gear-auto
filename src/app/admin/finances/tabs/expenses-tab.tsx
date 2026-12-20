@@ -28,6 +28,7 @@ import {
   CATEGORIES,
 } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 
 export function ExpensesTab(props: FinancesTabProps) {
   const {
@@ -213,8 +214,11 @@ export function ExpensesTab(props: FinancesTabProps) {
                           return (
                             <div
                               key={fc.id}
-                              className="flex items-center gap-3 p-3 rounded-lg bg-violet-50 border border-violet-100 cursor-pointer hover:bg-violet-100 transition-colors"
+                              className="flex items-center gap-3 p-3 rounded-lg bg-violet-50 border border-violet-100 cursor-pointer hover:bg-violet-100 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet/30"
                               onClick={() => fc.vehicle_id && setSelectedVehicleId(fc.vehicle_id)}
+                              role={fc.vehicle_id ? "button" : undefined}
+                              tabIndex={fc.vehicle_id ? 0 : undefined}
+                              onKeyDown={fc.vehicle_id ? onActivateKeys(() => setSelectedVehicleId(fc.vehicle_id!)) : undefined}
                             >
                               <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0 bg-violet-600">
                                 <Wallet className="h-4 w-4" />

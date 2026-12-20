@@ -22,6 +22,7 @@ import { formatCurrency, formatDate } from "@/lib/utils/date-helpers";
 import { exportToCSV } from "@/lib/utils/csv-export";
 import type { OwnerBooking, OwnerBookingStatus } from "@/lib/types";
 import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 
 export default function OwnerFinancePage() {
   const { bookings, vehicles, loading } = useOwnerData();
@@ -203,7 +204,9 @@ export default function OwnerFinancePage() {
                         <tr
                           key={b.id}
                           onClick={() => setSelected(b)}
-                          className="cursor-pointer border-b border-hairline transition-colors hover:bg-violet-50/40"
+                          onKeyDown={onActivateKeys(() => setSelected(b))}
+                          tabIndex={0}
+                          className="cursor-pointer border-b border-hairline transition-colors hover:bg-violet-50/40 focus-visible:outline-none focus-visible:bg-violet-50"
                         >
                           <td className="px-4 py-3 font-mono text-xs text-ink-dim">{b.id}</td>
                           <td className="px-4 py-3 text-ink">{b.vehicleName}</td>
