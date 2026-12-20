@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils/cn";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 import { VehicleThumbnail } from "@/components/vehicle-thumbnail";
 import type { Vehicle } from "@/lib/types";
 
@@ -75,7 +76,7 @@ export function VehicleStep({
           The vehicle in this link is no longer available for booking. Please choose another vehicle below.
         </div>
       )}
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4" role="radiogroup" aria-label="Choose your vehicle">
         {vehicles.filter((v) => v.isAvailable).map((vehicle) => {
           const booked = isVehicleBooked(vehicle.id);
           return (
@@ -84,9 +85,16 @@ export function VehicleStep({
               className={cn(
                 "transition-all",
                 booked ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:shadow-md",
-                !booked && selectedVehicleId === vehicle.id && "ring-2 ring-violet-600 shadow-md"
+                !booked && selectedVehicleId === vehicle.id && "ring-2 ring-violet-600 shadow-md",
+                "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet/40"
               )}
               onClick={() => !booked && onSelectVehicle(vehicle)}
+              role="radio"
+              aria-checked={!booked && selectedVehicleId === vehicle.id}
+              aria-disabled={booked || undefined}
+              aria-label={`${vehicle.year} ${vehicle.make} ${vehicle.model}, $${vehicle.dailyRate} per day${booked ? ", booked for these dates" : ""}`}
+              tabIndex={booked ? -1 : 0}
+              onKeyDown={onActivateKeys(() => !booked && onSelectVehicle(vehicle))}
             >
               <CardContent className="flex items-center gap-4 p-4">
                 <div className="flex h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-fill">
@@ -104,8 +112,8 @@ export function VehicleStep({
                     {booked && <Badge className="bg-red-100 text-red-600 text-xs">Booked for these dates</Badge>}
                   </div>
                   <div className="mt-1 flex gap-3 text-xs text-ink-dim">
-                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {vehicle.specs.passengers}</span>
-                    <span className="flex items-center gap-1"><Briefcase className="h-3 w-3" /> {vehicle.specs.luggage}</span>
+                    <span className="flex items-center gap-1"><Users className="h-3 w-3" aria-hidden="true" /> {vehicle.specs.passengers}<span className="sr-only"> passengers</span></span>
+                    <span className="flex items-center gap-1"><Briefcase className="h-3 w-3" aria-hidden="true" /> {vehicle.specs.luggage}<span className="sr-only"> bags</span></span>
                     <span className="flex items-center gap-1"><Fuel className="h-3 w-3" /> {vehicle.specs.mpg} mpg</span>
                   </div>
                 </div>

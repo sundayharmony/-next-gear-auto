@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils/cn";
 import { uploadBookingDocumentTemp } from "@/lib/bookings/upload-booking-document";
 import { UNINSURED_DRIVER_FEE_USD } from "@/lib/agreement/agreement-policy";
 import { logger } from "@/lib/utils/logger";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 import type { BookingExtra } from "@/lib/types";
 
 export interface ExtrasStepProps {
@@ -143,8 +144,13 @@ export function ExtrasStep({
                 className={cn(
                   "cursor-pointer transition-all",
                   extra.selected ? "bg-violet-50 ring-2 ring-violet-600" : "hover:shadow-sm",
+                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet/40",
                 )}
                 onClick={() => onToggleExtra(extra.id)}
+                role="checkbox"
+                aria-checked={extra.selected}
+                tabIndex={0}
+                onKeyDown={onActivateKeys(() => onToggleExtra(extra.id))}
               >
                 <CardContent className="flex items-center justify-between p-4">
                   <div className="flex items-center gap-3">
