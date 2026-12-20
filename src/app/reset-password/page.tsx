@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
+import { validatePassword } from "@/lib/auth/password-policy";
 
 function postResetRedirect(role: string | undefined): string {
   if (role === "owner") return "/owner";
@@ -57,12 +58,9 @@ function ResetPasswordForm() {
       setError("Invalid or missing reset token. Please use the link from your email.");
       return;
     }
-    if (password.length < 12) {
-      setError("Password must be at least 12 characters.");
-      return;
-    }
-    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(password)) {
-      setError("Password must contain uppercase, lowercase, number, and special character.");
+    const pwCheck = validatePassword(password);
+    if (!pwCheck.valid) {
+      setError(pwCheck.message);
       return;
     }
     if (password !== confirmPassword) {
@@ -78,10 +76,10 @@ function ResetPasswordForm() {
         body: JSON.stringify({ email, password, token }),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const result = await res.json();
+      const result = await res.json().catch(() => null);
 
-      if (!result.success) {
+      if (!res.ok || !result?.success) {
+        if (!result) throw new Error(`HTTP ${res.status}`);
         setError(result.message || "Failed to reset password.");
         setIsLoading(false);
         return;
@@ -112,7 +110,7 @@ function ResetPasswordForm() {
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
             <CheckCircle className="h-8 w-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-ink">Password Reset!</h2>
+          <h1 className="text-2xl font-bold text-ink">Password Reset!</h1>
           <p className="mt-2 text-ink-dim">Your new password is saved. Redirecting you now...</p>
         </div>
       </div>
@@ -126,7 +124,7 @@ function ResetPasswordForm() {
           <Link href="/" className="inline-block" aria-label="Next Gear Auto home">
             <img src="/images/logo-240.webp" srcSet="/images/logo-240.webp 1x, /images/logo-480.webp 2x" width={240} height={104} alt="Next Gear Auto" className="mx-auto h-20 w-auto" />
           </Link>
-          <p className="mt-2 text-ink-dim">Choose a new password for your account</p>
+          <h1 className="mt-2 text-base font-normal text-ink-dim">Choose a new password for your account</h1>
         </div>
 
         <Card>
@@ -139,7 +137,7 @@ function ResetPasswordForm() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
                   {error}
                 </div>
               )}
@@ -153,6 +151,8 @@ function ResetPasswordForm() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    aria-describedby="password-requirements"
                     placeholder="Enter a new password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -167,6 +167,9 @@ function ResetPasswordForm() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                <p id="password-requirements" className="mt-1 text-xs text-ink-dim">
+                  At least 12 characters with uppercase, lowercase, a number and a special character.
+                </p>
                 {password && (
                   <div className="mt-2" aria-live="polite">
                     <div className="h-1.5 w-full rounded-full bg-fill-strong">
@@ -186,6 +189,7 @@ function ResetPasswordForm() {
                   <Input
                     id="confirmPassword"
                     type="password"
+                    autoComplete="new-password"
                     placeholder="Confirm your new password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
