@@ -117,6 +117,7 @@ export default function AdminFinancesPage() {
     return (
       <FinancesDailyRevenueView
         allTimeDailyRevenue={computed.allTimeDailyRevenue}
+        dateRange={dateRange}
         onBack={() => setShowDailyRevenue(false)}
       />
     );

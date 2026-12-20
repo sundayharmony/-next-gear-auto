@@ -3,22 +3,11 @@
 import React from "react";
 import { TrendingUp, TrendingDown, BarChart3 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  Legend,
-} from "recharts";
+import { CashFlowChart } from "../finances-cash-flow-chart";
 import { StatCard, SectionHeader, fmtCurrency } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
 
-export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) {
+export function ProfitTab({ summaryData, monthlyProfitData, cashFlowData }: FinancesTabProps) {
   return (
           <div className="space-y-6">
             {/* Summary Stats */}
@@ -54,28 +43,9 @@ export function ProfitTab({ summaryData, monthlyProfitData }: FinancesTabProps) 
               <CardContent className="p-4 sm:p-5">
                 <SectionHeader
                   title="Monthly Profit Trend"
-                  subtitle="Revenue (green), Expenses (red), and Net Profit (blue line)"
+                  subtitle="Income vs. expenses by month, with the net result"
                 />
-                <div className="h-56 sm:h-72 lg:h-80">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                    <ComposedChart data={monthlyProfitData} margin={{ top: 10, right: 10, bottom: 5, left: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                      <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
-                      <Tooltip
-                        formatter={(value, name) => [
-                          `$${Number(value).toLocaleString()}`,
-                          String(name).charAt(0).toUpperCase() + String(name).slice(1),
-                        ]}
-                        contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb" }}
-                      />
-                      <Bar dataKey="revenue" fill="#10B981" radius={[8, 8, 0, 0]} name="Revenue" />
-                      <Bar dataKey="expenses" fill="#EF4444" radius={[8, 8, 0, 0]} name="Expenses" />
-                      <Line type="monotone" dataKey="profit" stroke="#3B82F6" strokeWidth={2} dot={{ fill: "#3B82F6", r: 4 }} name="Profit" />
-                      <Legend verticalAlign="top" height={36} />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
+                <CashFlowChart data={cashFlowData} />
               </CardContent>
             </Card>
 

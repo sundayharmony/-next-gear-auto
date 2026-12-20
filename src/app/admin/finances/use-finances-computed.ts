@@ -18,6 +18,7 @@ import {
   prorateTripRevenueInRange,
 } from "@/lib/finance/booking-proration";
 import { getVehicleDisplayName } from "@/lib/types";
+import { isPartialMonth } from "@/lib/finance/chart-data";
 import type { UnifiedExpense, Vehicle } from "./finances-shared";
 import type {
   BlockedDateFinanceEntry,
@@ -278,11 +279,13 @@ export function useFinancesComputed({
       if (months[key]) months[key].expenses += e.amount ?? 0;
     });
 
-    return Object.values(months).map((m) => ({
+    return Object.entries(months).map(([key, m]) => ({
+      key,
       ...m,
       income: Math.round(m.income),
       expenses: Math.round(m.expenses),
       net: Math.round(m.income - m.expenses),
+      partial: isPartialMonth(key, dateRange.to),
     }));
   }, [revenueBookings, blockedDates, allExpenses, dateRange]);
 
@@ -548,8 +551,28 @@ export function useFinancesComputed({
   const allTimeDailyRevenue = useMemo(() => {
     const dayMap: Record<
       string,
-      { date: string; revenue: number; bookingCount: number; bookings: FinanceBooking[] }
+      {
+        date: string;
+        revenue: number;
+        bookingCount: number;
+        turoTripCount: number;
+        bookings: FinanceBooking[];
+        turoTripIds: string[];
+      }
     > = {};
+    const ensureDay = (dayStr: string) => {
+      if (!dayMap[dayStr]) {
+        dayMap[dayStr] = {
+          date: dayStr,
+          revenue: 0,
+          bookingCount: 0,
+          turoTripCount: 0,
+          bookings: [],
+          turoTripIds: [],
+        };
+      }
+      return dayMap[dayStr];
+    };
 
     revenueBookings.forEach((b) => {
       forEachProratedBookingDayInRange(
@@ -559,20 +582,41 @@ export function useFinancesComputed({
         dateRange.from,
         dateRange.to,
         (dayStr, _monthKey, amt) => {
-          if (!dayMap[dayStr]) {
-            dayMap[dayStr] = { date: dayStr, revenue: 0, bookingCount: 0, bookings: [] };
-          }
-          dayMap[dayStr].revenue += amt;
-          if (!dayMap[dayStr].bookings.some((existing) => existing.id === b.id)) {
-            dayMap[dayStr].bookingCount += 1;
-            dayMap[dayStr].bookings.push(b);
+          const day = ensureDay(dayStr);
+          day.revenue += amt;
+          if (!day.bookings.some((existing) => existing.id === b.id)) {
+            day.bookingCount += 1;
+            day.bookings.push(b);
           }
         }
       );
     });
 
-    return Object.values(dayMap).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [revenueBookings, dateRange]);
+    // Turo trips earn money too; leaving them out made this view disagree with the overview.
+    blockedDates
+      .filter(
+        (b) =>
+          isActiveTuroFinanceBlock(b) &&
+          b.start_date <= dateRange.to &&
+          b.end_date >= dateRange.from
+      )
+      .forEach((block) => {
+        const R = resolveTuroTripRevenue(block);
+        forEachProratedTuroDay(block, R, (dayStr, _monthKey, amt) => {
+          if (dayStr < dateRange.from || dayStr > dateRange.to) return;
+          const day = ensureDay(dayStr);
+          day.revenue += amt;
+          if (!day.turoTripIds.includes(block.id)) {
+            day.turoTripCount += 1;
+            day.turoTripIds.push(block.id);
+          }
+        });
+      });
+
+    return Object.values(dayMap)
+      .map((d) => ({ ...d, revenue: Math.round(d.revenue) }))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }, [revenueBookings, blockedDates, dateRange]);
 
   return {
     revenueBookings,
