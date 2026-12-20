@@ -70,7 +70,7 @@ export default function LocationPage() {
                       <MapPin className="h-5 w-5 text-violet-600" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-ink">Address</h3>
+                      <h2 className="font-semibold text-ink">Address</h2>
                       <address className="mt-1 text-sm text-ink-dim not-italic">
                         {CONTACT_INFO.address}<br />
                         {CONTACT_INFO.city}, {CONTACT_INFO.state} {CONTACT_INFO.zip}
@@ -87,7 +87,7 @@ export default function LocationPage() {
                       <Phone className="h-5 w-5 text-violet-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-ink">Phone</h3>
+                      <h2 className="font-semibold text-ink">Phone</h2>
                       <p className="mt-1 text-sm text-ink-dim">{CONTACT_INFO.phone}</p>
                       <p className="text-xs text-ink-dim mt-0.5">Call or text anytime during business hours</p>
                     </div>
@@ -102,7 +102,7 @@ export default function LocationPage() {
                       <Mail className="h-5 w-5 text-violet-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-ink">Email</h3>
+                      <h2 className="font-semibold text-ink">Email</h2>
                       <p className="mt-1 text-sm text-ink-dim">{CONTACT_INFO.email}</p>
                       <p className="text-xs text-ink-dim mt-0.5">We respond within 24 hours</p>
                     </div>
@@ -117,7 +117,7 @@ export default function LocationPage() {
                       <Clock className="h-5 w-5 text-violet-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-ink">Business Hours</h3>
+                      <h2 className="font-semibold text-ink">Business Hours</h2>
                       <div className="mt-1 space-y-0.5 text-sm text-ink-dim">
                         <p>Mon–Fri: {CONTACT_INFO.hours.weekday}</p>
                         <p>Saturday: {CONTACT_INFO.hours.saturday}</p>

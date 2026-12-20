@@ -95,7 +95,7 @@ function BookingSubmittedContent() {
           Questions? Contact us at{" "}
           <a
             href="mailto:contact@rentnextgearauto.com"
-            className="text-amber-700 hover:underline font-medium"
+            className="text-amber-800 hover:underline font-medium"
           >
             contact@rentnextgearauto.com
           </a>

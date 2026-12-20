@@ -192,10 +192,14 @@ export function VerifyStep({
           </div>
         )}
 
-        {uploadError && <p className="mt-3 text-sm text-red-600">{uploadError}</p>}
+        {uploadError && <p role="alert" className="mt-3 text-sm text-red-700">{uploadError}</p>}
 
         {!hasValidIdUpload && !uploadingId && !idOnFile && (
-          <p className="mt-3 text-sm text-red-600">
+          // A prompt until the customer tries to continue; red only for an actual error.
+          <p
+            role={idRequiredError ? "alert" : undefined}
+            className={`mt-3 text-sm ${idRequiredError ? "text-red-700" : "text-ink-muted"}`}
+          >
             {idRequiredError || "Please upload a photo of your ID to continue"}
           </p>
         )}
@@ -272,7 +276,7 @@ export function VerifyStep({
             </Button>
           </div>
         )}
-        {backError && <p className="mt-3 text-sm text-red-600">{backError}</p>}
+        {backError && <p role="alert" className="mt-3 text-sm text-red-700">{backError}</p>}
 
         <p className="mt-4 text-xs text-ink-dim">Your ID will be verified before or at pickup.</p>
       </CardContent>
