@@ -24,12 +24,12 @@ function BookingSubmittedContent() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 px-4 py-12">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full">
         <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="mb-6">
             <div className="w-20 h-20 mx-auto bg-amber-100 rounded-full flex items-center justify-center">
-              <Clock className="w-10 h-10 text-amber-600" />
+              <Clock aria-hidden="true" className="w-10 h-10 text-amber-600" />
             </div>
           </div>
 
@@ -49,10 +49,10 @@ function BookingSubmittedContent() {
           </p>
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
-            <h3 className="font-semibold text-amber-800 mb-2 flex items-center justify-center gap-2">
+            <h2 className="font-semibold text-amber-800 mb-2 flex items-center justify-center gap-2">
               <Mail className="w-4 h-4" />
               What happens next?
-            </h3>
+            </h2>
             <ul className="text-sm text-amber-700 space-y-2 text-left">
               <li className="flex items-start gap-2">
                 <CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
@@ -95,13 +95,13 @@ function BookingSubmittedContent() {
           Questions? Contact us at{" "}
           <a
             href="mailto:contact@rentnextgearauto.com"
-            className="text-amber-600 hover:underline font-medium"
+            className="text-amber-700 hover:underline font-medium"
           >
             contact@rentnextgearauto.com
           </a>
         </p>
       </div>
-    </main>
+    </div>
   );
 }
 

@@ -26,9 +26,10 @@ export function PaymentStep({
     <Card>
       <CardContent className="p-6 text-center">
         <CreditCard className="mx-auto h-12 w-12 text-violet-600 mb-4" />
-        <h2 className="text-xl font-semibold text-ink mb-2">Secure Payment</h2>
+        <h2 className="text-xl font-semibold text-ink mb-2">Submit Your Request</h2>
         <p className="text-sm text-ink-dim mb-2">
-          You&apos;ll be redirected to Stripe&apos;s secure checkout to complete your payment.
+          You won&apos;t be charged yet. We review every booking and email you a secure Stripe payment
+          link once it&apos;s approved, usually within a few hours.
         </p>
         <p className="text-xs text-ink-dim mb-6">
           Your card details are handled entirely by Stripe — they never touch our servers.
@@ -48,14 +49,14 @@ export function PaymentStep({
                 <span className="font-semibold">${checkoutTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between pt-1">
-                <span className="font-medium text-ink-muted">Amount Due Now</span>
+                <span className="font-medium text-ink-muted">Due after approval</span>
                 <span className="font-bold text-violet-600">${checkoutTotal.toFixed(2)}</span>
               </div>
             </div>
           )}
 
           {!selectedVehicle && (
-            <p className="text-sm text-amber-700 mb-2">Select a vehicle before proceeding to payment.</p>
+            <p className="text-sm text-amber-700 mb-2">Select a vehicle before submitting your request.</p>
           )}
           <Button
             className="w-full"
@@ -68,18 +69,18 @@ export function PaymentStep({
             {isSubmitting ? (
               <>
                 <span className="animate-spin mr-2 inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-                Confirming your reservation…
+                Submitting your request…
               </>
             ) : (
-              "Proceed to Secure Payment"
+              "Submit Booking Request"
             )}
           </Button>
 
           <div className="flex items-center justify-center gap-2 text-xs text-ink-dim">
-            <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+            <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
             </svg>
-            <span>Secured by Stripe</span>
+            <span>Payments secured by Stripe</span>
           </div>
         </div>
       </CardContent>

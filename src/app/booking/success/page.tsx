@@ -33,6 +33,9 @@ function SuccessContent() {
   const [booking, setBooking] = useState<BookingDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
+  // Bumped by "Try Again" so the fetch effect runs again (it only depended on bookingId before,
+  // so the retry left the spinner up forever).
+  const [fetchAttempt, setFetchAttempt] = useState(0);
   const [agreementStatus, setAgreementStatus] = useState<"idle" | "signing" | "signed" | "error">("idle");
 
   // If booking_id is missing, show error immediately (fetchBooking handles loading otherwise)
@@ -47,6 +50,7 @@ function SuccessContent() {
     setFetchError(false);
     setLoading(true);
     setBooking(null);
+    setFetchAttempt((n) => n + 1);
   };
 
   // Submit agreement signatures that were saved to localStorage before Stripe redirect
@@ -155,6 +159,8 @@ function SuccessContent() {
         const data = await res.json();
         if (data.success && data.data) {
           setBooking(data.data);
+        } else {
+          setFetchError(true);
         }
       } catch (err) {
         logger.error("Failed to fetch booking:", err);
@@ -163,13 +169,13 @@ function SuccessContent() {
       setLoading(false);
     }
     fetchBooking();
-  }, [bookingId]);
+  }, [bookingId, fetchAttempt]);
 
   return (
     <>
       <section className="page-hero page-hero--success page-hero--lg text-white">
         <div className="mx-auto max-w-5xl px-4 text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white/20 animate-bounce">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white/20 motion-safe:animate-bounce">
             <Check className="h-10 w-10 text-white" />
           </div>
           <h1 className="text-3xl font-bold sm:text-4xl">Booking Confirmed!</h1>
@@ -182,8 +188,8 @@ function SuccessContent() {
       <PageContainer className="py-8">
         <div className="mx-auto max-w-2xl">
           {loading ? (
-            <div className="text-center py-12">
-              <Loader2 className="mx-auto h-8 w-8 text-violet-600 animate-spin" />
+            <div role="status" className="text-center py-12">
+              <Loader2 aria-hidden="true" className="mx-auto h-8 w-8 text-violet-600 animate-spin" />
               <p className="mt-4 text-ink-dim">Loading your booking details...</p>
             </div>
           ) : fetchError ? (
@@ -244,14 +250,18 @@ function SuccessContent() {
                           </div>
                         </div>
                       )}
-                      <div className="flex items-center justify-between py-3 border-b border-hairline">
-                        <span className="flex items-center gap-2 text-sm text-ink-dim">
-                          <CreditCard className="h-4 w-4" /> Amount Paid
-                        </span>
-                        <span className="text-sm font-semibold text-green-600">
-                          ${(booking.total_price ?? 0).toFixed(2)}
-                        </span>
-                      </div>
+                      {/* deposit is the sum of recorded payments (synced by the Stripe webhook), so it
+                          reflects credits and extensions; total_price is the full rental total. */}
+                      {Number(booking.deposit) > 0 && (
+                        <div className="flex items-center justify-between py-3 border-b border-hairline">
+                          <span className="flex items-center gap-2 text-sm text-ink-dim">
+                            <CreditCard className="h-4 w-4" /> Amount Paid
+                          </span>
+                          <span className="text-sm font-semibold text-green-700">
+                            ${Number(booking.deposit).toFixed(2)}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between py-3">
                         <span className="text-sm text-ink-dim">Total</span>
                         <span className="text-lg font-bold text-violet-600">
@@ -273,9 +283,9 @@ function SuccessContent() {
               {/* Rental Agreement Status */}
               {bookingId && agreementStatus !== "idle" && (
                 <Card className={`mb-6 ${
-                  agreementStatus === "signed" ? "border-green-200 bg-gradient-to-r from-green-50 to-emerald-50" :
-                  agreementStatus === "error" ? "border-red-200 bg-gradient-to-r from-red-50 to-orange-50" :
-                  "border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50"
+                  agreementStatus === "signed" ? "border-green-200 bg-green-50" :
+                  agreementStatus === "error" ? "border-red-200 bg-red-50" :
+                  "border-violet-200 bg-violet-50"
                 }`}>
                   <CardContent className="p-6 text-center">
                     {agreementStatus === "signing" && (
