@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sumBookingPaymentAmounts } from "@/lib/bookings/payments";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import {
   getRecognizedRecurringPeriodEnds,
   getRecurringBillingSummary,
@@ -54,7 +54,7 @@ export async function syncRecurringPaymentsToDate(
     );
   }
 
-  const today = formatYyyyMmDdLocal(new Date());
+  const today = getBusinessTodayYyyyMmDd();
   const dueDates = listRecurringDueDates(booking.pickup_date, meta, today);
 
   const { data: existing, error: listError } = await supabase

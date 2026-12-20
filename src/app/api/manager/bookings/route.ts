@@ -10,7 +10,7 @@ import {
   occupancyToBookingRowCompat,
   sortOccupancyEntries,
 } from "@/lib/admin/vehicle-occupancy";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import {
   bookingIsCurrentlyOccupying,
   enrichBookingOverdueFields,
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
   const isAscending = orderParam === "asc";
 
   try {
-    const today = formatYyyyMmDdLocal(new Date());
+    const today = getBusinessTodayYyyyMmDd();
     const includeTuro = req.nextUrl.searchParams.get("includeTuro") === "true";
 
     if (includeTuro) {

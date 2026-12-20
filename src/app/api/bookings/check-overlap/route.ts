@@ -6,7 +6,7 @@ import { tokenHasOwnerAccess } from "@/lib/auth/roles";
 import { getOwnerVehicleIds } from "@/lib/owner/owner-check";
 import { logger } from "@/lib/utils/logger";
 import { isYyyyMmDd, isoDateOrderingOk } from "@/lib/utils/booking-dates";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import {
   bookingConflictsWithAny,
   filterOccupyingBookings,
@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
 
     const supabase = getServiceSupabase();
 
-    const today = formatYyyyMmDdLocal(new Date());
+    const today = getBusinessTodayYyyyMmDd();
 
     const { data: conflictingRaw } = await supabase
       .from("bookings")

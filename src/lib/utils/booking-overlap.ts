@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import { getBookingOccupancyEndDate } from "@/lib/utils/recurring-booking";
 import { isActiveCalendarBlock } from "@/lib/utils/blocked-dates";
 
@@ -87,7 +87,7 @@ export type OverlapBookingRow = {
 
 export function toOccupancyInterval(
   row: OverlapBookingRow,
-  todayYyyyMmDd: string = formatYyyyMmDdLocal(new Date())
+  todayYyyyMmDd: string = getBusinessTodayYyyyMmDd()
 ): BookingInterval {
   const endDate = getBookingOccupancyEndDate(row, todayYyyyMmDd);
   return toBookingInterval(
@@ -103,7 +103,7 @@ export function filterOccupyingBookings(
   rows: OverlapBookingRow[],
   proposedPickupDate: string,
   proposedReturnDate: string,
-  todayYyyyMmDd: string = formatYyyyMmDdLocal(new Date())
+  todayYyyyMmDd: string = getBusinessTodayYyyyMmDd()
 ): OverlapBookingRow[] {
   const pu = proposedPickupDate.split("T")[0];
   const rd = proposedReturnDate.split("T")[0];
@@ -118,7 +118,7 @@ export function bookingConflictsWithAny(
   proposed: BookingInterval,
   rows: OverlapBookingRow[],
   minGapMinutes: number,
-  todayYyyyMmDd: string = formatYyyyMmDdLocal(new Date())
+  todayYyyyMmDd: string = getBusinessTodayYyyyMmDd()
 ): boolean {
   return rows.some((row) =>
     bookingIntervalsConflict(
@@ -178,7 +178,7 @@ export async function checkBookingOverlap(
   const mode: BookingOverlapMode = options.mode ?? "default";
   const { statuses, minGapMinutes } = overlapConfigForMode(mode);
 
-  const today = formatYyyyMmDdLocal(new Date());
+  const today = getBusinessTodayYyyyMmDd();
 
   const { data: conflictingRaw } = await supabase
     .from("bookings")

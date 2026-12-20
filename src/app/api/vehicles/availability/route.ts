@@ -7,7 +7,7 @@ import {
   overlapConfigForMode,
   toBookingInterval,
 } from "@/lib/utils/booking-overlap";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 
 export async function GET(req: NextRequest) {
   const supabase = getServiceSupabase();
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
 
     const { statuses, minGapMinutes } = overlapConfigForMode("default");
 
-    const today = formatYyyyMmDdLocal(new Date());
+    const today = getBusinessTodayYyyyMmDd();
 
     const { data: conflictingRaw, error } = await supabase
       .from("bookings")
