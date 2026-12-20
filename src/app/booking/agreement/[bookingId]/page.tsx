@@ -22,6 +22,8 @@ import {
 import { buildAgreementBookingContext } from "@/lib/agreement/agreement-booking-context";
 import { vehicleForSigningFromDisplayName } from "@/lib/agreement/vehicle-for-signing";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
+import { readApiJson, type ApiJson } from "@/lib/utils/read-api-json";
+import { formatDate } from "@/lib/utils/date-helpers";
 
 interface BookingInfo {
   id: string;
@@ -144,9 +146,11 @@ export default function AgreementSigningPage() {
         ackPaymentAuthorization: payload.ackPaymentAuthorization,
       }),
     });
-    const data = await res.json();
-    if (!res.ok || !data.success) {
-      throw new Error(data.error || "Failed to submit signed agreement.");
+    // readApiJson keeps the route's reason (e.g. "Too many requests") and throws only on a
+    // non-JSON body, which the wizard shows as its error.
+    const data: ApiJson = await readApiJson(res).catch(() => ({ success: false }));
+    if (!data.success) {
+      throw new Error(data.message || "Failed to submit signed agreement.");
     }
 
     if (data.data?.url) {
@@ -159,8 +163,9 @@ export default function AgreementSigningPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
+      <div role="status" className="flex items-center justify-center py-24">
+        <Loader2 aria-hidden="true" className="h-8 w-8 animate-spin text-violet-600" />
+        <span className="sr-only">Loading your booking…</span>
       </div>
     );
   }
@@ -170,7 +175,7 @@ export default function AgreementSigningPage() {
       <PageContainer className="py-16">
         <div className="mx-auto max-w-lg text-center">
           <AlertCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
-          <h2 className="text-xl font-bold text-ink mb-2">Error</h2>
+          <h1 className="text-xl font-bold text-ink mb-2">We couldn&apos;t open this agreement</h1>
           <p className="text-ink-dim mb-6">{error}</p>
           <Button asChild>
             <Link href="/account">Go to My Bookings</Link>
@@ -233,7 +238,7 @@ export default function AgreementSigningPage() {
       <section className="page-hero page-hero--md text-white">
         <div className="mx-auto max-w-5xl px-4">
           <Link
-            href={`/booking/success?booking_id=${bookingId}`}
+            href={`/booking/success?booking_id=${encodeURIComponent(bookingId)}`}
             className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-white mb-3 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to booking
@@ -243,7 +248,7 @@ export default function AgreementSigningPage() {
             <div>
               <h1 className="text-3xl font-bold">Sign Rental Agreement</h1>
               <p className="mt-1 page-hero-subtitle">
-                {booking.vehicle_name} — {booking.pickup_date} to {booking.return_date}
+                {booking.vehicle_name} — {formatDate(booking.pickup_date)} to {formatDate(booking.return_date)}
               </p>
             </div>
           </div>

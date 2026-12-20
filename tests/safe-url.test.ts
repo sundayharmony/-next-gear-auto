@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, it, test } from "node:test";
 import {
   bookingCustomerOrFilter,
+  isSameSiteHost,
   customerSearchOrFilter,
   isAllowedExternalHref,
   sanitizePostgrestSearch,
@@ -108,4 +109,17 @@ test("customerSearchOrFilter quotes values with dots, spaces and quotes", () => 
     customerSearchOrFilter(' Jo "J" '),
     'name.ilike."%Jo \\"J\\"%",email.ilike."%Jo \\"J\\"%",phone.ilike."%Jo \\"J\\"%"'
   );
+});
+
+describe("isSameSiteHost", () => {
+  it("treats apex and www as the same site", () => {
+    assert.equal(isSameSiteHost("rentnextgearauto.com", "www.rentnextgearauto.com"), true);
+    assert.equal(isSameSiteHost("WWW.rentnextgearauto.com", "rentnextgearauto.com"), true);
+    assert.equal(isSameSiteHost("localhost", "localhost"), true);
+  });
+  it("rejects other hosts", () => {
+    assert.equal(isSameSiteHost("evil.com", "rentnextgearauto.com"), false);
+    assert.equal(isSameSiteHost("rentnextgearauto.com.evil.com", "rentnextgearauto.com"), false);
+    assert.equal(isSameSiteHost("", ""), false);
+  });
 });

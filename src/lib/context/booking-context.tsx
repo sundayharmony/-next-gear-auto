@@ -7,6 +7,7 @@ import type { Vehicle, BookingExtra, BookingStep, PricingBreakdown } from "@/lib
 import { calculatePricing, calculateRentalHours, applyDiscount, type PromoDiscount } from "@/lib/utils/price-calculator";
 import { logger } from "@/lib/utils/logger";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
+import { isSameSiteHost } from "@/lib/utils/safe-url";
 
 interface BookingState {
   currentStep: BookingStep;
@@ -440,11 +441,15 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
           parsedUrl.protocol === "https:" &&
           (parsedUrl.hostname === "checkout.stripe.com" ||
             parsedUrl.hostname === "pay.stripe.com");
-        const isSameOriginSuccess =
+        // Our own "request submitted" page. The server builds it from NEXT_PUBLIC_SITE_URL, which
+        // may be the apex domain while the customer is on www (or the reverse): the booking already
+        // exists by now, so an "Invalid checkout URL" here would invite a duplicate retry.
+        const isOwnBookingPage =
           typeof window !== "undefined" &&
-          parsedUrl.origin === window.location.origin;
+          isSameSiteHost(parsedUrl.hostname, window.location.hostname) &&
+          parsedUrl.pathname.startsWith("/booking/");
 
-        if (!isStripeCheckout && !isSameOriginSuccess) {
+        if (!isStripeCheckout && !isOwnBookingPage) {
           dispatch({
             type: "SUBMIT_ERROR",
             payload: "Invalid checkout URL. Please try again.",
@@ -471,7 +476,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         // Redirect to Stripe Checkout hosted page
         logBookingEvent("checkout_success", { bookingId: data.data.bookingId });
         dispatch({ type: "SUBMIT_SUCCESS", payload: data.data.bookingId });
-        window.location.href = sessionUrl;
+        window.location.href = isStripeCheckout ? sessionUrl : parsedUrl.pathname + parsedUrl.search;
       } else {
         logBookingEvent("checkout_failed", { reason: "no_session_url" });
         dispatch({

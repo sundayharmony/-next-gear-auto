@@ -154,3 +154,9 @@ export async function fetchInstagramOgHtml(normalizedPostUrl: string): Promise<s
   }
   return null;
 }
+
+/** Same site, ignoring a leading "www." on either side (apex vs www links to our own pages). */
+export function isSameSiteHost(a: string, b: string): boolean {
+  const strip = (h: string) => h.toLowerCase().replace(/^www\./, "");
+  return strip(a) !== "" && strip(a) === strip(b);
+}
