@@ -5,6 +5,7 @@ import path from "node:path";
 import { calculatePricing } from "@/lib/utils/price-calculator";
 import {
   confirmFreeBooking,
+  isPromoExpired,
   validatePromoEligibility,
   redeemBookingPromo,
   validateAndApplyPromo,
@@ -215,4 +216,12 @@ test("date-only promo expiry lasts through the end of that day in New Jersey", (
   const timed = { ...basePromo, expires_at: "2026-12-31T12:00:00Z" };
   assert.equal(validatePromoEligibility(timed, 100, new Date("2026-12-31T11:59:00Z")).ok, true);
   assert.equal(validatePromoEligibility(timed, 100, new Date("2026-12-31T12:01:00Z")).ok, false);
+});
+
+test("isPromoExpired: a date-only expiry lasts through that New York day", () => {
+  // 2026-12-21 00:30 UTC is still Dec 20, 7:30 PM in New York.
+  const evening = new Date("2026-12-21T00:30:00Z");
+  assert.equal(isPromoExpired("2026-12-21", evening), false);
+  assert.equal(isPromoExpired("2026-12-20", evening), false);
+  assert.equal(isPromoExpired("2026-12-19", evening), true);
 });

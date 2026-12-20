@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
+import { isPromoExpired } from "@/lib/promo-codes/promo-integrity";
 
 function discountValidationMessage(type: unknown, value: unknown): string | null {
   if (type !== "percentage" && type !== "fixed") {
@@ -92,9 +93,11 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
-      if (expiryDate <= new Date()) {
+      // A date-only expiry is valid through that whole day (New York); the old
+      // `new Date("YYYY-MM-DD") <= now` check rejected tomorrow after 7 PM ET.
+      if (isPromoExpired(String(body.expiresAt))) {
         return NextResponse.json(
-          { success: false, message: "Expiry date must be in the future" },
+          { success: false, message: "Expiry date can't be in the past" },
           { status: 400 }
         );
       }
@@ -203,9 +206,11 @@ export async function PUT(request: NextRequest) {
           { status: 400 }
         );
       }
-      if (expiryDate <= new Date()) {
+      // A date-only expiry is valid through that whole day (New York); the old
+      // `new Date("YYYY-MM-DD") <= now` check rejected tomorrow after 7 PM ET.
+      if (isPromoExpired(String(body.expiresAt))) {
         return NextResponse.json(
-          { success: false, message: "Expiry date must be in the future" },
+          { success: false, message: "Expiry date can't be in the past" },
           { status: 400 }
         );
       }

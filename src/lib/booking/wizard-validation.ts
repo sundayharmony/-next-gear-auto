@@ -87,17 +87,29 @@ export function getStep1ValidationError(input: Step1ValidationInput): string | n
   return null;
 }
 
-/** Returns true when the customer is at least 18 years old. */
-export function isCustomerAtLeast18(dob: string): boolean {
-  const parsed = new Date(dob);
-  if (isNaN(parsed.getTime())) return false;
-  const today = new Date();
-  const birthdayThisYear = new Date(today.getFullYear(), parsed.getMonth(), parsed.getDate());
-  const age =
-    birthdayThisYear > today
-      ? today.getFullYear() - parsed.getFullYear() - 1
-      : today.getFullYear() - parsed.getFullYear();
-  return age >= 18;
+/**
+ * Returns true when the customer is at least 18 years old (on `today`, local
+ * calendar). A YYYY-MM-DD dob is read as a calendar day: `new Date("2008-12-21")`
+ * is UTC midnight, i.e. the evening of Dec 20 in the US, which let customers
+ * through one day before their 18th birthday.
+ */
+export function isCustomerAtLeast18(dob: string, today: Date = new Date()): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dob.trim());
+  let year: number, month: number, day: number;
+  if (m) {
+    year = Number(m[1]);
+    month = Number(m[2]) - 1;
+    day = Number(m[3]);
+  } else {
+    const parsed = new Date(dob);
+    if (isNaN(parsed.getTime())) return false;
+    year = parsed.getFullYear();
+    month = parsed.getMonth();
+    day = parsed.getDate();
+  }
+  const turned18 = new Date(year + 18, month, day);
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return turned18 <= todayMidnight;
 }
 
 export interface CanProceedInput {

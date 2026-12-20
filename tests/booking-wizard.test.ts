@@ -160,6 +160,15 @@ describe("isCustomerAtLeast18", () => {
     const iso = recent.toISOString().slice(0, 10);
     assert.equal(isCustomerAtLeast18(iso), false);
   });
+
+  it("treats the dob as a calendar day (18th birthday is the first allowed day)", () => {
+    const today = new Date(2026, 11, 20, 21, 0); // Dec 20 2026, 9 PM local
+    assert.equal(isCustomerAtLeast18("2008-12-21", today), false);
+    assert.equal(isCustomerAtLeast18("2008-12-20", today), true);
+    assert.equal(isCustomerAtLeast18("2008-01-01", new Date(2026, 0, 1, 0, 30)), true);
+    assert.equal(isCustomerAtLeast18("2008-01-02", new Date(2026, 0, 1, 23, 30)), false);
+    assert.equal(isCustomerAtLeast18("not a date", today), false);
+  });
 });
 
 describe("canProceedForStep", () => {
