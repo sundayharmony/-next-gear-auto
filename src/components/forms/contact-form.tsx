@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "@/lib/hooks/use-form";
 import { emailRule, phoneRule, nameRule } from "@/lib/utils/validation";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -39,8 +40,9 @@ export function ContactForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(values),
         });
-        if (!res.ok) throw new Error(`Server error (${res.status})`);
-        const data = await res.json();
+        const data = await readApiJson(res).catch(() => {
+          throw new Error(`Server error (${res.status})`);
+        });
         if (!data.success) throw new Error(data.message || "Failed to send");
         setSubmitted(true);
       } catch (err) {

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Star, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 interface ReviewFormProps {
   vehicleId: string;
@@ -64,10 +65,9 @@ export function ReviewForm({
         }),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (!data.success) {
-        setError(data.error || "Failed to submit review.");
+        setError(data.message || "Failed to submit review.");
         return;
       }
 

@@ -17,6 +17,7 @@ import { useAutoToast } from "@/lib/hooks/useAutoToast";
 import { AdminStatusBanner } from "@/components/admin/ui-feedback";
 import { validateInstagramPostUrl } from "@/lib/utils/safe-url";
 import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 interface InstaPost {
   id: string;
@@ -95,8 +96,7 @@ export default function AdminInstagramPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: newUrl.trim(), caption: newCaption.trim() || null }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setNewUrl("");
         setNewCaption("");
@@ -104,7 +104,7 @@ export default function AdminInstagramPage({
         setSuccess("Post added successfully!");
         fetchPosts();
       } else {
-        setError(data.error || "Failed to add post");
+        setError(data.message || "Failed to add post");
       }
     } catch {
       setError("Network error — could not add post");
@@ -149,13 +149,12 @@ export default function AdminInstagramPage({
       return;
     try {
       const res = await adminFetch(`/api/instagram?id=${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setSuccess("Post deleted successfully!");
         fetchPosts();
       } else {
-        setError(data.error || "Failed to delete post");
+        setError(data.message || "Failed to delete post");
       }
     } catch (err) {
       setError(`Failed to delete post: ${err instanceof Error ? err.message : "Network error"}`);

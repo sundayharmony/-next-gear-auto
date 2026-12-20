@@ -26,6 +26,7 @@ import { logger } from "@/lib/utils/logger";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
 import type { Vehicle } from "@/lib/types";
 import type { CreditLedgerEntry } from "@/lib/referrals/customer-credits";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 type Tab = "overview" | "upcoming" | "past" | "profile";
 
@@ -189,8 +190,7 @@ export default function AccountPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bookingId, status: "cancelled" }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       // Only the booking owner can cancel their own bookings
       if (res.ok && data.success) {
         setBookings((prev) => prev.map((b) => b.id === bookingId ? { ...b, status: "cancelled" } : b));

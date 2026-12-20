@@ -16,6 +16,7 @@ import { AdminStatusBanner, AdminEmptyState } from "@/components/admin/ui-feedba
 import { formatDate } from "@/lib/utils/date-helpers";
 import { adminPanelConfig, type StaffPanelConfig } from "@/lib/admin/staff-panel-config";
 import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 interface PromoCode {
   code: string;
@@ -116,8 +117,7 @@ export default function AdminPromoCodesPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newCode),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         await fetchCodes();
         setShowAddForm(false);
@@ -162,8 +162,7 @@ export default function AdminPromoCodesPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updateData),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setCodes((prev) => prev.map((c) => c.code === editingCode ? { ...c, ...editForm } : c));
         setEditingCode(null);
@@ -182,8 +181,7 @@ export default function AdminPromoCodesPage({
     if (!(await confirmAction({ title: `Delete promo code "${code}"?`, description: "Customers will no longer be able to use it.", tone: "danger" }))) return;
     try {
       const res = await adminFetch(`/api/admin/promo-codes?code=${encodeURIComponent(code)}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setCodes((prev) => prev.filter((c) => c.code !== code));
       } else {

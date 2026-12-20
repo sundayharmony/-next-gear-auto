@@ -32,6 +32,7 @@ import { MaintenanceList } from "./maintenance-list";
 import { MaintenanceFormModal } from "./maintenance-form-modal";
 import { MaintenanceDetailPanel } from "./maintenance-detail-panel";
 import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 export default function AdminMaintenancePage({
   panelConfig = adminPanelConfig,
@@ -234,8 +235,7 @@ export default function AdminMaintenancePage({
         }),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         const updatedRecord: MaintenanceRecord = {
           ...selectedRecord,
@@ -289,8 +289,7 @@ export default function AdminMaintenancePage({
         }),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         const newId = data.data?.id;
 
@@ -346,8 +345,7 @@ export default function AdminMaintenancePage({
       const res = await adminFetch(`/api/admin/maintenance?id=${id}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await readApiJson(res);
       if (data.success) {
         setRecords((prev) => prev.filter((r) => r.id !== id));
         if (selectedRecord?.id === id) {
