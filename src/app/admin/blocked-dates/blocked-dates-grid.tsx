@@ -8,6 +8,7 @@ import {
   Car,
   Pencil,
   Ban,
+  Info,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
@@ -188,14 +189,27 @@ export function BlockedDatesGrid({
               >
                 {block.source === "turo-email" ? "Turo" : "Manual"}
               </Badge>
+              {/* The row opens details on click; this gives keyboard and screen reader users the same. */}
               <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectDetail(block);
+                }}
+                className="p-1.5 rounded-lg text-ink-dim hover:text-violet-600 hover:bg-violet-50 transition-colors"
+                aria-label={`View details: ${getVehicleName(block.vehicle_id)}, ${formatBlockedDateShort(block.start_date)} to ${formatBlockedDate(block.end_date)}`}
+              >
+                <Info className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onStartEdit(block);
                 }}
                 disabled={!!editingId}
                 className="p-1.5 rounded-lg text-ink-dim hover:text-violet-600 hover:bg-violet-50 transition-colors disabled:opacity-50"
-                aria-label="Edit block"
+                aria-label={`Edit block: ${getVehicleName(block.vehicle_id)}, ${formatBlockedDateShort(block.start_date)}`}
               >
                 <Pencil className="h-4 w-4" />
               </button>
@@ -207,7 +221,7 @@ export function BlockedDatesGrid({
                   }}
                   disabled={cancellingId === block.id}
                   className="p-1.5 rounded-lg text-ink-dim hover:text-amber-600 hover:bg-amber-50 transition-colors disabled:opacity-50"
-                  aria-label="Mark Turo trip cancelled"
+                  aria-label={`Mark Turo trip cancelled: ${getVehicleName(block.vehicle_id)}, ${formatBlockedDateShort(block.start_date)}`}
                   title="Mark as cancelled (hides from calendar)"
                 >
                   {cancellingId === block.id ? (
@@ -218,13 +232,14 @@ export function BlockedDatesGrid({
                 </button>
               )}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete(block.id);
                 }}
                 disabled={deletingId === block.id}
                 className="p-1.5 rounded-lg text-ink-dim hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
-                aria-label="Remove block"
+                aria-label={`Remove block: ${getVehicleName(block.vehicle_id)}, ${formatBlockedDateShort(block.start_date)}`}
               >
                 {deletingId === block.id ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

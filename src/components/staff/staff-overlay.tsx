@@ -15,6 +15,69 @@ function getFocusable(container: HTMLElement): HTMLElement[] {
   ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
 }
 
+/**
+ * Dialog keyboard behaviour shared by the staff overlays: Escape closes, Tab stays inside,
+ * focus moves into the dialog on open and back to the opener on close.
+ *
+ * - Runs once per open. Callers pass inline onClose arrows, so depending on onClose re-ran the
+ *   effect on every parent render and yanked focus back to the panel mid-typing.
+ * - Ignores keys while focus is in another layer (a modal stacked on a side panel, a Radix
+ *   popover): previously one Escape closed both the modal and the panel under it.
+ * - StaffPortal mounts one tick late, so the first focus retries on the next frames.
+ */
+function useStaffDialogKeys(ref: React.RefObject<HTMLDivElement | null>, onClose: () => void) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusInsideOrNowhere = () => {
+      const active = document.activeElement;
+      return !active || active === document.body || !!ref.current?.contains(active);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !ref.current || !focusInsideOrNowhere()) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusable = getFocusable(ref.current);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    let frame = 0;
+    let tries = 0;
+    const focusPanel = () => {
+      if (ref.current) {
+        if (!ref.current.contains(document.activeElement)) ref.current.focus();
+      } else if (tries++ < 5) {
+        frame = requestAnimationFrame(focusPanel);
+      }
+    };
+    focusPanel();
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      cancelAnimationFrame(frame);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [ref]);
+}
+
 export interface StaffSidePanelProps {
   onClose: () => void;
   ariaLabel: string;
@@ -33,31 +96,7 @@ export function StaffSidePanel({
 }: StaffSidePanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   useLockBodyScroll(true);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (e.key !== "Tab" || !panelRef.current) return;
-      const focusable = getFocusable(panelRef.current);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    panelRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useStaffDialogKeys(panelRef, onClose);
 
   return (
     <StaffPortal>
@@ -190,18 +229,7 @@ export function StaffCenterModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const backdropClose = onBackdropClick ?? onClose;
   useLockBodyScroll(true);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    dialogRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useStaffDialogKeys(dialogRef, onClose);
 
   return (
     <StaffPortal>
