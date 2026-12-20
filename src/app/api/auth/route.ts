@@ -1,4 +1,5 @@
 import { findIdPhotosOnFile } from "@/lib/customers/id-on-file";
+import { getBusinessTodayYyyyMmDd, isYyyyMmDd } from "@/lib/utils/booking-dates";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import bcrypt from "bcryptjs";
@@ -480,16 +481,37 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    if (
+      (name !== undefined && typeof name !== "string") ||
+      (phone !== undefined && typeof phone !== "string") ||
+      (dob !== undefined && dob !== null && typeof dob !== "string")
+    ) {
+      return NextResponse.json({ success: false, message: "Invalid profile details." }, { status: 400 });
+    }
+
+    // dob ends up on rental agreements and court packets: only a real past date (or "" to clear it).
+    let dobValue: string | null | undefined;
+    if (dob !== undefined) {
+      const day = (dob ?? "").trim();
+      if (day && (!isYyyyMmDd(day) || day < "1900-01-01" || day > getBusinessTodayYyyyMmDd())) {
+        return NextResponse.json(
+          { success: false, message: "Please enter a valid date of birth." },
+          { status: 400 }
+        );
+      }
+      dobValue = day || null;
+    }
+
     const adminDb = getServiceSupabase();
 
     // Check if it's an admin — table name is strictly whitelisted
     const { data: admin } = await adminDb.from("admins").select("id").eq("id", id).maybeSingle();
     const table: "admins" | "customers" = admin ? "admins" : "customers";
 
-    const updates: Record<string, string> = {};
+    const updates: Record<string, string | null> = {};
     if (name) updates.name = name.trim().slice(0, 100);
     if (phone !== undefined) updates.phone = phone.trim().slice(0, 20);
-    if (dob !== undefined && table === "customers") updates.dob = dob;
+    if (dobValue !== undefined && table === "customers") updates.dob = dobValue;
 
     if (Object.keys(updates).length === 0) {
       return NextResponse.json(

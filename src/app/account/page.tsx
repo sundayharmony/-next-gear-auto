@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
+import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
 import { PageContainer } from "@/components/layout/page-container";
 import { ReviewForm } from "@/components/review-form";
 import { useVehicles } from "@/lib/hooks/useVehicles";
@@ -227,9 +228,10 @@ export default function AccountPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: user.id, ...profileForm }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data.success) {
+      // Show the server's reason (e.g. invalid date of birth) instead of "Network error".
+      const data = await res.json().catch(() => null);
+      if (!data) throw new Error(`HTTP ${res.status}`);
+      if (res.ok && data.success) {
         setProfileMsg("Profile updated successfully!");
         updateProfile(profileForm);
       } else {
@@ -606,32 +608,38 @@ export default function AccountPage() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
+                        <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-ink-muted">Full Name</label>
                         <Input
+                          id="profile-name"
+                          autoComplete="name"
                           value={profileForm.name}
                           onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
                           disabled={profileSaving}
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
-                        <Input type="email" value={user.email} disabled className="bg-fill-subtle" />
+                        <label htmlFor="profile-email" className="mb-1.5 block text-sm font-medium text-ink-muted">Email</label>
+                        <Input id="profile-email" type="email" value={user.email} disabled className="bg-fill-subtle" />
                         <p className="mt-1 text-xs text-ink-dim">Email cannot be changed</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Phone</label>
+                        <label htmlFor="profile-phone" className="mb-1.5 block text-sm font-medium text-ink-muted">Phone</label>
                         <Input
+                          id="profile-phone"
                           type="tel"
+                          autoComplete="tel"
                           value={profileForm.phone}
                           onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
                           disabled={profileSaving}
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-sm font-medium text-ink-muted">Date of Birth</label>
+                        <label htmlFor="profile-dob" className="mb-1.5 block text-sm font-medium text-ink-muted">Date of Birth</label>
                         <DatePicker
+                          id="profile-dob"
+                          max={formatYyyyMmDdLocal(new Date())}
                           value={profileForm.dob}
                           onChange={(val) => setProfileForm((p) => ({ ...p, dob: val }))}
                           disabled={profileSaving}
