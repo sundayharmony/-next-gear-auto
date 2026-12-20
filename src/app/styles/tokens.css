@@ -52,6 +52,13 @@
   /* Motion */
   --ng-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ng-duration: 220ms;
+
+  /* Charts (Finances). Money in / money out / net, validated for colour-blind separation. */
+  --ng-chart-income: #00a383;
+  --ng-chart-expense: #ec4647;
+  --ng-chart-net: #6a4ce2;
+  --ng-chart-grid: rgba(28, 21, 48, 0.07);
+  --ng-chart-cursor: rgba(124, 58, 237, 0.08);
 }
 
 /* Dark staff theme (toggle in Admin / Manager). Same glass, smoked. */
@@ -87,4 +94,10 @@ html.admin-dark {
   --ng-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --ng-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px -18px rgba(0, 0, 0, 0.8);
   --ng-shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.5), 0 30px 70px -24px rgba(0, 0, 0, 0.9);
+
+  --ng-chart-income: #00a888;
+  --ng-chart-expense: #eb6263;
+  --ng-chart-net: #9887ef;
+  --ng-chart-grid: rgba(255, 255, 255, 0.06);
+  --ng-chart-cursor: rgba(255, 255, 255, 0.05);
 }

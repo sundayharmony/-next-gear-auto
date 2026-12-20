@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { EditingExpense, UnifiedExpense, Vehicle } from "./finances-shared";
 import type { FinanceBooking, FinanceExpense } from "./use-finances-data";
+import type { MonthlyMoneyPoint } from "@/lib/finance/chart-data";
 
 export type FinancesTabId = "overview" | "expenses" | "revenue" | "profit" | "vehicles";
 
@@ -55,7 +56,7 @@ export interface FinancesTabProps {
   vehicles: Vehicle[];
   expenses: FinanceExpense[];
   summaryData: FinancesSummaryData;
-  cashFlowData: Array<{ month: string; income: number; expenses: number; net: number }>;
+  cashFlowData: MonthlyMoneyPoint[];
   dailyEarningsData: Array<{ label: string; date: string; revenue: number; expenses: number }>;
   expenseCategoryData: Array<{ name: string; key: string; value: number }>;
   vehicleAnalytics: VehicleAnalyticsRow[];

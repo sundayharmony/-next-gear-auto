@@ -10,24 +10,10 @@ import {
   Target,
   Receipt,
   MoreHorizontal,
+  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  Line,
-  CartesianGrid,
-  Area,
-  AreaChart,
-  ComposedChart,
-} from "recharts";
+import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import {
   StatCard,
   SectionHeader,
@@ -36,6 +22,23 @@ import {
   CATEGORY_ICONS,
 } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
+import { CashFlowChart } from "../finances-cash-flow-chart";
+import { DailyRevenueChart } from "../finances-daily-revenue-chart";
+import { CHART_COLORS, ChartTooltipCard, hoveredRow } from "../finances-chart-kit";
+
+function DetailsButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-xs font-medium text-violet-ink hover:bg-violet-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+    >
+      Details
+      <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+    </button>
+  );
+}
 
 export function OverviewTab({
   summaryData,
@@ -102,80 +105,28 @@ export function OverviewTab({
             </div>
 
             {/* Cash Flow Chart */}
-            <Card className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all admin-card-press rounded-2xl" onClick={() => setActiveTab("expenses")}>
+            <Card className="rounded-2xl">
               <CardContent className="p-4 sm:p-5">
                 <SectionHeader
                   title="Cash Flow"
-                  subtitle="Monthly income vs. expenses — click for details"
+                  subtitle="Income vs. expenses by month"
+                  action={<DetailsButton label="Open profit details" onClick={() => setActiveTab("profit")} />}
                 />
-                {cashFlowData.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-ink-dim">
-                    <BarChart3 className="h-8 w-8 mb-2" />
-                    <p className="text-sm">No data for the selected date range</p>
-                  </div>
-                ) : (
-                <div className="h-52 sm:h-64 lg:h-72">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                    <ComposedChart data={cashFlowData} margin={{ top: 10, right: 10, bottom: 5, left: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                      <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
-                      <Tooltip
-                        formatter={(value, name) => [`$${Number(value).toLocaleString()}`, name === "income" ? "Income" : name === "expenses" ? "Expenses" : "Net"]}
-                        contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb" }}
-                      />
-                      <Legend verticalAlign="top" height={36} formatter={(value) => String(value).charAt(0).toUpperCase() + String(value).slice(1)} />
-                      <Bar dataKey="income" fill="#10B981" radius={[4, 4, 0, 0]} name="Income" />
-                      <Bar dataKey="expenses" fill="#EF4444" radius={[4, 4, 0, 0]} name="Expenses" />
-                      <Line type="monotone" dataKey="net" stroke="#7C3AED" strokeWidth={2} dot={{ r: 4 }} name="Net" />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-                )}
+                <CashFlowChart data={cashFlowData} />
               </CardContent>
             </Card>
 
             {/* Daily Revenue + Expense Breakdown side by side */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Daily revenue */}
-              <Card className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all admin-card-press rounded-2xl" onClick={() => setShowDailyRevenue(true)}>
+              <Card className="rounded-2xl">
                 <CardContent className="p-4 sm:p-5">
-                  <SectionHeader title="Daily Revenue" subtitle={`Last ${Math.min(30, dailyEarningsData.length)} days — click for full breakdown`} />
-                  {dailyEarningsData.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-ink-dim">
-                      <DollarSign className="h-8 w-8 mb-2" />
-                      <p className="text-sm">No revenue data for the selected date range</p>
-                    </div>
-                  ) : (
-                  <div className="h-40 sm:h-52 lg:h-64">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                      <AreaChart data={dailyEarningsData} margin={{ top: 10, right: 10, bottom: 5, left: 0 }}>
-                        <defs>
-                          <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
-                          </linearGradient>
-                          <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#EF4444" stopOpacity={0.2} />
-                            <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                        <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={2} />
-                        <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
-                        <Tooltip
-                          formatter={(value, name) => [
-                            `$${Number(value).toLocaleString()}`,
-                            name === "revenue" ? "Revenue" : "Expenses",
-                          ]}
-                          contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb" }}
-                        />
-                        <Area type="monotone" dataKey="expenses" stroke="#EF4444" fill="url(#expenseGradient)" strokeWidth={1.5} />
-                        <Area type="monotone" dataKey="revenue" stroke="#10B981" fill="url(#revenueGradient)" strokeWidth={2} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                  )}
+                  <SectionHeader
+                    title="Daily Revenue"
+                    subtitle={`Rental income, last ${dailyEarningsData.length} days`}
+                    action={<DetailsButton label="Open daily revenue breakdown" onClick={() => setShowDailyRevenue(true)} />}
+                  />
+                  <DailyRevenueChart days={dailyEarningsData} />
                 </CardContent>
               </Card>
 
@@ -206,15 +157,23 @@ export function OverviewTab({
                               outerRadius={85}
                               paddingAngle={3}
                               strokeWidth={2}
-                              stroke="#fff"
+                              stroke={CHART_COLORS.surface}
                             >
                               {expenseCategoryData.map((entry) => (
                                 <Cell key={entry.key} fill={CATEGORY_COLORS[entry.key] || "#6B7280"} />
                               ))}
                             </Pie>
                             <Tooltip
-                              formatter={(value) => [fmtCurrency(Number(value)), "Amount"]}
-                              contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb", fontSize: "13px" }}
+                              content={({ active, payload }) => {
+                                const row = hoveredRow<{ name: string; key: string; value: number }>(active, payload);
+                                if (!row) return null;
+                                return (
+                                  <ChartTooltipCard
+                                    title={row.name}
+                                    rows={[{ color: CATEGORY_COLORS[row.key] || "#6B7280", label: "Spent", value: fmtCurrency(row.value), strong: true }]}
+                                  />
+                                );
+                              }}
                             />
                           </PieChart>
                         </ResponsiveContainer>

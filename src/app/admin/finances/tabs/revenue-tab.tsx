@@ -19,7 +19,16 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  Cell,
 } from "recharts";
+import {
+  formatAxisCurrency,
+  formatWholeCurrency,
+  isPartialMonth,
+  longMonthLabel,
+  niceTicks,
+} from "@/lib/finance/chart-data";
+import { CHART_COLORS, ChartTooltipCard, QUIET_AXIS, hoveredRow } from "../finances-chart-kit";
 import { formatDate } from "@/lib/utils/date-helpers";
 import { prorateBookingRevenueInRange } from "@/lib/finance/booking-proration";
 import { getVehicleDisplayName } from "@/lib/types";
@@ -42,6 +51,11 @@ export function RevenueTab(props: FinancesTabProps) {
     setNewExpense,
     setSelectedVehicleId,
   } = props;
+
+  // Skip empty months before the first income so "this year" doesn't open with blank columns.
+  const firstEarning = revenueByMonth.findIndex((m) => m.revenue > 0);
+  const monthlyRevenue = firstEarning === -1 ? [] : revenueByMonth.slice(firstEarning);
+  const revenueTicks = niceTicks(0, Math.max(0, ...monthlyRevenue.map((m) => m.revenue)));
 
   return (
           <div className="space-y-6">
@@ -78,9 +92,9 @@ export function RevenueTab(props: FinancesTabProps) {
               <CardContent className="p-4 sm:p-5">
                 <SectionHeader
                   title="Revenue by Month"
-                  subtitle={`${revenueByMonth.length} months of booking revenue`}
+                  subtitle="Rental income by month (bookings and Turo)"
                 />
-                {revenueByMonth.length === 0 ? (
+                {monthlyRevenue.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-ink-dim">
                     <BarChart3 className="h-8 w-8 mb-2" />
                     <p className="text-sm">No revenue data for the selected date range</p>
@@ -88,15 +102,32 @@ export function RevenueTab(props: FinancesTabProps) {
                 ) : (
                   <div className="h-56 sm:h-72 lg:h-80">
                     <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                      <BarChart data={revenueByMonth} margin={{ top: 10, right: 10, bottom: 5, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                        <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                        <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `$${v}`} />
+                      <BarChart data={monthlyRevenue} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
+                        <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
+                        <XAxis dataKey="month" {...QUIET_AXIS} interval="preserveStartEnd" minTickGap={4} tickMargin={8} />
+                        <YAxis {...QUIET_AXIS} width={44} ticks={revenueTicks} domain={[0, revenueTicks[revenueTicks.length - 1]]} tickFormatter={(v: number) => formatAxisCurrency(v)} />
                         <Tooltip
-                          formatter={(value) => [`$${Number(value).toLocaleString()}`, "Revenue"]}
-                          contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb" }}
+                          cursor={{ fill: CHART_COLORS.cursor }}
+                          content={({ active, payload }) => {
+                            const row = hoveredRow<(typeof monthlyRevenue)[number]>(active, payload);
+                            if (!row) return null;
+                            return (
+                              <ChartTooltipCard
+                                title={longMonthLabel(row.date)}
+                                note={isPartialMonth(row.date, dateRange.to) ? "Month to date" : undefined}
+                                rows={[
+                                  { color: CHART_COLORS.income, label: "Income", value: formatWholeCurrency(row.revenue), strong: true },
+                                  { label: "Direct bookings", value: String(row.bookings) },
+                                ]}
+                              />
+                            );
+                          }}
                         />
-                        <Bar dataKey="revenue" fill="#10B981" radius={[8, 8, 0, 0]} />
+                        <Bar dataKey="revenue" name="Income" fill={CHART_COLORS.income} radius={[4, 4, 0, 0]} maxBarSize={28}>
+                          {monthlyRevenue.map((m) => (
+                            <Cell key={m.date} fillOpacity={isPartialMonth(m.date, dateRange.to) ? 0.45 : 1} />
+                          ))}
+                        </Bar>
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

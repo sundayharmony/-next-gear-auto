@@ -8,22 +8,15 @@ import {
   Car,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
+import { DailyRevenueChart } from "./finances-daily-revenue-chart";
 import {
   AdminPageHeader,
   AdminPageBody,
   AdminCard,
   AdminSection,
 } from "@/components/admin/admin-shell";
-import { formatDate } from "@/lib/utils/date-helpers";
+import { formatDate, getLocalYmd } from "@/lib/utils/date-helpers";
+import { countInclusiveTripDays } from "@/lib/utils/turo-blocked-date";
 import { StatCard } from "./finances-shared";
 import type { FinanceBooking } from "./use-finances-data";
 
@@ -31,31 +24,59 @@ interface DailyRevenueDay {
   date: string;
   revenue: number;
   bookingCount: number;
+  turoTripCount?: number;
   bookings?: FinanceBooking[];
+  turoTripIds?: string[];
 }
 
 interface FinancesDailyRevenueViewProps {
   allTimeDailyRevenue: DailyRevenueDay[];
+  dateRange: { from: string; to: string };
   onBack: () => void;
+}
+
+/** Every calendar day from the last `count` days of the range, zero-filled so gaps show. */
+function lastDaysOfRange(byDate: Map<string, DailyRevenueDay>, to: string, from: string, count: number) {
+  const out: DailyRevenueDay[] = [];
+  const [y, m, d] = to.split("-").map(Number);
+  const cursor = new Date(y, m - 1, d);
+  for (let i = 0; i < count; i++) {
+    const ymd = getLocalYmd(cursor);
+    if (ymd < from) break;
+    out.push(byDate.get(ymd) ?? { date: ymd, revenue: 0, bookingCount: 0, turoTripCount: 0 });
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return out.reverse();
 }
 
 export function FinancesDailyRevenueView({
   allTimeDailyRevenue,
+  dateRange,
   onBack,
 }: FinancesDailyRevenueViewProps) {
-  const totalAllTime = allTimeDailyRevenue.reduce((s, d) => s + d.revenue, 0);
-  const totalBookings = allTimeDailyRevenue.reduce((s, d) => s + d.bookingCount, 0);
-  const avgPerDay = allTimeDailyRevenue.length > 0 ? totalAllTime / allTimeDailyRevenue.length : 0;
+  const totalRevenue = allTimeDailyRevenue.reduce((s, d) => s + d.revenue, 0);
+  // Count each trip once, not once per day it earned.
+  const tripIds = new Set<string>();
+  allTimeDailyRevenue.forEach((d) => {
+    d.bookings?.forEach((b) => tripIds.add(`b:${b.id}`));
+    d.turoTripIds?.forEach((id) => tripIds.add(`t:${id}`));
+  });
+  const totalTrips = tripIds.size;
+  const daysInRange = Math.max(1, countInclusiveTripDays(dateRange.from, dateRange.to));
+  const avgPerDay = totalRevenue / daysInRange;
   const bestDay =
     allTimeDailyRevenue.length > 0
       ? allTimeDailyRevenue.reduce((best, d) => (d.revenue > best.revenue ? d : best), allTimeDailyRevenue[0])
       : null;
+  const byDate = new Map(allTimeDailyRevenue.map((d) => [d.date, d]));
+  const chartDays = lastDaysOfRange(byDate, dateRange.to, dateRange.from, 60);
+  const rangeLabel = `${formatDate(dateRange.from)} – ${formatDate(dateRange.to)}`;
 
   return (
     <>
       <AdminPageHeader
         title="Daily Revenue"
-        subtitle="Day-by-day revenue breakdown — all time"
+        subtitle={`Day-by-day rental income, ${rangeLabel}`}
         onBack={onBack}
         backLabel="Back to finances"
       />
@@ -63,18 +84,20 @@ export function FinancesDailyRevenueView({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard
             label="Total Revenue"
-            value={`$${totalAllTime.toLocaleString()}`}
+            value={`$${Math.round(totalRevenue).toLocaleString()}`}
             icon={<DollarSign className="h-4 w-4" />}
             accent="green"
           />
           <StatCard
-            label="Total Bookings"
-            value={`${totalBookings}`}
+            label="Trips"
+            value={`${totalTrips}`}
+            subtext="Bookings and Turo trips"
             icon={<Car className="h-4 w-4" />}
             accent="blue"
           />
           <StatCard
             label="Avg / Day"
+            subtext={`Over ${daysInRange} days`}
             value={`$${Math.round(avgPerDay).toLocaleString()}`}
             icon={<BarChart3 className="h-4 w-4" />}
             accent="purple"
@@ -90,52 +113,14 @@ export function FinancesDailyRevenueView({
 
         <AdminSection
           title="Revenue Over Time"
-          description={`${allTimeDailyRevenue.length} days with revenue`}
+          description={`Last ${chartDays.length} days of the range · ${allTimeDailyRevenue.length} days earned income`}
         >
           <AdminCard>
-            <div className="h-52 sm:h-64 lg:h-72">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                <BarChart
-                  data={[...allTimeDailyRevenue].reverse().slice(-30)}
-                  margin={{ top: 10, right: 20, bottom: 5, left: 20 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 10 }}
-                    tickFormatter={(d) => {
-                      if (!d) return "";
-                      const parts = d.split("-").map(Number);
-                      if (parts.length < 3 || parts.some(isNaN)) return d;
-                      const [y, m, day] = parts;
-                      return new Date(y, m - 1, day).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      });
-                    }}
-                    interval={Math.max(0, Math.floor(Math.min(30, allTimeDailyRevenue.length) / 8))}
-                  />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
-                  <Tooltip
-                    formatter={(value) => [`$${Number(value).toLocaleString()}`, "Revenue"]}
-                    labelFormatter={(d) => {
-                      if (!d) return "";
-                      const parts = d.split("-").map(Number);
-                      if (parts.length < 3 || parts.some(isNaN)) return d;
-                      const [y, m, day] = parts;
-                      return new Date(y, m - 1, day).toLocaleDateString("en-US", {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      });
-                    }}
-                    contentStyle={{ borderRadius: "8px", border: "1px solid #e5e7eb" }}
-                  />
-                  <Bar dataKey="revenue" fill="#7C3AED" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <DailyRevenueChart
+              days={chartDays}
+              showStats={false}
+              heightClass="h-52 sm:h-64 lg:h-72"
+            />
           </AdminCard>
         </AdminSection>
 
@@ -149,7 +134,7 @@ export function FinancesDailyRevenueView({
                       Date
                     </th>
                     <th scope="col" className="pb-3 font-medium text-center">
-                      Bookings
+                      Trips
                     </th>
                     <th scope="col" className="pb-3 font-medium text-right">
                       Revenue
@@ -169,7 +154,7 @@ export function FinancesDailyRevenueView({
                       </td>
                       <td className="py-3 text-center">
                         <Badge variant="secondary" className="text-xs">
-                          {day.bookingCount}
+                          {day.bookingCount + (day.turoTripCount ?? 0)}
                         </Badge>
                       </td>
                       <td className="py-3 text-right font-bold text-green-600">
@@ -181,9 +166,9 @@ export function FinancesDailyRevenueView({
                 <tfoot>
                   <tr className="border-t-2 border-hairline">
                     <td className="py-3 font-bold text-ink">Total</td>
-                    <td className="py-3 text-center font-bold">{totalBookings}</td>
+                    <td className="py-3 text-center font-bold">{totalTrips}</td>
                     <td className="py-3 text-right font-bold text-green-600">
-                      ${totalAllTime.toLocaleString()}
+                      ${Math.round(totalRevenue).toLocaleString()}
                     </td>
                   </tr>
                 </tfoot>
