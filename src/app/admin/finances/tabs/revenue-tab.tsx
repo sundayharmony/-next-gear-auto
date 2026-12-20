@@ -26,6 +26,7 @@ import { getVehicleDisplayName } from "@/lib/types";
 import { StatCard, SectionHeader, fmtCurrency } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
 import { formatStatusLabel } from "@/lib/utils/status-colors";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 
 export function RevenueTab(props: FinancesTabProps) {
   const {
@@ -211,8 +212,11 @@ export function RevenueTab(props: FinancesTabProps) {
                         return (
                           <div
                             key={booking.id}
-                            className="flex items-center justify-between p-3 rounded-xl bg-fill-subtle hover:bg-fill transition-colors cursor-pointer admin-card-press"
+                            className="flex items-center justify-between p-3 rounded-xl bg-fill-subtle hover:bg-fill transition-colors cursor-pointer admin-card-press focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet/30"
                             onClick={() => vehicle && setSelectedVehicleId(vehicle.id)}
+                            role={vehicle ? "button" : undefined}
+                            tabIndex={vehicle ? 0 : undefined}
+                            onKeyDown={vehicle ? onActivateKeys(() => setSelectedVehicleId(vehicle.id)) : undefined}
                           >
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-3">

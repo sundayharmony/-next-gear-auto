@@ -16,6 +16,7 @@ import {
   getCalendarReturnDateKey,
 } from "./calendar-booking-display";
 import type { BookingRow as AdminBookingRow } from "@/app/admin/bookings/types";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 
 type CalendarBookingRow = AdminBookingRow;
 
@@ -161,7 +162,12 @@ export function MonthGrid({
                 <div
                   key={index}
                   onClick={() => dateKey && onSelectDay(isSelected ? null : dateKey)}
-                  className={`min-h-11 sm:min-h-24 p-1 sm:p-2 cursor-pointer transition-colors ${
+                  role={dateKey ? "button" : undefined}
+                  tabIndex={dateKey ? 0 : undefined}
+                  aria-pressed={dateKey ? isSelected : undefined}
+                  aria-label={dateKey ? `${new Date(year, month, day as number).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}: ${dayBookings.length} booking${dayBookings.length === 1 ? "" : "s"}${dayBlocked.length ? `, ${dayBlocked.length} blocked` : ""}` : undefined}
+                  onKeyDown={dateKey ? onActivateKeys(() => onSelectDay(isSelected ? null : dateKey)) : undefined}
+                  className={`min-h-11 sm:min-h-24 p-1 sm:p-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-600 ${
                     day
                       ? isSelected
                         ? "bg-violet-100 border-2 border-violet-600"
