@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { useOwnerData } from "@/lib/owner/owner-data-context";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { useNotification } from "@/lib/context/notification-context";
+import { useConfirm } from "@/components/staff/confirm-dialog";
+import { readApiJson } from "@/lib/utils/read-api-json";
 import { formatDate } from "@/lib/utils/date-helpers";
 import { cn } from "@/lib/utils/cn";
 
@@ -29,6 +31,7 @@ function ymd(d: Date): string {
 export default function OwnerAvailabilityPage() {
   const { vehicles, bookings, blockedDates, loading, reload } = useOwnerData();
   const { showToast } = useNotification();
+  const confirm = useConfirm();
   const [vehicleId, setVehicleId] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -93,7 +96,7 @@ export default function OwnerAvailabilityPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vehicleId: activeVehicleId, startDate: from, endDate: to, reason }),
       });
-      const json = await res.json();
+      const json = await readApiJson(res);
       if (json.success) {
         showToast("success", "Dates blocked", "These dates are now unavailable for booking.");
         setFrom("");
@@ -110,10 +113,24 @@ export default function OwnerAvailabilityPage() {
     }
   };
 
-  const removeBlock = async (id: string) => {
+  const vehicleLabel = (id: string) => {
+    const v = vehicles.find((x) => x.id === id);
+    return v ? `${v.year} ${v.make} ${v.model}` : "Vehicle";
+  };
+
+  // Removing a block re-opens the dates for booking, so ask first. The mobile agenda removed a
+  // block on a single tap of the calendar entry.
+  const removeBlock = async (block: { id: string; vehicleId: string; startDate: string; endDate: string }) => {
+    const ok = await confirm({
+      title: "Remove this block?",
+      description: `${vehicleLabel(block.vehicleId)}, ${formatDate(block.startDate)} to ${formatDate(block.endDate)} will be available for booking again.`,
+      confirmLabel: "Remove block",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
-      const res = await adminFetch(`/api/owner/availability?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      const json = await res.json();
+      const res = await adminFetch(`/api/owner/availability?id=${encodeURIComponent(block.id)}`, { method: "DELETE" });
+      const json = await readApiJson(res);
       if (json.success) {
         showToast("success", "Block removed", "These dates are available again.");
         await reload();
@@ -182,7 +199,7 @@ export default function OwnerAvailabilityPage() {
                 }}
                 onBookingClick={() => {}}
                 onBlockedDateClick={(bd) => {
-                  if (bd.removable) void removeBlock(bd.id);
+                  if (bd.removable) void removeBlock(bd);
                 }}
               />
             </div>
@@ -212,6 +229,8 @@ export default function OwnerAvailabilityPage() {
                       )}
                     >
                       {date.getDate()}
+                      {/* Status was shown by color alone. */}
+                      <span className="sr-only">{st === "booked" ? ", booked" : st === "blocked" ? ", blocked" : ", available"}</span>
                     </div>
                   );
                 }}
@@ -224,14 +243,13 @@ export default function OwnerAvailabilityPage() {
               ) : (
                 <div className="space-y-2">
                   {ownerBlocks.map((b) => {
-                    const v = vehicles.find((x) => x.id === b.vehicleId);
                     return (
                       <div key={b.id} className={cn(adminListItemClass, "flex items-center justify-between gap-3")}>
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-ink">{v ? `${v.year} ${v.make} ${v.model}` : "Vehicle"}</p>
+                          <p className="truncate font-medium text-ink">{vehicleLabel(b.vehicleId)}</p>
                           <p className="text-xs text-ink-dim">{formatDate(b.startDate)} → {formatDate(b.endDate)}{b.reason ? ` · ${b.reason}` : ""}</p>
                         </div>
-                        <button onClick={() => removeBlock(b.id)} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label="Remove block">
+                        <button type="button" onClick={() => removeBlock(b)} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label={`Remove block: ${vehicleLabel(b.vehicleId)}, ${formatDate(b.startDate)} to ${formatDate(b.endDate)}`}>
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
