@@ -13,6 +13,7 @@ import {
   registrationStatus,
 } from "@/lib/vehicles/registration-status";
 import { RegistrationBadge } from "./vehicle-registration-badge";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 interface RegistrationDoc {
   id: string;
@@ -121,7 +122,8 @@ export function VehicleRegistrationManager({ vehicleId, onChange, onError, disab
     setBusy(doc.id);
     try {
       const res = await adminFetch(`${base}?id=${encodeURIComponent(doc.id)}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Could not remove the registration");
+      const result = await readApiJson(res);
+      if (!result.success) throw new Error(result.message || "Could not remove the registration");
       await load();
     } catch (err) {
       onError?.(err instanceof Error ? err.message : "Could not remove the registration");

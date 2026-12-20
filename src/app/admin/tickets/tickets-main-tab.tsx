@@ -46,6 +46,7 @@ import {
   emptyDocumentLineDraft,
   type DocumentLineItemDraft,
 } from "@/components/admin/document-line-items-editor";
+import { readApiJson } from "@/lib/utils/read-api-json";
 
 type Vehicle = VehicleListItem;
 type Booking = BookingDbRow;
@@ -262,15 +263,15 @@ const handleCreate = async () => {
         lineItems: draftsToLineItems(lineDrafts),
       }),
     });
-    if (!res.ok) throw new Error("Failed to create ticket");
-    const created = await res.json().catch(() => null);
-    if (created?.data?.id) await uploadTicketFile(created.data.id);
+    const created = await readApiJson(res);
+    if (!created.success) throw new Error(created.message || "Failed to create ticket");
+    if (created.data?.id) await uploadTicketFile(created.data.id);
     resetForm();
     setAdding(false);
     fetchData();
   } catch (err) {
     logger.error("Error creating ticket:", err);
-    setError("Failed to create ticket");
+    setError(err instanceof Error && err.message ? err.message : "Failed to create ticket");
   } finally {
     setIsSubmitting(false);
   }
@@ -304,7 +305,8 @@ const handleUpdate = async () => {
         lineItems: draftsToLineItems(lineDrafts),
       }),
     });
-    if (!res.ok) throw new Error("Failed to update ticket");
+    const updated = await readApiJson(res);
+    if (!updated.success) throw new Error(updated.message || "Failed to update ticket");
     await uploadTicketFile(selectedTicket.id);
     setTicketFile(null);
     setEditMode(false);
@@ -312,7 +314,7 @@ const handleUpdate = async () => {
     fetchData();
   } catch (err) {
     logger.error("Error updating ticket:", err);
-    setError("Failed to update ticket");
+    setError(err instanceof Error && err.message ? err.message : "Failed to update ticket");
   } finally {
     setIsSubmitting(false);
   }
@@ -322,13 +324,14 @@ const handleDelete = async (id: string) => {
   setIsDeleting(true);
   try {
     const res = await adminFetch(`/api/admin/tickets?id=${id}`, { method: "DELETE" });
-    if (!res.ok) throw new Error("Failed to delete ticket");
+    const deleted = await readApiJson(res);
+    if (!deleted.success) throw new Error(deleted.message || "Failed to delete ticket");
     setDeleteConfirm(null);
     setSelectedTicket(null);
     fetchData();
   } catch (err) {
     logger.error("Error deleting ticket:", err);
-    setError("Failed to delete ticket");
+    setError(err instanceof Error && err.message ? err.message : "Failed to delete ticket");
   } finally {
     setIsDeleting(false);
   }
