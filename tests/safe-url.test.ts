@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   bookingCustomerOrFilter,
+  customerSearchOrFilter,
   isAllowedExternalHref,
   sanitizePostgrestSearch,
   validateInstagramPostUrl,
@@ -95,5 +96,16 @@ test("bookingCustomerOrFilter quotes values and escapes LIKE wildcards", () => {
   assert.equal(
     bookingCustomerOrFilter('c"1', "a*b@x.com"),
     'customer_id.eq."c\\"1",customer_email.eq."a*b@x.com"'
+  );
+});
+
+test("customerSearchOrFilter quotes values with dots, spaces and quotes", () => {
+  assert.equal(
+    customerSearchOrFilter("john.smith"),
+    'name.ilike."%john.smith%",email.ilike."%john.smith%",phone.ilike."%john.smith%"'
+  );
+  assert.equal(
+    customerSearchOrFilter(' Jo "J" '),
+    'name.ilike."%Jo \\"J\\"%",email.ilike."%Jo \\"J\\"%",phone.ilike."%Jo \\"J\\"%"'
   );
 });

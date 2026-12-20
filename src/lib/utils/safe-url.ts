@@ -47,6 +47,17 @@ export function bookingCustomerOrFilter(customerId: string, email: string): stri
   return `customer_id.eq.${id},${emailFilter}`;
 }
 
+/**
+ * PostgREST or() filter for the admin customer search (name, email or phone
+ * contains). Values are double-quoted: PostgREST treats "." ":" and spaces as
+ * reserved in unquoted or() values, so "john.smith" or "John Smith" could
+ * fail or mismatch. Pass input that already went through sanitizePostgrestSearch.
+ */
+export function customerSearchOrFilter(sanitized: string): string {
+  const v = quotePostgrestValue(`%${sanitized.trim()}%`);
+  return `name.ilike.${v},email.ilike.${v},phone.ilike.${v}`;
+}
+
 /** Parse URL and require https. */
 export function parseHttpsUrl(raw: string): URL | null {
   try {

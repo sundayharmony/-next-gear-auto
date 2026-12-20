@@ -4,7 +4,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { escapeLike } from "@/lib/db/escape-like";
 import { verifyAdmin, verifyAdminOrManager, verifyManagerWithPanelAccess } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
-import { sanitizePostgrestSearch } from "@/lib/utils/safe-url";
+import { customerSearchOrFilter, sanitizePostgrestSearch } from "@/lib/utils/safe-url";
 import { isValidEmailFormat } from "@/lib/utils/validation";
 import { readLicenseSummary } from "@/lib/customers/license-summary";
 
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
     if (search) {
       const sanitized = sanitizePostgrestSearch(search);
       if (sanitized) {
-        query = query.or(`name.ilike.%${sanitized}%,email.ilike.%${sanitized}%,phone.ilike.%${sanitized}%`);
+        query = query.or(customerSearchOrFilter(sanitized));
       }
     }
 
