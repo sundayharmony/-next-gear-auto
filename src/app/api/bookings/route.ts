@@ -15,7 +15,7 @@ import { logger } from "@/lib/utils/logger";
 import { getAuthFromRequest, type TokenPayload } from "@/lib/auth/jwt";
 import { getVehicleDisplayName } from "@/lib/types";
 import { checkBookingOverlap } from "@/lib/utils/booking-overlap";
-import { formatYyyyMmDdLocal, isYyyyMmDd, isoDateOrderingOk } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd, isYyyyMmDd, isoDateOrderingOk } from "@/lib/utils/booking-dates";
 import { isManagerFeatureEnabled } from "@/lib/config/feature-flags";
 import { regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
 import {
@@ -227,7 +227,7 @@ export async function GET(request: NextRequest) {
         }
       }
       merged = sortOccupancyEntries(merged, sortColumn, isAscending);
-      const today = formatYyyyMmDdLocal(new Date());
+      const today = getBusinessTodayYyyyMmDd();
       const rawList = (bookingRowsRaw || []) as Record<string, unknown>[];
       const enriched = merged.map((e) => {
         const base = occupancyToBookingRowCompat(e) as Record<string, unknown>;
@@ -384,7 +384,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const today = formatYyyyMmDdLocal(new Date());
+    const today = getBusinessTodayYyyyMmDd();
 
     let enriched = (bookings || []).map((b) => {
       const v = b.vehicles as unknown as { year: number; make: string; model: string } | null;

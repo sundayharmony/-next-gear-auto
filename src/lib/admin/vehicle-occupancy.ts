@@ -13,7 +13,7 @@ import {
   bookingIntersectsRange,
   bookingIsCurrentlyOccupying,
 } from "@/lib/utils/recurring-booking";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import { storedTuroLocation } from "@/lib/utils/turo-email-parser";
 import { fetchActiveTuroBlockedRows } from "@/lib/admin/turo-blocked-fetch";
 
@@ -80,7 +80,7 @@ export type TuroOccupancyTimeContext = {
 export function deriveTuroOccupancyStatus(
   startDate: string,
   endDate: string,
-  today: string = formatYyyyMmDdLocal(new Date()),
+  today: string = getBusinessTodayYyyyMmDd(),
   cancelMeta?: { cancelled_at?: string | null; reason?: string | null },
   times?: TuroOccupancyTimeContext
 ): OccupancyStatus {
@@ -190,7 +190,7 @@ function mapTuroBlock(
   const status = deriveTuroOccupancyStatus(
     n.start_date,
     n.end_date,
-    formatYyyyMmDdLocal(new Date()),
+    getBusinessTodayYyyyMmDd(),
     {
       cancelled_at: n.cancelled_at,
       reason: n.reason,
@@ -237,7 +237,7 @@ async function fetchTuroBlocksForVehicle(
     vehicleId,
     from: query.from,
     to: query.to,
-    minEndDate: role === "manager" ? formatYyyyMmDdLocal(new Date()) : null,
+    minEndDate: role === "manager" ? getBusinessTodayYyyyMmDd() : null,
   });
 }
 
@@ -260,7 +260,7 @@ async function fetchBookingsForVehicleMerge(
 
   const { data, error } = await dbQuery.limit(2000);
   if (error) return [];
-  const today = formatYyyyMmDdLocal(new Date());
+  const today = getBusinessTodayYyyyMmDd();
   const rangeStart = query.from || "1970-01-01";
   const rangeEnd = query.to || "9999-12-31";
 
@@ -360,7 +360,7 @@ export async function fetchGlobalOccupancy(
   const status = opts.status && opts.status !== "all" ? opts.status : null;
   const merged: OccupancyEntry[] = [];
 
-  const today = formatYyyyMmDdLocal(new Date());
+  const today = getBusinessTodayYyyyMmDd();
   const rangeStart = opts.from || "1970-01-01";
   const rangeEnd = opts.to || "9999-12-31";
 

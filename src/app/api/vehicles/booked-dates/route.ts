@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { logger } from "@/lib/utils/logger";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import { getBookingOccupancyEndDate } from "@/lib/utils/recurring-booking";
 import { isActiveCalendarBlock } from "@/lib/utils/blocked-dates";
 import { DEFAULT_OCCUPANCY_STATUSES } from "@/lib/utils/booking-overlap";
@@ -36,7 +36,7 @@ async function fetchRangesForVehicles(
   vehicleIds: string[]
 ): Promise<Record<string, BookedRangeDto[]>> {
   const supabase = getServiceSupabase();
-  const today = formatYyyyMmDdLocal(new Date());
+  const today = getBusinessTodayYyyyMmDd();
   const result: Record<string, BookedRangeDto[]> = {};
   for (const id of vehicleIds) result[id] = [];
 

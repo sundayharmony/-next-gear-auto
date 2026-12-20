@@ -6,7 +6,7 @@ import type {
   OwnerVehicle,
   PayoutStatus,
 } from "@/lib/types";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import {
   clampPercentage,
   computePayoutBreakdown,
@@ -141,7 +141,7 @@ export async function loadOwnerDataset(
     }
   }
 
-  const today = formatYyyyMmDdLocal(new Date());
+  const today = getBusinessTodayYyyyMmDd();
 
   const bookings: OwnerBooking[] = (bookingRows || []).map((b) => {
     const vehicle = vehicleMap.get(b.vehicle_id as string);
