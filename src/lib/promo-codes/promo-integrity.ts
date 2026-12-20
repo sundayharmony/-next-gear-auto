@@ -45,7 +45,7 @@ const BUSINESS_TIME_ZONE = "America/New_York";
  * valid through the end of that day in New Jersey; parsing "T23:59:59" on the
  * server (UTC) used to end it at 6-7 PM Eastern on its last day.
  */
-function isPromoExpired(expiresAt: string, now: Date): boolean {
+export function isPromoExpired(expiresAt: string, now: Date = new Date()): boolean {
   const day = /^\d{4}-\d{2}-\d{2}$/.exec(expiresAt.trim())?.[0];
   if (day) {
     return now.toLocaleDateString("en-CA", { timeZone: BUSINESS_TIME_ZONE }) > day;
