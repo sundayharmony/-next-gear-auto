@@ -400,12 +400,12 @@ export default function PrivacyPage() {
                 <h3 className="text-xl font-bold text-ink">Have More Questions?</h3>
                 <p className="mt-2 text-ink-muted">Our team is here to help and address any privacy concerns.</p>
                 <div className="mt-6 flex justify-center gap-4">
-                  <Link href="/fleet">
-                    <Button>Browse Our Fleet <ArrowRight className="h-4 w-4" /></Button>
-                  </Link>
-                  <Link href="/location">
-                    <Button variant="outline">Contact Us</Button>
-                  </Link>
+                  <Button asChild>
+                    <Link href="/fleet">Browse Our Fleet <ArrowRight className="h-4 w-4" /></Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/location">Contact Us</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

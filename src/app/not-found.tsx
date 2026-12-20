@@ -58,12 +58,12 @@ export default function NotFound() {
 
         {/* Back Home */}
         <div className="mt-8">
-          <Link href="/">
-            <Button className="gap-2">
+          <Button asChild className="gap-2">
+            <Link href="/">
               <ArrowLeft className="h-4 w-4" />
               Back to Home
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

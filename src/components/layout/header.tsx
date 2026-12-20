@@ -106,26 +106,26 @@ export function Header() {
               <Phone className="h-4 w-4" aria-hidden />
               {CONTACT_INFO.phone}
             </a>
-            <Link href="/booking" className="sm:hidden">
-              <Button size="sm" className="h-9 px-3 text-xs">Book</Button>
-            </Link>
-            <Link href="/booking" className="hidden sm:block">
-              <Button size="sm">Book Now</Button>
-            </Link>
+            <Button asChild size="sm" className="h-9 px-3 text-xs sm:hidden">
+              <Link href="/booking">Book</Link>
+            </Button>
+            <Button asChild size="sm" className="hidden sm:inline-flex">
+              <Link href="/booking">Book Now</Link>
+            </Button>
             {!authLoading &&
               (isAuthenticated && user ? (
                 <div className="hidden sm:flex items-center gap-2">
                   {panelLinks.map((panelLink) => (
-                    <Link key={panelLink.href} href={panelLink.href}>
-                      <Button variant="glass" size="sm">
+                    <Button asChild key={panelLink.href} variant="glass" size="sm">
+                      <Link href={panelLink.href}>
                         {panelLink.staff ? (
                           <Shield className="h-3.5 w-3.5 mr-1" />
                         ) : (
                           <User className="h-3.5 w-3.5 mr-1" />
                         )}{" "}
                         {panelLink.label}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   ))}
                   <Button
                     variant="glass"
@@ -142,11 +142,11 @@ export function Header() {
                   </Button>
                 </div>
               ) : (
-                <Link href="/login" className="hidden sm:block">
-                  <Button variant="glass" size="sm">
+                <Button asChild variant="glass" size="sm" className="hidden sm:inline-flex">
+                  <Link href="/login">
                     Sign In
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               ))}
             <button
               ref={menuButtonRef}

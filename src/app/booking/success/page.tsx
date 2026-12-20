@@ -309,12 +309,12 @@ function SuccessContent() {
                         <p className="text-sm text-ink-dim mb-3">
                           There was an issue generating your signed agreement. Don&apos;t worry — you can sign it later.
                         </p>
-                        <Link href={`/booking/agreement/${bookingId}`}>
-                          <Button className="bg-violet-600 hover:bg-violet-700">
+                        <Button asChild className="bg-violet-600 hover:bg-violet-700">
+                          <Link href={`/booking/agreement/${bookingId}`}>
                             Sign Agreement Now
                             <ArrowRight className="h-4 w-4 ml-2" />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       </>
                     )}
                   </CardContent>
@@ -322,16 +322,16 @@ function SuccessContent() {
               )}
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link href="/account" className="w-full sm:w-auto">
-                  <Button className="w-full sm:w-auto">
+                <Button asChild className="w-full sm:w-auto">
+                  <Link href="/account">
                     View My Bookings <ArrowRight className="h-4 w-4 ml-1" />
-                  </Button>
-                </Link>
-                <Link href="/fleet" className="w-full sm:w-auto">
-                  <Button variant="outline" className="w-full sm:w-auto">
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="w-full sm:w-auto">
+                  <Link href="/fleet">
                     Browse More Vehicles
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </>
           )}

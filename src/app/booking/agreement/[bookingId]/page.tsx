@@ -172,9 +172,9 @@ export default function AgreementSigningPage() {
           <AlertCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
           <h2 className="text-xl font-bold text-ink mb-2">Error</h2>
           <p className="text-ink-dim mb-6">{error}</p>
-          <Link href="/account">
-            <Button>Go to My Bookings</Button>
-          </Link>
+          <Button asChild>
+            <Link href="/account">Go to My Bookings</Link>
+          </Button>
         </div>
       </PageContainer>
     );
@@ -200,24 +200,23 @@ export default function AgreementSigningPage() {
                 <h3 className="text-lg font-semibold mb-2">Signed Rental Agreement</h3>
                 <p className="text-sm text-ink-dim mb-4">Booking: {bookingId}</p>
                 {signedUrl && (
-                  <a
+                  <Button asChild className="mb-3">
+                    <a
                     href={signedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block"
                   >
-                    <Button className="mb-3">
                       <FileText className="h-4 w-4 mr-2" /> View Signed Agreement
-                    </Button>
-                  </a>
+                    </a>
+                  </Button>
                 )}
                 <div className="flex justify-center gap-3 mt-4">
-                  <Link href="/account">
-                    <Button variant="outline">My Bookings</Button>
-                  </Link>
-                  <Link href="/fleet">
-                    <Button variant="outline">Browse Fleet</Button>
-                  </Link>
+                  <Button asChild variant="outline">
+                    <Link href="/account">My Bookings</Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/fleet">Browse Fleet</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

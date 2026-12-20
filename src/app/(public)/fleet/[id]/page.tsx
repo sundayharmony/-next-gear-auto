@@ -362,12 +362,12 @@ export default async function VehicleDetailPage({ params }: PageProps) {
                   Full payment required at booking. Tax (8%) calculated at checkout.
                 </div>
 
-                <Link href={`/booking?vehicleId=${vehicle.id}`} className="mt-6 block">
-                  <Button className="w-full" size="lg">
+                <Button asChild size="lg" className="w-full mt-6">
+                  <Link href={`/booking?vehicleId=${vehicle.id}`}>
                     <Calendar className="h-4 w-4 mr-2" />
                     Reserve This Vehicle
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
 
                 <p className="mt-3 text-center text-xs text-ink-dim">Free cancellation up to 24hrs before pickup</p>
               </CardContent>
@@ -462,12 +462,12 @@ export default async function VehicleDetailPage({ params }: PageProps) {
               <span className="text-xs font-medium text-red-600">Currently unavailable</span>
             )}
           </div>
-          <Link href={`/booking?vehicleId=${vehicle.id}`} className="shrink-0">
-            <Button size="lg">
+          <Button asChild size="lg" className="shrink-0">
+            <Link href={`/booking?vehicleId=${vehicle.id}`}>
               <Calendar className="h-4 w-4 mr-2" />
               Reserve
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     </>

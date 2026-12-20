@@ -49,24 +49,23 @@ function CancelContent() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href={`tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`} className="w-full sm:w-auto">
-                  <Button className="w-full sm:w-auto">
+                <Button asChild className="w-full sm:w-auto">
+                  <a href={`tel:${CONTACT_INFO.phone.replace(/[^\d+]/g, "")}`}>
                     <Phone className="h-4 w-4 mr-1" aria-hidden /> Call {CONTACT_INFO.phone}
-                  </Button>
-                </a>
-                <a
+                  </a>
+                </Button>
+                <Button asChild variant="outline" className="w-full sm:w-auto">
+                  <a
                   href={`mailto:${CONTACT_INFO.email}${bookingId ? `?subject=${encodeURIComponent(`Payment link for ${bookingId}`)}` : ""}`}
-                  className="w-full sm:w-auto"
                 >
-                  <Button variant="outline" className="w-full sm:w-auto">
                     <Mail className="h-4 w-4 mr-1" aria-hidden /> Email us
-                  </Button>
-                </a>
-                <Link href="/fleet" className="w-full sm:w-auto">
-                  <Button variant="outline" className="w-full sm:w-auto">
+                  </a>
+                </Button>
+                <Button asChild variant="outline" className="w-full sm:w-auto">
+                  <Link href="/fleet">
                     <ArrowLeft className="h-4 w-4 mr-1" aria-hidden /> Back to Fleet
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </CardContent>
           </Card>

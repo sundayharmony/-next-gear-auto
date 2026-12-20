@@ -51,11 +51,11 @@ function ComparisonContent() {
             <p className="mt-2 text-ink-dim">
               Go to the fleet page and use the compare checkboxes to select vehicles.
             </p>
-            <Link href="/fleet">
-              <Button className="mt-6 gap-2">
+            <Button asChild className="mt-6 gap-2">
+              <Link href="/fleet">
                 <ArrowLeft className="h-4 w-4" /> Back to Fleet
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </PageContainer>
       </>
@@ -238,11 +238,11 @@ function ComparisonContent() {
                 <p className="text-2xl font-bold text-violet-600 mt-1">
                   ${v.dailyRate}<span className="text-sm text-ink-dim">/day</span>
                 </p>
-                <Link href={`/booking?vehicleId=${v.id}`} className="block mt-3">
-                  <Button className="w-full gap-2" size="sm">
+                <Button asChild size="sm" className="w-full gap-2 mt-3">
+                  <Link href={`/booking?vehicleId=${v.id}`}>
                     <Calendar className="h-4 w-4" /> Book Now
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           ))}
