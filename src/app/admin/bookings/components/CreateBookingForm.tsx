@@ -535,7 +535,7 @@ export default function CreateBookingForm({
               {idDocumentPreview ? (
                 <div className="relative inline-block">
                   <img src={idDocumentPreview} alt="ID preview" className="h-[38px] w-auto rounded-lg border border-hairline object-cover" />
-                  <button type="button" onClick={() => { setIdDocument(null); setIdDocumentPreview(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow hover:bg-red-600">
+                  <button type="button" aria-label="Remove ID photo" onClick={() => { setIdDocument(null); setIdDocumentPreview(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow hover:bg-red-600">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
@@ -543,7 +543,7 @@ export default function CreateBookingForm({
                 <div className="flex items-center gap-2 px-3 py-2 bg-fill-subtle rounded-lg border border-hairline">
                   <FileText className="w-4 h-4 text-ink-dim shrink-0" />
                   <span className="text-sm text-ink-muted truncate flex-1">{idDocument.name}</span>
-                  <button type="button" onClick={() => { setIdDocument(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="text-red-600 hover:text-red-700">
+                  <button type="button" aria-label="Remove ID file" onClick={() => { setIdDocument(null); if (idInputRef.current) idInputRef.current.value = ""; }} className="text-red-600 hover:text-red-700">
                     <X className="w-4 h-4" />
                   </button>
                 </div>

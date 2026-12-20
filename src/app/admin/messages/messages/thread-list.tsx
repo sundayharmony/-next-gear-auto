@@ -75,7 +75,7 @@ export function ThreadList({
             </option>
           ))}
         </Select>
-        <Button size="sm" type="button" className="shrink-0" onClick={onCreateDm} disabled={!serverMessagingOn || busy || !dmTarget}>
+        <Button size="sm" type="button" className="shrink-0" onClick={onCreateDm} aria-label="Start direct message" disabled={!serverMessagingOn || busy || !dmTarget}>
           <Plus className="h-4 w-4" />
         </Button>
       </div>

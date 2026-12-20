@@ -100,6 +100,7 @@ export function InPersonAgreementSign({
             variant="ghost"
             size="sm"
             onClick={onClose}
+            aria-label="Close"
             className="text-white hover:bg-white/10 shrink-0"
           >
             <X className="h-5 w-5" />

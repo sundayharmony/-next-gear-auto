@@ -66,6 +66,7 @@ export function MaintenanceFormModal({
           <button
             type="button"
             onClick={onCancel}
+            aria-label="Close"
             className="text-white/70 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
