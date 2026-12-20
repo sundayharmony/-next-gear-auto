@@ -275,7 +275,13 @@ export function AgreementSigningWizard({
             )}
           </div>
 
-          <div className="max-h-[min(52vh,520px)] overflow-y-auto overscroll-contain border-b border-hairline">
+          {/* Focusable so keyboard users can scroll the agreement text with the arrow keys. */}
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Rental agreement text"
+            className="max-h-[min(52vh,520px)] overflow-y-auto overscroll-contain border-b border-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-inset"
+          >
             <RentalAgreementInline
               vehicle={vehicle}
               customerName={booking.customer_name}

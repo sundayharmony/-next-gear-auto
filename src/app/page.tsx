@@ -180,7 +180,7 @@ export default async function HomePage() {
       <Section>
         <GlassPanel material="tint" radius="sheet" padding="lg" className="text-center">
           <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Ready to hit the road?</h2>
-          <p className="mx-auto mt-3 max-w-md text-lg text-white/85">Pick a car and book it in a few minutes.</p>
+          <p className="mx-auto mt-3 max-w-md text-lg text-white">Pick a car and book it in a few minutes.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" className="bg-white text-violet-ink hover:bg-white/90">
               <Link href="/booking">Book a car</Link>

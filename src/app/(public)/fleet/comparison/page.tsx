@@ -159,12 +159,12 @@ function ComparisonContent() {
                         <td
                           key={v.id}
                           className={`p-3 text-center text-sm font-medium ${
-                            isLowest ? "text-green-700 font-bold" : "text-ink"
+                            isLowest ? "text-green-800 font-bold" : "text-ink"
                           }`}
                         >
                           {value}
                           {isLowest && selectedVehicles.length > 1 && (
-                            <span className="ml-1 text-xs text-green-700">Best</span>
+                            <span className="ml-1 text-xs text-green-800">Best</span>
                           )}
                         </td>
                       );

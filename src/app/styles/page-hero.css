@@ -106,12 +106,13 @@
 .page-hero-btn-outline {
   border-color: rgba(255, 255, 255, 0.5) !important;
   color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.14) !important;
+  /* 8% white keeps white text at 4.6:1 on the violet tint (14% was 4.15:1, below AA). */
+  background: rgba(255, 255, 255, 0.08) !important;
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .page-hero-btn-outline:hover {
-  background: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
   border-color: #ffffff !important;
 }
 
