@@ -226,7 +226,7 @@ export function OwnerCreateBookingForm({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input label="Guest name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} required />
             <Input label="Email" type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} required />
-            <Input label="Phone (optional)" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="sm:col-span-2" />
+            <Input label="Phone (optional)" type="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="sm:col-span-2" />
           </div>
         </section>
 

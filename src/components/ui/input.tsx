@@ -13,10 +13,13 @@ const inputBase =
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, error, label, hint, icon, id, ...props }, ref) => {
+    // Fallback id so `label` and `hint`/`error` stay linked when callers pass no id.
+    const autoId = React.useId();
+    const fieldId = id ?? autoId;
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={id} className="nga-label mb-1.5 block text-[13px] font-medium text-ink-muted">
+          <label htmlFor={fieldId} className="nga-label mb-1.5 block text-[13px] font-medium text-ink-muted">
             {label}
           </label>
         )}
@@ -28,7 +31,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           <input
             type={type}
-            id={id}
+            id={fieldId}
             className={cn(
               inputBase,
               icon && "pl-10",
@@ -38,12 +41,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
             ref={ref}
             aria-invalid={error ? "true" : undefined}
-            aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+            aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
             {...props}
           />
         </div>
-        {error && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-600">{error}</p>}
-        {!error && hint && <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink-dim">{hint}</p>}
+        {error && <p id={`${fieldId}-error`} className="mt-1.5 text-xs font-medium text-red-600">{error}</p>}
+        {!error && hint && <p id={`${fieldId}-hint`} className="mt-1.5 text-xs text-ink-dim">{hint}</p>}
       </div>
     );
   }

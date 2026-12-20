@@ -191,6 +191,7 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
             />
             <Input
               label="Phone"
+              type="tel"
               value={editData.customer_phone || ""}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setEditData({

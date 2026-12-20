@@ -284,17 +284,21 @@ export default function AdminManagersPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <Input
                 placeholder="Name"
+                aria-label="Name"
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
               />
               <Input
                 type="email"
                 placeholder="Email"
+                aria-label="Email"
                 value={form.email}
                 onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
               />
               <Input
                 placeholder="Phone (optional)"
+                aria-label="Phone"
+                type="tel"
                 value={form.phone}
                 onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
               />
@@ -326,17 +330,21 @@ export default function AdminManagersPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <Input
                             placeholder="Name"
+                            aria-label="Name"
                             value={editForm.name}
                             onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
                           />
                           <Input
                             type="email"
                             placeholder="Email"
+                            aria-label="Email"
                             value={editForm.email}
                             onChange={(e) => setEditForm((prev) => ({ ...prev, email: e.target.value }))}
                           />
                           <Input
                             placeholder="Phone"
+                            aria-label="Phone"
+                            type="tel"
                             value={editForm.phone}
                             onChange={(e) => setEditForm((prev) => ({ ...prev, phone: e.target.value }))}
                           />

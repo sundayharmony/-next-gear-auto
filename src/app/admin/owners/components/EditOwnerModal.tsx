@@ -88,7 +88,7 @@ export function EditOwnerModal({
         <div className="space-y-3">
           <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} />
           <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Input label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Input label="Phone (optional)" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>

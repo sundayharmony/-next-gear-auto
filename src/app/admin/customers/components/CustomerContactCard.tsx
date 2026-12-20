@@ -57,14 +57,14 @@ export function CustomerContactCard({
           </Field>
           <Field label="Email" editing={detail.editingMode}>
             {detail.editingMode ? (
-              <Input type="email" value={detail.editEmail} onChange={(e) => detail.setEditEmail(e.target.value)} />
+              <Input type="email" aria-label="Email" value={detail.editEmail} onChange={(e) => detail.setEditEmail(e.target.value)} />
             ) : (
               <p className="text-ink-muted">{customer.email}</p>
             )}
           </Field>
           <Field label="Phone" editing={detail.editingMode}>
             {detail.editingMode ? (
-              <Input value={detail.editPhone} onChange={(e) => detail.setEditPhone(e.target.value)} />
+              <Input type="tel" aria-label="Phone" value={detail.editPhone} onChange={(e) => detail.setEditPhone(e.target.value)} />
             ) : (
               <p className="text-ink-muted">{customer.phone || "Not provided"}</p>
             )}

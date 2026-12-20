@@ -124,12 +124,13 @@ export function SellVehicleDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-ink-muted">Buyer name *</label>
-            <Input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required className="mt-1" />
+            <label htmlFor="sell-buyer-name" className="text-sm font-medium text-ink-muted">Buyer name *</label>
+            <Input id="sell-buyer-name" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required className="mt-1" />
           </div>
           <div>
-            <label className="text-sm font-medium text-ink-muted">Buyer address *</label>
+            <label htmlFor="sell-buyer-address" className="text-sm font-medium text-ink-muted">Buyer address *</label>
             <Textarea
+              id="sell-buyer-address"
               value={buyerAddress}
               onChange={(e) => setBuyerAddress(e.target.value)}
               required
@@ -139,12 +140,13 @@ export function SellVehicleDialog({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium text-ink-muted">Phone</label>
-              <Input value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="mt-1" />
+              <label htmlFor="sell-buyer-phone" className="text-sm font-medium text-ink-muted">Phone</label>
+              <Input id="sell-buyer-phone" type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-ink-muted">Email</label>
+              <label htmlFor="sell-buyer-email" className="text-sm font-medium text-ink-muted">Email</label>
               <Input
+                id="sell-buyer-email"
                 type="email"
                 value={buyerEmail}
                 onChange={(e) => setBuyerEmail(e.target.value)}
@@ -158,8 +160,9 @@ export function SellVehicleDialog({
               <DatePicker value={saleDate} onChange={setSaleDate} className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-ink-muted">Sale price *</label>
+              <label htmlFor="sell-price" className="text-sm font-medium text-ink-muted">Sale price *</label>
               <Input
+                id="sell-price"
                 type="number"
                 min="0.01"
                 step="0.01"
@@ -172,8 +175,9 @@ export function SellVehicleDialog({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-medium text-ink-muted">Odometer</label>
+              <label htmlFor="sell-odometer" className="text-sm font-medium text-ink-muted">Odometer</label>
               <Input
+                id="sell-odometer"
                 type="number"
                 min="0"
                 value={odometer}
@@ -197,8 +201,8 @@ export function SellVehicleDialog({
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-ink-muted">Notes</label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="mt-1" />
+            <label htmlFor="sell-notes" className="text-sm font-medium text-ink-muted">Notes</label>
+            <Textarea id="sell-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="mt-1" />
           </div>
 
           <label className="flex items-start gap-2 text-sm text-ink-muted">

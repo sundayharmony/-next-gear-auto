@@ -247,7 +247,7 @@ export default function AdminOwnerDetailPage() {
                   <div className="space-y-3">
                     <Input label="Name" value={editName} onChange={(e) => setEditName(e.target.value)} />
                     <Input label="Email" type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} />
-                    <Input label="Phone" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+                    <Input label="Phone" type="tel" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                     <div className="flex justify-end gap-2 pt-2">
                       <Button variant="ghost" size="sm" onClick={cancelEdit} disabled={saving}>
                         <X className="h-4 w-4" /> Cancel
