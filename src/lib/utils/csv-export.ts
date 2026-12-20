@@ -5,24 +5,24 @@
 
 /**
  * Escapes a value for CSV format
- * - Wraps value in quotes if it contains comma, quote, or newline
- * - Escapes internal quotes by doubling them
+ * - Text starting with = + - @ tab or CR gets a leading ' so spreadsheet apps
+ *   don't run it as a formula (CSV injection). Real numbers are left alone so
+ *   negative amounts stay numeric.
+ * - Wraps the value in quotes if it contains a comma, quote or line break
+ *   (after the ' prefix, so "=1,2" can't split into two columns).
  */
-function escapeCSVValue(value: unknown): string {
+export function escapeCSVValue(value: unknown): string {
   if (value === null || value === undefined) {
     return "";
   }
 
-  const stringValue = String(value);
+  let stringValue = String(value);
 
-  // Prevent formula injection: prefix with single quote if value starts with =, +, -, @, or tab
-  if (stringValue.startsWith("=") || stringValue.startsWith("+") || stringValue.startsWith("-") || stringValue.startsWith("@") || stringValue.startsWith("\t")) {
-    return `'${stringValue}`;
+  if (typeof value !== "number" && /^[=+\-@\t\r]/.test(stringValue)) {
+    stringValue = `'${stringValue}`;
   }
 
-  // Check if value contains special characters
-  if (stringValue.includes(",") || stringValue.includes('"') || stringValue.includes("\n")) {
-    // Escape quotes by doubling them, then wrap in quotes
+  if (/[",\r\n]/.test(stringValue)) {
     return `"${stringValue.replace(/"/g, '""')}"`;
   }
 
@@ -69,7 +69,8 @@ export function downloadCSV(csvContent: string, filename: string): void {
   const finalFilename = filename.endsWith(".csv") ? filename : `${filename}.csv`;
 
   // Create blob from CSV content
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  // The BOM makes Excel read the file as UTF-8 (accented names stay intact).
+  const blob = new Blob(["\uFEFF", csvContent], { type: "text/csv;charset=utf-8;" });
 
   // Create temporary URL for the blob
   const link = document.createElement("a");
