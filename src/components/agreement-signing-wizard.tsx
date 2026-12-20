@@ -37,6 +37,7 @@ export interface AgreementSigningBooking {
   customer_name: string;
   customer_email?: string;
   customer_phone?: string;
+  customer_dob?: string;
   pickup_date: string;
   return_date: string;
   pickup_time?: string;
@@ -280,6 +281,7 @@ export function AgreementSigningWizard({
               customerName={booking.customer_name}
               customerEmail={booking.customer_email}
               customerPhone={booking.customer_phone}
+              customerDob={booking.customer_dob}
               pickupDate={booking.pickup_date}
               returnDate={booking.return_date}
               pickupTime={booking.pickup_time}
@@ -327,10 +329,12 @@ export function AgreementSigningWizard({
 
           {showLegalName && onLegalNameChange && (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink-muted">
+              <label htmlFor="agreement-legal-name" className="mb-1.5 block text-sm font-medium text-ink-muted">
                 Type your full legal name
               </label>
               <Input
+                id="agreement-legal-name"
+                autoComplete="name"
                 placeholder="Your full legal name"
                 value={legalName}
                 onChange={(e) => onLegalNameChange(e.target.value)}

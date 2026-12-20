@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { Select } from "@/components/ui/select";
 import { formatYyyyMmDdLocal, localMidnightFromYyyyMmDd } from "@/lib/utils/booking-dates";
 import type { SearchDatesState } from "@/lib/booking/wizard-validation";
 import { BookingPickerOverlay } from "./booking-picker-overlay";
@@ -12,6 +13,11 @@ function getDaysInMonth(date: Date) {
 
 function getFirstDayOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+}
+
+/** "Friday, January 10, 2027": a bare "10" gives screen readers no month or year. */
+function dayLabel(day: Date) {
+  return day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
 export function CalendarOverlay({
@@ -69,11 +75,11 @@ export function CalendarOverlay({
       panelClassName="bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl max-w-sm w-full mx-4 shadow-2xl p-6 animate-in outline-none"
     >
         <div className="flex items-center justify-between mb-6">
-          <button onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-fill rounded-lg transition">
+          <button type="button" onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-fill rounded-lg transition">
             <ArrowLeft className="h-5 w-5" />
           </button>
           <h3 className="text-lg font-semibold text-ink" aria-live="polite">{monthYear}</h3>
-          <button onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1))} aria-label="Next month" className="p-2 hover:bg-fill rounded-lg transition">
+          <button type="button" onClick={() => setCalendarViewDate(new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1))} aria-label="Next month" className="p-2 hover:bg-fill rounded-lg transition">
             <ArrowRight className="h-5 w-5" />
           </button>
         </div>
@@ -91,18 +97,22 @@ export function CalendarOverlay({
             const isDisabled = day === null || day < minDate;
             const isSelected =
               day !== null && formatYyyyMmDdLocal(day) === (isPickup ? searchDates.pickup : searchDates.return);
+            if (day === null) return <div key={idx} aria-hidden="true" className="h-11 w-11" />;
             return (
               <button
                 key={idx}
-                onClick={() => day && !isDisabled && handleDayClick(day)}
+                type="button"
+                onClick={() => !isDisabled && handleDayClick(day)}
                 disabled={isDisabled}
+                aria-label={dayLabel(day)}
+                aria-pressed={isSelected}
                 className={cn(
                   "h-11 w-11 rounded-lg font-medium transition flex items-center justify-center text-sm",
                   isDisabled ? "text-gray-300 cursor-not-allowed" : "text-ink hover:bg-fill",
                   isSelected ? "bg-violet-600 text-white font-semibold hover:bg-violet-700" : ""
                 )}
               >
-                {day ? day.getDate() : ""}
+                {day.getDate()}
               </button>
             );
           })}
@@ -131,6 +141,9 @@ export function BirthdayCalendarOverlay({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+  // Jump straight to a year instead of stepping back one year per click.
+  const birthYears = Array.from({ length: 83 }, (_, i) => maxDate.getFullYear() - i);
+  const earliestYear = birthYears[birthYears.length - 1];
 
   const daysInMonth = getDaysInMonth(dobViewDate);
   const firstDay = getFirstDayOfMonth(dobViewDate);
@@ -156,29 +169,43 @@ export function BirthdayCalendarOverlay({
       ariaLabel="Select date of birth"
       panelClassName="bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl max-w-sm w-full mx-4 shadow-2xl p-6 animate-in outline-none"
     >
-        <div className="flex items-center justify-center gap-3 mb-2">
-          <button onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear() - 1, dobViewDate.getMonth()))} className="px-2 py-1 text-xs font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition">
-            ‹‹ Year
-          </button>
-          <span className="text-sm font-bold text-ink min-w-[3rem] text-center">{dobViewDate.getFullYear()}</span>
-          <button
-            onClick={() => {
-              const next = new Date(dobViewDate.getFullYear() + 1, dobViewDate.getMonth());
-              if (next <= maxDate) setDobViewDate(next);
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <label htmlFor="booking-dob-year" className="text-xs font-medium text-ink-muted">
+            Birth year
+          </label>
+          <Select
+            id="booking-dob-year"
+            wrapperClassName="w-28"
+            value={String(dobViewDate.getFullYear())}
+            onChange={(e) => {
+              const year = Number(e.target.value);
+              // Clamp to the latest allowed month when jumping into the 18th-birthday year.
+              const target = new Date(year, dobViewDate.getMonth(), 1);
+              const latest = new Date(maxDate.getFullYear(), maxDate.getMonth(), 1);
+              setDobViewDate(target > latest ? latest : target);
             }}
-            disabled={new Date(dobViewDate.getFullYear() + 1, dobViewDate.getMonth()) > maxDate}
-            className="px-2 py-1 text-xs font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            Year ››
-          </button>
+            {birthYears.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </Select>
         </div>
 
         <div className="flex items-center justify-between mb-6">
-          <button onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() - 1))} aria-label="Previous month" className="p-2 hover:bg-fill rounded-lg transition">
+          <button
+            type="button"
+            onClick={() => setDobViewDate(new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() - 1))}
+            disabled={dobViewDate.getFullYear() === earliestYear && dobViewDate.getMonth() === 0}
+            aria-label="Previous month"
+            className="p-2 hover:bg-fill rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+          >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h3 className="text-lg font-semibold text-ink">{monthYear}</h3>
+          <h3 className="text-lg font-semibold text-ink" aria-live="polite">{monthYear}</h3>
           <button
+            type="button"
             onClick={() => {
               const next = new Date(dobViewDate.getFullYear(), dobViewDate.getMonth() + 1);
               if (next <= maxDate) setDobViewDate(next);
@@ -204,18 +231,22 @@ export function BirthdayCalendarOverlay({
             const isFuture = day !== null && day > maxDate;
             const isDisabled = day === null || isFuture;
             const isSelected = day !== null && formatYyyyMmDdLocal(day) === selectedDate;
+            if (day === null) return <div key={idx} aria-hidden="true" className="h-11 w-11" />;
             return (
               <button
                 key={idx}
-                onClick={() => day && !isDisabled && handleDayClick(day)}
+                type="button"
+                onClick={() => !isDisabled && handleDayClick(day)}
                 disabled={isDisabled}
+                aria-label={dayLabel(day)}
+                aria-pressed={isSelected}
                 className={cn(
                   "h-11 w-11 rounded-lg font-medium transition flex items-center justify-center text-sm",
                   isDisabled ? "text-gray-300 cursor-not-allowed" : "text-ink hover:bg-fill",
                   isSelected ? "bg-violet-600 text-white font-semibold hover:bg-violet-700" : ""
                 )}
               >
-                {day ? day.getDate() : ""}
+                {day.getDate()}
               </button>
             );
           })}

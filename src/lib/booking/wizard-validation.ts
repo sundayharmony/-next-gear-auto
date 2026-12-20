@@ -209,3 +209,48 @@ export function canProceedForStep(input: CanProceedInput): boolean {
       return false;
   }
 }
+
+/**
+ * Plain-language reason the Continue button is disabled on steps 3-6, or null when nothing is
+ * missing (or the step shows its own errors). Mirrors canProceedForStep for those steps.
+ */
+export function getProceedHint(input: CanProceedInput): string | null {
+  switch (input.step) {
+    case 3:
+      return input.insuranceProofUrl || input.uninsuredAck
+        ? null
+        : "Upload proof of insurance or tick the box that you don't have it.";
+    case 4: {
+      const d = input.details;
+      const missing = [
+        !d.name && "full name",
+        !d.email && "email",
+        !d.phone && "phone",
+        !d.dob && "date of birth",
+      ].filter((x): x is string => Boolean(x));
+      if (missing.length) return `Add your ${joinList(missing)} to continue.`;
+      if (!isValidEmailFormat(d.email)) return "Enter a valid email address.";
+      if (!isCustomerAtLeast18(d.dob)) return "You must be at least 18 years old to rent.";
+      return null;
+    }
+    case 5:
+      if (input.uploadingId) return "Uploading your ID…";
+      return input.idDocumentUrl || input.idOnFile ? null : "Upload a photo of your driver's license to continue.";
+    case 6: {
+      const missing = [
+        !(input.agreementAckGps && input.agreementAckPayment) && "tick both agreement boxes",
+        !input.signedName.trim() && "type your full legal name",
+        !hasPrimaryAgreementSignature(input.agreementSignatures) && "apply your signature",
+      ].filter((x): x is string => Boolean(x));
+      if (!missing.length) return null;
+      return `To continue, ${joinList(missing)}.`;
+    }
+    default:
+      return null;
+  }
+}
+
+function joinList(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}

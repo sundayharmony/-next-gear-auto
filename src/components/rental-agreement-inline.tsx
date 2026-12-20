@@ -31,6 +31,8 @@ interface RentalAgreementInlineProps {
   customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
+  /** YYYY-MM-DD from the booking form; shown as MM/DD/YYYY like the signed PDF. */
+  customerDob?: string;
   pickupDate?: string;
   returnDate?: string;
   pickupTime?: string;
@@ -81,12 +83,19 @@ const Field = ({ value, width = "auto" }: { value?: string | number | null; widt
   </span>
 );
 
+/** "1991-01-15" -> "01/15/1991" (no Date parsing, so no timezone shift). */
+function formatDobForAgreement(dob?: string): string | undefined {
+  const m = dob ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob.trim()) : null;
+  return m ? `${m[2]}/${m[3]}/${m[1]}` : undefined;
+}
+
 /* ── PAGE 1 ── */
 function Page1({
   vehicle,
   customerName,
   customerEmail,
   customerPhone,
+  customerDob,
   pickupDate,
   returnDate,
   pickupTime,
@@ -153,7 +162,7 @@ function Page1({
         </p>
         <div className="grid grid-cols-2 gap-x-6 gap-y-2">
           <div><span className="font-semibold">Full Name:</span>{" "}<Field value={customerName} width="180px" /></div>
-          <div><span className="font-semibold">Date of Birth:</span>{" "}<Field width="120px" /></div>
+          <div><span className="font-semibold">Date of Birth:</span>{" "}<Field value={formatDobForAgreement(customerDob)} width="120px" /></div>
           <div><span className="font-semibold">Phone:</span>{" "}<Field value={customerPhone} width="150px" /></div>
           <div><span className="font-semibold">Email:</span>{" "}<Field value={customerEmail} width="200px" /></div>
         </div>
@@ -348,6 +357,7 @@ export function RentalAgreementInline({
   customerName,
   customerEmail,
   customerPhone,
+  customerDob,
   pickupDate,
   returnDate,
   pickupTime,
@@ -365,6 +375,7 @@ export function RentalAgreementInline({
     customerName,
     customerEmail,
     customerPhone,
+    customerDob,
     pickupDate,
     returnDate,
     pickupTime,
