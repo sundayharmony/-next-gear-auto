@@ -118,7 +118,7 @@ export function MonthGrid({
       <CardContent className="p-6" onWheel={handleMonthWheel}>
         {/* Month Navigation */}
         <div className="flex items-center justify-between mb-6">
-          <Button onClick={onPreviousMonth} variant="outline" size="sm">
+          <Button onClick={onPreviousMonth} variant="outline" size="sm" aria-label="Previous month">
             <ChevronLeft className="w-4 h-4" />
           </Button>
           <h2 className="text-lg font-semibold text-ink min-w-48 text-center select-none">
@@ -127,7 +127,7 @@ export function MonthGrid({
               year: "numeric",
             })}
           </h2>
-          <Button onClick={onNextMonth} variant="outline" size="sm">
+          <Button onClick={onNextMonth} variant="outline" size="sm" aria-label="Next month">
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>

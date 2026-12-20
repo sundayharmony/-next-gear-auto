@@ -71,17 +71,27 @@ function GalleryImage({
   );
 }
 
+/** Gallery tiles are buttons: reset button box styles and show a keyboard focus ring. */
+const TILE_FOCUS =
+  "w-full p-0 border-0 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet/40";
+
 export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const openLightbox = (index: number) => {
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setActiveIndex(index);
     setLightboxOpen(true);
   };
 
-  const closeLightbox = () => setLightboxOpen(false);
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    // Return focus to the photo that opened the gallery.
+    requestAnimationFrame(() => openerRef.current?.focus());
+  };
 
   useEffect(() => {
     if (lightboxOpen && closeButtonRef.current) {
@@ -140,8 +150,10 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
   return (
     <>
       <div className="grid grid-cols-2 gap-2 p-2">
-        <div
-          className="relative col-span-2 aspect-[16/9] rounded-lg overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50 cursor-pointer group"
+        <button
+          type="button"
+          aria-label={`View photo 1 of ${images.length}`}
+          className={`${TILE_FOCUS} relative col-span-2 aspect-[16/9] rounded-lg overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50 cursor-pointer group`}
           onClick={() => openLightbox(0)}
         >
           <GalleryImage
@@ -152,11 +164,13 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
             sizes={vehicleThumbnailSizes("hero")}
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
-        </div>
+        </button>
         {images.slice(1, 3).map((img, i) => (
-          <div
+          <button
+            type="button"
             key={img}
-            className="relative aspect-[16/9] rounded-lg overflow-hidden bg-fill cursor-pointer group"
+            aria-label={`View photo ${i + 2} of ${images.length}`}
+            className={`${TILE_FOCUS} relative aspect-[16/9] rounded-lg overflow-hidden bg-fill cursor-pointer group`}
             onClick={() => openLightbox(i + 1)}
           >
             <GalleryImage
@@ -165,7 +179,7 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
-          </div>
+          </button>
         ))}
         {images.length < 3 &&
           Array.from({ length: Math.max(0, 2 - (images.length - 1)) }).map((_, i) => (
@@ -177,12 +191,14 @@ export function VehicleImageGallery({ images, alt }: VehicleImageGalleryProps) {
             </div>
           ))}
         {images.length > 3 && (
-          <div
-            className="aspect-[16/9] rounded-lg bg-gray-900/80 flex items-center justify-center cursor-pointer hover:bg-gray-900/90 transition-colors"
+          <button
+            type="button"
+            aria-label={`View all ${images.length} photos`}
+            className={`${TILE_FOCUS} aspect-[16/9] rounded-lg bg-gray-900/80 flex items-center justify-center cursor-pointer hover:bg-gray-900/90 transition-colors`}
             onClick={() => openLightbox(3)}
           >
             <span className="text-white text-lg font-semibold">+{images.length - 3} more</span>
-          </div>
+          </button>
         )}
       </div>
 

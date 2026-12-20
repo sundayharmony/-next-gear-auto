@@ -234,7 +234,7 @@ export function AddressAutocomplete({ value, onChange, onSelect, placeholder = "
               <h3 className="font-semibold text-ink flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-violet-600" /> Find Address on Map
               </h3>
-              <button type="button" onClick={close} className="p-1 rounded hover:bg-fill-strong text-ink-dim">
+              <button type="button" onClick={close} aria-label="Close map" className="p-1 rounded hover:bg-fill-strong text-ink-dim">
                 <X className="w-5 h-5" />
               </button>
             </div>

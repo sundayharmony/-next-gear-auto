@@ -217,6 +217,7 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={prevMonth}
+                aria-label="Previous month"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-dim transition-colors hover:bg-fill hover:text-ink sm:h-8 sm:w-8"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -227,6 +228,7 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={nextMonth}
+                aria-label="Next month"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-dim transition-colors hover:bg-fill hover:text-ink sm:h-8 sm:w-8"
               >
                 <ChevronRight className="h-4 w-4" />

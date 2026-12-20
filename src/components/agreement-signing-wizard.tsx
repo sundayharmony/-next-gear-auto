@@ -268,7 +268,7 @@ export function AgreementSigningWizard({
               Rental Agreement
             </h3>
             {onCancel && (
-              <Button type="button" variant="ghost" size="sm" onClick={onCancel} className="h-8 px-2">
+              <Button type="button" variant="ghost" size="sm" onClick={onCancel} aria-label="Close agreement" className="h-8 px-2">
                 <X className="h-4 w-4" />
               </Button>
             )}
