@@ -73,27 +73,30 @@ export async function syncRecurringPaymentsToDate(
     summary.weeklyRate
   );
 
-  let paymentsAdded = 0;
   const method =
     typeof booking.payment_method === "string" && booking.payment_method
       ? booking.payment_method
       : "cash";
 
-  for (const periodEnd of dueDates) {
-    if (paidPeriodEnds.has(periodEnd)) continue;
-
-    const { error: insertError } = await supabase.from("booking_payments").insert({
+  // One insert for every missing period: a single statement is all-or-nothing,
+  // so a failure part-way can't leave some periods recorded and the deposit
+  // stale (the old per-period loop threw after partial inserts).
+  const missingRows = [...new Set(dueDates)]
+    .filter((periodEnd) => !paidPeriodEnds.has(periodEnd))
+    .map((periodEnd) => ({
       booking_id: bookingId,
       amount: summary.weeklyRate,
       method,
       note: recurringPeriodPaymentNote(periodEnd, summary.periodType),
-    });
+    }));
+
+  if (missingRows.length > 0) {
+    const { error: insertError } = await supabase.from("booking_payments").insert(missingRows);
     if (insertError) {
       throw new Error(insertError.message);
     }
-    paymentsAdded++;
-    paidPeriodEnds.add(periodEnd);
   }
+  const paymentsAdded = missingRows.length;
 
   const { data: allPayments, error: sumError } = await supabase
     .from("booking_payments")
