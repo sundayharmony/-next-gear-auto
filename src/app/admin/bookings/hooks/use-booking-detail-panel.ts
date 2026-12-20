@@ -71,7 +71,10 @@ export function useBookingDetailPanel({
 
   useEffect(() => {
     const handleEscapeKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // A nested Radix dialog (confirm, select, date picker) handles Escape
+      // first in the capture phase and marks it handled; don't also close
+      // the whole booking panel behind it.
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     document.addEventListener("keydown", handleEscapeKey);
     return () => {
@@ -82,6 +85,29 @@ export function useBookingDetailPanel({
       }
     };
   }, [onClose]);
+
+  // Move focus into the panel when it opens and give it back on close, so
+  // keyboard and screen reader users land in the dialog, not the page behind.
+  useEffect(() => {
+    // The panel renders through StaffPortal, which mounts a frame later, so
+    // wait for the node before focusing.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let raf = 0;
+    let tries = 0;
+    const focusPanel = () => {
+      const panel = panelRef.current;
+      if (panel) {
+        if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+        return;
+      }
+      if (++tries < 10) raf = requestAnimationFrame(focusPanel);
+    };
+    focusPanel();
+    return () => {
+      cancelAnimationFrame(raf);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
   const refreshInvoiceSummary = useCallback(() => {
     if (!canSendInvoice) {
