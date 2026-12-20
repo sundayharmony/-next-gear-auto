@@ -102,3 +102,43 @@ test("isRecurringLongTermBooking accepts daily without weekly due day", () => {
   assert.equal(isRecurringLongTermBooking(RECURRING_NOTES), true);
   assert.equal(isRecurringLongTermBooking("[RECURRING_LONG_TERM:true]"), false);
 });
+
+test("syncRecurringPaymentsToDate inserts all missing periods in one call", async () => {
+  const { syncRecurringPaymentsToDate } = await import("@/lib/bookings/recurring-payments");
+  const inserts: unknown[] = [];
+  const payments: { id: string; note: string; amount: number }[] = [];
+  let updatedDeposit: number | null = null;
+  const pickup = "2026-11-01";
+  const booking = { pickup_date: pickup, total_price: 300, deposit: 0, admin_notes: RECURRING_NOTES, payment_method: "zelle" };
+
+  // Minimal chainable stand-in for the supabase-js query builder.
+  const builder = (table: string) => {
+    const q: Record<string, unknown> = {};
+    const chain = () => q;
+    Object.assign(q, {
+      select: chain, eq: chain, order: chain,
+      maybeSingle: async () => ({ data: table === "bookings" ? booking : null, error: null }),
+      insert: async (rows: unknown) => {
+        inserts.push(rows);
+        for (const r of rows as { note: string; amount: number }[]) payments.push({ id: String(payments.length), ...r });
+        return { error: null };
+      },
+      update: (vals: { deposit: number }) => { updatedDeposit = vals.deposit; return { eq: async () => ({ error: null }) }; },
+      then: (resolve: (v: unknown) => void) => resolve({ data: payments, error: null }),
+    });
+    return q;
+  };
+  const supabase = { from: builder } as unknown as Parameters<typeof syncRecurringPaymentsToDate>[0];
+
+  const result = await syncRecurringPaymentsToDate(supabase, "bk1");
+  assert.equal(inserts.length, result.payments_added > 0 ? 1 : 0);
+  assert.ok(result.payments_added > 1, "several weekly periods are due since Nov 1");
+  assert.equal((inserts[0] as unknown[]).length, result.payments_added);
+  assert.equal(updatedDeposit, result.new_deposit);
+
+  // Second run: nothing missing, no insert.
+  inserts.length = 0;
+  const again = await syncRecurringPaymentsToDate(supabase, "bk1");
+  assert.equal(again.payments_added, 0);
+  assert.equal(inserts.length, 0);
+});
