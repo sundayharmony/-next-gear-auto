@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Blog route now redirects to Instagram feed page
+// Blog route moved to the Instagram feed page for good (308, so search engines update)
 export default function BlogRedirect() {
-  redirect("/instagram");
+  permanentRedirect("/instagram");
 }

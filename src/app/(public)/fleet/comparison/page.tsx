@@ -18,13 +18,13 @@ import type { Vehicle } from "@/lib/types";
 
 function ComparisonContent() {
   const searchParams = useSearchParams();
-  const ids = (searchParams.get("ids") || "").split(",").filter(Boolean);
+  const idsParam = searchParams.get("ids") || "";
   const { vehicles, loading } = useVehicles();
 
-  const selectedVehicles = useMemo(
-    () => ids.map((id) => vehicles.find((v) => v.id === id)).filter((v): v is Vehicle => Boolean(v)),
-    [ids, vehicles]
-  );
+  const selectedVehicles = useMemo(() => {
+    const ids = [...new Set(idsParam.split(",").filter(Boolean))];
+    return ids.map((id) => vehicles.find((v) => v.id === id)).filter((v): v is Vehicle => Boolean(v));
+  }, [idsParam, vehicles]);
 
   if (loading) {
     return (
@@ -104,11 +104,11 @@ function ComparisonContent() {
             {/* Vehicle Headers */}
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 w-40 bg-white p-3 text-left text-sm font-medium text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
+                <th scope="col" className="sticky left-0 z-10 w-40 bg-white p-3 text-left text-sm font-medium text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
                   Vehicle
                 </th>
                 {selectedVehicles.map((v) => (
-                  <th key={v.id} className="p-3 text-center">
+                  <th key={v.id} scope="col" className="p-3 text-center">
                     <Link href={`/fleet/${v.id}`} className="group">
                       <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-xl overflow-hidden bg-violet-50 group-hover:bg-violet-100 transition-colors">
                         {v.images && v.images.length > 0 ? (
@@ -150,7 +150,7 @@ function ComparisonContent() {
                 );
                 return (
                   <tr key={row.label} className="border-b border-hairline">
-                    <td className="sticky left-0 z-10 bg-white p-3 text-sm text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">{row.label}</td>
+                    <th scope="row" className="sticky left-0 z-10 bg-white p-3 text-left text-sm font-normal text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">{row.label}</th>
                     {selectedVehicles.map((v) => {
                       const value = row.getValue(v) || "";
                       const numValue = parseDisplayPrice(value);
@@ -159,12 +159,12 @@ function ComparisonContent() {
                         <td
                           key={v.id}
                           className={`p-3 text-center text-sm font-medium ${
-                            isLowest ? "text-green-600 font-bold" : "text-ink"
+                            isLowest ? "text-green-700 font-bold" : "text-ink"
                           }`}
                         >
                           {value}
                           {isLowest && selectedVehicles.length > 1 && (
-                            <span className="ml-1 text-xs text-green-500">Best</span>
+                            <span className="ml-1 text-xs text-green-700">Best</span>
                           )}
                         </td>
                       );
@@ -184,10 +184,12 @@ function ComparisonContent() {
               </tr>
               {specRows.map((row) => (
                 <tr key={row.label} className="border-b border-hairline">
-                  <td className="sticky left-0 z-10 bg-white p-3 text-sm text-ink-dim flex items-center gap-2 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
-                    <row.icon className="h-4 w-4 text-ink-dim" />
-                    {row.label}
-                  </td>
+                  <th scope="row" className="sticky left-0 z-10 bg-white p-3 text-left text-sm font-normal text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
+                    <span className="flex items-center gap-2">
+                      <row.icon className="h-4 w-4 text-ink-dim" aria-hidden="true" />
+                      {row.label}
+                    </span>
+                  </th>
                   {selectedVehicles.map((v) => (
                     <td key={v.id} className="p-3 text-center text-sm text-ink">
                       {row.getValue(v)}
@@ -207,7 +209,7 @@ function ComparisonContent() {
               </tr>
               {allFeatures.map((feature) => (
                 <tr key={feature} className="border-b border-hairline">
-                  <td className="p-3 text-sm text-ink-dim">{feature}</td>
+                  <th scope="row" className="sticky left-0 z-10 bg-white p-3 text-left text-sm font-normal text-ink-dim shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">{feature}</th>
                   {selectedVehicles.map((v) => (
                     <td key={v.id} className="p-3 text-center">
                       {v.features.includes(feature) ? (
