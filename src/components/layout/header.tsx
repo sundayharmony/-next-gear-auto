@@ -49,6 +49,16 @@ export function Header() {
     };
   }, [isMobileMenuOpen]);
 
+  // Escape closes the mobile menu (focus then returns to the menu button below).
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isMobileMenuOpen]);
+
   // Return focus to the menu button when the menu closes (not on first render).
   const wasMenuOpen = useRef(false);
   useEffect(() => {
