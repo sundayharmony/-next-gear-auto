@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { rangesConflictWithSelection } from "../src/lib/booking/booked-ranges";
 import {
   canProceedForStep,
+  getProceedHint,
   getStep1ValidationError,
   isCustomerAtLeast18,
   isVehicleBookedForSelection,
@@ -304,5 +305,39 @@ describe("booking form accessibility (quality review #2)", () => {
     for (const key of ["pickup-date", "pickup-time", "return-date", "return-time"]) {
       assert.ok(src.includes(`aria-labelledby="booking-${key}-label booking-${key}"`), key);
     }
+  });
+});
+
+describe("getProceedHint", () => {
+  it("is null exactly when steps 3-6 can proceed", () => {
+    const cases: Partial<CanProceedInput>[] = [
+      { step: 3 },
+      { step: 3, uninsuredAck: true },
+      { step: 4 },
+      { step: 4, details: { name: "", email: "", phone: "", dob: "" } },
+      { step: 4, details: { name: "A", email: "bad", phone: "1", dob: "1990-01-01" } },
+      { step: 4, details: { name: "A", email: "a@b.co", phone: "1", dob: "2020-01-01" } },
+      { step: 5, idDocumentUrl: null },
+      { step: 5, idDocumentUrl: null, idOnFile: true },
+      { step: 5, uploadingId: true },
+      { step: 6 },
+      { step: 6, agreementAckGps: false, signedName: " ", agreementSignatures: {} },
+    ];
+    for (const c of cases) {
+      const input = baseCanProceed(c);
+      assert.equal(getProceedHint(input) === null, canProceedForStep(input), JSON.stringify(c));
+    }
+  });
+
+  it("names what is missing", () => {
+    assert.equal(
+      getProceedHint(baseCanProceed({ step: 4, details: { name: "A", email: "", phone: "", dob: "" } })),
+      "Add your email, phone and date of birth to continue.",
+    );
+    assert.equal(
+      getProceedHint(baseCanProceed({ step: 6, signedName: "", agreementSignatures: {} })),
+      "To continue, type your full legal name and apply your signature.",
+    );
+    assert.equal(getProceedHint(baseCanProceed({ step: 1, searchDates: { ...baseSearchDates, pickup: "" } })), null);
   });
 });

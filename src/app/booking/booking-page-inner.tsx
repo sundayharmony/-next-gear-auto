@@ -228,6 +228,7 @@ export function BookingPageInner({
           <WizardNav
             currentStep={w.currentStep}
             canProceed={w.canProceed()}
+            proceedHint={w.proceedHint()}
             isSubmitting={w.booking.isSubmitting}
             checkoutTotal={w.checkoutTotal}
             showBarTotal={showBarTotal}

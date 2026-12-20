@@ -269,6 +269,10 @@ export function ReviewStep({
             <div>
               <div className="flex gap-2">
                 <Input
+                  aria-label="Promo code"
+                  aria-invalid={promoError ? true : undefined}
+                  aria-describedby={promoError ? "booking-promo-error" : undefined}
+                  autoComplete="off"
                   placeholder="Enter promo code"
                   value={promoInput}
                   onChange={(e) => {
@@ -288,7 +292,11 @@ export function ReviewStep({
                   )}
                 </Button>
               </div>
-              {promoError && <p className="mt-2 text-sm text-red-600">{promoError}</p>}
+              {promoError && (
+                <p id="booking-promo-error" role="alert" className="mt-2 text-sm text-red-600">
+                  {promoError}
+                </p>
+              )}
             </div>
           )}
         </CardContent>
@@ -347,6 +355,7 @@ export function ReviewStep({
                 customer_name: details.name,
                 customer_email: details.email,
                 customer_phone: details.phone,
+                customer_dob: details.dob,
                 pickup_date: pickupDate,
                 return_date: returnDate,
                 pickup_time: pickupTime,

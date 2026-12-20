@@ -10,8 +10,10 @@ import { getCheckoutTotal } from "@/lib/booking/checkout-total";
 import { clampCreditApplication } from "@/lib/referrals/customer-credits";
 import {
   canProceedForStep,
+  getProceedHint,
   getStep1ValidationError,
   isVehicleBookedForSelection,
+  type CanProceedInput,
   type CustomerDetailsState,
   type SearchDatesState,
   type WizardStep,
@@ -363,9 +365,8 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
     setCreditToApply(0);
   }, [setCreditToApply]);
 
-  const canProceed = useCallback(
-    () =>
-      canProceedForStep({
+  const getProceedInput = useCallback(
+    (): CanProceedInput => ({
         step: booking.currentStep as WizardStep,
         searchDates,
         locationsCount: locations.length,
@@ -416,6 +417,10 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
       agreementAckPayment,
     ],
   );
+
+  const canProceed = useCallback(() => canProceedForStep(getProceedInput()), [getProceedInput]);
+  /** Why Continue is disabled on steps 3-6, shown next to the button. */
+  const proceedHint = useCallback(() => getProceedHint(getProceedInput()), [getProceedInput]);
 
   const handleToggleExtra = (id: string) => {
     setLocalExtras((prev) => prev.map((e) => (e.id === id ? { ...e, selected: !e.selected } : e)));
@@ -499,6 +504,7 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
     currentStep: booking.currentStep as WizardStep,
     checkoutTotal,
     canProceed,
+    proceedHint,
     handleNext,
     handleStepClick,
     handleToggleExtra,

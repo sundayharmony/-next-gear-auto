@@ -27,13 +27,22 @@ export function BookingPickerOverlay({
   panelClassName,
 }: BookingPickerOverlayProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  // Callers pass inline arrows; keep the latest one without re-running the open effect
+  // (re-running it on every render pulled focus back to the panel after each month change).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (e: KeyboardEvent) => {
+      // A nested Radix popover (e.g. the year Select) handles its own Escape and marks it.
+      if (e.defaultPrevented) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== "Tab" || !dialogRef.current) return;
@@ -51,8 +60,12 @@ export function BookingPickerOverlay({
     };
     document.addEventListener("keydown", onKeyDown);
     dialogRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      // Send focus back to the field that opened the picker.
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
