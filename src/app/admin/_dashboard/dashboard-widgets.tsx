@@ -28,6 +28,7 @@ export interface VehicleRow {
   id: string;
   maintenanceStatus?: string;
   isAvailable?: boolean;
+  outOfService?: unknown;
 }
 
 export interface FleetStatus {
@@ -158,8 +159,9 @@ export function buildHighlights(
   return { pickups, returns, maintenance: maintList };
 }
 
-export function buildFleetStatus(todayStr: string, vehicles: VehicleRow[] | null, bookings: BookingRow[]): FleetStatus | null {
-  if (!vehicles || vehicles.length === 0) return null;
+export function buildFleetStatus(todayStr: string, allVehicles: VehicleRow[] | null, bookings: BookingRow[]): FleetStatus | null {
+  const vehicles = (allVehicles || []).filter((v) => !v.outOfService);
+  if (vehicles.length === 0) return null;
   const onRentIds = new Set(
     bookings
       .filter((b) => {

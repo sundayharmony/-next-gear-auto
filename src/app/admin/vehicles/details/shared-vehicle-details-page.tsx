@@ -1,5 +1,6 @@
 "use client";
 
+import type { OutOfServiceInfo } from "@/lib/vehicles/service-status";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -46,6 +47,7 @@ interface VehicleDetails {
   vin: string;
   maintenanceStatus: string;
   createdAt: string | null;
+  outOfService?: OutOfServiceInfo | null;
   purchasePrice?: number;
   isFinanced?: boolean;
   monthlyPayment?: number;
@@ -221,6 +223,10 @@ export function SharedVehicleDetailsPage({
           <div className="flex flex-wrap items-center gap-2">
             {sale ? (
               <Badge className="bg-slate-800 text-white">Sold {formatDate(sale.saleDate)}</Badge>
+            ) : vehicle.outOfService?.status === "sold" ? (
+              <Badge className="bg-slate-800 text-white">Sold {formatDate(vehicle.outOfService.date)}</Badge>
+            ) : vehicle.outOfService ? (
+              <Badge className="bg-fill-strong text-ink-muted">Not in Service</Badge>
             ) : null}
             <Badge className={vehicle.isAvailable ? "bg-green-100 text-green-700" : "bg-fill-strong text-ink-muted"}>
               {vehicle.isAvailable ? "Available" : "Unavailable"}

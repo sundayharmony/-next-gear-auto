@@ -1,4 +1,5 @@
 import type { Vehicle, VehicleCategory } from "@/lib/types";
+import { stripOutOfService } from "@/lib/vehicles/service-status";
 
 /** DB columns fetched for public fleet (no VIN/plate in SELECT). */
 export const PUBLIC_VEHICLE_SELECT =
@@ -15,7 +16,7 @@ export function mapPublicVehicleRow(v: Record<string, unknown>): PublicVehicleJs
     model: String(v.model || ""),
     category: String(v.category || "sedan") as VehicleCategory,
     images: (v.images as string[]) || [],
-    specs: (v.specs as Vehicle["specs"]) || { passengers: 0, luggage: 0, mpg: 0 },
+    specs: (v.specs ? stripOutOfService(v.specs) : { passengers: 0, luggage: 0, mpg: 0 }) as unknown as Vehicle["specs"],
     dailyRate: Number(v.daily_rate ?? 0),
     features: (v.features as string[]) || [],
     isAvailable: Boolean(v.is_available),

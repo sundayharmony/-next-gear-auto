@@ -1,5 +1,6 @@
 "use client";
 
+import { isInService } from "@/lib/vehicles/service-status";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import type { BookingDbRow, VehicleListItem } from "@/lib/types";
@@ -170,6 +171,8 @@ export default function AdminCalendarPage({
     () => filterTimelineVehicles(vehicles),
     [vehicles]
   );
+
+  const inServiceVehicles = useMemo(() => vehicles.filter(isInService), [vehicles]);
 
   const closeBookingDetail = useCallback(() => {
     setShowBookingDetail(false);
@@ -566,7 +569,7 @@ export default function AdminCalendarPage({
       {calendarConfig.capabilities.canCreateBookings && (
         <CreateBookingShell open={showCreateForm} onClose={() => setShowCreateForm(false)}>
           <CreateBookingForm
-            vehicles={vehicles}
+            vehicles={inServiceVehicles}
             allCustomers={allCustomers}
             embeddedInSheet
             onClose={() => setShowCreateForm(false)}

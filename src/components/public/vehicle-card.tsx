@@ -1,3 +1,4 @@
+import { formatDailyRate } from "@/lib/vehicles/public-price";
 import Link from "next/link";
 import { Users, Briefcase, Fuel, Settings2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +88,7 @@ export function VehicleCard({ vehicle, selected = false, priority = false, class
         <div className="mt-auto flex items-end justify-between border-t border-hairline pt-4">
           <p>
             <span className="text-2xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
-              ${formatRate(vehicle.dailyRate)}
+              ${formatDailyRate(vehicle.dailyRate)}
             </span>
             <span className="text-sm text-ink-dim"> / day</span>
           </p>
@@ -96,12 +97,6 @@ export function VehicleCard({ vehicle, selected = false, priority = false, class
       </div>
     </Link>
   );
-}
-
-/** $35 for whole dollars, $49.99 otherwise. */
-function formatRate(rate: number): string {
-  const safe = Number.isFinite(rate) ? rate : 0;
-  return Number.isInteger(safe) ? String(safe) : safe.toFixed(2);
 }
 
 function Spec({ icon: Icon, label, value }: { icon: typeof Users; label: string; value: string }) {

@@ -17,6 +17,7 @@ function asFinancedVehicle(vehicle: OwnerVehicle): FinancedVehicle {
     monthlyPayment: vehicle.monthlyPayment,
     paymentDayOfMonth: vehicle.paymentDayOfMonth,
     financingStartDate: vehicle.financingStartDate || undefined,
+    financingEndDate: vehicle.financingEndDate,
     purchasePrice: vehicle.purchasePrice,
   };
 }

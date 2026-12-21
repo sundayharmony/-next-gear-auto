@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -16,7 +16,8 @@ import { OwnerCreateBookingForm } from "@/components/owner/OwnerCreateBookingFor
 
 export default function OwnerCreateBookingPage() {
   const router = useRouter();
-  const { vehicles, loading, error, reload } = useOwnerData();
+  const { vehicles: allVehicles, loading, error, reload } = useOwnerData();
+  const vehicles = useMemo(() => allVehicles.filter((v) => !v.isOutOfService), [allVehicles]);
   const [toastError, setToastError] = React.useState<string | null>(null);
   const [toastSuccess, setToastSuccess] = React.useState<string | null>(null);
 

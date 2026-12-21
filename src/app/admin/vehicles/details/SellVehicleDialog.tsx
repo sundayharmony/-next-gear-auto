@@ -119,7 +119,7 @@ export function SellVehicleDialog({
         </div>
 
         <p className="text-sm text-ink-muted mb-4">
-          A bill of sale PDF will be generated and stored. The vehicle will be unpublished and marked unavailable.
+          A bill of sale PDF will be generated and stored. The vehicle moves to Not in Service and its history stays in your finances.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -213,7 +213,7 @@ export function SellVehicleDialog({
               className="mt-1"
             />
             <span>
-              This will unpublish the vehicle and remove it from the rental fleet. This cannot be undone from the app.
+              This will take the vehicle off the website and out of the rental fleet. This cannot be undone from the app.
             </span>
           </label>
 

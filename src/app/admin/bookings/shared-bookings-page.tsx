@@ -1,5 +1,6 @@
 "use client";
 
+import { isInService } from "@/lib/vehicles/service-status";
 import React, { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -150,6 +151,8 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
     const timer = setTimeout(() => setSuccess(null), 4000);
     return () => clearTimeout(timer);
   }, [success, setSuccess]);
+
+  const inServiceVehicles = React.useMemo(() => vehicles.filter(isInService), [vehicles]);
 
   const vehicleOptions = React.useMemo(() => {
     const uniqueNames = new Map<string, string>();
@@ -418,7 +421,7 @@ export function SharedBookingsPage({ config }: SharedBookingsPageProps) {
             onClose={() => { setShowCreateForm(false); setPrefillData(undefined); }}
           >
             <CreateBookingForm
-              vehicles={vehicles}
+              vehicles={inServiceVehicles}
               allCustomers={allCustomers}
               embeddedInSheet
               onClose={() => { setShowCreateForm(false); setPrefillData(undefined); }}
