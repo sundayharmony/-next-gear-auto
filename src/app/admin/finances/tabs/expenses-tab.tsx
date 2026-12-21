@@ -286,10 +286,10 @@ export function ExpensesTab(props: FinancesTabProps) {
                   </div>
                 )}
 
-                {/* Tickets (traffic violations) */}
+                {/* Paid tickets */}
                 {ticketCosts.length > 0 && (
                   <div className="mb-4">
-                    <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">Traffic Tickets</p>
+                    <p className="text-xs font-semibold text-ink-dim uppercase tracking-wider mb-2">Paid Tickets</p>
                     <div className="space-y-2">
                       {ticketCosts
                         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

@@ -28,6 +28,7 @@ const VERIFIER_PATTERNS = {
 const ADMIN_ONLY_GET_ROUTES = [
   { feature: "blockedDates", file: "src/app/api/admin/blocked-dates/route.ts" },
   { feature: "finances", file: "src/app/api/admin/expenses/route.ts" },
+  { feature: "finances", file: "src/app/api/admin/vehicles/[vehicleId]/finances/route.ts" },
   { feature: "finances", file: "src/app/api/admin/owner-payouts/route.ts" },
   { feature: "finances", file: "src/app/api/admin/booking-payments/route.ts" },
   { feature: "managers", file: "src/app/api/admin/managers/route.ts" },
