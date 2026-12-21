@@ -189,7 +189,6 @@ export function DatePicker({
             className={cn(
               inputBase,
               "text-left justify-between items-center gap-2",
-              !value && "text-ink-dim",
               error
                 ? "border-red-400 focus:ring-red-500/20 focus:border-red-500 bg-red-50/50"
                 : "border-hairline hover:border-violet/40 hover:bg-white/90",
@@ -198,7 +197,7 @@ export function DatePicker({
             )}
             aria-describedby={error ? errorId : undefined}
           >
-            <span className="truncate">
+            <span className={cn("truncate", !value && "text-ink-dim")}>
               {value ? formatDisplay(value) : placeholder}
             </span>
             <Calendar className="h-4 w-4 shrink-0 text-ink-dim" />
