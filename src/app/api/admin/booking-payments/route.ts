@@ -4,6 +4,7 @@ import { verifyAdmin } from "@/lib/auth/admin-check";
 import { parsePaymentAmount, sumBookingPaymentAmounts } from "@/lib/bookings/payments";
 import { syncRecurringPaymentsToDate } from "@/lib/bookings/recurring-payments";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 // GET: Fetch booking payments
 export async function GET(request: NextRequest) {
@@ -64,7 +65,8 @@ export async function POST(request: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const { booking_id, amount, method, note, sync_recurring_weeks } = body;
 
     if (sync_recurring_weeks === true) {

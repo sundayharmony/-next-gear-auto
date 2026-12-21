@@ -14,6 +14,7 @@ import { validateAdditionalInvoiceLineItems } from "@/lib/invoices/invoice-line-
 import { invoiceTableMissingMessage } from "@/lib/invoices/invoice-db-errors";
 import { getVehicleDisplayName } from "@/lib/types";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 export async function GET(req: NextRequest) {
   const auth = await verifyAdminOrManager(req);
@@ -159,7 +160,8 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const bookingId = typeof body.bookingId === "string" ? body.bookingId.trim() : "";
     if (!bookingId) {
       return NextResponse.json({ success: false, message: "Select a booking" }, { status: 400 });

@@ -5,6 +5,7 @@ import { logger } from "@/lib/utils/logger";
 import { getVehicleDisplayName } from "@/lib/types";
 import { validateDocumentLineItems } from "@/lib/documents/document-line-items";
 import { parseTripAssociation } from "@/lib/documents/trip-association";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 // GET: List tickets with optional filters
 export async function GET(req: NextRequest) {
@@ -152,7 +153,8 @@ export async function POST(req: NextRequest) {
   const supabase = getServiceSupabase();
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const trip = parseTripAssociation(body);
     const {
       customerId,
@@ -255,7 +257,8 @@ export async function PUT(req: NextRequest) {
   const supabase = getServiceSupabase();
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { id, ...updates } = body;
 
     if (!id) {

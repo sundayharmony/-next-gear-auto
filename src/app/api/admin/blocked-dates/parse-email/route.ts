@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/auth/admin-check";
 import { parseTuroEmail } from "@/lib/utils/turo-email-parser";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 /**
  * POST /api/admin/blocked-dates/parse-email
@@ -16,7 +17,8 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { emailText, subject } = body;
 
     if (!emailText || typeof emailText !== "string" || emailText.trim().length < 10) {

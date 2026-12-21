@@ -18,6 +18,7 @@ import {
   isWebhookReplay,
   isWebhookTimestampFresh,
 } from "@/lib/security/webhook-replay";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 type TuroBlockedRow = {
   id: string;
@@ -135,7 +136,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const emailText: string = String(body.emailText || body.email_text || "").slice(0, 65536);
     const emailSubject: string = String(body.subject || "").slice(0, 500);
     const explicitEventType =

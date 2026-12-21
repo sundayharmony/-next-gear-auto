@@ -3,6 +3,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { isPromoExpired } from "@/lib/promo-codes/promo-integrity";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 function discountValidationMessage(type: unknown, value: unknown): string | null {
   if (type !== "percentage" && type !== "fixed") {
@@ -59,7 +60,8 @@ export async function POST(request: NextRequest) {
   if (!auth.authorized) return auth.response;
   const supabase = getServiceSupabase();
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
 
     if (!body.code) {
       return NextResponse.json({ success: false, message: "Code is required" }, { status: 400 });
@@ -148,7 +150,8 @@ export async function PUT(request: NextRequest) {
   if (!auth.authorized) return auth.response;
   const supabase = getServiceSupabase();
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
 
     if (!body.code) {
       return NextResponse.json({ success: false, message: "Code is required" }, { status: 400 });

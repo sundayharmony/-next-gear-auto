@@ -7,6 +7,7 @@ import {
   fetchInstagramOgHtml,
   validateInstagramPostUrl,
 } from "@/lib/utils/safe-url";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 async function fetchThumbnail(postUrl: string): Promise<{
   thumbnail_url: string | null;
@@ -63,7 +64,8 @@ export async function POST(req: NextRequest) {
 
   const supabase = getServiceSupabase();
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { url, caption } = body;
 
     const normalizedUrl = typeof url === "string" ? validateInstagramPostUrl(url) : null;
@@ -125,7 +127,8 @@ export async function PATCH(req: NextRequest) {
 
   const supabase = getServiceSupabase();
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { id } = body;
 
     if (!id) {
