@@ -3,7 +3,13 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { getVehicleDisplayName } from "@/lib/types";
+import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
+import { sumDocumentLineItems, validateDocumentLineItems } from "@/lib/documents/document-line-items";
 import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
+
+// Shown when supabase-maintenance-line-items.sql hasn't been run yet: the total is kept, the breakdown isn't.
+const LINE_ITEMS_NOT_SAVED =
+  "Saved with the total cost only. The line items weren't kept because the database update for them hasn't been run yet.";
 
 // GET: List all maintenance records with optional filters
 export async function GET(req: NextRequest) {
@@ -21,23 +27,8 @@ export async function GET(req: NextRequest) {
 
     let query = supabase
       .from("maintenance_records")
-      .select(
-        `
-        id,
-        vehicle_id,
-        title,
-        description,
-        status,
-        cost,
-        photo_urls,
-        scheduled_date,
-        started_date,
-        completed_date,
-        notes,
-        created_at,
-        vehicles(id, year, make, model)
-      `
-      )
+      // "*" keeps working whether or not line_items has been added to the table yet.
+      .select("*, vehicles(id, year, make, model)")
       .order("created_at", { ascending: false });
 
     if (vehicleId) {
@@ -69,6 +60,7 @@ export async function GET(req: NextRequest) {
         description: record.description || "",
         status: record.status || "pending",
         cost: record.cost ?? null,
+        lineItems: record.line_items ?? [],
         photoUrls: record.photo_urls || [],
         scheduledDate: record.scheduled_date || "",
         startedDate: record.started_date || "",
@@ -113,7 +105,7 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ success: false, message: "Invalid JSON body" }, { status: 400 });
     }
-    const { vehicleId, title, description, cost, scheduledDate, status, startedDate, completedDate, notes } = body;
+    const { vehicleId, title, description, scheduledDate, status, startedDate, completedDate, notes } = body;
 
     if (!vehicleId || !title) {
       return NextResponse.json(
@@ -121,6 +113,14 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const lineParsed = validateDocumentLineItems(body.lineItems);
+    if (!lineParsed.ok) {
+      return NextResponse.json({ success: false, message: lineParsed.message }, { status: 400 });
+    }
+    const lineItems = lineParsed.items;
+    // Line items decide the cost; a bare cost is still accepted without them.
+    const cost = lineItems.length > 0 ? sumDocumentLineItems(lineItems) : body.cost;
 
     // Validate cost field if provided (must be >= 0)
     if (cost !== undefined && cost !== null) {
@@ -157,23 +157,30 @@ export async function POST(req: NextRequest) {
     const VALID_STATUSES = ["pending", "in-progress", "completed", "cancelled"];
     const recordStatus = VALID_STATUSES.includes(status) ? status : "pending";
 
-    const { data, error } = await supabase
-      .from("maintenance_records")
-      .insert({
-        id,
-        vehicle_id: vehicleId,
-        title,
-        description: description || "",
-        status: recordStatus,
-        cost: cost ?? null,
-        photo_urls: [],
-        scheduled_date: scheduledDate || null,
-        started_date: startedDate || null,
-        completed_date: completedDate || null,
-        notes: notes || "",
-      })
-      .select()
-      .maybeSingle();
+    const insertRow = {
+      id,
+      vehicle_id: vehicleId,
+      title,
+      description: description || "",
+      status: recordStatus,
+      cost: cost ?? null,
+      photo_urls: [],
+      scheduled_date: scheduledDate || null,
+      started_date: startedDate || null,
+      completed_date: completedDate || null,
+      notes: notes || "",
+    };
+    const insertRecord = (row: Record<string, unknown>) =>
+      supabase.from("maintenance_records").insert(row).select().maybeSingle();
+
+    let warning: string | undefined;
+    let { data, error } = await insertRecord(
+      lineItems.length > 0 ? { ...insertRow, line_items: lineItems } : insertRow
+    );
+    if (error && lineItems.length > 0 && isMissingColumnError(error)) {
+      warning = LINE_ITEMS_NOT_SAVED;
+      ({ data, error } = await insertRecord(insertRow));
+    }
 
     if (error) {
       logger.error("Maintenance create error:", error);
@@ -216,6 +223,7 @@ export async function POST(req: NextRequest) {
       description: data.description || "",
       status: data.status || "pending",
       cost: data.cost ?? null,
+      lineItems: data.line_items ?? [],
       photoUrls: data.photo_urls || [],
       scheduledDate: data.scheduled_date || null,
       startedDate: data.started_date || null,
@@ -224,7 +232,7 @@ export async function POST(req: NextRequest) {
       createdAt: data.created_at || "",
     };
 
-    return NextResponse.json({ success: true, data: response }, { status: 201 });
+    return NextResponse.json({ success: true, data: response, warning }, { status: 201 });
   } catch {
     return NextResponse.json(
       { success: false, message: "Invalid request" },
@@ -250,6 +258,15 @@ export async function PUT(req: NextRequest) {
         { success: false, message: "Record ID required" },
         { status: 400 }
       );
+    }
+
+    if (updates.lineItems !== undefined) {
+      const lineParsed = validateDocumentLineItems(updates.lineItems);
+      if (!lineParsed.ok) {
+        return NextResponse.json({ success: false, message: lineParsed.message }, { status: 400 });
+      }
+      updates.lineItems = lineParsed.items;
+      if (lineParsed.items.length > 0) updates.cost = sumDocumentLineItems(lineParsed.items);
     }
 
     // Validate cost field if being updated (must be >= 0)
@@ -290,6 +307,7 @@ export async function PUT(req: NextRequest) {
     if (updates.description !== undefined) dbUpdates.description = updates.description;
     if (updates.status !== undefined) dbUpdates.status = updates.status;
     if (updates.cost !== undefined) dbUpdates.cost = updates.cost;
+    if (updates.lineItems !== undefined) dbUpdates.line_items = updates.lineItems;
     if (updates.scheduledDate !== undefined) dbUpdates.scheduled_date = updates.scheduledDate;
     if (updates.startedDate !== undefined) dbUpdates.started_date = updates.startedDate;
     if (updates.completedDate !== undefined) dbUpdates.completed_date = updates.completedDate;
@@ -303,10 +321,16 @@ export async function PUT(req: NextRequest) {
       .eq("id", id)
       .maybeSingle();
 
-    const { error } = await supabase
-      .from("maintenance_records")
-      .update(dbUpdates)
-      .eq("id", id);
+    const updateRecord = () =>
+      supabase.from("maintenance_records").update(dbUpdates).eq("id", id);
+
+    let warning: string | undefined;
+    let { error } = await updateRecord();
+    if (error && dbUpdates.line_items !== undefined && isMissingColumnError(error)) {
+      if ((dbUpdates.line_items as unknown[]).length > 0) warning = LINE_ITEMS_NOT_SAVED;
+      delete dbUpdates.line_items;
+      ({ error } = await updateRecord());
+    }
 
     if (error) {
       logger.error("Maintenance update error:", error);
@@ -336,7 +360,7 @@ export async function PUT(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, message: "Record updated" });
+    return NextResponse.json({ success: true, message: "Record updated", warning });
   } catch {
     return NextResponse.json(
       { success: false, message: "Invalid request" },

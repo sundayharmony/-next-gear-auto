@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,16 +46,49 @@ export function draftsToLineItems(drafts: DocumentLineItemDraft[]): DocumentLine
     }));
 }
 
+/** Number box that can be blank or hold a half-typed value ("0.") while the draft stores a number. */
+function LineNumberInput({
+  value,
+  onValueChange,
+  ...props
+}: {
+  value: number;
+  onValueChange: (value: number) => void;
+  "aria-label": string;
+  placeholder: string;
+  min: number;
+  step: string;
+  className?: string;
+}) {
+  const [text, setText] = useState(value ? String(value) : "");
+  const shown = Number(text) === value ? text : String(value);
+  return (
+    <Input
+      type="number"
+      inputMode="decimal"
+      value={shown}
+      onChange={(e) => {
+        setText(e.target.value);
+        onValueChange(Number(e.target.value));
+      }}
+      {...props}
+    />
+  );
+}
+
 type DocumentLineItemsEditorProps = {
   drafts: DocumentLineItemDraft[];
   onChange: (drafts: DocumentLineItemDraft[]) => void;
   showCreditToggle?: boolean;
+  /** Keep the stacked layout at every width, for narrow containers such as side panels. */
+  stacked?: boolean;
 };
 
 export function DocumentLineItemsEditor({
   drafts,
   onChange,
   showCreditToggle = false,
+  stacked = false,
 }: DocumentLineItemsEditorProps) {
   const addLine = () => {
     if (drafts.length >= MAX_DOCUMENT_LINE_ITEMS) return;
@@ -80,12 +114,12 @@ export function DocumentLineItemsEditor({
       </div>
 
       {/* QuickBooks-style row layout on laptop+ */}
-      <div className="hidden lg:block overflow-x-auto border border-hairline rounded-lg">
+      <div className={stacked ? "hidden" : "hidden lg:block overflow-x-auto border border-hairline rounded-lg"}>
         <table className="w-full text-sm min-w-[720px]">
           <thead>
-            <tr className="bg-fill-subtle text-left text-xs font-semibold uppercase text-ink-dim border-b">
+            <tr className="bg-fill-subtle text-left text-xs font-semibold uppercase text-ink-dim border-b border-hairline">
               <th className="px-3 py-2 w-[18%]">Title</th>
-              <th className="px-3 py-2 w-[32%]">Description</th>
+              <th className="px-3 py-2">Description</th>
               <th className="px-3 py-2 w-[12%]">Rate</th>
               <th className="px-3 py-2 w-[8%]">Qty</th>
               <th className="px-3 py-2 w-[12%] text-right">Amount</th>
@@ -102,9 +136,10 @@ export function DocumentLineItemsEditor({
                 isCredit: d.isCredit,
               });
               return (
-                <tr key={d.id} className="border-b last:border-0 align-top">
+                <tr key={d.id} className="border-b border-hairline last:border-0 align-top">
                   <td className="px-2 py-2">
                     <Input
+                      aria-label="Item name"
                       placeholder="Item name"
                       value={d.title}
                       onChange={(e) => updateLine(d.id, { title: e.target.value })}
@@ -113,6 +148,7 @@ export function DocumentLineItemsEditor({
                   </td>
                   <td className="px-2 py-2">
                     <Input
+                      aria-label="Description"
                       placeholder="Description"
                       value={d.description ?? ""}
                       onChange={(e) => updateLine(d.id, { description: e.target.value })}
@@ -120,22 +156,24 @@ export function DocumentLineItemsEditor({
                     />
                   </td>
                   <td className="px-2 py-2">
-                    <Input
-                      type="number"
+                    <LineNumberInput
+                      aria-label="Rate"
+                      placeholder="0.00"
                       min={0}
                       step="0.01"
                       value={d.unitPrice}
-                      onChange={(e) => updateLine(d.id, { unitPrice: Number(e.target.value) })}
+                      onValueChange={(unitPrice) => updateLine(d.id, { unitPrice })}
                       className="text-sm h-9"
                     />
                   </td>
                   <td className="px-2 py-2">
-                    <Input
-                      type="number"
+                    <LineNumberInput
+                      aria-label="Quantity"
+                      placeholder="1"
                       min={1}
                       step="1"
                       value={d.quantity}
-                      onChange={(e) => updateLine(d.id, { quantity: Number(e.target.value) })}
+                      onValueChange={(quantity) => updateLine(d.id, { quantity })}
                       className="text-sm h-9"
                     />
                   </td>
@@ -170,7 +208,7 @@ export function DocumentLineItemsEditor({
       </div>
 
       {/* Stacked layout for phone / tablet */}
-      <div className="lg:hidden space-y-3 max-h-96 overflow-y-auto">
+      <div className={stacked ? "space-y-3" : "lg:hidden space-y-3 max-h-96 overflow-y-auto"}>
         {drafts.map((d) => {
           const lineTotal = lineItemAmount({
             title: d.title,
@@ -182,6 +220,7 @@ export function DocumentLineItemsEditor({
             <div key={d.id} className="rounded-lg border border-hairline p-3 space-y-2 bg-fill-subtle">
               <div className="flex gap-2 items-start">
                 <Input
+                  aria-label="Item name"
                   placeholder="Title"
                   value={d.title}
                   onChange={(e) => updateLine(d.id, { title: e.target.value })}
@@ -197,6 +236,7 @@ export function DocumentLineItemsEditor({
                 </button>
               </div>
               <Input
+                aria-label="Description"
                 placeholder="Description (optional)"
                 value={d.description ?? ""}
                 onChange={(e) => updateLine(d.id, { description: e.target.value })}
@@ -205,23 +245,25 @@ export function DocumentLineItemsEditor({
               <div className="grid grid-cols-3 gap-2 items-end">
                 <div>
                   <label className="text-[10px] font-medium text-ink-dim uppercase">Rate</label>
-                  <Input
-                    type="number"
+                  <LineNumberInput
+                    aria-label="Rate"
+                    placeholder="0.00"
                     min={0}
                     step="0.01"
                     value={d.unitPrice}
-                    onChange={(e) => updateLine(d.id, { unitPrice: Number(e.target.value) })}
+                    onValueChange={(unitPrice) => updateLine(d.id, { unitPrice })}
                     className="text-sm"
                   />
                 </div>
                 <div>
                   <label className="text-[10px] font-medium text-ink-dim uppercase">Qty</label>
-                  <Input
-                    type="number"
+                  <LineNumberInput
+                    aria-label="Quantity"
+                    placeholder="1"
                     min={1}
                     step="1"
                     value={d.quantity}
-                    onChange={(e) => updateLine(d.id, { quantity: Number(e.target.value) })}
+                    onValueChange={(quantity) => updateLine(d.id, { quantity })}
                     className="text-sm"
                   />
                 </div>

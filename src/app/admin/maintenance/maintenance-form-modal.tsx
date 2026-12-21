@@ -19,7 +19,10 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Vehicle, getVehicleDisplayName } from "@/lib/types";
 import { MaintenancePhotoGallery } from "@/components/maintenance-photo-gallery";
+import { DocumentLineItemsEditor } from "@/components/admin/document-line-items-editor";
+import { sumDocumentLineItems } from "@/lib/documents/document-line-items";
 import type { FormState } from "./maintenance-types";
+import { formatMaintenanceCost } from "./maintenance-status-utils";
 
 const statusColors: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700 border-amber-200",
@@ -164,29 +167,7 @@ export function MaintenanceFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block flex items-center gap-1">
-                <DollarSign className="w-3 h-3 text-green-500" /> Estimated Cost
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-ink-dim text-sm">$</span>
-                <Input
-                  type="number"
-                  value={newRecord.cost ?? ""}
-                  onChange={(e) =>
-                    onRecordChange({
-                      ...newRecord,
-                      cost: e.target.value ? Number(e.target.value) : null,
-                    })
-                  }
-                  placeholder="0.00"
-                  min="0"
-                  step="0.01"
-                  className="pl-7"
-                />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1.5 block">
                 Start Date
@@ -206,6 +187,25 @@ export function MaintenanceFormModal({
               />
             </div>
           </div>
+        </div>
+
+        <div>
+          <div className="flex items-center gap-2.5 pb-3 border-b border-hairline mb-4">
+            <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-600 shrink-0">
+              <DollarSign className="w-4 h-4" />
+            </div>
+            <h4 className="text-sm font-semibold text-ink">Estimated Cost</h4>
+          </div>
+          <DocumentLineItemsEditor
+            drafts={newRecord.lineDrafts}
+            onChange={(lineDrafts) => onRecordChange({ ...newRecord, lineDrafts })}
+          />
+          <p className="mt-3 flex items-baseline justify-end gap-3 text-sm text-ink-muted">
+            Estimated total
+            <span className="text-lg font-bold text-ink">
+              {formatMaintenanceCost(sumDocumentLineItems(newRecord.lineDrafts))}
+            </span>
+          </p>
         </div>
 
         <div>

@@ -19,8 +19,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Vehicle, getVehicleDisplayName } from "@/lib/types";
 import { MaintenancePhotoGallery } from "@/components/maintenance-photo-gallery";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
+import { DocumentLineItemsEditor } from "@/components/admin/document-line-items-editor";
+import { lineItemAmount, sumDocumentLineItems } from "@/lib/documents/document-line-items";
 import type { FormState, MaintenanceRecord } from "./maintenance-types";
 import {
+  formatMaintenanceCost,
   formatStatusLabel,
   getStatusBadgeColor,
   getStatusIcon,
@@ -176,22 +179,17 @@ export function MaintenanceDetailPanel({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-ink-dim mb-1">
-                  Cost ($)
-                </label>
-                <Input
-                  type="number"
-                  value={detailEditData.cost ?? ""}
-                  onChange={(e) =>
-                    onEditDataChange({
-                      ...detailEditData,
-                      cost: e.target.value ? Number(e.target.value) : null,
-                    })
-                  }
-                  placeholder="0.00"
-                  min="0"
-                  step="0.01"
+                <DocumentLineItemsEditor
+                  stacked
+                  drafts={detailEditData.lineDrafts}
+                  onChange={(lineDrafts) => onEditDataChange({ ...detailEditData, lineDrafts })}
                 />
+                <p className="mt-3 flex items-baseline justify-end gap-3 text-sm text-ink-muted">
+                  Total cost
+                  <span className="text-lg font-bold text-ink">
+                    {formatMaintenanceCost(sumDocumentLineItems(detailEditData.lineDrafts))}
+                  </span>
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -330,12 +328,34 @@ export function MaintenanceDetailPanel({
 
               <div>
                 <h3 className="font-semibold text-sm text-ink-dim uppercase mb-1">Cost</h3>
-                <p className="text-lg font-bold text-ink">
+                {selectedRecord.lineItems.length > 0 && (
+                  <ul className="mb-2 divide-y divide-hairline border-y border-hairline text-sm">
+                    {selectedRecord.lineItems.map((item, i) => (
+                      <li key={i} className="flex items-start justify-between gap-4 py-2">
+                        <div className="min-w-0">
+                          <p className="font-medium text-ink break-words">{item.title}</p>
+                          {item.description && (
+                            <p className="text-xs text-ink-dim break-words">{item.description}</p>
+                          )}
+                          {item.quantity !== 1 && (
+                            <p className="text-xs text-ink-dim">
+                              {item.quantity} × {formatMaintenanceCost(item.unitPrice)}
+                            </p>
+                          )}
+                        </div>
+                        <span className="shrink-0 text-ink-muted">
+                          {formatMaintenanceCost(lineItemAmount(item))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="flex items-baseline justify-between text-lg font-bold text-ink">
                   {selectedRecord.cost !== null ? (
-                    `$${selectedRecord.cost.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}`
+                    <>
+                      {selectedRecord.lineItems.length > 0 && <span className="text-sm">Total</span>}
+                      {formatMaintenanceCost(selectedRecord.cost)}
+                    </>
                   ) : (
                     <span className="text-ink-dim text-base font-normal">Not specified</span>
                   )}

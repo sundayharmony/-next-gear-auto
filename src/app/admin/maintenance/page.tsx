@@ -27,6 +27,8 @@ import {
   type FormState,
   type MaintenanceRecord,
 } from "./maintenance-types";
+import { draftsFromLineItems } from "@/components/admin/document-line-items-editor";
+import { lineItemsForEditing, resolveMaintenanceCost } from "./maintenance-cost";
 import { formatStatusLabel } from "./maintenance-status-utils";
 import { useMaintenanceUpload } from "./use-maintenance-upload";
 import { MaintenanceList } from "./maintenance-list";
@@ -203,7 +205,10 @@ export default function AdminMaintenancePage({
 
   const startDetailEdit = () => {
     if (!selectedRecord) return;
-    setDetailEditData({ ...selectedRecord });
+    setDetailEditData({
+      ...selectedRecord,
+      lineDrafts: draftsFromLineItems(lineItemsForEditing(selectedRecord)),
+    });
     setDetailEditMode(true);
   };
 
@@ -213,8 +218,9 @@ export default function AdminMaintenancePage({
       setError("Title is required");
       return;
     }
-    if (detailEditData.cost !== null && detailEditData.cost !== undefined && detailEditData.cost < 0) {
-      setError("Cost cannot be negative");
+    const costs = resolveMaintenanceCost(detailEditData.lineDrafts);
+    if (!costs.ok) {
+      setError(costs.message);
       return;
     }
     setSaving(true);
@@ -228,7 +234,8 @@ export default function AdminMaintenancePage({
           title: detailEditData.title,
           description: detailEditData.description,
           status: detailEditData.status,
-          cost: detailEditData.cost,
+          cost: costs.cost,
+          lineItems: costs.lineItems,
           startedDate: detailEditData.startedDate,
           completedDate: detailEditData.completedDate,
           notes: detailEditData.notes,
@@ -245,7 +252,8 @@ export default function AdminMaintenancePage({
           title: detailEditData.title,
           description: detailEditData.description,
           status: detailEditData.status,
-          cost: detailEditData.cost,
+          cost: costs.cost,
+          lineItems: data.warning ? [] : costs.lineItems,
           startedDate: detailEditData.startedDate,
           completedDate: detailEditData.completedDate,
           notes: detailEditData.notes,
@@ -254,7 +262,8 @@ export default function AdminMaintenancePage({
         setRecords((prev) => prev.map((r) => (r.id === selectedRecord.id ? updatedRecord : r)));
         setSelectedRecord(updatedRecord);
         setDetailEditMode(false);
-        setSuccess("Maintenance record updated successfully");
+        if (data.warning) setError(data.warning);
+        else setSuccess("Maintenance record updated successfully");
       } else {
         setError(data.message || "Failed to save changes");
       }
@@ -269,8 +278,9 @@ export default function AdminMaintenancePage({
       setError("Vehicle and Title are required");
       return;
     }
-    if (newRecord.cost !== null && newRecord.cost !== undefined && newRecord.cost < 0) {
-      setError("Cost cannot be negative");
+    const costs = resolveMaintenanceCost(newRecord.lineDrafts);
+    if (!costs.ok) {
+      setError(costs.message);
       return;
     }
     setSaving(true);
@@ -283,7 +293,8 @@ export default function AdminMaintenancePage({
           title: newRecord.title,
           description: newRecord.description,
           status: newRecord.status,
-          cost: newRecord.cost,
+          cost: costs.cost,
+          lineItems: costs.lineItems,
           startedDate: newRecord.startedDate || null,
           completedDate: newRecord.completedDate || null,
           notes: newRecord.notes,
@@ -323,6 +334,8 @@ export default function AdminMaintenancePage({
           setError(
             `Record saved, but ${failedUploads} photo${failedUploads > 1 ? "s" : ""} failed to upload`
           );
+        } else if (data.warning) {
+          setError(data.warning);
         } else {
           setSuccess("Maintenance record created successfully");
         }

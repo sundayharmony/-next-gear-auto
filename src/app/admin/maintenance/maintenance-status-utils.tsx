@@ -30,3 +30,7 @@ export function formatStatusLabel(status: string) {
   if (status === "in-progress") return "In Progress";
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
+
+export function formatMaintenanceCost(cost: number): string {
+  return `$${cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
