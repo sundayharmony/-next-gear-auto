@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 type ReplayEmail = { subject?: string; emailText: string; emailHtml?: string };
 
@@ -22,7 +23,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const emails: ReplayEmail[] = Array.isArray(body.emails)
       ? body.emails
           .map((item: Record<string, unknown>) => ({

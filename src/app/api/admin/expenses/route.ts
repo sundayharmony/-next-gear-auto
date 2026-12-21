@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdmin } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 const VALID_CATEGORIES = [
   "maintenance",
@@ -160,7 +161,8 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return auth.response;
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const { vehicleId, category, amount, description, date, blockedDateId } = body;
 
     // Validation
@@ -239,7 +241,8 @@ export async function PUT(request: NextRequest) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return auth.response;
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const { id, vehicleId, category, amount, description, date, blockedDateId } = body;
 
     if (!id) {

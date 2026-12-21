@@ -5,6 +5,7 @@ import { validateDocumentLineItems } from "@/lib/documents/document-line-items";
 import { parseTripAssociation } from "@/lib/documents/trip-association";
 import { logger } from "@/lib/utils/logger";
 import { generateShortDocumentCode } from "@/lib/documents/short-document-number";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 export async function GET(req: NextRequest) {
   const auth = await verifyAdminOrManager(req);
@@ -69,7 +70,8 @@ export async function POST(req: NextRequest) {
 
   const supabase = getServiceSupabase();
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { bookingId, blockedDateId } = parseTripAssociation(body);
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const occurredAt = typeof body.occurredAt === "string" ? body.occurredAt.trim() : "";
@@ -130,7 +132,8 @@ export async function PUT(req: NextRequest) {
 
   const supabase = getServiceSupabase();
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const id = typeof body.id === "string" ? body.id : "";
     if (!id.startsWith("inc_")) {
       return NextResponse.json({ success: false, message: "Invalid incident id" }, { status: 400 });

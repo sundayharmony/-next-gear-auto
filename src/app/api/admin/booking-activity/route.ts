@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdmin } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 // GET: Fetch booking activity records
 export async function GET(request: NextRequest) {
@@ -116,7 +117,8 @@ export async function POST(request: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const { booking_id, action, details, performed_by } = body;
 
     // Validation

@@ -13,6 +13,7 @@ import {
   type TripCandidate,
 } from "@/lib/tickets/trip-match";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 interface MatchInput {
   key: string;
@@ -41,7 +42,8 @@ export async function POST(req: NextRequest) {
   const auth = await verifyAdmin(req);
   if (!auth.authorized) return auth.response;
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const input = (Array.isArray(body?.tickets) ? body.tickets : []) as MatchInput[];
     if (input.length === 0 || input.length > 200) {
       return NextResponse.json({ success: false, message: "Send 1 to 200 tickets" }, { status: 400 });

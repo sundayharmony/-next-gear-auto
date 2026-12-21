@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/auth/admin-check";
 import { listTuroCancellationStatus, syncTuroCancellations } from "@/lib/admin/turo-cancellation-sync";
 import { logger } from "@/lib/utils/logger";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 /** GET /api/admin/blocked-dates/sync-cancellations — audit active vs cancelled Turo trips. */
 export async function GET(req: NextRequest) {
@@ -23,7 +24,8 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const emails = Array.isArray(body.emails)
       ? body.emails.map((e: unknown) => String(e || "").slice(0, 65536)).filter((e: string) => e.length > 20)
       : body.emailText

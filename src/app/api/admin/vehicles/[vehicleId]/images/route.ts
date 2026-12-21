@@ -9,6 +9,7 @@ import {
   validateVehicleImagesInput,
   VEHICLE_IMAGES_BUCKET,
 } from "@/lib/admin/vehicle-images";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 export async function PATCH(
   request: NextRequest,
@@ -26,7 +27,8 @@ export async function PATCH(
   }
 
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const validated = validateVehicleImagesInput(body?.images);
     if (!validated.ok) {
       return NextResponse.json(

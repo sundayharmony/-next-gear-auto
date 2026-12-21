@@ -11,6 +11,7 @@ import {
   reconcileFleetCalendar,
   updateGoogleCalendarSelection,
 } from "@/lib/integrations/google-calendar/sync";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 export async function GET(req: NextRequest) {
   const auth = await verifyAdmin(req);
@@ -50,7 +51,8 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const calendarId = String(body.calendarId || "").trim();
     const calendarSummary =
       typeof body.calendarSummary === "string" ? body.calendarSummary.trim() : null;

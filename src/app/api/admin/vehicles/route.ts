@@ -8,6 +8,7 @@ import {
   migrateTempImagesForVehicle,
   validateVehicleImagesInput,
 } from "@/lib/admin/vehicle-images";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 function isValidVehicleId(id: unknown): id is string {
   if (typeof id !== "string") return false;
@@ -118,7 +119,8 @@ export async function POST(request: NextRequest) {
   const isManager = auth.role === "manager";
   const supabase = getServiceSupabase();
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
 
     // Server-side validation
     if (!body.make?.trim() || !body.model?.trim()) {
@@ -251,7 +253,8 @@ export async function PUT(request: NextRequest) {
   if (!auth.authorized) return auth.response;
   const supabase = getServiceSupabase();
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const { id, ...updates } = body;
 
     if (!id) {
