@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { CalendarDays, Car, Wrench, Ticket, Star, FileText, RefreshCw } from "lucide-react";
 import { formatStatusLabel, statusColors } from "@/lib/utils/status-colors";
 import { SellVehicleDialog, type VehicleSaleSummary } from "@/app/admin/vehicles/details/SellVehicleDialog";
+import { VehicleFinancials } from "@/app/admin/vehicles/details/vehicle-financials";
 import {
   AdminPageHeader,
   AdminPageBody,
@@ -275,6 +276,8 @@ export function SharedVehicleDetailsPage({
           </div>
           {vehicle.description ? <p className="mt-4 text-sm text-ink-muted">{vehicle.description}</p> : null}
         </AdminCard>
+
+        {isAdminPanel ? <VehicleFinancials vehicleId={vehicle.id} reloadKey={reloadKey} /> : null}
 
         {isAdminPanel ? (
           <AdminSection title="Registration" icon={FileText}>
