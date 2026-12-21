@@ -1,5 +1,6 @@
 "use client";
 
+import { outOfServiceLabel, wasInServiceSince } from "@/lib/vehicles/service-status";
 import { useMemo } from "react";
 import { listFinancingPayments } from "@/lib/utils/financing";
 import { getLocalYmd } from "@/lib/utils/date-helpers";
@@ -218,9 +219,10 @@ export function useFinancesComputed({
       );
     });
 
+    const fleetSize = vehicles.filter((v) => wasInServiceSince(v, dateRange.from)).length;
     const occupancyRate =
-      vehicles.length > 0
-        ? Math.min(100, Math.max(0, (totalBookedDays / (totalDaysInRange * vehicles.length)) * 100))
+      fleetSize > 0
+        ? Math.min(100, Math.max(0, (totalBookedDays / (totalDaysInRange * fleetSize)) * 100))
         : 0;
 
     const avgBookingValue =
@@ -234,6 +236,7 @@ export function useFinancesComputed({
       netProfit,
       profitMargin,
       occupancyRate,
+      fleetSize,
       totalBookings: revenueBookings.length,
       avgBookingValue,
       totalBookedDays,
@@ -436,6 +439,7 @@ export function useFinancesComputed({
         return {
           id: vehicle.id,
           name: getVehicleDisplayName(vehicle),
+          serviceLabel: vehicle.outOfService ? outOfServiceLabel(vehicle.outOfService) : null,
           bookings: vBookings.length + vTuroTrips.length,
           revenue,
           expenses: expenseTotal + vehicleCost,

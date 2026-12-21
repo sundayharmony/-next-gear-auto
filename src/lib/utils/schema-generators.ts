@@ -1,3 +1,4 @@
+import { formatDailyRate } from "@/lib/vehicles/public-price";
 import { SITE_NAME, SITE_URL, CONTACT_INFO, INSTAGRAM_URL } from "@/lib/constants";
 
 // Organization schema - used in root layout
@@ -31,6 +32,7 @@ export function generateOrganizationSchema() {
 export function generateLocalBusinessSchema(opts?: {
   ratingValue?: number;
   reviewCount?: number;
+  dailyRates?: { min: number; max: number } | null;
 }) {
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -75,7 +77,9 @@ export function generateLocalBusinessSchema(opts?: {
         closes: "16:00",
       },
     ],
-    priceRange: "$35 - $75 per day",
+    ...(opts?.dailyRates
+      ? { priceRange: `$${formatDailyRate(opts.dailyRates.min)} - $${formatDailyRate(opts.dailyRates.max)} per day` }
+      : {}),
     currenciesAccepted: "USD",
     paymentAccepted: "Credit Card, Debit Card",
     areaServed: {

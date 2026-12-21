@@ -4,6 +4,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { generateBillOfSalePdf } from "@/lib/vehicle-sale/bill-of-sale-pdf";
 import { hasBlockingBookingsForSale, SALE_BLOCKING_STATUSES } from "@/lib/vehicle-sale/guards";
 import type { SellVehicleRequestBody, VehicleSaleRecord } from "@/lib/vehicle-sale/types";
+import { withOutOfService } from "@/lib/vehicles/service-status";
 import { logger } from "@/lib/utils/logger";
 import { getBusinessTodayYyyyMmDd, isYyyyMmDd } from "@/lib/utils/booking-dates";
 
@@ -159,7 +160,7 @@ export async function POST(
 
   const { data: vehicle, error: vehicleErr } = await supabase
     .from("vehicles")
-    .select("id, year, make, model, category, vin, license_plate, color, mileage")
+    .select("id, year, make, model, category, vin, license_plate, color, mileage, specs")
     .eq("id", vehicleId)
     .maybeSingle();
 
@@ -281,7 +282,15 @@ export async function POST(
 
   const { error: updateErr } = await supabase
     .from("vehicles")
-    .update({ is_available: false, is_published: false })
+    .update({
+      is_available: false,
+      is_published: false,
+      specs: withOutOfService(vehicle.specs, {
+        status: "sold",
+        date: input.saleDate,
+        salePrice: input.salePrice,
+      }),
+    })
     .eq("id", vehicleId);
 
   if (updateErr) {

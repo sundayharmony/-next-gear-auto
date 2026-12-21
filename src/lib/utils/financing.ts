@@ -55,6 +55,7 @@ export function listFinancingPayments(
   let totalPaid = 0;
   const current = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
   const today = new Date(asOfDate.getFullYear(), asOfDate.getMonth(), asOfDate.getDate());
+  const endDate = vehicle.financingEndDate || null;
 
   while (current <= today) {
     const year = current.getFullYear();
@@ -63,7 +64,7 @@ export function listFinancingPayments(
     const actualPaymentDay = Math.min(paymentDay, daysInMonth);
     const paymentDate = new Date(year, month, actualPaymentDay);
 
-    if (paymentDate >= startDate && paymentDate <= today) {
+    if (paymentDate >= startDate && paymentDate <= today && (!endDate || getLocalYmd(paymentDate) <= endDate)) {
       payments.push({ date: getLocalYmd(paymentDate), amount: monthlyPayment });
       totalPaid = roundCents(totalPaid + monthlyPayment);
       if (purchasePrice > 0 && totalPaid >= purchasePrice) break;
@@ -129,6 +130,8 @@ export interface FinancedVehicle {
   monthlyPayment?: number;
   paymentDayOfMonth?: number;
   financingStartDate?: string | null;
+  /** Payments after this date (YYYY-MM-DD) are not counted, e.g. the vehicle was sold. */
+  financingEndDate?: string | null;
   purchasePrice?: number;
 }
 
@@ -220,7 +223,7 @@ export function calculateFinancing(
     paymentDayOfMonth: paymentDay,
     purchasePrice,
     remainingBalance,
-    nextPaymentDate: isPaidOff ? "" : nextPaymentDate.toISOString().split("T")[0],
+    nextPaymentDate: isPaidOff || vehicle.financingEndDate ? "" : nextPaymentDate.toISOString().split("T")[0],
     isPaidOff,
   };
 }

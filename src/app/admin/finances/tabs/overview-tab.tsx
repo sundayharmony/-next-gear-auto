@@ -84,7 +84,7 @@ export function OverviewTab({
                 value={`${summaryData.occupancyRate.toFixed(0)}%`}
                 icon={<Target className="h-4 w-4" />}
                 accent="blue"
-                subtext={`${vehicles.length} vehicles`}
+                subtext={`${summaryData.fleetSize} vehicles`}
                 onClick={() => setActiveTab("vehicles")}
               />
               <StatCard

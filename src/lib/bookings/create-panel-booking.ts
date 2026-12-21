@@ -2,6 +2,7 @@
  * Shared insert logic for staff/owner panel booking creation.
  * Used by POST /api/bookings (admin/manager) and POST /api/owner/bookings.
  */
+import { blocksNewTrip, NOT_IN_SERVICE_MESSAGE } from "@/lib/vehicles/service-status-db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   sendBookingPendingEmail,
@@ -93,6 +94,10 @@ export async function createPanelBooking(
   const rawEmail = body.customerEmail?.toLowerCase().trim() || null;
   if (rawEmail && !isValidEmailFormat(rawEmail)) {
     return { ok: false, status: 400, message: "Invalid email format" };
+  }
+
+  if (await blocksNewTrip(supabase, body.vehicleId, body.returnDate)) {
+    return { ok: false, status: 409, message: NOT_IN_SERVICE_MESSAGE };
   }
 
   if (!ctx.bypassOverlap) {

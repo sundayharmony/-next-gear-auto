@@ -8,6 +8,15 @@ import {
   migrateTempImagesForVehicle,
   validateVehicleImagesInput,
 } from "@/lib/admin/vehicle-images";
+import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
+import {
+  financingEndDate,
+  readOutOfService,
+  stripOutOfService,
+  withOutOfService,
+  type OutOfServiceInfo,
+} from "@/lib/vehicles/service-status";
+import { setVehicleOutOfService } from "@/lib/vehicles/service-status-db";
 import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 function isValidVehicleId(id: unknown): id is string {
@@ -68,8 +77,20 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // Cars sold with a bill of sale before the Not in Service list existed. Best effort: optional table.
+    const { data: saleRows } = await supabase
+      .from("vehicle_sales")
+      .select("vehicle_id, sale_date, sale_price");
+    const sales = new Map(
+      (saleRows || []).map((s): [string, OutOfServiceInfo] => [
+        String(s.vehicle_id),
+        { status: "sold", date: String(s.sale_date), salePrice: Number(s.sale_price) || undefined },
+      ])
+    );
+
     const vehicles = (data || []).map((row) => {
       const v = row as Record<string, unknown>;
+      const service = readOutOfService(v.specs) ?? sales.get(String(v.id)) ?? null;
       const reg = registrations.get(String(v.id));
       return {
       id: v.id,
@@ -78,7 +99,8 @@ export async function GET(req: NextRequest) {
       model: v.model || "",
       category: v.category,
       images: v.images || [],
-      specs: v.specs || {},
+      specs: stripOutOfService(v.specs),
+      outOfService: service && isManager ? { status: service.status, date: service.date } : service,
       dailyRate: v.daily_rate ?? 0,
       features: v.features || [],
       isAvailable: v.is_available,
@@ -95,6 +117,7 @@ export async function GET(req: NextRequest) {
       monthlyInsurance: isManager ? undefined : (Number(v.monthly_insurance) || 0),
       paymentDayOfMonth: isManager ? undefined : (Number(v.payment_day_of_month) || 1),
       financingStartDate: isManager ? undefined : (String(v.financing_start_date || "") || null),
+      financingEndDate: isManager ? undefined : financingEndDate(service),
       isPublished: v.is_published !== false,
       registrationDocCount: isManager ? undefined : (reg?.count ?? 0),
       registrationExpiresOn: isManager ? undefined : (reg ? latestRegistrationExpiry(reg.dates) : null),
@@ -177,7 +200,7 @@ export async function POST(request: NextRequest) {
         model: body.model || "",
         category: body.category,
         images,
-        specs: body.specs || { passengers: 5, luggage: 2, transmission: "Automatic", fuelType: "Gasoline", mpg: 30, doors: 4 },
+        specs: body.specs ? stripOutOfService(body.specs) : { passengers: 5, luggage: 2, transmission: "Automatic", fuelType: "Gasoline", mpg: 30, doors: 4 },
         daily_rate: body.dailyRate,
         features: body.features || [],
         is_available: body.isAvailable !== false,
@@ -214,7 +237,7 @@ export async function POST(request: NextRequest) {
             model: body.model || "",
             category: body.category,
             images,
-            specs: body.specs || { passengers: 5, luggage: 2, transmission: "Automatic", fuelType: "Gasoline", mpg: 30, doors: 4 },
+            specs: body.specs ? stripOutOfService(body.specs) : { passengers: 5, luggage: 2, transmission: "Automatic", fuelType: "Gasoline", mpg: 30, doors: 4 },
             daily_rate: body.dailyRate,
             features: body.features || [],
             is_available: body.isAvailable !== false,
@@ -294,6 +317,27 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Payment day must be between 1 and 31" }, { status: 400 });
     }
 
+    // Sold and archived vehicles can be edited, but not listed or made bookable until restored.
+    let service: OutOfServiceInfo | null = null;
+    if (updates.specs !== undefined || updates.isAvailable === true || updates.isPublished === true) {
+      const { data: current, error: currentError } = await supabase
+        .from("vehicles")
+        .select("specs")
+        .eq("id", id)
+        .maybeSingle();
+      if (currentError) {
+        logger.error("Vehicle update lookup error:", currentError);
+        return NextResponse.json({ success: false, message: "Failed to update vehicle" }, { status: 500 });
+      }
+      service = readOutOfService(current?.specs);
+      if (service && (updates.isAvailable === true || updates.isPublished === true)) {
+        return NextResponse.json(
+          { success: false, message: "This vehicle is not in service. Restore it first." },
+          { status: 409 }
+        );
+      }
+    }
+
     const dbUpdates: Record<string, unknown> = {};
     if (updates.year !== undefined) dbUpdates.year = updates.year;
     if (updates.make !== undefined) dbUpdates.make = updates.make;
@@ -304,7 +348,7 @@ export async function PUT(request: NextRequest) {
     if (updates.isPublished !== undefined) dbUpdates.is_published = updates.isPublished;
     if (updates.description !== undefined) dbUpdates.description = updates.description;
     if (updates.features !== undefined) dbUpdates.features = updates.features;
-    if (updates.specs !== undefined) dbUpdates.specs = updates.specs;
+    if (updates.specs !== undefined) dbUpdates.specs = withOutOfService(updates.specs, service);
     if (updates.images !== undefined) {
       const imageValidation = validateVehicleImagesInput(updates.images);
       if (!imageValidation.ok) {
@@ -349,80 +393,27 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-// DELETE: Remove a vehicle
+// DELETE: Archive a vehicle. Never removes the row, so its financial history stays intact.
 export async function DELETE(request: NextRequest) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return auth.response;
-  const supabase = getServiceSupabase();
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
 
-    if (!id) {
-      return NextResponse.json({ success: false, message: "Vehicle ID required" }, { status: 400 });
-    }
-
-    if (!isValidVehicleId(id)) {
-      return NextResponse.json({ success: false, message: "Invalid vehicle ID" }, { status: 400 });
-    }
-
-    // Fetch vehicle first to get image URLs for storage cleanup
-    const { data: vehicle } = await supabase
-      .from("vehicles")
-      .select("images")
-      .eq("id", id)
-      .maybeSingle();
-
-    const { deleteVehicleWithDependencies } = await import("@/lib/vehicles/delete-vehicle");
-    let cleanup: { bookings: number; blockedDates: number; maintenanceRecords: number };
-    try {
-      cleanup = await deleteVehicleWithDependencies(supabase, id);
-    } catch (cleanupErr) {
-      const message =
-        cleanupErr instanceof Error ? cleanupErr.message : "Failed to delete vehicle dependencies";
-      logger.error("Vehicle dependency cleanup failed:", { vehicleId: id, cleanupErr });
-      return NextResponse.json({ success: false, message }, { status: 500 });
-    }
-
-    // Clean up images from Supabase storage after successful delete
-    if (vehicle?.images && vehicle.images.length > 0) {
-      try {
-        const bucket = "vehicle-images";
-        const filePaths = (vehicle.images as string[])
-          .map((url: string) => {
-            const marker = `/storage/v1/object/public/${bucket}/`;
-            const idx = url.indexOf(marker);
-            return idx !== -1 ? url.substring(idx + marker.length) : null;
-          })
-          .filter(Boolean) as string[];
-        if (filePaths.length > 0) {
-          await supabase.storage.from(bucket).remove(filePaths);
-        }
-      } catch (cleanupErr) {
-        logger.error("Failed to clean up vehicle images from storage:", cleanupErr);
-      }
-    }
-
-    const removed: string[] = [];
-    if (cleanup.bookings > 0) {
-      removed.push(`${cleanup.bookings} booking${cleanup.bookings === 1 ? "" : "s"}`);
-    }
-    if (cleanup.blockedDates > 0) {
-      removed.push(`${cleanup.blockedDates} blocked date${cleanup.blockedDates === 1 ? "" : "s"}`);
-    }
-    if (cleanup.maintenanceRecords > 0) {
-      removed.push(
-        `${cleanup.maintenanceRecords} maintenance record${cleanup.maintenanceRecords === 1 ? "" : "s"}`
-      );
-    }
-
-    const message =
-      removed.length > 0
-        ? `Vehicle deleted (${removed.join(", ")} removed)`
-        : "Vehicle deleted";
-
-    return NextResponse.json({ success: true, message, data: cleanup });
-  } catch {
-    return NextResponse.json({ success: false, message: "Invalid request" }, { status: 400 });
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ success: false, message: "Vehicle ID required" }, { status: 400 });
   }
+  if (!isValidVehicleId(id)) {
+    return NextResponse.json({ success: false, message: "Invalid vehicle ID" }, { status: 400 });
+  }
+
+  const outOfService: OutOfServiceInfo = { status: "archived", date: getBusinessTodayYyyyMmDd() };
+  const result = await setVehicleOutOfService(getServiceSupabase(), id, outOfService);
+  if (!result.ok) {
+    return NextResponse.json({ success: false, message: result.message }, { status: result.status });
+  }
+  return NextResponse.json({
+    success: true,
+    message: "Vehicle moved to Not in Service",
+    data: { outOfService },
+  });
 }

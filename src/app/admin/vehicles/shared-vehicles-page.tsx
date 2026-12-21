@@ -14,9 +14,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { AdminPageHeader, AdminPageBody, AdminStatCard } from "@/components/admin/admin-shell";
 import { AdminStatusBanner } from "@/components/admin/ui-feedback";
-import { VehicleCategory, getVehicleDisplayName } from "@/lib/types";
+import { VehicleCategory, getVehicleDisplayName, type Vehicle } from "@/lib/types";
+import { isInService } from "@/lib/vehicles/service-status";
 import { VehicleFilters } from "./vehicle-filters";
 import { VehicleList } from "./vehicle-list";
+import { NotInServiceSection } from "./not-in-service-section";
+import { MarkSoldDialog } from "./MarkSoldDialog";
 import { useVehiclesData } from "./use-vehicles-data";
 import { useVehicleActions } from "./use-vehicle-actions";
 import { VehicleForm, emptyVehicle } from "./vehicle-form";
@@ -28,7 +31,9 @@ interface SharedVehiclesPageProps {
 
 export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
   const pathname = usePathname();
-  const { vehicles, setVehicles, loading, refetch, invalidateVehicles } = useVehiclesData();
+  const { vehicles: allVehicles, setVehicles, loading, refetch, invalidateVehicles } = useVehiclesData();
+  const vehicles = useMemo(() => allVehicles.filter(isInService), [allVehicles]);
+  const [soldTarget, setSoldTarget] = useState<Vehicle | null>(null);
   const { error, setError, success, setSuccess } = useAutoToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCategory, setFilterCategory] = useState<VehicleCategory | "">("");
@@ -53,11 +58,12 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
     startEdit,
     saveEdit,
     addVehicle,
-    deleteVehicle,
+    archiveVehicle,
+    markVehicleSold,
+    restoreVehicle,
     addFeature,
     removeFeature,
   } = useVehicleActions({
-    vehicles,
     setVehicles,
     invalidateVehicles,
     setError,
@@ -94,7 +100,7 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
         : 0,
   }), [vehicles]);
 
-  const filteredVehicles = useMemo(() => vehicles.filter((v) => {
+  const matchingVehicles = useMemo(() => allVehicles.filter((v) => {
     const q = searchQuery.toLowerCase();
     const displayName = getVehicleDisplayName(v).toLowerCase();
     const matchesSearch =
@@ -110,7 +116,10 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
       filterCategory === "" || v.category === filterCategory;
 
     return matchesSearch && matchesCategory;
-  }), [vehicles, searchQuery, filterCategory]);
+  }), [allVehicles, searchQuery, filterCategory]);
+  const filteredVehicles = matchingVehicles.filter(isInService);
+  const notInService = matchingVehicles.filter((v) => !isInService(v));
+  const canArchive = config.capabilities.canDeleteVehicle;
 
   const hideSensitiveFields = !config.capabilities.canViewSensitiveFields;
 
@@ -260,9 +269,22 @@ export function SharedVehiclesPage({ config }: SharedVehiclesPageProps) {
           onStartEdit={config.capabilities.canEditVehicle ? startEdit : undefined}
           onCancelEdit={() => setEditingId(null)}
           onToggleAvailability={toggleAvailability}
-          onDelete={config.capabilities.canDeleteVehicle ? deleteVehicle : undefined}
+          onArchive={canArchive ? archiveVehicle : undefined}
+          onMarkSold={canArchive ? setSoldTarget : undefined}
           hideSensitiveFields={hideSensitiveFields}
         />
+
+        <NotInServiceSection
+          vehicles={notInService}
+          pathname={pathname}
+          busyId={deletingId}
+          onRestore={canArchive ? restoreVehicle : undefined}
+          onMarkSold={canArchive ? setSoldTarget : undefined}
+        />
+
+        {soldTarget ? (
+          <MarkSoldDialog vehicle={soldTarget} onClose={() => setSoldTarget(null)} onConfirm={markVehicleSold} />
+        ) : null}
       </AdminPageBody>
     </>
   );

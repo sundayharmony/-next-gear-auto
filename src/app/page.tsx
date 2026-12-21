@@ -10,6 +10,7 @@ import { VehicleCard } from "@/components/public/vehicle-card";
 import { HomeReviews } from "@/components/home/home-reviews";
 import { fetchPublicReviews, fetchPublicReviewAggregate } from "@/lib/reviews/public-reviews";
 import { fetchPublicVehicles } from "@/lib/vehicles/public-vehicles";
+import { formatDailyRate, getDailyRateRange } from "@/lib/vehicles/public-price";
 import { generateLocalBusinessSchema } from "@/lib/utils/schema-generators";
 import { SITE_URL } from "@/lib/constants";
 
@@ -35,20 +36,19 @@ export default async function HomePage() {
   ]);
 
   // Same rules as /fleet: published cars, else available ones. Never sold or hidden cars.
-  const featuredVehicles = await fetchPublicVehicles(null, { limit: 4, newestFirst: true });
+  const publicVehicles = await fetchPublicVehicles(null, { newestFirst: true });
+  const featuredVehicles = publicVehicles.slice(0, 4);
+  const rates = getDailyRateRange(publicVehicles);
 
   return (
     <>
       <script type="application/ld+json" nonce={nonce} suppressHydrationWarning>
         {JSON.stringify(
-          generateLocalBusinessSchema(
-            reviewAggregate
-              ? {
-                  ratingValue: reviewAggregate.ratingValue,
-                  reviewCount: reviewAggregate.reviewCount,
-                }
-              : undefined
-          )
+          generateLocalBusinessSchema({
+            ratingValue: reviewAggregate?.ratingValue,
+            reviewCount: reviewAggregate?.reviewCount,
+            dailyRates: rates,
+          })
         )}
       </script>
 
@@ -61,8 +61,8 @@ export default async function HomePage() {
               Your journey starts here.
             </h1>
             <p className="mt-5 max-w-xl text-lg page-hero-subtitle sm:text-xl">
-              Clean, well-kept cars from $35 a day, from compact cars to trucks. Pick one and
-              book online in minutes.
+              Clean, well-kept cars{rates ? ` from $${formatDailyRate(rates.min)} a day` : ""}. Pick one and book
+              online in minutes.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-white text-violet-ink shadow-[0_8px_24px_-10px_rgba(20,8,48,0.6)] hover:bg-white/90">
@@ -82,7 +82,7 @@ export default async function HomePage() {
               { label: "Vehicles", value: "6+" },
               { label: "Happy customers", value: "100+" },
               { label: "Years in business", value: "1.5" },
-              { label: "Starting at", value: "$35/day" },
+              ...(rates ? [{ label: "Starting at", value: `$${formatDailyRate(rates.min)}/day` }] : []),
             ].map((stat) => (
               <div key={stat.label} className="bg-white/[0.06] px-4 py-4 sm:px-5">
                 <dt className="text-xs text-white/75 sm:text-sm">{stat.label}</dt>

@@ -29,7 +29,8 @@ function ymd(d: Date): string {
 }
 
 export default function OwnerAvailabilityPage() {
-  const { vehicles, bookings, blockedDates, loading, reload } = useOwnerData();
+  const { vehicles: allVehicles, bookings, blockedDates, loading, reload } = useOwnerData();
+  const vehicles = useMemo(() => allVehicles.filter((v) => !v.isOutOfService), [allVehicles]);
   const { showToast } = useNotification();
   const confirm = useConfirm();
   const [vehicleId, setVehicleId] = useState("");

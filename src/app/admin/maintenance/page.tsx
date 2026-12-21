@@ -1,5 +1,6 @@
 "use client";
 
+import { isInService } from "@/lib/vehicles/service-status";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import { useAutoToast } from "@/lib/hooks/useAutoToast";
@@ -455,7 +456,7 @@ export default function AdminMaintenancePage({
           <MaintenanceFormModal
             formRef={addFormRef}
             newRecord={newRecord}
-            vehicles={vehicles}
+            vehicles={vehicles.filter(isInService)}
             saving={saving}
             onRecordChange={setNewRecord}
             onCancel={cancelAddForm}

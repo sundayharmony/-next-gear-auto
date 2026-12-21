@@ -5,7 +5,8 @@ import {
   Car,
   Plus,
   Pencil,
-  Trash2,
+  Archive,
+  BadgeDollarSign,
   Check,
   X,
   Wrench,
@@ -56,7 +57,8 @@ export interface VehicleListProps {
   onStartEdit?: (vehicle: Vehicle) => void;
   onCancelEdit: () => void;
   onToggleAvailability: (vehicle: Vehicle) => void;
-  onDelete?: (id: string) => void;
+  onArchive?: (vehicle: Vehicle) => void;
+  onMarkSold?: (vehicle: Vehicle) => void;
   hideSensitiveFields?: boolean;
 }
 
@@ -76,7 +78,8 @@ export function VehicleList({
   onStartEdit,
   onCancelEdit,
   onToggleAvailability,
-  onDelete,
+  onArchive,
+  onMarkSold,
   hideSensitiveFields = false,
 }: VehicleListProps) {
   return (
@@ -355,20 +358,33 @@ export function VehicleList({
                         <><Check className="h-3 w-3 mr-1" /> Mark available</>
                       )}
                     </Button>
-                    {onDelete && (
+                    {onMarkSold && (
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-red-600 hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={() => onDelete(vehicle.id)}
-                        disabled={deletingId === vehicle.id || saving}
-                        aria-label={`Delete ${getVehicleDisplayName(vehicle)}`}
+                        className="flex-1 whitespace-nowrap"
+                        onClick={() => onMarkSold(vehicle)}
+                        disabled={deletingId !== null || saving}
+                        aria-label={`Mark ${getVehicleDisplayName(vehicle)} as sold`}
+                      >
+                        <BadgeDollarSign className="h-3 w-3 mr-1" /> Mark sold
+                      </Button>
+                    )}
+                    {onArchive && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 whitespace-nowrap"
+                        onClick={() => onArchive(vehicle)}
+                        disabled={deletingId !== null || saving}
+                        aria-label={`Archive ${getVehicleDisplayName(vehicle)}`}
                       >
                         {deletingId === vehicle.id ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                         ) : (
-                          <Trash2 className="h-3 w-3" />
-                        )}
+                          <Archive className="h-3 w-3 mr-1" />
+                        )}{" "}
+                        Archive
                       </Button>
                     )}
                   </div>

@@ -2,6 +2,7 @@
  * Life Board connector tools. Read-only except `report_maintenance`.
  * Answers never include customer phone numbers, emails, addresses, IDs, VINs or plates.
  */
+import { readOutOfService } from "@/lib/vehicles/service-status";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { getVehicleDisplayName } from "@/lib/types";
 import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
@@ -40,12 +41,13 @@ interface VehicleRow {
   maintenance_status?: string | null;
   is_available?: boolean | null;
   is_published?: boolean | null;
+  specs?: unknown;
 }
 
 async function loadVehicles(): Promise<Map<string, VehicleRow>> {
   const { data, error } = await getServiceSupabase()
     .from("vehicles")
-    .select("id, year, make, model, mileage, maintenance_status, is_available, is_published");
+    .select("id, year, make, model, mileage, maintenance_status, is_available, is_published, specs");
   if (error) throw new Error("Couldn't load vehicles");
   return new Map((data || []).map((v) => [String(v.id), v as VehicleRow]));
 }
@@ -172,7 +174,7 @@ const fleetStatus: LifeboardTool = {
   name: "fleet_status",
   title: "Fleet status",
   description:
-    "Every car with its id, mileage, maintenance status, whether it is on a trip today, and its next pickup. Use the id with report_maintenance.",
+    "Every car in service with its id, mileage, maintenance status, whether it is on a trip today, and its next pickup. Use the id with report_maintenance.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   annotations: { readOnlyHint: true },
   async run() {
@@ -182,7 +184,7 @@ const fleetStatus: LifeboardTool = {
       ...bookings.filter((b) => b.status !== "completed").map((b) => ({ vid: String(b.vehicle_id), s: b.pickup_date as string, e: b.return_date as string, src: "nextgear" })),
       ...turo.map((r) => ({ vid: String(r.vehicle_id), s: r.start_date as string, e: r.end_date as string, src: "turo" })),
     ];
-    const cars = [...vehicles.values()].map((v) => {
+    const cars = [...vehicles.values()].filter((v) => !readOutOfService(v.specs)).map((v) => {
       const mine = occ.filter((o) => o.vid === String(v.id)).sort((a, b) => a.s.localeCompare(b.s));
       const now = mine.find((o) => o.s <= today && o.e >= today);
       const next = mine.find((o) => o.s > today);

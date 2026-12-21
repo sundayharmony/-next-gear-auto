@@ -22,6 +22,8 @@ export interface FinancesSummaryData {
   netProfit: number;
   profitMargin: number;
   occupancyRate: number;
+  /** Vehicles in service at any point in the selected range. */
+  fleetSize: number;
   totalBookings: number;
   avgBookingValue: number;
   totalBookedDays: number;
@@ -30,6 +32,8 @@ export interface FinancesSummaryData {
 export interface VehicleAnalyticsRow {
   id: string;
   name: string;
+  /** "Sold" or "Archived" when not in service. */
+  serviceLabel: string | null;
   bookings: number;
   revenue: number;
   expenses: number;
