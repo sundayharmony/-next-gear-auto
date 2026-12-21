@@ -20,13 +20,13 @@ import {
 } from "@/lib/finance/booking-proration";
 import { getVehicleDisplayName } from "@/lib/types";
 import { isPartialMonth } from "@/lib/finance/chart-data";
+import { paidTicketCosts, type FinanceTicketRow } from "@/lib/finance/ticket-costs";
 import type { UnifiedExpense, Vehicle } from "./finances-shared";
 import type {
   BlockedDateFinanceEntry,
   FinanceBooking,
   FinanceExpense,
   FinanceMaintenanceRecord,
-  FinanceTicketRow,
 } from "./use-finances-data";
 
 function buildMonthRange(fromDate: string, toDate: string) {
@@ -157,18 +157,7 @@ export function useFinancesComputed({
   }, [vehicles, dateRange]);
 
   const ticketCosts = useMemo((): UnifiedExpense[] => {
-    return tickets
-      .map((ticket) => ({
-        id: ticket.id,
-        vehicle_id: ticket.vehicle_id ?? null,
-        category: "tickets" as const,
-        amount: ticket.amount_due ?? 0,
-        description: `${ticket.ticket_type || "Ticket"} — ${ticket.municipality || "Unknown"}, ${ticket.state || ""}`,
-        date: ticket.violation_date || ticket.created_at || getLocalYmd(new Date()),
-        created_at: ticket.created_at || new Date().toISOString(),
-        source: "ticket" as const,
-      }))
-      .filter((t) => t.date >= dateRange.from && t.date <= dateRange.to);
+    return paidTicketCosts(tickets).filter((t) => t.date >= dateRange.from && t.date <= dateRange.to);
   }, [tickets, dateRange]);
 
   const filteredExpenses = useMemo(

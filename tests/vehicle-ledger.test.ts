@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildVehicleLedger, type VehicleFinanceRecords } from "../src/lib/finance/vehicle-ledger";
+import { paidTicketCosts } from "../src/lib/finance/ticket-costs";
 import { fetchVehicleFinanceRecords } from "../src/lib/admin/vehicle-finance-records";
 
 const TODAY = "2026-12-21";
@@ -111,4 +112,17 @@ test("records leave out cancelled trips, unfinished maintenance and tickets that
 test("a source that can't be read is an error, not a smaller total", async () => {
   await assert.rejects(fetchVehicleFinanceRecords(fakeSupabase(tables, "expenses"), "v1"), /boom/);
   assert.equal(await fetchVehicleFinanceRecords(fakeSupabase(tables), "nope"), null);
+});
+
+test("Finances reads the ticket API's field names and counts only paid tickets", () => {
+  const row = { vehicleId: "v1", ticketType: "parking", municipality: "East Orange", state: "NJ", violationDate: "2026-10-01", createdAt: "2026-10-05T12:00:00Z" };
+  const costs = paidTicketCosts([
+    { ...row, id: "k1", status: "paid", amountDue: 55 },
+    { ...row, id: "k2", status: "unpaid", amountDue: 60 },
+    { ...row, id: "k3", status: "disputed", amountDue: 70 },
+    { ...row, id: "k4", status: "dismissed", amountDue: 80 },
+  ]);
+  assert.deepEqual(costs.map((c) => [c.id, c.vehicle_id, c.amount, c.date, c.description]), [
+    ["k1", "v1", 55, "2026-10-01", "Parking — East Orange, NJ"],
+  ]);
 });

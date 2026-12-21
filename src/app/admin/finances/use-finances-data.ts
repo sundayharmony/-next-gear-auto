@@ -5,6 +5,7 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getLocalYmd } from "@/lib/utils/date-helpers";
 import { logger } from "@/lib/utils/logger";
 import { staffKeys, staffQueryFetcher } from "@/lib/hooks/use-staff-query";
+import type { FinanceTicketRow } from "@/lib/finance/ticket-costs";
 import type { Vehicle as SharedVehicle } from "@/lib/types";
 
 export interface FinanceBooking {
@@ -51,17 +52,6 @@ export interface BlockedDateFinanceEntry {
 }
 
 export type FinanceVehicle = SharedVehicle;
-
-export interface FinanceTicketRow {
-  id: string;
-  vehicle_id?: string;
-  amount_due?: number;
-  ticket_type?: string;
-  municipality?: string;
-  state?: string;
-  violation_date?: string;
-  created_at?: string;
-}
 
 async function fetchFinanceResource<T>(url: string, optional = false): Promise<T[]> {
   try {
