@@ -8,7 +8,6 @@ import { emptyVehicle, type VehicleFormState } from "./vehicle-form";
 import { useConfirm } from "@/components/staff/confirm-dialog";
 
 interface UseVehicleActionsOptions {
-  vehicles: Vehicle[];
   setVehicles: React.Dispatch<React.SetStateAction<Vehicle[]>>;
   invalidateVehicles: () => Promise<void>;
   setError: (message: string | null) => void;
@@ -16,7 +15,6 @@ interface UseVehicleActionsOptions {
 }
 
 export function useVehicleActions({
-  vehicles,
   setVehicles,
   invalidateVehicles,
   setError,
@@ -244,42 +242,62 @@ export function useVehicleActions({
     }
   };
 
-  const deleteVehicle = async (id: string) => {
-    const vehicle = vehicles.find((v) => v.id === id);
-    const name = vehicle ? getVehicleDisplayName(vehicle) : "this vehicle";
-    if (
-      !(await confirmAction({
-        title: `Delete ${name} permanently?`,
-        description:
-          "This will also remove its bookings, blocked dates, and maintenance records. Expenses and tickets will be kept but unlinked from this vehicle. This cannot be undone.",
-        confirmLabel: "Delete vehicle",
-        tone: "danger",
-      }))
-    ) {
-      return;
-    }
-    setDeletingId(id);
+  /** Archive, mark sold, or restore. Returns an error message, or null when saved. */
+  const setServiceStatus = async (
+    vehicle: Vehicle,
+    body: { status: "archived" | "sold" | "in_service"; date?: string; salePrice?: number }
+  ): Promise<string | null> => {
+    setDeletingId(vehicle.id);
     try {
-      const res = await adminFetch(`/api/admin/vehicles?id=${id}`, {
-        method: "DELETE",
+      const res = await adminFetch(`/api/admin/vehicles/${encodeURIComponent(vehicle.id)}/service-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.message || `HTTP ${res.status}`);
-      }
-      if (data.success) {
-        setVehicles((prev) => prev.filter((v) => v.id !== id));
-        if (editingId === id) setEditingId(null);
-        setSuccess("Vehicle deleted successfully");
-      } else {
-        setError(data.message || "Failed to delete vehicle");
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "";
-      setError(message || "Network error — could not delete vehicle");
+      if (!res.ok || !data.success) return data?.message || "Failed to update vehicle";
+      // Reload so derived fields (loan end date, sale details) match the server everywhere.
+      await invalidateVehicles();
+      if (editingId === vehicle.id) setEditingId(null);
+      return null;
+    } catch {
+      return "Network error — could not update vehicle";
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const archiveVehicle = async (vehicle: Vehicle) => {
+    const name = getVehicleDisplayName(vehicle);
+    const confirmed = await confirmAction({
+      title: `Move ${name} to Not in Service?`,
+      description:
+        "It comes off the website and can't be booked. Its bookings, expenses, maintenance and earnings all stay in your finances, and you can restore it any time.",
+      confirmLabel: "Move to Not in Service",
+    });
+    if (!confirmed) return;
+    const message = await setServiceStatus(vehicle, { status: "archived" });
+    if (message) setError(message);
+    else setSuccess(`${name} moved to Not in Service`);
+  };
+
+  const markVehicleSold = async (vehicle: Vehicle, sale: { date: string; salePrice?: number }) => {
+    const message = await setServiceStatus(vehicle, { status: "sold", ...sale });
+    if (!message) setSuccess(`${getVehicleDisplayName(vehicle)} marked as sold`);
+    return message;
+  };
+
+  const restoreVehicle = async (vehicle: Vehicle) => {
+    const name = getVehicleDisplayName(vehicle);
+    const confirmed = await confirmAction({
+      title: `Restore ${name}?`,
+      description: "It returns to your fleet as a hidden draft. Edit it to publish it and mark it available.",
+      confirmLabel: "Restore vehicle",
+    });
+    if (!confirmed) return;
+    const message = await setServiceStatus(vehicle, { status: "in_service" });
+    if (message) setError(message);
+    else setSuccess(`${name} restored as a draft. Edit it to publish it again.`);
   };
 
   const addFeature = (formKey: "new" | string, featureInput: string) => {
@@ -343,7 +361,9 @@ export function useVehicleActions({
     startEdit,
     saveEdit,
     addVehicle,
-    deleteVehicle,
+    archiveVehicle,
+    markVehicleSold,
+    restoreVehicle,
     addFeature,
     removeFeature,
   };

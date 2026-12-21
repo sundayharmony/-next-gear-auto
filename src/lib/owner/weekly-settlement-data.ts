@@ -19,6 +19,7 @@ import {
   TURO_BLOCKED_SOURCE,
 } from "@/lib/utils/blocked-dates";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
+import { readOutOfService } from "@/lib/vehicles/service-status";
 import { logger } from "@/lib/utils/logger";
 
 type VehicleRow = {
@@ -29,6 +30,7 @@ type VehicleRow = {
   owner_id: string | null;
   is_company_owned?: boolean | null;
   monthly_insurance?: number | null;
+  specs?: unknown;
 };
 
 type TripInput = {
@@ -78,6 +80,10 @@ export async function loadWeeklyOwnerSettlements(options: {
   const vehiclesByOwner = new Map<string, VehicleWeekSettlement[]>();
   for (const v of vehicles) {
     const ownerId = v.owner_id!;
+    // Once a car has left service it stops costing weekly insurance; late trips still settle.
+    const service = readOutOfService(v.specs);
+    const leftBeforeWeek = service !== null && service.date < weekStart;
+    if (leftBeforeWeek && !tripsByVehicle.has(v.id)) continue;
     const vehicleName = getVehicleDisplayName({
       year: v.year ?? undefined,
       make: v.make ?? undefined,
@@ -87,7 +93,7 @@ export async function loadWeeklyOwnerSettlements(options: {
       vehicleId: v.id,
       vehicleName,
       ownerId,
-      monthlyInsurance: Number(v.monthly_insurance) || 0,
+      monthlyInsurance: leftBeforeWeek ? 0 : Number(v.monthly_insurance) || 0,
       weekStart,
       weekEnd,
       trips: tripsByVehicle.get(v.id) || [],
@@ -120,8 +126,8 @@ async function loadOwnedVehicles(
   ownerId?: string,
 ): Promise<VehicleRow[]> {
   const selectWithInsurance =
-    "id, year, make, model, owner_id, is_company_owned, monthly_insurance";
-  const selectBase = "id, year, make, model, owner_id, is_company_owned";
+    "id, year, make, model, owner_id, is_company_owned, specs, monthly_insurance";
+  const selectBase = "id, year, make, model, owner_id, is_company_owned, specs";
 
   let query = supabase.from("vehicles").select(selectWithInsurance).not("owner_id", "is", null);
   if (ownerId) query = query.eq("owner_id", ownerId);

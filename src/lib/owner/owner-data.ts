@@ -24,6 +24,7 @@ import {
   TURO_BLOCKED_SOURCE,
 } from "@/lib/utils/blocked-dates";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
+import { financingEndDate, readOutOfService } from "@/lib/vehicles/service-status";
 import { logger } from "@/lib/utils/logger";
 
 interface VehicleRow {
@@ -41,6 +42,7 @@ interface VehicleRow {
   payment_day_of_month?: number | null;
   financing_start_date?: string | null;
   purchase_price?: number | null;
+  specs?: unknown;
 }
 
 export interface OwnerDataset {
@@ -88,6 +90,8 @@ export async function loadOwnerDataset(
     monthlyPayment: Number(v.monthly_payment) || 0,
     paymentDayOfMonth: Number(v.payment_day_of_month) || 1,
     financingStartDate: v.financing_start_date || null,
+    financingEndDate: financingEndDate(readOutOfService(v.specs)),
+    isOutOfService: readOutOfService(v.specs) !== null,
     purchasePrice: Number(v.purchase_price) || 0,
   }));
 
@@ -244,9 +248,9 @@ export async function loadOwnerDataset(
 }
 
 const OWNER_VEHICLE_SELECT =
-  "id, year, make, model, category, images, daily_rate, is_available, owner_percentage, is_financed, monthly_payment, payment_day_of_month, financing_start_date, purchase_price";
+  "id, year, make, model, category, images, daily_rate, is_available, owner_percentage, is_financed, monthly_payment, payment_day_of_month, financing_start_date, purchase_price, specs";
 const OWNER_VEHICLE_SELECT_BASE =
-  "id, year, make, model, category, images, daily_rate, is_available, owner_percentage";
+  "id, year, make, model, category, images, daily_rate, is_available, owner_percentage, specs";
 
 async function loadOwnerVehicles(
   supabase: ReturnType<typeof getServiceSupabase>,

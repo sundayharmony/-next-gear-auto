@@ -1,5 +1,6 @@
 "use client";
 
+import { isInService } from "@/lib/vehicles/service-status";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -184,7 +185,7 @@ export default function BlockedDatesPage() {
         setParseResult(data.data);
         if (data.data.vehicleDescription) {
           const desc = data.data.vehicleDescription.toLowerCase();
-          const match = vehicles.find((v) => {
+          const match = vehicles.filter(isInService).find((v) => {
             const name = getVehicleDisplayName(v).toLowerCase();
             return (
               name.includes(desc) ||
@@ -518,7 +519,7 @@ export default function BlockedDatesPage() {
 
         <BlockedDatesEmailForm
           show={showEmailForm}
-          vehicles={vehicles}
+          vehicles={vehicles.filter(isInService)}
           emailText={emailText}
           onEmailTextChange={handleEmailTextChange}
           parsing={parsing}
@@ -532,7 +533,7 @@ export default function BlockedDatesPage() {
 
         <BlockedDatesManualForm
           show={showManualForm}
-          vehicles={vehicles}
+          vehicles={vehicles.filter(isInService)}
           today={today}
           manualVehicleId={manualVehicleId}
           onManualVehicleIdChange={setManualVehicleId}

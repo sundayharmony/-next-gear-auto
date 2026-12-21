@@ -1,5 +1,6 @@
 "use client";
 
+import { isInService, type OutOfServiceInfo } from "@/lib/vehicles/service-status";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -59,6 +60,7 @@ interface AdminVehicle {
   year: number;
   make: string;
   model: string;
+  outOfService?: OutOfServiceInfo | null;
 }
 
 export default function AdminOwnersPage() {
@@ -264,7 +266,7 @@ export default function AdminOwnersPage() {
 
             <AdminSection title="Vehicle assignments" description="Assign vehicles to owners, set legacy Owner %, and monthly insurance for weekly payouts.">
               <VehicleAssignments
-                vehicles={vehicles}
+                vehicles={vehicles.filter(isInService)}
                 owners={owners}
                 assignment={assignment}
                 supportsCompanyOwned={supportsCompanyOwned}

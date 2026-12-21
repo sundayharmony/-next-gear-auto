@@ -1,3 +1,4 @@
+import { readOutOfService, stripOutOfService, type OutOfServiceInfo } from "@/lib/vehicles/service-status";
 import { fetchActiveTuroBlockedRows } from "@/lib/admin/turo-blocked-fetch";
 import { getVehicleDisplayName } from "@/lib/types";
 import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
@@ -33,6 +34,7 @@ export interface VehicleDetailsDto {
   vin: string;
   maintenanceStatus: string;
   createdAt: string | null;
+  outOfService: OutOfServiceInfo | null;
   purchasePrice?: number;
   isFinanced?: boolean;
   monthlyPayment?: number;
@@ -54,7 +56,8 @@ function mapVehicle(vehicle: Record<string, unknown>, role: StaffRole): VehicleD
     }),
     category: (vehicle.category as string | null) ?? null,
     images: (vehicle.images as string[]) || [],
-    specs: (vehicle.specs as Record<string, unknown>) || {},
+    specs: stripOutOfService(vehicle.specs),
+    outOfService: readOutOfService(vehicle.specs),
     dailyRate: Number(vehicle.daily_rate || 0),
     features: (vehicle.features as string[]) || [],
     isAvailable: vehicle.is_available !== false,
@@ -68,6 +71,7 @@ function mapVehicle(vehicle: Record<string, unknown>, role: StaffRole): VehicleD
     createdAt: (vehicle.created_at as string | null) ?? null,
   };
 
+  if (role !== "admin" && mapped.outOfService) delete mapped.outOfService.salePrice;
   if (role === "admin") {
     mapped.purchasePrice = Number(vehicle.purchase_price || 0);
     mapped.isFinanced = Boolean(vehicle.is_financed);

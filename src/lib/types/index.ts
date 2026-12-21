@@ -1,3 +1,5 @@
+import type { OutOfServiceInfo } from "@/lib/vehicles/service-status";
+
 // Vehicle Types
 export type VehicleCategory = "compact" | "sedan" | "suv" | "truck" | "luxury" | "van";
 
@@ -40,6 +42,10 @@ export interface Vehicle {
   monthlyInsurance?: number;
   paymentDayOfMonth?: number;
   financingStartDate?: string;
+  /** Set when sold: loan payments after this date are not counted. */
+  financingEndDate?: string | null;
+  /** Set when the vehicle is archived or sold ("Not in Service"). */
+  outOfService?: OutOfServiceInfo | null;
   createdAt?: string;
 }
 
@@ -359,6 +365,7 @@ export interface VehicleListItem {
   model: string;
   dailyRate: number;
   isAvailable: boolean;
+  outOfService?: OutOfServiceInfo | null;
 }
 
 /** Pre-generated time slot options (8 AM – 11:30 PM, 30-min intervals) */
@@ -493,6 +500,9 @@ export interface OwnerVehicle {
   monthlyInsurance?: number;
   paymentDayOfMonth?: number;
   financingStartDate?: string | null;
+  financingEndDate?: string | null;
+  /** True when archived or sold; history stays visible but it can't be booked. */
+  isOutOfService?: boolean;
   purchasePrice?: number;
 }
 

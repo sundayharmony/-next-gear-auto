@@ -1,3 +1,4 @@
+import { blocksNewTrip, NOT_IN_SERVICE_MESSAGE } from "@/lib/vehicles/service-status-db";
 import { withCustomerIdPhotos } from "@/lib/customers/id-on-file";
 import { escapeLike } from "@/lib/db/escape-like";
 import { bookingLookupLimiter, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
@@ -525,6 +526,10 @@ export async function POST(request: NextRequest) {
       if (!body.extras.every((extra: any) => typeof extra === "string")) {
         return NextResponse.json({ success: false, message: "all extras must be strings" }, { status: 400 });
       }
+    }
+
+    if (await blocksNewTrip(supabase, String(body.vehicleId), body.returnDate)) {
+      return NextResponse.json({ success: false, message: NOT_IN_SERVICE_MESSAGE }, { status: 409 });
     }
 
     // Double-booking check — admins and managers can bypass (overbook); customers/public use strict checks

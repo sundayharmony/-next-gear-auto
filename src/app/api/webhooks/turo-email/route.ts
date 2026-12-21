@@ -1,3 +1,4 @@
+import { readOutOfService } from "@/lib/vehicles/service-status";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { parseTuroEmail, sanitizeLocation, mergeTuroEmailBodies } from "@/lib/utils/turo-email-parser";
@@ -183,12 +184,14 @@ export async function POST(req: NextRequest) {
 
     // ── Match vehicle ──
     const supabase = getServiceSupabase();
-    const { data: vehicles } = await supabase
+    const { data: vehicleRows } = await supabase
       .from("vehicles")
-      .select("id, year, make, model")
+      .select("id, year, make, model, specs")
       .order("year", { ascending: false });
+    // Sold and archived cars can't take new trips, and would compete with a similar car still in service.
+    const vehicles = (vehicleRows || []).filter((v) => !readOutOfService(v.specs));
 
-    if (!vehicles || vehicles.length === 0) {
+    if (vehicles.length === 0) {
       return NextResponse.json(
         { success: false, message: "No vehicles in database" },
         { status: 400 }
