@@ -1,4 +1,4 @@
-import React from "react";
+import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -50,8 +50,9 @@ interface Vehicle {
   maintenance_status: string;
 }
 
-// Helper function to fetch a vehicle by ID from Supabase
-async function getVehicleById(id: string): Promise<Vehicle | null> {
+// Helper function to fetch a vehicle by ID from Supabase.
+// cache(): generateMetadata and the page share one query per request.
+const getVehicleById = cache(async function getVehicleById(id: string): Promise<Vehicle | null> {
   const supabase = getServiceSupabase();
   try {
     const { data, error } = await supabase
@@ -66,10 +67,10 @@ async function getVehicleById(id: string): Promise<Vehicle | null> {
   } catch {
     return null;
   }
-}
+});
 
-// Helper function to fetch reviews for a vehicle
-async function getVehicleReviews(vehicleId: string): Promise<Array<{ id: string; customerId: string; customerName: string; vehicleId: string; rating: number; text: string; createdAt: string; isVerified: boolean }>> {
+// Helper function to fetch reviews for a vehicle (cached per request)
+const getVehicleReviews = cache(async function getVehicleReviews(vehicleId: string): Promise<Array<{ id: string; customerId: string; customerName: string; vehicleId: string; rating: number; text: string; createdAt: string; isVerified: boolean }>> {
   const supabase = getServiceSupabase();
   try {
     const { data, error } = await supabase
@@ -93,7 +94,7 @@ async function getVehicleReviews(vehicleId: string): Promise<Array<{ id: string;
   } catch {
     return [];
   }
-}
+});
 
 // Fetch all vehicle IDs for static generation
 async function getAllVehicleIds(): Promise<string[]> {
@@ -178,11 +179,11 @@ export default async function VehicleDetailPage({ params }: PageProps) {
 
   // Fetch similar vehicles: same category, excluding current
   const supabase = getServiceSupabase();
-  let similarVehicles: Vehicle[] = [];
+  let similarVehicles: Pick<Vehicle, "id" | "year" | "make" | "model" | "images" | "specs" | "daily_rate">[] = [];
   try {
     const { data } = await supabase
       .from("vehicles")
-      .select("*")
+      .select("id, year, make, model, images, specs, daily_rate")
       .eq("category", vehicle.category)
       .eq("is_published", true)
       .eq("is_available", true)
