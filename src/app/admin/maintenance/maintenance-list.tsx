@@ -8,6 +8,7 @@ import { AdminEmptyState } from "@/components/admin/ui-feedback";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
 import type { MaintenanceRecord } from "./maintenance-types";
 import {
+  formatMaintenanceCost,
   formatStatusLabel,
   getStatusBadgeColor,
   getStatusIcon,
@@ -129,7 +130,14 @@ export function MaintenanceList({
                 </td>
                 <td className="px-6 py-3 text-ink-muted font-medium">
                   {record.cost !== null ? (
-                    `$${record.cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    <>
+                      {formatMaintenanceCost(record.cost)}
+                      {record.lineItems.length > 1 && (
+                        <span className="block text-xs font-normal text-ink-dim">
+                          {record.lineItems.length} items
+                        </span>
+                      )}
+                    </>
                   ) : (
                     <span className="text-ink-dim font-normal">—</span>
                   )}
