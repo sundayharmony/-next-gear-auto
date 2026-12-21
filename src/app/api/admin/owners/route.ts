@@ -20,6 +20,7 @@ import {
 } from "@/lib/admin/grant-owner-portal-access";
 import { isManagerRole } from "@/lib/auth/roles";
 import bcrypt from "bcryptjs";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 /**
  * GET /api/admin/owners
@@ -112,7 +113,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const supabase = getServiceSupabase();
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const name = (body.name || "").trim().slice(0, 100);
     const email = (body.email || "").toLowerCase().trim();
     const phone = (body.phone || "").trim().slice(0, 20);
@@ -210,7 +212,8 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const supabase = getServiceSupabase();
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { vehicleId } = body;
 
     if (!vehicleId) {

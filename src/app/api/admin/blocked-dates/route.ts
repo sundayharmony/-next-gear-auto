@@ -5,6 +5,7 @@ import { logger } from "@/lib/utils/logger";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
 import { TURO_BLOCKED_SOURCE, isBlockedDateCancelled } from "@/lib/utils/blocked-dates";
 import { queueGoogleCalendarBlockedDateSync } from "@/lib/integrations/google-calendar/hooks";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 /**
  * GET /api/admin/blocked-dates?vehicleId=...
@@ -161,7 +162,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const supabase = getServiceSupabase();
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { vehicleId, startDate, endDate, source, reason, pickupTime, returnTime, location, earnings } = body;
 
     if (!vehicleId || !startDate || !endDate) {
@@ -249,7 +251,8 @@ export async function PUT(req: NextRequest) {
 
   try {
     const supabase = getServiceSupabase();
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     const { id, vehicleId, startDate, endDate, reason, pickupTime, returnTime, location, earnings, forceOverride } = body;
 
     if (!id) {

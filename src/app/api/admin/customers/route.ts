@@ -7,6 +7,7 @@ import { logger } from "@/lib/utils/logger";
 import { customerSearchOrFilter, sanitizePostgrestSearch } from "@/lib/utils/safe-url";
 import { isValidEmailFormat } from "@/lib/utils/validation";
 import { readLicenseSummary } from "@/lib/customers/license-summary";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 /** The Customers page loads the whole list at once so search, sort and filters work across it. */
 const MAX_LIMIT = 1000;
@@ -141,7 +142,8 @@ export async function POST(req: NextRequest) {
   const supabase = getServiceSupabase();
 
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) return invalidJsonResponse();
     let { name, email, phone } = body;
 
     // Validate required fields
@@ -248,7 +250,9 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = await readJsonObject(req);
+
+    if (!body) return invalidJsonResponse();
     let { name, email, phone } = body;
 
     // Validate field lengths if provided

@@ -3,6 +3,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { getAuthFromRequest } from "@/lib/auth/jwt";
 import { logger } from "@/lib/utils/logger";
 import { tokenHasOwnerAccess, tokenHasStaffAccess } from "@/lib/auth/roles";
+import { readJsonObject, invalidJsonResponse } from "@/lib/utils/read-json-body";
 
 // GET: List all locations (optionally filter by is_active)
 export async function GET(request: NextRequest) {
@@ -36,7 +37,8 @@ export async function POST(request: NextRequest) {
     if (!auth || !tokenHasStaffAccess(auth)) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) return invalidJsonResponse();
     const { name, address, city, state, zip, surcharge, is_default, notes, lat, lng } = body;
 
     if (!name?.trim() || !address?.trim()) {
