@@ -44,7 +44,7 @@ html.admin-dark body {
 .admin-dark input,
 .admin-dark textarea,
 .admin-dark select,
-.admin-dark .nga-select-trigger {
+.admin-dark button.nga-input {
   background-color: #1a1a1a !important;
   color: #e2e8f0 !important;
   border-color: #2a2a2a !important;
@@ -53,7 +53,7 @@ html.admin-dark body {
 .admin-dark input:hover:not(:disabled):not(:focus),
 .admin-dark textarea:hover:not(:disabled):not(:focus),
 .admin-dark select:hover:not(:disabled):not(:focus),
-.admin-dark .nga-select-trigger:hover:not(:disabled):not(:focus) {
+.admin-dark button.nga-input:hover:not(:disabled):not(:focus) {
   border-color: #7c3aed !important;
   background-color: #1e1e1e !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(124, 58, 237, 0.1) !important;
@@ -61,8 +61,8 @@ html.admin-dark body {
 .admin-dark input:focus,
 .admin-dark textarea:focus,
 .admin-dark select:focus,
-.admin-dark .nga-select-trigger:focus,
-.admin-dark .nga-select-trigger[data-state="open"] {
+.admin-dark button.nga-input:focus,
+.admin-dark button.nga-input[data-state="open"] {
   border-color: #8b5cf6 !important;
   background-color: #15131f !important;
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25), inset 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
@@ -70,7 +70,7 @@ html.admin-dark body {
 .admin-dark input:disabled,
 .admin-dark textarea:disabled,
 .admin-dark select:disabled,
-.admin-dark .nga-select-trigger:disabled {
+.admin-dark button.nga-input:disabled {
   background-color: #0d0d0d !important;
   color: #555555 !important;
   border-color: #1a1a1a !important;
