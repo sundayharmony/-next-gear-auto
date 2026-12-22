@@ -76,8 +76,8 @@ export function useCustomerDetail({
       // Guest bookings made before the profile existed only match on email. Without an email the
       // second lookup is skipped (an empty filter would match every booking).
       const [byIdRes, byEmailRes] = await Promise.all([
-        adminFetch(`/api/bookings?customer_id=${encodeURIComponent(target.id)}`),
-        email ? adminFetch(`/api/bookings?customer_email=${encodeURIComponent(email)}`) : Promise.resolve(null),
+        adminFetch(`/api/bookings?customer_id=${encodeURIComponent(target.id)}&limit=200`),
+        email ? adminFetch(`/api/bookings?customer_email=${encodeURIComponent(email)}&limit=200`) : Promise.resolve(null),
       ]);
       if (requestId !== openCustomerRequestIdRef.current) return;
       if (!byIdRes.ok || (byEmailRes && !byEmailRes.ok)) throw new Error("Failed to load bookings");

@@ -2,13 +2,21 @@ import { fetchActiveTuroBlockedRows } from "@/lib/admin/turo-blocked-fetch";
 import { fetchVehicleById } from "@/lib/admin/vehicle-details-queries";
 import type { LedgerCost, LedgerTrip, VehicleFinanceRecords } from "@/lib/finance/vehicle-ledger";
 import { formatTuroOccupancyCustomerName, resolveTuroTripRevenue } from "@/lib/utils/turo-blocked-date";
+import { REVENUE_BOOKING_STATUSES } from "@/lib/finance/revenue-status";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
 import { financingEndDate } from "@/lib/vehicles/service-status";
 
 type Row = Record<string, unknown>;
+type BookingMoneyRow = Row & {
+  pickup_date: string;
+  return_date: string;
+  status: string;
+  total_price: number | null;
+  admin_notes: string | null;
+};
 /** Service-role Supabase client, typed loosely like the other vehicle queries. */
 type ServiceSupabase = any;
 
-const EARNING_STATUSES = ["confirmed", "active", "completed"];
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const money = (value: unknown) => Number(value) || 0;
 const day = (...values: unknown[]) => (values.map(text).find(Boolean) ?? "").slice(0, 10);
@@ -22,9 +30,9 @@ export async function fetchVehicleFinanceRecords(
     fetchVehicleById(supabase, vehicleId, "admin"),
     supabase
       .from("bookings")
-      .select("id, customer_name, pickup_date, return_date, total_price")
+      .select("id, customer_name, pickup_date, return_date, total_price, status, admin_notes")
       .eq("vehicle_id", vehicleId)
-      .in("status", EARNING_STATUSES),
+      .in("status", REVENUE_BOOKING_STATUSES),
     fetchActiveTuroBlockedRows(supabase, { vehicleId }),
     supabase
       .from("expenses")
@@ -46,7 +54,7 @@ export async function fetchVehicleFinanceRecords(
   }
 
   const trips: LedgerTrip[] = [
-    ...((bookings.data ?? []) as Row[]).map((b) => ({
+    ...((bookings.data ?? []) as BookingMoneyRow[]).map((row) => withContractTotals(row)).map((b) => ({
       id: String(b.id),
       kind: "booking" as const,
       customerName: text(b.customer_name) || "Guest",

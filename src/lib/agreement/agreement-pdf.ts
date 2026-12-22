@@ -690,7 +690,7 @@ export async function buildAgreementPdf(input: AgreementPdfInput): Promise<Uint8
   const ret = booking.return_date ? new Date(`${booking.return_date}T00:00:00`) : new Date();
   const totalDays = isWeekly
     ? 7
-    : Math.max(1, Math.ceil((ret.getTime() - pickup.getTime()) / 86_400_000 || 1));
+    : Math.max(1, Math.round((ret.getTime() - pickup.getTime()) / 86_400_000) || 1);
   const pm = (context.paymentMethod || "stripe").toLowerCase();
   const pmOther = ["venmo", "check", "other"].includes(pm);
   b.ensureSpace(190);

@@ -9,6 +9,16 @@
 @import "./styles/staff-shell.css";
 @import "./styles/admin-dark.css";
 
+@layer base {
+  /* Tailwind 4 draws a border without a colour class in the text colour: black lines, or white ones
+     in the dark theme. Use the soft hairline instead; any border-* colour class still wins. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--ng-hairline);
+  }
+}
+
 @theme {
   --color-primary: #7C3AED;
   --color-primary-dark: #5B21B6;

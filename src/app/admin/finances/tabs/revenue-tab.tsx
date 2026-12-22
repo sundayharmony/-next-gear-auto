@@ -285,7 +285,7 @@ export function RevenueTab(props: FinancesTabProps) {
                                 </p>
                                 {isPartialRange && (
                                   <p className="text-[11px] text-ink-dim whitespace-nowrap">
-                                    of ${(booking.total_price ?? 0).toLocaleString()} trip
+                                    of {fmtCurrency(booking.total_price ?? 0)} trip
                                   </p>
                                 )}
                               </div>

@@ -10,6 +10,8 @@ import {
   type VehicleWeekSettlement,
 } from "@/lib/owner/weekly-settlement";
 import { hasOwnerPortalAccess } from "@/lib/auth/customer-capabilities";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
+import { dedupeActiveTuroRows } from "@/lib/admin/turo-blocked-fetch";
 import {
   getTuroDriverFromReason,
   resolveTuroTripRevenue,
@@ -20,7 +22,6 @@ import {
 } from "@/lib/utils/blocked-dates";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
 import { readOutOfService } from "@/lib/vehicles/service-status";
-import { logger } from "@/lib/utils/logger";
 
 type VehicleRow = {
   id: string;
@@ -142,8 +143,7 @@ async function loadOwnedVehicles(
   }
 
   if (error) {
-    logger.error("Weekly settlement vehicles query failed", error);
-    return [];
+    throw new Error(`Weekly settlement vehicles query failed: ${error.message}`);
   }
 
   return ((data || []) as VehicleRow[]).filter(
@@ -171,13 +171,11 @@ async function loadOwnersById(
       .in("id", ownerIds)
       .eq("role", "owner");
     if (fallback.error) {
-      logger.error("Weekly settlement owners query failed", fallback.error);
-      return map;
+      throw new Error(`Weekly settlement owners query failed: ${fallback.error.message}`);
     }
     rows = (fallback.data || []) as Array<Record<string, unknown>>;
   } else if (primary.error) {
-    logger.error("Weekly settlement owners query failed", primary.error);
-    return map;
+    throw new Error(`Weekly settlement owners query failed: ${primary.error.message}`);
   } else {
     rows = (primary.data || []) as Array<Record<string, unknown>>;
   }
@@ -207,19 +205,19 @@ async function loadBookingTripsForWeek(
 ): Promise<Array<TripInput & { vehicleId: string }>> {
   const { data, error } = await supabase
     .from("bookings")
-    .select("id, vehicle_id, customer_name, pickup_date, return_date, total_price, status")
+    .select("id, vehicle_id, customer_name, pickup_date, return_date, total_price, status, admin_notes")
     .in("vehicle_id", vehicleIds)
     .lte("pickup_date", weekEnd)
     .gte("return_date", weekStart)
     .limit(5000);
 
   if (error) {
-    logger.error("Weekly settlement bookings query failed", error);
-    return [];
+    throw new Error(`Weekly settlement bookings query failed: ${error.message}`);
   }
 
   const trips: Array<TripInput & { vehicleId: string }> = [];
-  for (const row of data || []) {
+  for (const raw of data || []) {
+    const row = withContractTotals(raw);
     const status = String(row.status || "");
     if (!isRevenueBooking(status)) continue;
     trips.push({
@@ -242,7 +240,7 @@ async function loadTuroTripsForWeek(
   weekEnd: string,
 ): Promise<Array<TripInput & { vehicleId: string }>> {
   const fullSelect =
-    "id, vehicle_id, start_date, end_date, earnings, reason, cancelled_at, source";
+    "id, vehicle_id, start_date, end_date, earnings, reason, cancelled_at, created_at, source";
   const primary = await supabase
     .from("blocked_dates")
     .select(fullSelect)
@@ -257,7 +255,7 @@ async function loadTuroTripsForWeek(
   if (primary.error && isMissingColumnError(primary.error)) {
     const fb = await supabase
       .from("blocked_dates")
-      .select("id, vehicle_id, start_date, end_date, reason, source, cancelled_at")
+      .select("id, vehicle_id, start_date, end_date, reason, source, cancelled_at, created_at")
       .in("vehicle_id", vehicleIds)
       .eq("source", TURO_BLOCKED_SOURCE)
       .is("cancelled_at", null)
@@ -265,18 +263,16 @@ async function loadTuroTripsForWeek(
       .gte("end_date", weekStart)
       .limit(5000);
     if (fb.error) {
-      logger.error("Weekly settlement Turo query failed", fb.error);
-      return [];
+      throw new Error(`Weekly settlement Turo query failed: ${fb.error.message}`);
     }
     rows = (fb.data || []) as Array<Record<string, unknown>>;
   } else if (primary.error) {
-    logger.error("Weekly settlement Turo query failed", primary.error);
-    return [];
+    throw new Error(`Weekly settlement Turo query failed: ${primary.error.message}`);
   } else {
     rows = (primary.data || []) as Array<Record<string, unknown>>;
   }
 
-  const active = filterActiveTuroTrips(rows);
+  const active = dedupeActiveTuroRows(filterActiveTuroTrips(rows));
   return active.map((row) => {
     const reason = (row.reason as string | null) ?? null;
     const gross = resolveTuroTripRevenue({

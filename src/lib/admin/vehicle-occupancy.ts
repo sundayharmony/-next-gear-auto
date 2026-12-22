@@ -259,7 +259,7 @@ async function fetchBookingsForVehicleMerge(
   if (query.to) dbQuery = dbQuery.lte("pickup_date", query.to);
 
   const { data, error } = await dbQuery.limit(2000);
-  if (error) return [];
+  if (error) throw new Error(`Couldn't load bookings: ${error.message}`);
   const today = getBusinessTodayYyyyMmDd();
   const rangeStart = query.from || "1970-01-01";
   const rangeEnd = query.to || "9999-12-31";

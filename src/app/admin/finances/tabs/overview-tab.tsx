@@ -131,11 +131,12 @@ export function OverviewTab({
               </Card>
 
               {/* Expense categories */}
-              <Card className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all admin-card-press rounded-2xl" onClick={() => setActiveTab("expenses")}>
+              <Card className="rounded-2xl">
                 <CardContent className="p-4 sm:p-5">
                   <SectionHeader
                     title="Expense Categories"
-                    subtitle={`${fmtCurrency(summaryData.totalExpenses)} total — tap for details`}
+                    subtitle={`${fmtCurrency(summaryData.totalExpenses)} total`}
+                    action={<DetailsButton label="Open expense details" onClick={() => setActiveTab("expenses")} />}
                   />
                   {expenseCategoryData.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-10 text-ink-dim">
@@ -238,15 +239,15 @@ export function OverviewTab({
                           </div>
                           <div className="grid grid-cols-3 gap-2 text-center">
                             <div className="bg-white rounded-lg py-1.5">
-                              <p className="text-sm font-bold text-green-600">${v.revenue.toLocaleString()}</p>
+                              <p className="text-sm font-bold text-green-600">{fmtCurrency(v.revenue)}</p>
                               <p className="text-[10px] text-ink-dim">Revenue</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
-                              <p className="text-sm font-bold text-red-600">${v.expenses.toLocaleString()}</p>
+                              <p className="text-sm font-bold text-red-600">{fmtCurrency(v.expenses)}</p>
                               <p className="text-[10px] text-ink-dim">Expenses</p>
                             </div>
                             <div className="bg-white rounded-lg py-1.5">
-                              <p className={`text-sm font-bold ${v.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>${v.profit.toLocaleString()}</p>
+                              <p className={`text-sm font-bold ${v.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>{fmtCurrency(v.profit)}</p>
                               <p className="text-[10px] text-ink-dim">Profit</p>
                             </div>
                           </div>
@@ -318,10 +319,10 @@ export function OverviewTab({
                               </td>
                               <td className="py-3.5 font-semibold text-ink group-hover:text-violet-700 transition-colors">{v.name}</td>
                               <td className="py-3.5 text-center text-ink-muted">{v.bookings}</td>
-                              <td className="py-3.5 text-right text-green-600 font-semibold">${v.revenue.toLocaleString()}</td>
-                              <td className="py-3.5 text-right text-red-600 font-medium">${v.expenses.toLocaleString()}</td>
+                              <td className="py-3.5 text-right text-green-600 font-semibold">{fmtCurrency(v.revenue)}</td>
+                              <td className="py-3.5 text-right text-red-600 font-medium">{fmtCurrency(v.expenses)}</td>
                               <td className={`py-3.5 text-right font-bold ${v.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
-                                ${v.profit.toLocaleString()}
+                                {fmtCurrency(v.profit)}
                               </td>
                               <td className="py-3.5 pr-3 text-right">
                                 <div className="flex items-center justify-end gap-2.5">

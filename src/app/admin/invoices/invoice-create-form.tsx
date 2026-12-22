@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { adminFetch } from "@/lib/utils/admin-fetch";
+import { fetchAllPages } from "@/lib/utils/fetch-all-pages";
+import { staffQueryFetcher } from "@/lib/hooks/use-staff-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -40,12 +42,14 @@ export function InvoiceCreateForm({
     let cancelled = false;
     (async () => {
       try {
-        const res = await adminFetch("/api/admin/bookings");
-        const json = await res.json();
-        if (!cancelled && res.ok) setBookings(json.data || []);
-        else if (!cancelled) onError(json.message || "Could not load bookings");
-      } catch {
-        if (!cancelled) onError("Could not load bookings");
+        // All pages: the plain request returns only the newest bookings, so older trips couldn't be found.
+        const rows = await fetchAllPages(
+          (page) => staffQueryFetcher<BookingOption[]>(`/api/admin/bookings?limit=500&page=${page}`),
+          500
+        );
+        if (!cancelled) setBookings(rows);
+      } catch (err) {
+        if (!cancelled) onError((err instanceof Error && err.message) || "Could not load bookings");
       } finally {
         if (!cancelled) setLoading(false);
       }

@@ -1,5 +1,5 @@
 import { isRevenueBooking } from "@/lib/owner/finance";
-import { financingForMonth } from "@/lib/owner/owner-metrics";
+import { businessNow, financingForMonth } from "@/lib/owner/owner-metrics";
 import {
   listFinancingPayments,
   sumFinancingPaymentsToDate,
@@ -107,7 +107,7 @@ function revenueBookings(bookings: OwnerBooking[]): OwnerBooking[] {
 export function computeOwnerFinancialBreakdown(
   bookings: OwnerBooking[],
   vehicles: OwnerVehicle[],
-  now: Date = new Date()
+  now: Date = businessNow()
 ): OwnerFinancialBreakdown {
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const financingLifetime = sumFinancingPaymentsToDate(vehicles.map(asFinancedVehicle), now);

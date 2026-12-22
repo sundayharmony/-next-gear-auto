@@ -49,7 +49,16 @@ export async function GET(req: NextRequest) {
 
     const { data, error } = await query;
 
-    if (!error && data && data.length > 0) {
+    if (error) {
+      // An empty list here would read as "no maintenance costs" on Finances.
+      logger.error("Admin maintenance GET error:", error);
+      return NextResponse.json(
+        { success: false, message: "Failed to fetch records" },
+        { status: 500 }
+      );
+    }
+
+    if (data && data.length > 0) {
       const records = data.map((record) => {
         const v = record.vehicles as unknown as { year: number; make: string; model: string } | null;
         return {

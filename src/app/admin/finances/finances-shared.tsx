@@ -23,6 +23,7 @@ import {
   adminMutedClass,
 } from "@/components/admin/admin-shell";
 import { cn } from "@/lib/utils/cn";
+import { formatWholeCurrency } from "@/lib/finance/chart-data";
 
 export interface Booking {
   id: string;
@@ -134,7 +135,7 @@ export const CATEGORIES = [
 ];
 
 export function fmtCurrency(val: number): string {
-  return `$${Math.round(val).toLocaleString()}`;
+  return formatWholeCurrency(val);
 }
 
 const ACCENT_ICON_BG: Record<string, string> = {

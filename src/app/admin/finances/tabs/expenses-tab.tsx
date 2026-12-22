@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, getLocalYmd } from "@/lib/utils/date-helpers";
+import { formatCurrency, formatDate, getLocalYmd } from "@/lib/utils/date-helpers";
 import {
   SectionHeader,
   fmtCurrency,
@@ -235,7 +235,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                 <p className="text-xs text-violet-600">Monthly financing payment</p>
                               </div>
                               <div className="text-right shrink-0">
-                                <p className="text-sm font-semibold">${fc.amount.toLocaleString()}</p>
+                                <p className="text-sm font-semibold">{formatCurrency(fc.amount)}</p>
                                 <p className="text-xs text-ink-dim">{formatDate(fc.date)}</p>
                               </div>
                             </div>
@@ -276,7 +276,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                 <p className="text-xs text-amber-600">Auto-synced from Maintenance</p>
                               </div>
                               <div className="text-right shrink-0">
-                                <p className="text-sm font-semibold">${mc.amount.toLocaleString()}</p>
+                                <p className="text-sm font-semibold">{formatCurrency(mc.amount)}</p>
                                 <p className="text-xs text-ink-dim">{formatDate(mc.date)}</p>
                               </div>
                             </div>
@@ -315,7 +315,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                                 <p className="text-xs text-orange-600">Traffic violation</p>
                               </div>
                               <div className="text-right shrink-0">
-                                <p className="text-sm font-semibold">${ticket.amount.toLocaleString()}</p>
+                                <p className="text-sm font-semibold">{formatCurrency(ticket.amount)}</p>
                                 <p className="text-xs text-ink-dim">{formatDate(ticket.date)}</p>
                               </div>
                             </div>
@@ -443,7 +443,7 @@ export function ExpensesTab(props: FinancesTabProps) {
                               {exp.description && <p className="text-xs text-ink-dim truncate">{exp.description}</p>}
                             </div>
                             <div className="text-right shrink-0">
-                              <p className="text-sm font-semibold">${exp.amount.toLocaleString()}</p>
+                              <p className="text-sm font-semibold">{formatCurrency(exp.amount)}</p>
                               <p className="text-xs text-ink-dim">{formatDate(exp.date)}</p>
                             </div>
                             <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">

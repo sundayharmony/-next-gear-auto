@@ -86,7 +86,8 @@ export function countInclusiveTripDays(startDate: string, endDate: string): numb
   const start = new Date(startDate + "T12:00:00");
   const end = new Date(endDate + "T12:00:00");
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 0;
-  return Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  // Round: the clock change makes one day 23 or 25 hours long.
+  return Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
 }
 
 /**
@@ -106,7 +107,7 @@ export function addProratedTuroRevenueByDay(
   const cursor = new Date(block.start_date + "T12:00:00");
   const endDt = new Date(block.end_date + "T12:00:00");
   while (cursor <= endDt) {
-    const key = cursor.toISOString().split("T")[0];
+    const key = getLocalYmd(cursor);
     const idx = dayMap.get(key);
     if (idx !== undefined) days[idx].revenue += perDay;
     cursor.setDate(cursor.getDate() + 1);
@@ -126,7 +127,7 @@ export function forEachProratedTuroDay(
   const cursor = new Date(block.start_date + "T12:00:00");
   const endDt = new Date(block.end_date + "T12:00:00");
   while (cursor <= endDt) {
-    const dayStr = cursor.toISOString().split("T")[0];
+    const dayStr = getLocalYmd(cursor);
     const monthKey = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
     onDay(dayStr, monthKey, perDay);
     cursor.setDate(cursor.getDate() + 1);

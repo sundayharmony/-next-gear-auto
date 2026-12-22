@@ -1,4 +1,7 @@
 import type { BookingDbRow } from "@/lib/types";
+import { isRevenueStatus } from "@/lib/finance/revenue-status";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
+import { daysBetween } from "@/lib/utils/date-helpers";
 
 export type CustomerBookingRow = BookingDbRow;
 
@@ -29,28 +32,20 @@ export type CustomerStats = {
 };
 
 export function computeCustomerStats(bookings: CustomerBookingRow[]): CustomerStats {
-  const nonCancelled = bookings.filter((b) => b.status !== "cancelled");
-  const totalSpent = nonCancelled.reduce((sum, b) => sum + (b.total_price ?? 0), 0);
+  // Unapproved requests, cancellations and no-shows were never paid for.
+  const paidTrips = bookings.filter((b) => isRevenueStatus(b.status)).map((b) => withContractTotals(b));
+  const totalSpent = paidTrips.reduce((sum, b) => sum + (b.total_price ?? 0), 0);
   const completedTrips = bookings.filter((b) => b.status === "completed").length;
   const activeTrips = bookings.filter((b) => b.status === "active" || b.status === "confirmed").length;
   const cancelledTrips = bookings.filter((b) => b.status === "cancelled").length;
   const totalBookings = bookings.length;
 
-  const totalDays = nonCancelled.reduce((sum, b) => {
+  const totalDays = paidTrips.reduce((sum, b) => {
     if (!b.pickup_date || !b.return_date) return sum;
-    const pParts = b.pickup_date.split("-").map(Number);
-    const rParts = b.return_date.split("-").map(Number);
-    if (pParts.length < 3 || rParts.length < 3) return sum;
-    const [py, pm, pd] = pParts;
-    const [ry, rm, rd] = rParts;
-    const pickup = new Date(py, pm - 1, pd);
-    const ret = new Date(ry, rm - 1, rd);
-    const diff = ret.getTime() - pickup.getTime();
-    if (isNaN(diff)) return sum;
-    return sum + Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    return sum + Math.max(1, daysBetween(b.pickup_date, b.return_date));
   }, 0);
 
-  const avgBookingValue = nonCancelled.length > 0 ? totalSpent / nonCancelled.length : 0;
+  const avgBookingValue = paidTrips.length > 0 ? totalSpent / paidTrips.length : 0;
   const hasSignedAgreement = bookings.some((b) => b.agreement_signed_at);
   const sortedBookings = [...bookings].sort(
     (a, b) => new Date(b.created_at || "").getTime() - new Date(a.created_at || "").getTime()

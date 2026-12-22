@@ -8,7 +8,6 @@ import {
   countInclusiveTripDays,
   resolveTuroTripRevenue,
   addProratedTuroRevenueByDay,
-  forEachProratedTuroDay,
 } from "@/lib/utils/turo-blocked-date";
 import { isActiveCalendarBlock, isTuroBlockedSource } from "@/lib/utils/blocked-dates";
 import {
@@ -19,6 +18,7 @@ import {
   prorateTripRevenueInRange,
 } from "@/lib/finance/booking-proration";
 import { getVehicleDisplayName } from "@/lib/types";
+import { isRevenueStatus } from "@/lib/finance/revenue-status";
 import { isPartialMonth } from "@/lib/finance/chart-data";
 import { paidTicketCosts, type FinanceTicketRow } from "@/lib/finance/ticket-costs";
 import type { UnifiedExpense, Vehicle } from "./finances-shared";
@@ -72,7 +72,7 @@ export function useFinancesComputed({
   );
 
   const revenueBookings = useMemo(
-    () => filteredBookings.filter((b) => ["confirmed", "active", "completed"].includes(b.status)),
+    () => filteredBookings.filter((b) => isRevenueStatus(b.status)),
     [filteredBookings]
   );
 
@@ -121,7 +121,8 @@ export function useFinancesComputed({
         category: "maintenance" as const,
         amount: m.cost ?? 0,
         description: m.title,
-        date: m.completedDate || m.scheduledDate || m.createdAt,
+        // createdAt carries a time; keep the day only or records made on the last day drop out.
+        date: (m.completedDate || m.scheduledDate || m.createdAt || "").slice(0, 10),
         created_at: m.createdAt,
         source: "maintenance" as const,
       }))
@@ -207,6 +208,14 @@ export function useFinancesComputed({
         dateRange.to
       );
     });
+    turoRevenueEntries.forEach((trip) => {
+      totalBookedDays += countBookedDaysInRange(
+        trip.start_date,
+        trip.end_date,
+        dateRange.from,
+        dateRange.to
+      );
+    });
 
     const fleetSize = vehicles.filter((v) => wasInServiceSince(v, dateRange.from)).length;
     const occupancyRate =
@@ -214,8 +223,12 @@ export function useFinancesComputed({
         ? Math.min(100, Math.max(0, (totalBookedDays / (totalDaysInRange * fleetSize)) * 100))
         : 0;
 
-    const avgBookingValue =
-      revenueBookings.length > 0 ? bookingRevenue / revenueBookings.length : 0;
+    // Whole trip prices: averaging only the part inside the range made long trips look cheap.
+    const totalBookings = revenueBookings.length + turoRevenueEntries.length;
+    const tripValue =
+      revenueBookings.reduce((sum, b) => sum + (b.total_price ?? 0), 0) +
+      turoRevenueEntries.reduce((sum, t) => sum + t.fullRevenue, 0);
+    const avgBookingValue = totalBookings > 0 ? tripValue / totalBookings : 0;
 
     return {
       bookingRevenue,
@@ -226,7 +239,7 @@ export function useFinancesComputed({
       profitMargin,
       occupancyRate,
       fleetSize,
-      totalBookings: revenueBookings.length,
+      totalBookings,
       avgBookingValue,
       totalBookedDays,
     };
@@ -261,7 +274,7 @@ export function useFinancesComputed({
       )
       .forEach((block) => {
         const R = resolveTuroTripRevenue(block);
-        forEachProratedTuroDay(block, R, (_dayStr, monthKey, amt) => {
+        forEachProratedBookingDayInRange(block.start_date, block.end_date, R, dateRange.from, dateRange.to, (_dayStr, monthKey, amt) => {
           if (months[monthKey]) months[monthKey].income += amt;
         });
       });
@@ -282,10 +295,8 @@ export function useFinancesComputed({
   }, [revenueBookings, blockedDates, allExpenses, dateRange]);
 
   const dailyEarningsData = useMemo(() => {
-    const startD = new Date(dateRange.from + "T12:00:00");
     const endD = new Date(dateRange.to + "T12:00:00");
-    const rangeDays = Math.ceil((endD.getTime() - startD.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    const showDays = Math.min(rangeDays, 30);
+    const showDays = Math.min(countInclusiveTripDays(dateRange.from, dateRange.to), 30);
     const days: { label: string; date: string; revenue: number; expenses: number }[] = [];
 
     for (let i = showDays - 1; i >= 0; i--) {
@@ -392,18 +403,10 @@ export function useFinancesComputed({
           0
         );
         const turoRevenue = turoRevenueByVehicle.get(vehicle.id) || 0;
-        let financingInRange = 0;
-        try {
-          financingInRange = listFinancingPayments(vehicle)
-            .filter((payment) => payment.date >= dateRange.from && payment.date <= dateRange.to)
-            .reduce((sum, payment) => sum + payment.amount, 0);
-        } catch {
-          financingInRange = 0;
-        }
-        const revenue = bookingRevenue + turoRevenue - financingInRange;
-        const expenseTotal = vExpenses
-          .filter((expense) => expense.source !== "financing")
-          .reduce((sum, expense) => sum + (expense.amount ?? 0), 0);
+        // Loan payments are an expense, as on the overview and the vehicle page, so the revenue
+        // column adds up to Total Revenue.
+        const revenue = bookingRevenue + turoRevenue;
+        const expenseTotal = vExpenses.reduce((sum, expense) => sum + (expense.amount ?? 0), 0);
         const vehicleCost = vehicle.isFinanced ? 0 : (vehicle.purchasePrice ?? 0);
 
         const totalDaysInRange = Math.max(1, countInclusiveTripDays(dateRange.from, dateRange.to));
@@ -477,7 +480,7 @@ export function useFinancesComputed({
       )
       .forEach((block) => {
         const R = resolveTuroTripRevenue(block);
-        forEachProratedTuroDay(block, R, (_dayStr, monthKey, amt) => {
+        forEachProratedBookingDayInRange(block.start_date, block.end_date, R, dateRange.from, dateRange.to, (_dayStr, monthKey, amt) => {
           if (months[monthKey]) months[monthKey].revenue += amt;
         });
       });
@@ -517,7 +520,7 @@ export function useFinancesComputed({
       )
       .forEach((block) => {
         const R = resolveTuroTripRevenue(block);
-        forEachProratedTuroDay(block, R, (_dayStr, monthKey, amt) => {
+        forEachProratedBookingDayInRange(block.start_date, block.end_date, R, dateRange.from, dateRange.to, (_dayStr, monthKey, amt) => {
           if (months[monthKey]) months[monthKey].revenue += amt;
         });
       });
@@ -595,8 +598,7 @@ export function useFinancesComputed({
       )
       .forEach((block) => {
         const R = resolveTuroTripRevenue(block);
-        forEachProratedTuroDay(block, R, (dayStr, _monthKey, amt) => {
-          if (dayStr < dateRange.from || dayStr > dateRange.to) return;
+        forEachProratedBookingDayInRange(block.start_date, block.end_date, R, dateRange.from, dateRange.to, (dayStr, _monthKey, amt) => {
           const day = ensureDay(dayStr);
           day.revenue += amt;
           if (!day.turoTripIds.includes(block.id)) {

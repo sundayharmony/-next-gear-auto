@@ -141,6 +141,8 @@ export function useBookingDetailActions(options: UseBookingDetailActionsOptions)
     total_price: booking.total_price,
     deposit: booking.deposit,
     admin_notes: booking.admin_notes,
+    status: booking.status,
+    return_date: booking.return_date,
   });
   const stagedRecurringReturn = getStagedRecurringReturnDate(
     booking.return_date,

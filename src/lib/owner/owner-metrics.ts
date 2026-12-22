@@ -1,5 +1,5 @@
 import { isRevenueBooking } from "@/lib/owner/finance";
-import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { formatYyyyMmDdLocal, getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import {
   listFinancingPayments,
   sumFinancingPaymentsToDate,
@@ -22,11 +22,16 @@ function asFinancedVehicle(vehicle: OwnerVehicle): FinancedVehicle {
   };
 }
 
+/** Noon today in New York. The server runs on UTC, where the next day (or month) starts at 7 or 8 PM. */
+export function businessNow(): Date {
+  return new Date(`${getBusinessTodayYyyyMmDd()}T12:00:00`);
+}
+
 /** Financing already due in one YYYY-MM, across the owner's vehicles. */
 export function financingForMonth(
   vehicles: OwnerVehicle[],
   monthKey: string,
-  asOf: Date = new Date()
+  asOf: Date = businessNow()
 ): number {
   let total = 0;
   for (const vehicle of vehicles) {
@@ -40,7 +45,7 @@ export function financingForMonth(
 export function computeOwnerFinanceSummary(
   bookings: OwnerBooking[],
   vehicles: OwnerVehicle[] = [],
-  now: Date = new Date()
+  now: Date = businessNow()
 ): OwnerFinanceSummary {
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const financingThisMonth = financingForMonth(vehicles, currentMonthKey, now);
@@ -89,7 +94,7 @@ function overlapDays(aStart: string, aEnd: string, bStart: string, bEnd: string)
 export function computeOwnerDashboardMetrics(
   vehicles: OwnerVehicle[],
   bookings: OwnerBooking[],
-  now: Date = new Date()
+  now: Date = businessNow()
 ): OwnerDashboardMetrics {
   let totalRevenue = 0;
   let upcomingBookings = 0;
@@ -112,17 +117,17 @@ export function computeOwnerDashboardMetrics(
 
   for (const b of bookings) {
     if (b.status === "cancelled") continue;
-    if (isRevenueBooking(b.rawStatus)) totalRevenue += b.grossRevenue;
-
     if (b.status === "upcoming") upcomingBookings += 1;
     else if (b.status === "active") activeRentals += 1;
     else if (b.status === "completed") completedRentals += 1;
 
+    // Requests still waiting for approval are listed as upcoming but haven't earned anything.
+    if (!isRevenueBooking(b.rawStatus)) continue;
+
+    totalRevenue += b.grossRevenue;
+    lifetimeEarnings += b.ownerPayout;
     if (b.status === "upcoming" || b.status === "active") {
       estimatedPayout += b.ownerPayout;
-    }
-    if (isRevenueBooking(b.rawStatus)) {
-      lifetimeEarnings += b.ownerPayout;
     }
 
     const mk = (b.pickupDate || "").slice(0, 7);
@@ -145,7 +150,7 @@ export function computeOwnerDashboardMetrics(
   const windowStart = formatYyyyMmDdLocal(windowStartDate);
   let bookedDays = 0;
   for (const b of bookings) {
-    if (b.status === "cancelled") continue;
+    if (b.status === "cancelled" || !isRevenueBooking(b.rawStatus)) continue;
     bookedDays += overlapDays(b.pickupDate, b.returnDate, windowStart, windowEnd);
   }
   const capacity = vehicles.length * 30;

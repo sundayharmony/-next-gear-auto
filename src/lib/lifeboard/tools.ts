@@ -7,8 +7,11 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { getVehicleDisplayName } from "@/lib/types";
 import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
 import { addDaysToYmd } from "@/lib/utils/date-helpers";
-import { isBlockedDateCancelled, isTuroBlockedSource } from "@/lib/utils/blocked-dates";
+import { isTuroBlockedSource } from "@/lib/utils/blocked-dates";
 import { resolveTuroTripRevenue } from "@/lib/utils/turo-blocked-date";
+import { isRevenueStatus } from "@/lib/finance/revenue-status";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
+import { dedupeActiveTuroRows } from "@/lib/admin/turo-blocked-fetch";
 import { prorateBookingRevenueInRange, prorateTripRevenueInRange } from "@/lib/finance/booking-proration";
 
 type Json = Record<string, unknown>;
@@ -24,8 +27,6 @@ export interface LifeboardTool {
 
 /** Bookings that occupy a car (same set the calendar sync uses). */
 const ACTIVE_BOOKING_STATUSES = ["pending_approval", "pending", "confirmed", "active", "completed"];
-/** Bookings that count as revenue (same as the admin Finances page). */
-const REVENUE_STATUSES = ["confirmed", "active", "completed"];
 const MAINT_STATUSES = ["pending", "in-progress", "completed", "cancelled"];
 
 const firstName = (name: unknown) => String(name || "").trim().split(/\s+/)[0] || "Guest";
@@ -61,12 +62,14 @@ async function loadTrips(from: string, to: string) {
     sb.from("bookings").select("*").in("status", ACTIVE_BOOKING_STATUSES).lte("pickup_date", to).gte("return_date", from),
     sb
       .from("blocked_dates")
-      .select("id, vehicle_id, start_date, end_date, pickup_time, return_time, location, reason, source, earnings, cancelled_at")
+      .select("id, vehicle_id, start_date, end_date, pickup_time, return_time, location, reason, source, earnings, cancelled_at, created_at")
       .lte("start_date", to)
       .gte("end_date", from),
   ]);
   if (b.error || t.error) throw new Error("Couldn't load trips");
-  const turo = (t.data || []).filter((r) => isTuroBlockedSource(r.source) && !isBlockedDateCancelled(r));
+  const turoRows = (t.data || []).filter((r) => isTuroBlockedSource(r.source));
+  // Drops cancelled trips and a trip that was imported twice.
+  const turo = dedupeActiveTuroRows(turoRows) as typeof turoRows;
   return { bookings: b.data || [], turo };
 }
 
@@ -155,8 +158,9 @@ const earnings: LifeboardTool = {
       row.trips += 1;
       per.set(k, row);
     };
-    for (const b of bookings) {
-      if (!REVENUE_STATUSES.includes(String(b.status))) continue;
+    for (const raw of bookings) {
+      if (!isRevenueStatus(raw.status)) continue;
+      const b = withContractTotals(raw);
       add(b.vehicle_id, "nextgear", prorateBookingRevenueInRange(Number(b.total_price) || 0, b.pickup_date, b.return_date, from, to));
     }
     for (const r of turo) {
