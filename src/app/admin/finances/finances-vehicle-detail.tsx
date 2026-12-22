@@ -25,6 +25,7 @@ import {
   CATEGORY_COLORS,
   CATEGORY_ICONS,
 } from "./finances-shared";
+import type { FinanceDateRange } from "@/lib/finance/all-time";
 import { getVehicleDetail } from "./use-finances-mutations";
 import { formatStatusLabel } from "@/lib/utils/status-colors";
 
@@ -32,7 +33,7 @@ type VehicleDetailData = NonNullable<ReturnType<typeof getVehicleDetail>>;
 
 interface FinancesVehicleDetailProps {
   detail: VehicleDetailData;
-  dateRange: { from: string; to: string };
+  dateRange: FinanceDateRange;
   onBack: () => void;
 }
 
@@ -75,6 +76,9 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                 {vehicle.isFinanced ? "Vehicle Price" : "Purchase Price"}
               </p>
               <p className="text-2xl font-bold mt-1">{fmtCurrency(vehicle.purchasePrice ?? 0)}</p>
+              {!vehicle.isFinanced && !dateRange.allTime && (
+                <p className="text-gray-300 text-xs mt-1">Counted as an expense in All time only</p>
+              )}
             </div>
             {financingInfo && (
               <>

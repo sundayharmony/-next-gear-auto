@@ -18,6 +18,7 @@ import {
   prorateTripRevenueInRange,
 } from "@/lib/finance/booking-proration";
 import { getVehicleDisplayName } from "@/lib/types";
+import { purchaseCostInRange, type FinanceDateRange } from "@/lib/finance/all-time";
 import { isRevenueStatus } from "@/lib/finance/revenue-status";
 import { isPartialMonth } from "@/lib/finance/chart-data";
 import { paidTicketCosts, type FinanceTicketRow } from "@/lib/finance/ticket-costs";
@@ -34,9 +35,11 @@ function buildMonthRange(fromDate: string, toDate: string) {
   const startD = new Date(fromDate + "T12:00:00");
   const endD = new Date(toDate + "T12:00:00");
   const cursor = new Date(startD.getFullYear(), startD.getMonth(), 1);
+  // "Jan" alone is ambiguous once the range crosses a year.
+  const oneYear = startD.getFullYear() === endD.getFullYear();
   while (cursor <= endD) {
     const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
-    months[key] = cursor.toLocaleDateString("en-US", { month: "short" });
+    months[key] = cursor.toLocaleDateString("en-US", oneYear ? { month: "short" } : { month: "short", year: "2-digit" });
     cursor.setMonth(cursor.getMonth() + 1);
   }
   return months;
@@ -49,7 +52,7 @@ export interface FinancesComputedInput {
   vehicles: Vehicle[];
   maintenance: FinanceMaintenanceRecord[];
   tickets: FinanceTicketRow[];
-  dateRange: { from: string; to: string };
+  dateRange: FinanceDateRange;
 }
 
 function isActiveTuroFinanceBlock(block: BlockedDateFinanceEntry): boolean {
@@ -407,7 +410,7 @@ export function useFinancesComputed({
         // column adds up to Total Revenue.
         const revenue = bookingRevenue + turoRevenue;
         const expenseTotal = vExpenses.reduce((sum, expense) => sum + (expense.amount ?? 0), 0);
-        const vehicleCost = vehicle.isFinanced ? 0 : (vehicle.purchasePrice ?? 0);
+        const vehicleCost = purchaseCostInRange(vehicle, dateRange);
 
         const totalDaysInRange = Math.max(1, countInclusiveTripDays(dateRange.from, dateRange.to));
         let bookedDays = 0;

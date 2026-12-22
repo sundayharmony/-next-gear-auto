@@ -60,6 +60,7 @@ export default function AdminFinancesPage() {
     setDraftDateRange,
     draftDirty,
     defaultDateRange,
+    showAllTime,
   } = useFinancesData();
   const { success, setSuccess } = useAutoToast();
   const [activeTab, setActiveTab] = useState<FinancesTabId>("overview");
@@ -203,15 +204,24 @@ export default function AdminFinancesPage() {
                   </button>
                 )}
               </div>
-              <button
-                onClick={() => {
-                  setDraftDateRange(defaultDateRange);
-                  setDateRange(defaultDateRange);
-                }}
-                className="text-xs text-violet-600 hover:text-violet-800 font-medium transition-colors self-start"
-              >
-                Reset YTD
-              </button>
+              <div className="flex gap-4">
+                <button
+                  onClick={() => {
+                    setDraftDateRange(defaultDateRange);
+                    setDateRange(defaultDateRange);
+                  }}
+                  className="text-xs text-violet-600 hover:text-violet-800 font-medium transition-colors"
+                >
+                  Reset YTD
+                </button>
+                <button
+                  onClick={showAllTime}
+                  aria-pressed={Boolean(dateRange.allTime)}
+                  className={`text-xs text-violet-600 hover:text-violet-800 transition-colors ${dateRange.allTime ? "font-bold underline" : "font-medium"}`}
+                >
+                  All time
+                </button>
+              </div>
             </div>
           </div>
           <div className="w-full lg:overflow-visible overflow-x-auto scrollbar-hide -mx-1 px-1">

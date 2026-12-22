@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { EditingExpense, UnifiedExpense, Vehicle } from "./finances-shared";
 import type { FinanceBooking, FinanceExpense } from "./use-finances-data";
+import type { FinanceDateRange } from "@/lib/finance/all-time";
 import type { MonthlyMoneyPoint } from "@/lib/finance/chart-data";
 
 export type FinancesTabId = "overview" | "expenses" | "revenue" | "profit" | "vehicles";
@@ -56,7 +57,7 @@ export interface TuroRevenueEntry {
 }
 
 export interface FinancesTabProps {
-  dateRange: { from: string; to: string };
+  dateRange: FinanceDateRange;
   vehicles: Vehicle[];
   expenses: FinanceExpense[];
   summaryData: FinancesSummaryData;

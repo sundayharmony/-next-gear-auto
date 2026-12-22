@@ -41,6 +41,7 @@ function DetailsButton({ label, onClick }: { label: string; onClick: () => void 
 }
 
 export function OverviewTab({
+  dateRange,
   summaryData,
   cashFlowData,
   dailyEarningsData,
@@ -210,7 +211,7 @@ export function OverviewTab({
               <CardContent className="p-4 sm:p-5">
                 <SectionHeader
                   title="Vehicle Profitability"
-                  subtitle="Ranked by profit — tap to view details"
+                  subtitle={`Ranked by profit, tap to view details. ${dateRange.allTime ? "Expenses include" : "All time adds"} the price of cars bought outright.`}
                 />
                 {vehicleAnalytics.length === 0 ? (
                   <p className="text-sm text-ink-dim text-center py-8">No vehicles found</p>

@@ -8,7 +8,9 @@ import { fetchAllPages } from "@/lib/utils/fetch-all-pages";
 import { withContractTotals } from "@/lib/utils/recurring-booking";
 import { dedupeActiveTuroRows } from "@/lib/admin/turo-blocked-fetch";
 import { isTuroBlockedSource } from "@/lib/utils/blocked-dates";
-import type { FinanceTicketRow } from "@/lib/finance/ticket-costs";
+import { paidTicketCosts, type FinanceTicketRow } from "@/lib/finance/ticket-costs";
+import { allTimeRange, type FinanceDateRange } from "@/lib/finance/all-time";
+import { listFinancingPayments } from "@/lib/utils/financing";
 import type { Vehicle as SharedVehicle } from "@/lib/types";
 
 export interface FinanceBooking {
@@ -84,6 +86,15 @@ async function fetchFinanceBlockedDates(): Promise<BlockedDateFinanceEntry[]> {
   return [...rows.filter((r) => !isTuroBlockedSource(r.source)), ...turo];
 }
 
+/** Null when the payment day is invalid; the totals skip that vehicle's loan too. */
+function firstLoanPayment(vehicle: FinanceVehicle): string | null {
+  try {
+    return listFinancingPayments(vehicle)[0]?.date ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function useFinancesData() {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +107,7 @@ export function useFinancesData() {
     []
   );
 
-  const [dateRange, setDateRange] = useState(defaultDateRange);
+  const [dateRange, setDateRange] = useState<FinanceDateRange>(defaultDateRange);
   const [draftDateRange, setDraftDateRange] = useState(defaultDateRange);
   const draftDirty = draftDateRange.from !== dateRange.from || draftDateRange.to !== dateRange.to;
 
@@ -162,6 +173,23 @@ export function useFinancesData() {
     await queryClient.invalidateQueries({ queryKey: staffKeys.finances(dateRange) });
   }, [queryClient, dateRange]);
 
+  /** Everything on record up to today, including the price of cars bought outright. */
+  const showAllTime = () => {
+    const range = allTimeRange(
+      [
+        ...(bookingsQ.data ?? []).map((b) => b.pickup_date),
+        ...(blockedDatesQ.data ?? []).filter((b) => isTuroBlockedSource(b.source)).map((b) => b.start_date),
+        ...(expensesQ.data ?? []).map((e) => e.date),
+        ...(maintenanceQ.data ?? []).map((m) => m.completedDate || m.scheduledDate || m.createdAt),
+        ...paidTicketCosts(ticketsQ.data ?? []).map((t) => t.date),
+        ...(vehiclesQ.data ?? []).map(firstLoanPayment),
+      ],
+      getLocalYmd(new Date())
+    );
+    setDraftDateRange({ from: range.from, to: range.to });
+    setDateRange(range);
+  };
+
   return {
     bookings: bookingsQ.data ?? [],
     blockedDates: blockedDatesQ.data ?? [],
@@ -179,5 +207,6 @@ export function useFinancesData() {
     setDraftDateRange,
     draftDirty,
     defaultDateRange,
+    showAllTime,
   };
 }

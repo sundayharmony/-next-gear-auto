@@ -9,6 +9,7 @@ import {
   prorateBookingRevenueInRange,
 } from "@/lib/finance/booking-proration";
 import { countInclusiveTripDays } from "@/lib/utils/turo-blocked-date";
+import { purchaseCostInRange, type FinanceDateRange } from "@/lib/finance/all-time";
 import { exportToCSV } from "@/lib/utils/csv-export";
 import { logger } from "@/lib/utils/logger";
 import { staffKeys, useStaffMutation } from "@/lib/hooks/use-staff-query";
@@ -207,7 +208,7 @@ export function getVehicleDetail(
   revenueBookings: FinanceBooking[],
   turoRevenueEntries: TuroRevenueEntry[],
   allExpenses: UnifiedExpense[],
-  dateRange: { from: string; to: string }
+  dateRange: FinanceDateRange
 ) {
   const vehicle = vehicles.find((v) => v.id === vehicleId);
   if (!vehicle) return null;
@@ -229,10 +230,11 @@ export function getVehicleDetail(
   const revenue = bookingRevenue + turoRevenue;
   const vExpenses = allExpenses.filter((e) => e.vehicle_id === vehicleId);
   const expenseTotal = vExpenses.reduce((s, e) => s + (e.amount ?? 0), 0);
-  const effectiveCost = vehicle.isFinanced ? 0 : (vehicle.purchasePrice ?? 0);
+  const effectiveCost = purchaseCostInRange(vehicle, dateRange);
   const financingInfo = vehicle.isFinanced ? calculateFinancing(vehicle) : null;
   const profit = revenue - expenseTotal - effectiveCost;
-  const totalCost = expenseTotal + effectiveCost;
+  // ROI is measured against everything put into the car, so the price stays in the base for any range.
+  const totalCost = expenseTotal + (vehicle.isFinanced ? 0 : (vehicle.purchasePrice ?? 0));
   const roi = totalCost > 0 ? ((profit / totalCost) * 100).toFixed(1) : "0.0";
   const totalDays = Math.max(1, countInclusiveTripDays(dateRange.from, dateRange.to));
   let bookedDays = 0;
