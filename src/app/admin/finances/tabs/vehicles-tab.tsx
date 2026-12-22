@@ -6,12 +6,12 @@ import { onActivateKeys } from "@/lib/utils/activate-keys";
 import { SectionHeader, fmtCurrency } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
 
-export function VehiclesTab({ vehicleAnalytics, setSelectedVehicleId }: FinancesTabProps) {
+export function VehiclesTab({ dateRange, vehicleAnalytics, setSelectedVehicleId }: FinancesTabProps) {
   return (
           <div className="space-y-4">
             <SectionHeader
               title="Fleet Performance"
-              subtitle="Click any vehicle for full financial breakdown"
+              subtitle={`Click any vehicle for full financial breakdown. ${dateRange.allTime ? "Expenses include" : "All time adds"} the price of cars bought outright.`}
             />
             {vehicleAnalytics.length === 0 ? (
               <p className="text-sm text-ink-dim text-center py-12">No vehicles found</p>
