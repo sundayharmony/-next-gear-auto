@@ -22,6 +22,7 @@ import { formatCurrency, formatDate } from "@/lib/utils/date-helpers";
 import { exportToCSV } from "@/lib/utils/csv-export";
 import type { OwnerBooking, OwnerBookingStatus } from "@/lib/types";
 import { formatYyyyMmDdLocal } from "@/lib/utils/booking-dates";
+import { isRevenueBooking } from "@/lib/owner/finance";
 import { onActivateKeys } from "@/lib/utils/activate-keys";
 
 export default function OwnerFinancePage() {
@@ -46,6 +47,7 @@ export default function OwnerFinancePage() {
   const filteredTotals = useMemo(() => {
     return filtered.reduce(
       (acc, b) => {
+        if (!isRevenueBooking(b.rawStatus)) return acc;
         acc.gross += b.grossRevenue;
         acc.payout += b.ownerPayout;
         return acc;

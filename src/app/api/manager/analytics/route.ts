@@ -2,14 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyManagerWithPanelAccess } from "@/lib/auth/admin-check";
 import { isManagerFeatureEnabled } from "@/lib/config/feature-flags";
+import { countInclusiveTripDays } from "@/lib/utils/turo-blocked-date";
+import { countBookedDaysInRange } from "@/lib/finance/booking-proration";
 import { logger } from "@/lib/utils/logger";
-
-function dateDiffInDays(start: string, end: string): number {
-  const startDate = new Date(start);
-  const endDate = new Date(end);
-  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return 0;
-  return Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / 86400000));
-}
 
 export async function GET(req: NextRequest) {
   if (!isManagerFeatureEnabled("managerAnalytics")) {
@@ -33,8 +28,9 @@ export async function GET(req: NextRequest) {
     if (managerId) {
       query = query.eq("created_by_user_id", managerId);
     }
-    if (from) query = query.gte("pickup_date", from);
-    if (to) query = query.lte("return_date", to);
+    // Any trip that touches the range counts, not only those that start and end inside it.
+    if (from) query = query.gte("return_date", from);
+    if (to) query = query.lte("pickup_date", to);
 
     const { data, error } = await query;
     if (error) {
@@ -49,7 +45,17 @@ export async function GET(req: NextRequest) {
       return acc;
     }, {});
 
-    const totalBookedDays = rows.reduce((sum, row) => sum + dateDiffInDays(row.pickup_date, row.return_date), 0);
+    // Cancelled trips and no-shows never used the car. Days are counted the way Finances does.
+    const drivenTrips = rows.filter((row) => row.status !== "cancelled" && row.status !== "no-show");
+    const totalBookedDays = drivenTrips.reduce(
+      (sum, row) =>
+        sum + countBookedDaysInRange(row.pickup_date, row.return_date, from || "0001-01-01", to || "9999-12-31"),
+      0
+    );
+    const tripDays = drivenTrips.reduce(
+      (sum, row) => sum + countInclusiveTripDays(row.pickup_date, row.return_date),
+      0
+    );
     const vehicleIds = new Set(rows.map((row) => row.vehicle_id).filter(Boolean));
     const uniqueVehicles = vehicleIds.size;
 
@@ -60,7 +66,7 @@ export async function GET(req: NextRequest) {
         totalBookedDays,
         uniqueVehicles,
         statusCounts,
-        avgBookingDurationDays: rows.length > 0 ? Number((totalBookedDays / rows.length).toFixed(2)) : 0,
+        avgBookingDurationDays: drivenTrips.length > 0 ? Number((tripDays / drivenTrips.length).toFixed(2)) : 0,
         leakageSentinel: {
           expectedOrigin: "manager_panel",
           checkedRows: rows.length,

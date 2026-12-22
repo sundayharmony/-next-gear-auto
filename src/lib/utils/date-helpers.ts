@@ -111,5 +111,5 @@ export function daysBetween(date1: string | null | undefined, date2: string | nu
   const diffTime = d2.getTime() - d1.getTime();
   // Return 0 if date2 is before date1 (negative days), do not mask with Math.abs
   if (diffTime < 0) return 0;
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return Math.round(diffTime / (1000 * 60 * 60 * 24)); // round: clock changes make 23/25-hour days
 }

@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { getLocalYmd } from "@/lib/utils/date-helpers";
-import { logger } from "@/lib/utils/logger";
 import { staffKeys, staffQueryFetcher } from "@/lib/hooks/use-staff-query";
+import { fetchAllPages } from "@/lib/utils/fetch-all-pages";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
+import { dedupeActiveTuroRows } from "@/lib/admin/turo-blocked-fetch";
+import { isTuroBlockedSource } from "@/lib/utils/blocked-dates";
 import type { FinanceTicketRow } from "@/lib/finance/ticket-costs";
 import type { Vehicle as SharedVehicle } from "@/lib/types";
 
@@ -16,6 +19,7 @@ export interface FinanceBooking {
   pickup_date: string;
   return_date: string;
   created_at: string;
+  admin_notes?: string | null;
 }
 
 export interface FinanceMaintenanceRecord {
@@ -49,21 +53,35 @@ export interface BlockedDateFinanceEntry {
   earnings: number | null;
   reason?: string | null;
   cancelled_at?: string | null;
+  created_at?: string | null;
 }
 
 export type FinanceVehicle = SharedVehicle;
 
-async function fetchFinanceResource<T>(url: string, optional = false): Promise<T[]> {
-  try {
-    const data = await staffQueryFetcher<T[]>(url);
-    return Array.isArray(data) ? data : [];
-  } catch (err) {
-    if (optional) {
-      logger.warn(`Failed to fetch optional finance resource ${url}:`, err);
-      return [];
-    }
-    throw err;
-  }
+async function fetchFinanceResource<T>(url: string): Promise<T[]> {
+  const data = await staffQueryFetcher<T[]>(url);
+  return Array.isArray(data) ? data : [];
+}
+
+const BOOKINGS_PAGE_SIZE = 500;
+
+/** Every booking, with recurring rentals carrying the price of all their weeks (not just one). */
+async function fetchFinanceBookings(): Promise<FinanceBooking[]> {
+  const rows = await fetchAllPages(
+    (page) =>
+      fetchFinanceResource<FinanceBooking>(`/api/admin/bookings?limit=${BOOKINGS_PAGE_SIZE}&page=${page}`),
+    BOOKINGS_PAGE_SIZE
+  );
+  return rows.map((b) => withContractTotals(b));
+}
+
+/** Blocked dates with a Turo trip that was imported twice counted once. */
+async function fetchFinanceBlockedDates(): Promise<BlockedDateFinanceEntry[]> {
+  const rows = await fetchFinanceResource<BlockedDateFinanceEntry>("/api/admin/blocked-dates");
+  const turo = dedupeActiveTuroRows(
+    rows.filter((r) => isTuroBlockedSource(r.source)) as unknown as Record<string, unknown>[]
+  ) as unknown as BlockedDateFinanceEntry[];
+  return [...rows.filter((r) => !isTuroBlockedSource(r.source)), ...turo];
 }
 
 export function useFinancesData() {
@@ -88,12 +106,12 @@ export function useFinancesData() {
     queries: [
       {
         queryKey: [...financeKey, "bookings"],
-        queryFn: () => fetchFinanceResource<FinanceBooking>("/api/admin/bookings"),
+        queryFn: fetchFinanceBookings,
         staleTime: 30_000,
       },
       {
         queryKey: [...financeKey, "blockedDates"],
-        queryFn: () => fetchFinanceResource<BlockedDateFinanceEntry>("/api/admin/blocked-dates", true),
+        queryFn: fetchFinanceBlockedDates,
         staleTime: 30_000,
       },
       {
@@ -108,12 +126,12 @@ export function useFinancesData() {
       },
       {
         queryKey: [...financeKey, "maintenance"],
-        queryFn: () => fetchFinanceResource<FinanceMaintenanceRecord>("/api/admin/maintenance", true),
+        queryFn: () => fetchFinanceResource<FinanceMaintenanceRecord>("/api/admin/maintenance"),
         staleTime: 30_000,
       },
       {
         queryKey: [...financeKey, "tickets"],
-        queryFn: () => fetchFinanceResource<FinanceTicketRow>("/api/admin/tickets", true),
+        queryFn: () => fetchFinanceResource<FinanceTicketRow>("/api/admin/tickets"),
         staleTime: 30_000,
       },
     ],
@@ -123,11 +141,22 @@ export function useFinancesData() {
 
   const loading = results.some((q) => q.isLoading);
 
+  // Any missing source makes the totals wrong, so say which one instead of showing them as complete.
+  const missing = [
+    bookingsQ.error && "bookings",
+    blockedDatesQ.error && "Turo trips",
+    expensesQ.error && "expenses",
+    vehiclesQ.error && "vehicles",
+    maintenanceQ.error && "maintenance",
+    ticketsQ.error && "tickets",
+  ].filter(Boolean);
+  const loadError = missing.length
+    ? `Couldn't load ${missing.join(", ")}, so the totals below are incomplete. Refresh to try again.`
+    : null;
+
   useEffect(() => {
-    const fetchError =
-      bookingsQ.error?.message || expensesQ.error?.message || vehiclesQ.error?.message || null;
-    if (fetchError) setError(fetchError);
-  }, [bookingsQ.error, expensesQ.error, vehiclesQ.error]);
+    if (loadError) setError(loadError);
+  }, [loadError]);
 
   const fetchData = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: staffKeys.finances(dateRange) });

@@ -3,6 +3,9 @@ import Link from "next/link";
 import { adminFetch } from "@/lib/utils/admin-fetch";
 import type { LucideIcon } from "lucide-react";
 import { Car, Calendar, CalendarDays, Users, ArrowRight, Tag, Star, BarChart3, ClipboardList, Wrench, Settings, ShieldBan, ScanLine } from "lucide-react";
+import { fetchAllPages } from "@/lib/utils/fetch-all-pages";
+import { dedupeActiveTuroRows } from "@/lib/admin/turo-blocked-fetch";
+import { isTuroBlockedSource } from "@/lib/utils/blocked-dates";
 import { AdminCard } from "@/components/admin/admin-shell";
 import { addDaysToYmd, formatTime } from "@/lib/utils/date-helpers";
 import { cn } from "@/lib/utils/cn";
@@ -22,6 +25,16 @@ export interface BookingRow {
   created_at: string;
   is_overdue: boolean;
   is_payment_overdue: boolean;
+  admin_notes?: string | null;
+}
+
+export interface TuroTripRow {
+  vehicle_id: string;
+  start_date: string;
+  end_date: string;
+  source: string;
+  earnings?: number | string | null;
+  reason?: string | null;
 }
 
 export interface VehicleRow {
@@ -80,6 +93,31 @@ export async function fetchJsonData<T>(path: string, signal?: AbortSignal): Prom
   } catch {
     return null;
   }
+}
+
+async function fetchRequired<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+  const res = await adminFetch(path, { signal });
+  const json = await res.json();
+  if (!res.ok || !json.success) throw new Error(json.message || `HTTP ${res.status}`);
+  return (json.data || []) as T[];
+}
+
+const BOOKINGS_PAGE_SIZE = 200;
+
+/** Every booking. Without paging the API returns only the newest 50, which cut the all-time totals short. */
+export function fetchAllBookings(signal?: AbortSignal): Promise<Record<string, unknown>[]> {
+  return fetchAllPages(
+    (page) => fetchRequired(`/api/bookings?page=${page}&per_page=${BOOKINGS_PAGE_SIZE}`, signal),
+    BOOKINGS_PAGE_SIZE
+  );
+}
+
+/** Turo trips that weren't cancelled, each counted once. */
+export async function fetchTuroTrips(signal?: AbortSignal): Promise<TuroTripRow[]> {
+  const rows = await fetchRequired<TuroTripRow>("/api/admin/blocked-dates", signal);
+  return dedupeActiveTuroRows(
+    rows.filter((r) => isTuroBlockedSource(r.source)) as unknown as Record<string, unknown>[]
+  ) as unknown as TuroTripRow[];
 }
 
 /** Calendar day from DB date or ISO datetime (YYYY-MM-DD). */
@@ -159,7 +197,7 @@ export function buildHighlights(
   return { pickups, returns, maintenance: maintList };
 }
 
-export function buildFleetStatus(todayStr: string, allVehicles: VehicleRow[] | null, bookings: BookingRow[]): FleetStatus | null {
+export function buildFleetStatus(todayStr: string, allVehicles: VehicleRow[] | null, bookings: BookingRow[], turoTrips: TuroTripRow[] = []): FleetStatus | null {
   const vehicles = (allVehicles || []).filter((v) => !v.outOfService);
   if (vehicles.length === 0) return null;
   const onRentIds = new Set(
@@ -171,6 +209,9 @@ export function buildFleetStatus(todayStr: string, allVehicles: VehicleRow[] | n
       })
       .map((b) => b.vehicle_id)
   );
+  for (const t of turoTrips) {
+    if (t.start_date <= todayStr && t.end_date >= todayStr) onRentIds.add(t.vehicle_id);
+  }
   let onRent = 0;
   let service = 0;
   let available = 0;

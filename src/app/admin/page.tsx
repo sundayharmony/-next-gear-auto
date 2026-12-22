@@ -2,7 +2,10 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { adminFetch } from "@/lib/utils/admin-fetch";
+import { formatWholeCurrency } from "@/lib/finance/chart-data";
+import { isRevenueStatus } from "@/lib/finance/revenue-status";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
+import { resolveTuroTripRevenue } from "@/lib/utils/turo-blocked-date";
 import { Car, DollarSign, Calendar, TrendingUp, Clock, ArrowRight, AlertCircle, Wrench, RefreshCw, CheckCircle2, Sparkles, MapPin, FileText, AlertTriangle, CircleDollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +22,7 @@ import { logger } from "@/lib/utils/logger";
 import { cn } from "@/lib/utils/cn";
 import {
   type BookingRow, type VehicleRow, type DashboardData, type MaintenanceRow, type TodayHighlightLists,
-  formatCurrency, buildHighlights, buildFleetStatus, QUICK_ACTIONS, STATUS_DOT, STATUS_TEXT, HighlightColumn, AttentionChip, FleetStatusCard, fetchJsonData } from "./_dashboard/dashboard-widgets";
+  formatCurrency, buildHighlights, buildFleetStatus, QUICK_ACTIONS, STATUS_DOT, STATUS_TEXT, HighlightColumn, AttentionChip, FleetStatusCard, fetchJsonData, fetchAllBookings, fetchTuroTrips } from "./_dashboard/dashboard-widgets";
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -37,22 +40,17 @@ export default function AdminDashboardPage() {
       const todayStr = getLocalYmd(new Date());
 
       // Independent requests in parallel — the dashboard used to wait for bookings before asking for maintenance.
-      const [bookingsRes, maintenanceRows, vehicles] = await Promise.all([
-        adminFetch("/api/bookings", { signal }),
+      const [rawBookings, turoTrips, maintenanceRows, vehicles] = await Promise.all([
+        fetchAllBookings(signal),
+        fetchTuroTrips(signal),
         fetchJsonData<MaintenanceRow[]>(
           `/api/admin/maintenance?from=${encodeURIComponent(todayStr)}&to=${encodeURIComponent(todayStr)}`,
           signal
         ),
         fetchJsonData<VehicleRow[]>("/api/admin/vehicles", signal),
       ]);
-      if (!bookingsRes.ok) throw new Error(`HTTP ${bookingsRes.status}`);
-      const result = await bookingsRes.json();
-      if (!result.success) {
-        setError(true);
-        return;
-      }
 
-      const allBookings: BookingRow[] = (result.data || []).map((b: Record<string, unknown>) => ({
+      const allBookings: BookingRow[] = rawBookings.map((b) => ({
         id: String(b.id),
         customer_name: String(b.customer_name ?? ""),
         vehicleName: String(b.vehicleName ?? ""),
@@ -65,13 +63,16 @@ export default function AdminDashboardPage() {
         deposit: b.deposit !== undefined && b.deposit !== null ? Number(b.deposit) : undefined,
         status: String(b.status ?? ""),
         created_at: String(b.created_at ?? ""),
+        admin_notes: b.admin_notes ? String(b.admin_notes) : null,
         is_overdue: b.is_overdue === true,
         is_payment_overdue: b.is_payment_overdue === true,
       }));
 
       const bookings = allBookings.filter((b) => b.status !== "cancelled");
-      const revenueBookings = bookings.filter((b) => ["confirmed", "active", "completed"].includes(b.status));
-      const totalRevenue = revenueBookings.reduce((sum, b) => sum + (b.total_price ?? 0), 0);
+      const revenueBookings = bookings.filter((b) => isRevenueStatus(b.status));
+      const totalRevenue =
+        revenueBookings.reduce((sum, b) => sum + (withContractTotals(b).total_price ?? 0), 0) +
+        turoTrips.reduce((sum, t) => sum + resolveTuroTripRevenue(t), 0);
       const totalDeposits = revenueBookings.reduce((sum, b) => sum + (b.deposit ?? 0), 0);
 
       const needsAction = bookings.filter(
@@ -93,7 +94,7 @@ export default function AdminDashboardPage() {
         totalRevenue,
         totalDeposits,
         recentBookings,
-        fleet: buildFleetStatus(todayStr, vehicles, bookings),
+        fleet: buildFleetStatus(todayStr, vehicles, bookings, turoTrips),
       });
       setUpdatedAt(new Date());
     } catch (err) {
@@ -180,8 +181,8 @@ export default function AdminDashboardPage() {
                 { label: "Active rentals", value: data.activeBookings, icon: Car, color: "text-blue-600", bg: "bg-blue-50", href: "/admin/bookings?status=active" },
                 { label: "Confirmed", value: data.confirmedBookings, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50", href: "/admin/bookings?status=confirmed" },
                 { label: "Pending", value: data.pendingBookings, icon: Clock, color: "text-yellow-600", bg: "bg-yellow-50", href: "/admin/bookings?status=pending" },
-                { label: "Revenue (all time)", value: formatCurrency(data.totalRevenue ?? 0), icon: DollarSign, color: "text-green-600", bg: "bg-green-50", href: "/admin/finances" },
-                { label: "Collected (all time)", value: formatCurrency(data.totalDeposits ?? 0), icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", href: "/admin/finances" },
+                { label: "Revenue (all time)", value: formatWholeCurrency(data.totalRevenue ?? 0), icon: DollarSign, color: "text-green-600", bg: "bg-green-50", href: "/admin/finances" },
+                { label: "Collected on bookings", value: formatWholeCurrency(data.totalDeposits ?? 0), icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", href: "/admin/finances" },
               ].map((stat) => (
                 <AdminStatCard
                   key={stat.label}

@@ -2,6 +2,7 @@ import type {
   OwnerBookingStatus,
   PayoutBreakdown,
 } from "@/lib/types";
+import { isRevenueStatus } from "@/lib/finance/revenue-status";
 
 /**
  * Owner payout math — the single source of truth shared by API routes and the
@@ -94,18 +95,18 @@ export function deriveOwnerStatus(
   const status = (rawStatus || "").toLowerCase();
   if (status === "cancelled" || status === "no-show") return "cancelled";
   if (status === "completed") return "completed";
+  // A request nobody approved or paid for never became a trip once its dates have passed.
+  if (status === "pending" || status === "pending_approval") {
+    return returnDate < today ? "cancelled" : "upcoming";
+  }
   if (returnDate < today) return "completed";
   if (pickupDate > today) return "upcoming";
-  // confirmed/active/pending and currently within the window
-  if (status === "pending") return "upcoming";
   return "active";
 }
 
-/** Bookings that actually generate revenue for the owner (exclude cancelled). */
+/** Turo trips and bookings that count as earned money, by the same rule as Finances. */
 export function isRevenueBooking(rawStatus: string): boolean {
-  const status = (rawStatus || "").toLowerCase();
-  if (status === "turo") return true;
-  return status !== "cancelled" && status !== "no-show";
+  return (rawStatus || "").toLowerCase() === "turo" || isRevenueStatus(rawStatus);
 }
 
 export function isOwnerTuroBooking(booking: { kind?: string; id?: string }): boolean {

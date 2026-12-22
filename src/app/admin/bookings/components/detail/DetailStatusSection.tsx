@@ -24,6 +24,7 @@ import { STATUS_STEPS, TIME_SLOTS } from "../../types";
 import { formatDate, formatTime } from "@/lib/utils/date-helpers";
 import { statusColors, formatStatusLabel } from "@/lib/utils/status-colors";
 import { getStaffVehicleDetailsHref } from "@/lib/admin/staff-vehicle-links";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
 import { isAllowedExternalHref } from "@/lib/utils/safe-url";
 import { LicenseReaderPanel } from "./LicenseReaderPanel";
 import { isAgreementComplete } from "@/lib/agreement/agreement-complete";
@@ -58,6 +59,11 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
     onError,
   } = ctx;
 
+  const activateStep = (idx: number, isLocked: boolean) =>
+    isLocked
+      ? onError("Cannot confirm — the customer has not signed the rental agreement yet.")
+      : handleStatusStepClick(idx);
+
   return (
     <>
       {/* Booking ID & Status */}
@@ -90,12 +96,18 @@ export function DetailStatusSection({ ctx }: DetailStatusSectionProps) {
               return (
                 <React.Fragment key={step}>
                   <div
-                    className={`flex flex-col items-center gap-2 flex-1 ${
+                    {...(isClickable || isLocked
+                      ? {
+                          role: "button",
+                          tabIndex: 0,
+                          "aria-disabled": isLocked,
+                          onKeyDown: onActivateKeys(() => activateStep(idx, isLocked)),
+                        }
+                      : {})}
+                    className={`flex flex-col items-center gap-2 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                       isClickable ? "cursor-pointer" : isLocked ? "cursor-not-allowed opacity-60" : ""
                     }`}
-                    onClick={() =>
-                      isClickable ? handleStatusStepClick(idx) : isLocked ? onError("Cannot confirm — the customer has not signed the rental agreement yet.") : undefined
-                    }
+                    onClick={isClickable || isLocked ? () => activateStep(idx, isLocked) : undefined}
                     title={isLocked ? "Agreement must be signed before confirming" : undefined}
                   >
                     <div

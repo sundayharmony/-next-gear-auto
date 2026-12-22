@@ -85,7 +85,7 @@ function calculateTotalDays(pickupDate: string, returnDate: string): number {
     const returnD = new Date(`${returnDate}T00:00:00`);
     if (isNaN(pickup.getTime()) || isNaN(returnD.getTime())) return 1;
     const diff = (returnD.getTime() - pickup.getTime()) / (1000 * 60 * 60 * 24);
-    return Math.max(1, Math.ceil(diff));
+    return Math.max(1, Math.round(diff));
   } catch {
     return 1;
   }

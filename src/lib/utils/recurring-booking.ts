@@ -38,6 +38,9 @@ const WEEKLY_DUE_JS_DAY: Record<WeeklyDueDay, number> = {
 /** Max roll iterations: ~10y weekly or ~10y daily. */
 const MAX_PERIOD_ROLLS = 4000;
 
+/** Rentals that have ended stop rolling forward and stop collecting new billing periods. */
+const ENDED_STATUSES = ["completed", "cancelled", "no-show"];
+
 export interface RecurringBookingMeta {
   isRecurringLongTerm: boolean;
   /** Defaults to weekly when omitted (legacy notes). */
@@ -240,6 +243,8 @@ export function getBookingBalanceDue(
     effective_total_price?: number | null;
     admin_notes?: string | null;
     pickup_date?: string;
+    return_date?: string;
+    status?: string;
   }
 ): number {
   const billing =
@@ -249,6 +254,8 @@ export function getBookingBalanceDue(
           total_price: booking.total_price,
           deposit: booking.deposit,
           admin_notes: booking.admin_notes,
+          status: booking.status,
+          return_date: booking.return_date,
         })
       : null;
   if (billing) return billing.balanceDue;
@@ -319,7 +326,7 @@ export function getBookingOccupancyEndDate(
   const storedReturnKey = (booking.return_date || "").split("T")[0];
   const meta = parseRecurringBookingMeta(booking.admin_notes);
 
-  if (!isRecurringConfigured(meta)) {
+  if (!isRecurringConfigured(meta) || ENDED_STATUSES.includes(booking.status || "")) {
     return storedReturnKey;
   }
 
@@ -529,6 +536,41 @@ export function countRecurringWeeklyPaymentsDue(
   return listRecurringWeeklyDueDates(pickupDate, weeklyDueDay, todayYyyyMmDd).length;
 }
 
+/** Whole billing periods a recurring rental covers from pickup to `endDate` (at least one). */
+export function countRecurringPeriods(
+  pickupDate: string,
+  meta: RecurringBookingMeta,
+  endDate: string
+): number {
+  const afterPickup = addCalendarDaysYyyyMmDd(pickupDate, 1);
+  return Math.max(1, listRecurringDueDates(afterPickup, meta, endDate.split("T")[0]).length);
+}
+
+/**
+ * The booking with its whole price and end date, for money totals. A recurring rental stores only
+ * one week's (or day's) rate in `total_price`, so adding that up counts a ten-week rental as one
+ * week. Other bookings come back unchanged. `admin_notes` is cleared on the result so running it
+ * through here twice can't multiply the price again.
+ */
+export function withContractTotals<
+  T extends {
+    pickup_date: string;
+    return_date: string;
+    status?: string | null;
+    total_price?: number | null;
+    admin_notes?: string | null;
+  },
+>(booking: T, todayYyyyMmDd: string = getBusinessTodayYyyyMmDd()): T {
+  const meta = parseRecurringBookingMeta(booking.admin_notes);
+  if (!isRecurringConfigured(meta) || !booking.pickup_date || !booking.return_date) return booking;
+  const end = ENDED_STATUSES.includes(booking.status || "")
+    ? booking.return_date.split("T")[0]
+    : getEffectiveReturnDate(booking.return_date, booking.admin_notes, todayYyyyMmDd);
+  const periods = countRecurringPeriods(booking.pickup_date.split("T")[0], meta, end);
+  const total = Math.round((Number(booking.total_price) || 0) * periods * 100) / 100;
+  return { ...booking, return_date: end, total_price: total, admin_notes: null };
+}
+
 export function countRecurringPaymentsDue(
   pickupDate: string,
   meta: RecurringBookingMeta,
@@ -543,6 +585,9 @@ export function getRecurringBillingSummary(
     total_price: number | null | undefined;
     deposit?: number | null;
     admin_notes?: string | null;
+    /** With `return_date`, stops the bill growing once the rental has ended. */
+    status?: string | null;
+    return_date?: string | null;
   },
   todayYyyyMmDd: string = getBusinessTodayYyyyMmDd()
 ): RecurringBillingSummary | null {
@@ -551,7 +596,10 @@ export function getRecurringBillingSummary(
 
   const periodType = getRecurringPeriodType(meta);
   const weeklyRate = Math.max(0, Number(booking.total_price) || 0);
-  const weeksDue = countRecurringPaymentsDue(booking.pickup_date, meta, todayYyyyMmDd);
+  let weeksDue = countRecurringPaymentsDue(booking.pickup_date, meta, todayYyyyMmDd);
+  if (booking.return_date && ENDED_STATUSES.includes(booking.status || "")) {
+    weeksDue = Math.min(weeksDue, countRecurringPeriods(booking.pickup_date, meta, booking.return_date));
+  }
   const contractTotalToDate = Math.round(weeklyRate * weeksDue * 100) / 100;
   const amountReceived = Math.max(0, Number(booking.deposit) || 0);
   const balanceDue = Math.max(0, Math.round((contractTotalToDate - amountReceived) * 100) / 100);
@@ -586,11 +634,10 @@ export function enrichBookingOverdueFields(
   is_payment_overdue: boolean;
 } {
   const meta = parseRecurringBookingMeta(booking.admin_notes);
-  const effectiveReturn = getEffectiveReturnDate(
-    booking.return_date,
-    booking.admin_notes,
-    todayYyyyMmDd
-  );
+  // A rental that has ended keeps the day it came back; only open ones roll forward.
+  const effectiveReturn = ENDED_STATUSES.includes(booking.status)
+    ? booking.return_date
+    : getEffectiveReturnDate(booking.return_date, booking.admin_notes, todayYyyyMmDd);
 
   const billing =
     isRecurringConfigured(meta) && booking.pickup_date
@@ -600,6 +647,8 @@ export function enrichBookingOverdueFields(
             total_price: booking.total_price,
             deposit: booking.deposit,
             admin_notes: booking.admin_notes,
+            status: booking.status,
+            return_date: booking.return_date,
           },
           todayYyyyMmDd
         )

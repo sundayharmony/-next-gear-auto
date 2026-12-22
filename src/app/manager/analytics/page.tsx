@@ -11,6 +11,7 @@ import {
   AdminSection,
 } from "@/components/admin/admin-shell";
 import { AdminEmptyState } from "@/components/admin/ui-feedback";
+import { formatStatusLabel } from "@/lib/utils/status-colors";
 import { useManagerAnalytics } from "@/lib/hooks/use-manager-analytics";
 
 export default function ManagerAnalyticsPage() {
@@ -23,7 +24,7 @@ export default function ManagerAnalyticsPage() {
         title="Manager Analytics"
         subtitle="Non-financial analytics scoped to manager panel bookings only."
         actions={
-          <Button variant="outline" size="sm" className="page-hero-btn-outline hidden sm:inline-flex" onClick={reload}>
+          <Button variant="outline" size="sm" className="page-hero-btn-outline" onClick={reload}>
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Refresh
           </Button>
         }
@@ -69,7 +70,7 @@ export default function ManagerAnalyticsPage() {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                     {statusEntries.map(([status, count]) => (
                       <div key={status} className="rounded-lg border border-hairline p-3">
-                        <p className="text-xs uppercase text-ink-dim">{status}</p>
+                        <p className="text-xs uppercase text-ink-dim">{formatStatusLabel(status)}</p>
                         <p className="text-xl font-semibold text-ink">{count}</p>
                       </div>
                     ))}

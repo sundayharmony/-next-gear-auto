@@ -16,12 +16,10 @@ function roundUpToNickel(n: number): number {
 }
 
 export function calculateRentalDays(pickupDate: string, returnDate: string): number {
-  // Ensure consistent date parsing: append T00:00:00 if date string doesn't contain time component
-  const pickup = new Date(pickupDate.includes("T") ? pickupDate : pickupDate + "T00:00:00");
-  const returnD = new Date(returnDate.includes("T") ? returnDate : returnDate + "T00:00:00");
-  // Time stripping is intentional: we strip time components to calculate days at midnight boundaries
-  const diffTime = returnD.getTime() - pickup.getTime();
-  const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  // Calendar days only: compare the date parts in UTC so clock changes can't add or drop a day.
+  const pickup = new Date(`${pickupDate.split("T")[0]}T00:00:00Z`);
+  const returnD = new Date(`${returnDate.split("T")[0]}T00:00:00Z`);
+  const days = Math.round((returnD.getTime() - pickup.getTime()) / (1000 * 60 * 60 * 24));
   // Guard against NaN and negative dates — throw error instead of silently defaulting
   if (!Number.isFinite(days) || days < 1) {
     throw new Error(
@@ -37,8 +35,10 @@ export function calculateRentalHours(
   pickupTime?: string | null,
   returnTime?: string | null,
 ): number {
-  const pickup = new Date(`${pickupDate}T${pickupTime || "00:00"}:00`);
-  const returnD = new Date(`${returnDate}T${returnTime || "00:00"}:00`);
+  // Clock-face hours, read as UTC. In local time the browser counted 25 hours for a one-day rental
+  // over the autumn clock change while the server (UTC) charged 24, so the quote didn't match.
+  const pickup = new Date(`${pickupDate}T${pickupTime || "00:00"}:00Z`);
+  const returnD = new Date(`${returnDate}T${returnTime || "00:00"}:00Z`);
   const diffHours = Math.ceil((returnD.getTime() - pickup.getTime()) / (1000 * 60 * 60));
 
   if (!Number.isFinite(diffHours) || diffHours < 1) {

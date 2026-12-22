@@ -18,9 +18,10 @@ import {
   AdminSection,
   adminListItemClass,
 } from "@/components/admin/admin-shell";
-import { formatDate } from "@/lib/utils/date-helpers";
+import { formatCurrency, formatDate } from "@/lib/utils/date-helpers";
 import {
   StatCard,
+  fmtCurrency,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
 } from "./finances-shared";
@@ -73,19 +74,19 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
               <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">
                 {vehicle.isFinanced ? "Vehicle Price" : "Purchase Price"}
               </p>
-              <p className="text-2xl font-bold mt-1">${(vehicle.purchasePrice ?? 0).toLocaleString()}</p>
+              <p className="text-2xl font-bold mt-1">{fmtCurrency(vehicle.purchasePrice ?? 0)}</p>
             </div>
             {financingInfo && (
               <>
                 <div>
                   <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">Monthly Payment</p>
-                  <p className="text-2xl font-bold mt-1">${financingInfo.monthlyPayment.toLocaleString()}/mo</p>
-                  <p className="text-ink-dim text-xs mt-1">{financingInfo.paymentsProcessed} payments made</p>
+                  <p className="text-2xl font-bold mt-1">{formatCurrency(financingInfo.monthlyPayment)}/mo</p>
+                  <p className="text-gray-300 text-xs mt-1">{financingInfo.paymentsProcessed} payments made</p>
                 </div>
                 <div>
                   <p className="text-gray-300 text-xs font-medium uppercase tracking-wider">Paid So Far</p>
-                  <p className="text-2xl font-bold mt-1">${financingInfo.totalPaid.toLocaleString()}</p>
-                  <p className="text-ink-dim text-xs mt-1">${financingInfo.remainingBalance.toLocaleString()} remaining</p>
+                  <p className="text-2xl font-bold mt-1">{formatCurrency(financingInfo.totalPaid)}</p>
+                  <p className="text-gray-300 text-xs mt-1">{formatCurrency(financingInfo.remainingBalance)} remaining</p>
                 </div>
               </>
             )}
@@ -99,9 +100,9 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <StatCard label="Revenue" value={`$${revenue.toLocaleString()}`} icon={<DollarSign className="h-4 w-4" />} accent="green" />
-          <StatCard label="Expenses" value={`$${(expenseTotal + effectiveCost).toLocaleString()}`} icon={<Receipt className="h-4 w-4" />} accent="red" />
-          <StatCard label="Profit" value={`$${profit.toLocaleString()}`} icon={<TrendingUp className="h-4 w-4" />} accent={profit >= 0 ? "green" : "red"} />
+          <StatCard label="Revenue" value={fmtCurrency(revenue)} icon={<DollarSign className="h-4 w-4" />} accent="green" />
+          <StatCard label="Expenses" value={fmtCurrency(expenseTotal + effectiveCost)} icon={<Receipt className="h-4 w-4" />} accent="red" />
+          <StatCard label="Profit" value={fmtCurrency(profit)} icon={<TrendingUp className="h-4 w-4" />} accent={profit >= 0 ? "green" : "red"} />
           <StatCard label="Occupancy" value={`${occupancy.toFixed(0)}%`} icon={<Target className="h-4 w-4" />} accent="blue" />
           <StatCard label="Booked Days" value={`${bookedDays}`} icon={<Calendar className="h-4 w-4" />} accent="purple" />
           <StatCard label="Trips" value={`${trips.length}`} icon={<Car className="h-4 w-4" />} accent="amber" />
@@ -150,7 +151,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                           <td className="py-2.5">{formatDate(trip.pickup_date)}</td>
                           <td className="py-2.5">{formatDate(trip.return_date)}</td>
                           <td className="py-2.5 text-right font-semibold">
-                            ${trip.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            {formatCurrency(trip.amount)}
                           </td>
                           <td className="py-2.5 text-right">
                             <Badge variant="secondary" className="text-xs">{formatStatusLabel(trip.status)}</Badge>
@@ -186,7 +187,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between text-sm mb-1">
                             <span className="font-medium capitalize">{cat}</span>
-                            <span className="font-semibold">${amount.toLocaleString()}</span>
+                            <span className="font-semibold">{formatCurrency(amount)}</span>
                           </div>
                           <div className="h-1.5 bg-fill rounded-full overflow-hidden">
                             <div
@@ -229,7 +230,7 @@ export function FinancesVehicleDetail({ detail, dateRange, onBack }: FinancesVeh
                         )}
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-sm font-semibold">${exp.amount.toLocaleString()}</p>
+                        <p className="text-sm font-semibold">{formatCurrency(exp.amount)}</p>
                         <p className="text-xs text-ink-dim">{formatDate(exp.date)}</p>
                       </div>
                     </div>

@@ -16,6 +16,8 @@ import {
   rentalDays,
   DEFAULT_OWNER_PERCENTAGE,
 } from "@/lib/owner/finance";
+import { withContractTotals } from "@/lib/utils/recurring-booking";
+import { dedupeActiveTuroRows } from "@/lib/admin/turo-blocked-fetch";
 import { getTuroDriverFromReason, resolveTuroTripRevenue } from "@/lib/utils/turo-blocked-date";
 import {
   filterActiveTuroTrips,
@@ -24,8 +26,8 @@ import {
   TURO_BLOCKED_SOURCE,
 } from "@/lib/utils/blocked-dates";
 import { isMissingColumnError } from "@/lib/utils/supabase-column-errors";
-import { financingEndDate, readOutOfService } from "@/lib/vehicles/service-status";
 import { logger } from "@/lib/utils/logger";
+import { financingEndDate, readOutOfService } from "@/lib/vehicles/service-status";
 
 interface VehicleRow {
   id: string;
@@ -99,11 +101,11 @@ export async function loadOwnerDataset(
     return { vehicles, vehicleMap, bookings: [], blockedDates: [] };
   }
 
-  const [{ data: bookingRows }, { data: payoutRows }, { data: blockedRows }] = await Promise.all([
+  const [bookingsRes, payoutsRes, blockedRes] = await Promise.all([
     supabase
       .from("bookings")
       .select(
-        "id, vehicle_id, customer_name, pickup_date, return_date, total_price, deposit, status, payment_method, created_at, origin_channel"
+        "id, vehicle_id, customer_name, pickup_date, return_date, total_price, deposit, status, payment_method, created_at, origin_channel, admin_notes"
       )
       .in("vehicle_id", vehicleIds)
       .order("pickup_date", { ascending: false })
@@ -118,6 +120,14 @@ export async function loadOwnerDataset(
       .in("vehicle_id", vehicleIds)
       .order("start_date", { ascending: true }),
   ]);
+
+  // Fail loudly: a missing list would show the owner a lower payout as if it were final.
+  if (bookingsRes.error) throw new Error(`Owner bookings query failed: ${bookingsRes.error.message}`);
+  for (const res of [payoutsRes, blockedRes]) {
+    if (res.error) logger.error("Owner data query failed", res.error);
+  }
+  const payoutRows = payoutsRes.data;
+  const blockedRows = blockedRes.data;
 
   const blockedDates: OwnerBlockedDate[] = filterManualBlockedDates(blockedRows || [])
     .filter(isActiveCalendarBlock)
@@ -147,7 +157,8 @@ export async function loadOwnerDataset(
 
   const today = getBusinessTodayYyyyMmDd();
 
-  const bookings: OwnerBooking[] = (bookingRows || []).map((b) => {
+  const bookings: OwnerBooking[] = (bookingsRes.data || []).map((row) => {
+    const b = withContractTotals(row, today);
     const vehicle = vehicleMap.get(b.vehicle_id as string);
     const ownerPercentage = clampPercentage(
       vehicle?.owner_percentage ?? DEFAULT_OWNER_PERCENTAGE
@@ -195,7 +206,9 @@ export async function loadOwnerDataset(
     );
   }
 
-  const turoBlocks = filterActiveTuroTrips(await fetchOwnerTuroBlocks(supabase, vehicleIds));
+  const turoBlocks = dedupeActiveTuroRows(
+    filterActiveTuroTrips(await fetchOwnerTuroBlocks(supabase, vehicleIds))
+  );
   for (const row of turoBlocks) {
     const vehicleId = String(row.vehicle_id);
     const vehicle = vehicleMap.get(vehicleId);
@@ -263,8 +276,7 @@ async function loadOwnerVehicles(
 
   if (!full.error) return (full.data || []) as VehicleRow[];
   if (!isMissingColumnError(full.error)) {
-    logger.error("Owner vehicles query failed", full.error);
-    return [];
+    throw new Error(`Owner vehicles query failed: ${full.error.message}`);
   }
 
   const fallback = await supabase
@@ -272,8 +284,7 @@ async function loadOwnerVehicles(
     .select(OWNER_VEHICLE_SELECT_BASE)
     .eq("owner_id", ownerId);
   if (fallback.error) {
-    logger.error("Owner vehicles query failed", fallback.error);
-    return [];
+    throw new Error(`Owner vehicles query failed: ${fallback.error.message}`);
   }
   return (fallback.data || []) as VehicleRow[];
 }
@@ -312,8 +323,7 @@ async function fetchOwnerTuroBlocks(
   }
 
   if (error) {
-    logger.error("Owner Turo blocks query failed", error);
-    return [];
+    throw new Error(`Owner Turo trips query failed: ${error.message}`);
   }
   return (data || []) as Record<string, unknown>[];
 }

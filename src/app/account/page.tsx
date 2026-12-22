@@ -21,6 +21,8 @@ import { useVehicles } from "@/lib/hooks/useVehicles";
 import { cn } from "@/lib/utils/cn";
 import { useAuth } from "@/lib/context/auth-context";
 import { formatDate, formatTime } from "@/lib/utils/date-helpers";
+import { isRevenueStatus } from "@/lib/finance/revenue-status";
+import { getBookingDisplayTotal } from "@/lib/utils/recurring-booking";
 import { getVehicleDisplayName } from "@/lib/types";
 import { logger } from "@/lib/utils/logger";
 import { csrfFetch } from "@/lib/utils/csrf-fetch";
@@ -39,6 +41,8 @@ interface BookingData {
   pickup_time?: string;
   return_time?: string;
   total_price: number;
+  /** What a recurring rental has billed so far; total_price is one week's rate. */
+  effective_total_price?: number;
   deposit: number;
   status: string;
   created_at: string;
@@ -93,7 +97,7 @@ export default function AccountPage() {
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
       // Query by both customer_id and email to catch all bookings
-      const params = new URLSearchParams({ customer_email: user.email.toLowerCase().trim() });
+      const params = new URLSearchParams({ customer_email: user.email.toLowerCase().trim(), limit: "200" });
       if (user.id) params.set("customer_id", user.id);
       const res = await fetch(`/api/bookings?${params.toString()}`, { signal: controller.signal });
       clearTimeout(timeoutId);
@@ -166,6 +170,9 @@ export default function AccountPage() {
     ),
     [bookings]
   );
+  // Requests, cancellations and no-shows aren't rentals and cost nothing.
+  const paidBookings = useMemo(() => bookings.filter((b) => isRevenueStatus(b.status)), [bookings]);
+
   const pastBookings = useMemo(() =>
     bookings.filter((b) => ["completed", "cancelled", "no-show"].includes(b.status)),
     [bookings]
@@ -755,7 +762,7 @@ export default function AccountPage() {
                   <Card className="focus-visible:ring-2 focus-visible:ring-violet-500" tabIndex={0}>
                     <CardContent className="p-4 text-center">
                       <Car className="mx-auto h-6 w-6 text-green-500 mb-2" />
-                      <p className="text-2xl font-bold text-ink">{bookings.length}</p>
+                      <p className="text-2xl font-bold text-ink">{paidBookings.length}</p>
                       <p className="text-xs text-ink-dim">Total Rentals</p>
                     </CardContent>
                   </Card>
@@ -763,7 +770,7 @@ export default function AccountPage() {
                     <CardContent className="p-4 text-center">
                       <BarChart3 className="mx-auto h-6 w-6 text-amber-500 mb-2" />
                       <p className="text-2xl font-bold text-ink">
-                        ${(bookings.reduce((sum, b) => sum + (b.total_price ?? 0), 0) || 0).toFixed(0)}
+                        ${paidBookings.reduce((sum, b) => sum + getBookingDisplayTotal(b), 0).toFixed(0)}
                       </p>
                       <p className="text-xs text-ink-dim">Total Spent</p>
                     </CardContent>

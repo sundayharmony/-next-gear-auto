@@ -456,3 +456,75 @@ html:has(.admin-dark)::-webkit-scrollbar-thumb {
 .admin-dark .bg-blue-100.text-blue-700 { background-color: rgba(59, 130, 246, 0.15) !important; color: #60a5fa !important; }
 .admin-dark .bg-orange-100.text-orange-700 { background-color: rgba(249, 115, 22, 0.15) !important; color: #fb923c !important; }
 
+
+/* ═══ Remaining light tints ═══
+   Every coloured Tailwind tint used in the staff panels needs a dark value, or it shows as a pale
+   box or near-black text. tests/dark-mode-coverage.test.ts fails when one is missing. */
+/* Backgrounds */
+.admin-dark .bg-amber-100\/80 { background-color: rgba(245, 158, 11, 0.14) !important; }
+.admin-dark .bg-blue-50\/30 { background-color: rgba(59, 130, 246, 0.05) !important; }
+.admin-dark .bg-blue-50\/40 { background-color: rgba(59, 130, 246, 0.05) !important; }
+.admin-dark .bg-blue-50\/50 { background-color: rgba(59, 130, 246, 0.05) !important; }
+.admin-dark .bg-red-50\/50 { background-color: rgba(239, 68, 68, 0.05) !important; }
+.admin-dark .bg-sky-100\/90 { background-color: rgba(14, 165, 233, 0.16) !important; }
+.admin-dark .bg-teal-100 { background-color: rgba(20, 184, 166, 0.18) !important; }
+.admin-dark .bg-teal-50\/80 { background-color: rgba(20, 184, 166, 0.08) !important; }
+.admin-dark .bg-violet-50\/30 { background-color: rgba(124, 58, 237, 0.05) !important; }
+.admin-dark .active\:bg-red-100:active { background-color: rgba(239, 68, 68, 0.21) !important; }
+.admin-dark .active\:bg-violet-200:active { background-color: rgba(124, 58, 237, 0.31) !important; }
+.admin-dark .active\:bg-violet-50:active { background-color: rgba(124, 58, 237, 0.13) !important; }
+.admin-dark .focus-visible\:bg-violet-50:focus-visible { background-color: rgba(124, 58, 237, 0.13) !important; }
+.admin-dark .group:hover .group-hover\:bg-violet-50\/40 { background-color: rgba(124, 58, 237, 0.08) !important; }
+.admin-dark .hover\:bg-amber-100:hover { background-color: rgba(245, 158, 11, 0.21) !important; }
+.admin-dark .hover\:bg-amber-50:hover { background-color: rgba(245, 158, 11, 0.13) !important; }
+.admin-dark .hover\:bg-blue-100:hover { background-color: rgba(59, 130, 246, 0.21) !important; }
+.admin-dark .hover\:bg-blue-50:hover { background-color: rgba(59, 130, 246, 0.13) !important; }
+.admin-dark .hover\:bg-green-50:hover { background-color: rgba(34, 197, 94, 0.13) !important; }
+.admin-dark .hover\:bg-red-100:hover { background-color: rgba(239, 68, 68, 0.21) !important; }
+.admin-dark .hover\:bg-teal-100:hover { background-color: rgba(20, 184, 166, 0.21) !important; }
+.admin-dark .hover\:bg-violet-100:hover { background-color: rgba(124, 58, 237, 0.21) !important; }
+.admin-dark .hover\:bg-violet-50\/30:hover { background-color: rgba(124, 58, 237, 0.08) !important; }
+.admin-dark .hover\:bg-violet-50\/40:hover { background-color: rgba(124, 58, 237, 0.08) !important; }
+.admin-dark .hover\:bg-violet-50\/60:hover { background-color: rgba(124, 58, 237, 0.09) !important; }
+.admin-dark .hover\:bg-yellow-100:hover { background-color: rgba(234, 179, 8, 0.21) !important; }
+.admin-dark .bg-white\/70 { background-color: rgba(17, 17, 17, 0.75) !important; }
+.admin-dark .bg-gray-200\/80 { background-color: rgba(100, 100, 100, 0.28) !important; }
+.admin-dark .hover\:bg-white\/90:hover { background-color: rgba(42, 42, 42, 0.95) !important; }
+/* Text */
+.admin-dark .text-amber-600 { color: #fbbf24 !important; }
+.admin-dark .text-blue-900 { color: #93c5fd !important; }
+.admin-dark .text-blue-900\/90 { color: #93c5fd !important; }
+.admin-dark .text-indigo-600 { color: #818cf8 !important; }
+.admin-dark .text-orange-600 { color: #fb923c !important; }
+.admin-dark .text-red-600 { color: #f87171 !important; }
+.admin-dark .text-sky-950 { color: #7dd3fc !important; }
+.admin-dark .text-teal-700 { color: #2dd4bf !important; }
+.admin-dark .text-teal-800 { color: #5eead4 !important; }
+.admin-dark .text-teal-900 { color: #5eead4 !important; }
+.admin-dark .text-violet-600 { color: #a78bfa !important; }
+.admin-dark .text-violet-800 { color: #c4b5fd !important; }
+.admin-dark .text-yellow-800 { color: #fde047 !important; }
+.admin-dark .group:hover .group-hover\:text-violet-700 { color: #a78bfa !important; }
+.admin-dark .group:hover .group-hover\:text-violet-900 { color: #c4b5fd !important; }
+.admin-dark .hover\:text-amber-600:hover { color: #fbbf24 !important; }
+.admin-dark .hover\:text-blue-600:hover { color: #60a5fa !important; }
+.admin-dark .hover\:text-blue-700:hover { color: #60a5fa !important; }
+.admin-dark .hover\:text-green-700:hover { color: #4ade80 !important; }
+.admin-dark .hover\:text-red-600:hover { color: #f87171 !important; }
+.admin-dark .hover\:text-red-700:hover { color: #f87171 !important; }
+.admin-dark .hover\:text-violet-600:hover { color: #a78bfa !important; }
+.admin-dark .hover\:text-violet-700:hover { color: #a78bfa !important; }
+.admin-dark .hover\:text-violet-800:hover { color: #c4b5fd !important; }
+.admin-dark .hover\:text-violet-900:hover { color: #c4b5fd !important; }
+/* Borders */
+.admin-dark .border-amber-100 { border-color: rgba(245, 158, 11, 0.20) !important; }
+.admin-dark .border-blue-100 { border-color: rgba(59, 130, 246, 0.20) !important; }
+.admin-dark .border-indigo-100 { border-color: rgba(99, 102, 241, 0.20) !important; }
+.admin-dark .border-orange-100 { border-color: rgba(249, 115, 22, 0.20) !important; }
+.admin-dark .border-red-100 { border-color: rgba(239, 68, 68, 0.20) !important; }
+.admin-dark .border-sky-200 { border-color: rgba(14, 165, 233, 0.30) !important; }
+.admin-dark .border-teal-100 { border-color: rgba(20, 184, 166, 0.20) !important; }
+.admin-dark .border-teal-200 { border-color: rgba(20, 184, 166, 0.30) !important; }
+.admin-dark .border-violet-100 { border-color: rgba(124, 58, 237, 0.20) !important; }
+.admin-dark .hover\:border-violet-200:hover { border-color: rgba(124, 58, 237, 0.30) !important; }
+.admin-dark .hover\:border-violet-200\/80:hover { border-color: rgba(124, 58, 237, 0.24) !important; }

@@ -45,7 +45,7 @@ export function wholeCalendarDaysBetween(pickupYyyyMmDd: string, returnYyyyMmDd:
   const start = localMidnightFromYyyyMmDd(pickupYyyyMmDd);
   const end = localMidnightFromYyyyMmDd(returnYyyyMmDd);
   if (isNaN(start.getTime()) || isNaN(end.getTime())) return 1;
-  return Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+  return Math.max(1, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
 }
 
 /** Add (or subtract) whole calendar days to a `YYYY-MM-DD` local date. */

@@ -68,15 +68,15 @@ export function ProfitTab({ summaryData, monthlyProfitData, cashFlowData }: Fina
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div className="bg-white rounded-lg py-1.5">
-                          <p className="text-sm font-bold text-green-600">${month.revenue.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-green-600">{fmtCurrency(month.revenue)}</p>
                           <p className="text-[10px] text-ink-dim">Revenue</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
-                          <p className="text-sm font-bold text-red-600">${month.expenses.toLocaleString()}</p>
+                          <p className="text-sm font-bold text-red-600">{fmtCurrency(month.expenses)}</p>
                           <p className="text-[10px] text-ink-dim">Expenses</p>
                         </div>
                         <div className="bg-white rounded-lg py-1.5">
-                          <p className={`text-sm font-bold ${month.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>${month.profit.toLocaleString()}</p>
+                          <p className={`text-sm font-bold ${month.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>{fmtCurrency(month.profit)}</p>
                           <p className="text-[10px] text-ink-dim">Profit</p>
                         </div>
                       </div>
@@ -118,17 +118,17 @@ export function ProfitTab({ summaryData, monthlyProfitData, cashFlowData }: Fina
                         <tr key={month.date} className="border-b border-hairline hover:bg-fill-subtle">
                           <td className="py-3 px-4 text-ink-muted">{month.month}</td>
                           <td className="py-3 px-4 text-right text-green-600 font-medium">
-                            ${month.revenue.toLocaleString()}
+                            {fmtCurrency(month.revenue)}
                           </td>
                           <td className="py-3 px-4 text-right text-red-600 font-medium">
-                            ${month.expenses.toLocaleString()}
+                            {fmtCurrency(month.expenses)}
                           </td>
                           <td
                             className={`py-3 px-4 text-right font-semibold ${
                               month.profit >= 0 ? "text-violet-600" : "text-red-600"
                             }`}
                           >
-                            ${month.profit.toLocaleString()}
+                            {fmtCurrency(month.profit)}
                           </td>
                           <td
                             className={`py-3 px-4 text-right font-semibold ${

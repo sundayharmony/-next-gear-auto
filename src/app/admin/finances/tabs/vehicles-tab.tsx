@@ -2,7 +2,8 @@
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { SectionHeader } from "../finances-shared";
+import { onActivateKeys } from "@/lib/utils/activate-keys";
+import { SectionHeader, fmtCurrency } from "../finances-shared";
 import type { FinancesTabProps } from "../finances-tab-types";
 
 export function VehiclesTab({ vehicleAnalytics, setSelectedVehicleId }: FinancesTabProps) {
@@ -19,7 +20,11 @@ export function VehiclesTab({ vehicleAnalytics, setSelectedVehicleId }: Finances
                 {vehicleAnalytics.map((v, idx) => (
                   <Card
                     key={v.id}
-                    className="cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all rounded-2xl admin-card-press"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${v.name}`}
+                    onKeyDown={onActivateKeys(() => setSelectedVehicleId(v.id))}
+                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer hover:shadow-lg hover:border-violet-200 transition-all rounded-2xl admin-card-press"
                     onClick={() => setSelectedVehicleId(v.id)}
                   >
                     <CardContent className="p-4 sm:p-5">
@@ -35,16 +40,16 @@ export function VehiclesTab({ vehicleAnalytics, setSelectedVehicleId }: Finances
 
                       <div className="grid grid-cols-3 gap-3 text-center">
                         <div>
-                          <p className="text-lg font-bold text-green-600">${v.revenue.toLocaleString()}</p>
+                          <p className="text-lg font-bold text-green-600">{fmtCurrency(v.revenue)}</p>
                           <p className="text-xs text-ink-dim">Revenue</p>
                         </div>
                         <div>
-                          <p className="text-lg font-bold text-red-600">${v.expenses.toLocaleString()}</p>
+                          <p className="text-lg font-bold text-red-600">{fmtCurrency(v.expenses)}</p>
                           <p className="text-xs text-ink-dim">Expenses</p>
                         </div>
                         <div>
                           <p className={`text-lg font-bold ${v.profit >= 0 ? "text-violet-600" : "text-red-600"}`}>
-                            ${v.profit.toLocaleString()}
+                            {fmtCurrency(v.profit)}
                           </p>
                           <p className="text-xs text-ink-dim">Profit</p>
                         </div>

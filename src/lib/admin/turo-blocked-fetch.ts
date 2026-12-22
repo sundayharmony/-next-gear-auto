@@ -85,6 +85,7 @@ export async function fetchActiveTuroBlockedRows(
     error = fallback.error;
   }
 
-  if (error || !data) return [];
-  return dedupeActiveTuroRows(data as Record<string, unknown>[]);
+  // An empty list would show booked cars as free and leave Turo money out of totals.
+  if (error) throw new Error(`Couldn't load Turo trips: ${error.message}`);
+  return dedupeActiveTuroRows((data || []) as Record<string, unknown>[]);
 }
