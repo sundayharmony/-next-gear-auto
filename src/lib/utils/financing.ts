@@ -223,7 +223,7 @@ export function calculateFinancing(
     paymentDayOfMonth: paymentDay,
     purchasePrice,
     remainingBalance,
-    nextPaymentDate: isPaidOff || vehicle.financingEndDate ? "" : nextPaymentDate.toISOString().split("T")[0],
+    nextPaymentDate: isPaidOff || vehicle.financingEndDate ? "" : getLocalYmd(nextPaymentDate),
     isPaidOff,
   };
 }

@@ -993,6 +993,19 @@ export async function PATCH(request: NextRequest) {
       updateFields.manager_financial_access = body.manager_financial_access === true;
     }
 
+    // Moving a trip onto an archived or sold vehicle is blocked, same as creating one.
+    if (
+      body.vehicle_id !== undefined &&
+      String(body.vehicle_id) !== String(booking.vehicle_id) &&
+      (await blocksNewTrip(
+        supabase,
+        String(body.vehicle_id),
+        String(updateFields.return_date ?? booking.return_date ?? "")
+      ))
+    ) {
+      return NextResponse.json({ success: false, message: NOT_IN_SERVICE_MESSAGE }, { status: 409 });
+    }
+
     if (Object.keys(updateFields).length === 0) {
       return NextResponse.json(
         { success: false, message: "No fields to update" },
