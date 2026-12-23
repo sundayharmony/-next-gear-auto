@@ -16,6 +16,7 @@ import {
 } from "@/lib/utils/validation";
 import { logBookingEvent } from "@/lib/booking/booking-events";
 import { checkBookingOverlap } from "@/lib/utils/booking-overlap";
+import { readOutOfService } from "@/lib/vehicles/service-status";
 import { isYyyyMmDd, isoDateOrderingOk } from "@/lib/utils/booking-dates";
 import { resolveCheckoutCustomer } from "@/lib/bookings/resolve-guest-checkout-customer";
 import { queueGoogleCalendarBookingSync } from "@/lib/integrations/google-calendar/hooks";
@@ -239,7 +240,7 @@ export async function POST(request: NextRequest) {
     // dates, selected extras, and validated promo code.
     const { data: vehicle, error: vehicleError } = await supabase
       .from("vehicles")
-      .select("daily_rate, is_available, is_published, maintenance_status")
+      .select("daily_rate, is_available, is_published, maintenance_status, specs")
       .eq("id", vehicleId)
       .maybeSingle();
 
@@ -258,7 +259,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (vehicle.is_available === false || vehicle.is_published === false) {
+    if (vehicle.is_available === false || vehicle.is_published === false || readOutOfService(vehicle.specs)) {
       return NextResponse.json(
         { success: false, message: "This vehicle is currently unavailable" },
         { status: 400 }
