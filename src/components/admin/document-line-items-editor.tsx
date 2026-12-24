@@ -128,7 +128,7 @@ export function DocumentLineItemsEditor({
             </tr>
           </thead>
           <tbody>
-            {drafts.map((d) => {
+            {drafts.map((d, lineIdx) => {
               const amount = lineItemAmount({
                 title: d.title,
                 unitPrice: Number(d.unitPrice) || 0,
@@ -139,7 +139,7 @@ export function DocumentLineItemsEditor({
                 <tr key={d.id} className="border-b border-hairline last:border-0 align-top">
                   <td className="px-2 py-2">
                     <Input
-                      aria-label="Item name"
+                      aria-label={`Item name, line ${lineIdx + 1}`}
                       placeholder="Item name"
                       value={d.title}
                       onChange={(e) => updateLine(d.id, { title: e.target.value })}
@@ -148,7 +148,7 @@ export function DocumentLineItemsEditor({
                   </td>
                   <td className="px-2 py-2">
                     <Input
-                      aria-label="Description"
+                      aria-label={`Description, line ${lineIdx + 1}`}
                       placeholder="Description"
                       value={d.description ?? ""}
                       onChange={(e) => updateLine(d.id, { description: e.target.value })}
@@ -157,7 +157,7 @@ export function DocumentLineItemsEditor({
                   </td>
                   <td className="px-2 py-2">
                     <LineNumberInput
-                      aria-label="Rate"
+                      aria-label={`Rate, line ${lineIdx + 1}`}
                       placeholder="0.00"
                       min={0}
                       step="0.01"
@@ -168,7 +168,7 @@ export function DocumentLineItemsEditor({
                   </td>
                   <td className="px-2 py-2">
                     <LineNumberInput
-                      aria-label="Quantity"
+                      aria-label={`Quantity, line ${lineIdx + 1}`}
                       placeholder="1"
                       min={1}
                       step="1"
@@ -186,7 +186,7 @@ export function DocumentLineItemsEditor({
                         type="checkbox"
                         checked={!!d.isCredit}
                         onChange={(e) => updateLine(d.id, { isCredit: e.target.checked })}
-                        aria-label="Credit line"
+                        aria-label={`Credit line, line ${lineIdx + 1}`}
                       />
                     </td>
                   ) : null}
@@ -195,7 +195,7 @@ export function DocumentLineItemsEditor({
                       type="button"
                       onClick={() => removeLine(d.id)}
                       className="p-2 text-ink-dim hover:text-red-600"
-                      aria-label="Remove line"
+                      aria-label={`Remove line, line ${lineIdx + 1}`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -209,7 +209,7 @@ export function DocumentLineItemsEditor({
 
       {/* Stacked layout for phone / tablet */}
       <div className={stacked ? "space-y-3" : "lg:hidden space-y-3 max-h-96 overflow-y-auto"}>
-        {drafts.map((d) => {
+        {drafts.map((d, lineIdx) => {
           const lineTotal = lineItemAmount({
             title: d.title,
             unitPrice: Number(d.unitPrice) || 0,
@@ -220,7 +220,7 @@ export function DocumentLineItemsEditor({
             <div key={d.id} className="rounded-lg border border-hairline p-3 space-y-2 bg-fill-subtle">
               <div className="flex gap-2 items-start">
                 <Input
-                  aria-label="Item name"
+                  aria-label={`Item name, line ${lineIdx + 1}`}
                   placeholder="Title"
                   value={d.title}
                   onChange={(e) => updateLine(d.id, { title: e.target.value })}
@@ -230,13 +230,13 @@ export function DocumentLineItemsEditor({
                   type="button"
                   onClick={() => removeLine(d.id)}
                   className="p-2 text-ink-dim hover:text-red-600 shrink-0"
-                  aria-label="Remove line"
+                  aria-label={`Remove line, line ${lineIdx + 1}`}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
               <Input
-                aria-label="Description"
+                aria-label={`Description, line ${lineIdx + 1}`}
                 placeholder="Description (optional)"
                 value={d.description ?? ""}
                 onChange={(e) => updateLine(d.id, { description: e.target.value })}
@@ -246,7 +246,7 @@ export function DocumentLineItemsEditor({
                 <div>
                   <label className="text-[10px] font-medium text-ink-dim uppercase">Rate</label>
                   <LineNumberInput
-                    aria-label="Rate"
+                    aria-label={`Rate, line ${lineIdx + 1}`}
                     placeholder="0.00"
                     min={0}
                     step="0.01"
@@ -258,7 +258,7 @@ export function DocumentLineItemsEditor({
                 <div>
                   <label className="text-[10px] font-medium text-ink-dim uppercase">Qty</label>
                   <LineNumberInput
-                    aria-label="Quantity"
+                    aria-label={`Quantity, line ${lineIdx + 1}`}
                     placeholder="1"
                     min={1}
                     step="1"
