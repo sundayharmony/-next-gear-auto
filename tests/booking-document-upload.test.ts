@@ -34,9 +34,15 @@ test("upload-temp route is public (no login) for checkout wizard uploads", () =>
   assert.ok(source.includes("rateCheck"));
 });
 
-test("checkout route handles missing Stripe config and null session URL", () => {
-  const source = fs.readFileSync(path.join(root, "src/app/api/checkout/route.ts"), "utf8");
+test("public checkout only requests approval; Stripe sessions start at admin approve", () => {
+  const checkout = fs.readFileSync(path.join(root, "src/app/api/checkout/route.ts"), "utf8");
+  assert.ok(!checkout.includes("checkout.sessions.create"));
+  assert.ok(checkout.includes("pending_approval"));
+});
+
+test("approve route handles missing Stripe config, Stripe errors and null session URL", () => {
+  const source = fs.readFileSync(path.join(root, "src/app/api/admin/bookings/approve/route.ts"), "utf8");
   assert.ok(source.includes("STRIPE_SECRET_KEY?.trim()"));
   assert.ok(source.includes("!session.url"));
-  assert.ok(source.includes("Stripe.errors.StripeError"));
+  assert.ok(source.includes("catch (stripeError)"));
 });
