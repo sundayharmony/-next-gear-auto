@@ -86,6 +86,7 @@ test("the issue date is not taken for the expiration", () => {
 test("a ZIP shared by two towns keeps the printed town; a misspelling is corrected", () => {
   assert.equal(voteReadings([NJ({ city: "Guttenberg", zip: "07093" }), NJ({ city: "Guttenberg", zip: "07093" })]).city, "Guttenberg");
   assert.equal(voteReadings([NJ({ city: "Ediscn" }), NJ({ city: "Ediscn" })]).city, "Edison");
+  assert.equal(voteReadings([NJ({ city: "No Brunswick", zip: "08902" }), NJ({ city: "No Brunswick", zip: "08902" })]).city, "North Brunswick");
 });
 
 test("a ZIP from another state is flagged instead of moving the address", () => {
