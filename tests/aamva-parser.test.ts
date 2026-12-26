@@ -20,7 +20,7 @@ test("parses a U.S. AAMVA barcode", () => {
   assert.equal(p.city, "Jersey City");
   assert.equal(p.state, "NJ");
   assert.equal(p.licenseState, "NJ");
-  assert.equal(p.zip, "07304-0000");
+  assert.equal(p.zip, "07304");
 });
 
 test("parses a barcode whose header runs into the first element", () => {

@@ -111,7 +111,7 @@ export async function GET(req: NextRequest) {
       return {
         id: c.id,
         name: c.name,
-        email: c.email,
+        email: c.email || "",
         phone: c.phone || "",
         role: c.role || "customer",
         profilePictureUrl: c.profile_picture_url || null,
