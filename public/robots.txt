@@ -17,7 +17,9 @@ Disallow: /reset-password
 # Transactional / private booking flows
 Disallow: /booking/success
 Disallow: /booking/cancel
+Disallow: /booking/submitted
 Disallow: /booking/agreement
+Disallow: /trip-photos/
 Disallow: /week-to-week-contract
 
 # Sitemap
