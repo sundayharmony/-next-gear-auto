@@ -48,9 +48,9 @@ function resizeInto(img: RgbaImage, sx: number, sy: number, sw: number, sh: numb
   }
 }
 
-interface Box { x: number; y: number; w: number; h: number }
+export interface Box { x: number; y: number; w: number; h: number }
 
-async function findLines(img: RgbaImage, m: TextModels): Promise<Box[]> {
+export async function findLines(img: RgbaImage, m: TextModels): Promise<Box[]> {
   const scale = DETECT_LONG_SIDE / Math.max(img.width, img.height);
   const w = Math.max(32, Math.round((img.width * scale) / 32) * 32), h = Math.max(32, Math.round((img.height * scale) / 32) * 32);
   const input = new Float32Array(3 * w * h);
@@ -92,7 +92,69 @@ async function findLines(img: RgbaImage, m: TextModels): Promise<Box[]> {
   return boxes;
 }
 
-async function readLine(img: RgbaImage, box: Box, m: TextModels, reader: number): Promise<{ text: string; score: number }> {
+/**
+ * Where the blank gaps between words sit in a line, as 0..1 across it. The line readers often drop
+ * spaces ("KYKAMARR"), but the paper keeps them: on real licenses the gap between two words is at
+ * least 0.39 of the letter height and the widest gap inside a word is about 0.33.
+ */
+export function wordGaps(img: RgbaImage, box: Box): number[] {
+  const x0 = Math.floor(box.x), y0 = Math.floor(box.y);
+  const w = Math.min(img.width - x0, Math.floor(box.w)), h = Math.min(img.height - y0, Math.floor(box.h));
+  if (w < 20 || h < 10) return [];
+  const gray = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = ((y0 + y) * img.width + x0 + x) * 4;
+      gray[y * w + x] = img.data[i] * 0.3 + img.data[i + 1] * 0.55 + img.data[i + 2] * 0.15;
+    }
+  }
+  // Paper and ink levels around each part of the line, so a shadow across the card does not matter.
+  const ink = new Uint8Array(w * h);
+  const block = Math.max(4, Math.round(h / 4));
+  for (let bx = 0; bx < w; bx += block) {
+    const near: number[] = [];
+    for (let x = Math.max(0, bx - h); x < Math.min(w, bx + block + h); x += 2) for (let y = 0; y < h; y += 2) near.push(gray[y * w + x]);
+    near.sort((a, b) => a - b);
+    const paper = near[Math.floor(near.length * 0.7)], dark = near[Math.floor(near.length * 0.04)];
+    const limit = paper - Math.max(25, paper - dark) * 0.5;
+    for (let x = bx; x < Math.min(w, bx + block); x++) for (let y = 0; y < h; y++) if (gray[y * w + x] < limit) ink[y * w + x] = 1;
+  }
+  const rows = Array.from({ length: h }, (_, y) => { let n = 0; for (let x = 0; x < w; x++) n += ink[y * w + x]; return n; });
+  const most = Math.max(...rows);
+  if (most < 4) return [];
+  let top = 0, bottom = h - 1;
+  while (rows[top] < most * 0.3) top++;
+  while (rows[bottom] < most * 0.3) bottom--;
+  const tall = bottom - top + 1;
+  const gaps: number[] = [];
+  let from = -1;
+  for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (let y = top; y <= bottom; y++) n += ink[y * w + x];
+    if (n <= tall * 0.06) { if (from < 0) from = x; continue; }
+    if (from > 0 && (x - from) / tall >= 0.36) gaps.push((from + x) / 2 / w);
+    from = -1;
+  }
+  return gaps;
+}
+
+/** Puts a space at each gap, between the two characters it separates. `at` is each character's centre. */
+export function spaceOut(text: string, at: number[], gaps: number[]): string {
+  const cut = new Set<number>();
+  for (const g of gaps) {
+    let best = -1, off = Infinity;
+    for (let i = 1; i < at.length; i++) {
+      const d = Math.abs((at[i - 1] + at[i]) / 2 - g);
+      if (d < off) { off = d; best = i; }
+    }
+    // Printed digits stand apart, a 1 most of all, so two digits are never split.
+    // A gap past the first or last character belongs to print the reader skipped, such as a field number.
+    if (best > 0 && off < (at[best] - at[best - 1]) * 0.6 && /[A-Z0-9]/i.test(text[best - 1]) && /[A-Z0-9#]/i.test(text[best]) && !/^\d\d$/.test(text[best - 1] + text[best])) cut.add(best);
+  }
+  return [...text].map((c, i) => (cut.has(i) ? " " + c : c)).join("").replace(/ +/g, " ").trim();
+}
+
+async function readLine(img: RgbaImage, box: Box, gaps: number[], m: TextModels, reader: number): Promise<{ text: string; score: number }> {
   const w = Math.min(1600, Math.max(32, Math.round((box.w / box.h) * LINE_HEIGHT)));
   const n = w * LINE_HEIGHT;
   const input = new Float32Array(3 * n);
@@ -106,17 +168,19 @@ async function readLine(img: RgbaImage, box: Box, m: TextModels, reader: number)
   const { data, dims } = out[session.outputNames[0]];
   const probs = data as Float32Array;
   const [, steps, classes] = dims;
+  const at: number[] = [];
   let text = "", last = 0, sum = 0, count = 0;
   for (let t = 0; t < steps; t++) {
     let best = 0, p = -1;
     for (let c = 0; c < classes; c++) if (probs[t * classes + c] > p) { p = probs[t * classes + c]; best = c; }
     if (best !== 0 && best !== last) {
       text += best - 1 < characters.length ? characters[best - 1] : " ";
+      at.push((t + 0.5) / steps);
       sum += p; count++;
     }
     last = best;
   }
-  return { text: text.trim(), score: count ? sum / count : 0 };
+  return { text: spaceOut(text, at, gaps), score: count ? sum / count : 0 };
 }
 
 /** Lines of text on the card, top to bottom, once per requested line reader. */
@@ -126,8 +190,9 @@ export async function readCardText(card: RgbaImage, m: TextModels, readers: numb
   const out: TextLine[][] = readers.map(() => []);
   for (const box of boxes) {
     if (box.w < box.h * 0.6) continue; // print running up the side of the card
+    const gaps = wordGaps(card, box);
     for (const [i, reader] of readers.entries()) {
-      const { text, score } = await readLine(card, box, m, reader);
+      const { text, score } = await readLine(card, box, gaps, m, reader);
       if (text && score >= 0.5) out[i].push({ text, score, ...box });
     }
     await m.pause?.();

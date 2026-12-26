@@ -44,9 +44,26 @@ function faceness(m: FaceModel, px: Uint8Array, stride: number, row: number, col
 
 /** The main portrait (not the small ghost copy many states print), in card pixels, or null. */
 export function findPortrait(card: RgbaImage, model: FaceModel): (FaceBox & { score: number }) | null {
+  const plain = searchFace(card, model, 1);
+  if (plain && isMain(plain, card)) return plain;
+  // A dark, contrasty portrait can hide its features; lift the shadows and look once more.
+  const lifted = searchFace(card, model, 0.5);
+  if (lifted && isMain(lifted, card)) return lifted;
+  const other = plain ?? lifted;
+  if (!other || other.x + other.width / 2 < card.width / 2) return other;
+  // Only the ghost copy was clear (a watermark can cover the eyes). The portrait's place hardly varies between cards.
+  const size = Math.max(card.width, card.height) * 0.23, [cx, cy] = card.width > card.height ? [0.18, 0.6] : [0.29, 0.44];
+  return { x: card.width * cx - size / 2, y: card.height * cy - size / 2, width: size, height: size, score: other.score };
+}
+
+/** U.S. cards print the portrait on the left, about twice the size of the ghost copy. */
+const isMain = (f: FaceBox, card: RgbaImage) => f.width > Math.max(card.width, card.height) * 0.15 && f.x + f.width / 2 < card.width / 2;
+
+function searchFace(card: RgbaImage, model: FaceModel, gamma: number): (FaceBox & { score: number }) | null {
   const w = card.width, h = card.height;
+  const tone = Array.from({ length: 256 }, (_, v) => 255 * (v / 255) ** gamma);
   const px = new Uint8Array(w * h);
-  for (let i = 0; i < px.length; i++) px[i] = (2 * card.data[i * 4] + 7 * card.data[i * 4 + 1] + card.data[i * 4 + 2]) / 10;
+  for (let i = 0; i < px.length; i++) px[i] = tone[Math.floor((2 * card.data[i * 4] + 7 * card.data[i * 4 + 1] + card.data[i * 4 + 2]) / 10)];
   const hits: { r: number; c: number; s: number; q: number }[] = [];
   const short = Math.min(w, h);
   for (let s = short * 0.13; s <= short * 0.6; s *= 1.1) {
@@ -60,7 +77,7 @@ export function findPortrait(card: RgbaImage, model: FaceModel): (FaceBox & { sc
   }
   hits.sort((a, b) => b.q - a.q);
   const used = new Set<number>();
-  let best: { r: number; c: number; s: number; q: number } | null = null;
+  let best: { r: number; c: number; s: number; q: number } | null = null, bestWeight = 0;
   for (let i = 0; i < hits.length; i++) {
     if (used.has(i)) continue;
     let r = 0, c = 0, s = 0, q = 0, n = 0;
@@ -73,8 +90,9 @@ export function findPortrait(card: RgbaImage, model: FaceModel): (FaceBox & { sc
       r += b.r; c += b.c; s += b.s; q += b.q; n++;
     }
     const group = { r: r / n, c: c / n, s: s / n, q };
-    // Weight by size so the full portrait beats the ghost image.
-    if (q > 12 && (!best || group.q * group.s > best.q * best.s)) best = group;
+    // Weight by size and side so the full portrait beats the ghost copy.
+    const weight = group.q * group.s * group.s * (group.c < w / 2 ? 1 : 0.25);
+    if (q > 12 && weight > bestWeight) { best = group; bestWeight = weight; }
   }
   return best && { x: best.c - best.s / 2, y: best.r - best.s / 2, width: best.s, height: best.s, score: best.q };
 }

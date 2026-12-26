@@ -4,10 +4,10 @@
  */
 import type { FaceBox } from "@/lib/customers/profile-crop";
 import { parseAamvaBarcode, type ParsedLicense } from "./aamva";
-import { CARD_RATIO, detectCard, evenOutForReading, flattenCard, rotateQuarter, shrinkTo, type RgbaImage } from "./card-flatten";
+import { CARD_RATIO, detectCard, evenOutForReading, flattenCard, rotateQuarter, shrinkTo, type Quad, type RgbaImage } from "./card-flatten";
 import { findPortrait, type FaceModel } from "./face-find";
-import { parseCardLines, voteReadings, type FrontReading, type FrontResult } from "./front-read";
-import { ENGLISH, GENERAL, readCardText, uprightScore, type TextLine, type TextModels } from "./text-reader";
+import { njNumberFits, parseCardLines, voteReadings, type FrontReading, type FrontResult } from "./front-read";
+import { ENGLISH, GENERAL, findLines, readCardText, uprightScore, type TextLine, type TextModels } from "./text-reader";
 
 export interface ScanTools {
   text: TextModels;
@@ -38,11 +38,32 @@ export const EMPTY_FIELDS: LicenseFields = {
   addressLine: "", city: "", state: "", zip: "",
 };
 
-/** Straightens the card, or falls back to the whole photo when no outline is clear. */
-export function straighten(photo: RgbaImage): { card: RgbaImage; flattened: boolean } {
+/** Share of the photo's print that falls outside the outline. A card holds all of its own print. */
+async function printOutside(photo: RgbaImage, quad: Quad, text: TextModels): Promise<number> {
+  const small = shrinkTo(photo, 1280);
+  const k = photo.width / small.width;
+  let out = 0, all = 0;
+  for (const b of await findLines(small, text)) {
+    const x = (b.x + b.w / 2) * k, y = (b.y + b.h / 2) * k;
+    const signs = quad.map((p, i) => { const q = quad[(i + 1) % 4]; return Math.sign((q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x)); });
+    const inside = signs.every((s) => s >= 0) || signs.every((s) => s <= 0);
+    all += b.w * b.h;
+    if (!inside) out += b.w * b.h;
+  }
+  return all ? out / all : 0;
+}
+
+/**
+ * Straightens the card, or falls back to the whole photo when no outline is clear. When the card
+ * already fills the photo there is no outline to find, and the portrait's frame can pass for one;
+ * the print left outside gives that away.
+ */
+export async function straighten(photo: RgbaImage, text: TextModels): Promise<{ card: RgbaImage; flattened: boolean }> {
   const found = detectCard(photo);
-  if (found) return { card: flattenCard(photo, found.quad), flattened: true };
   const ratio = Math.max(photo.width, photo.height) / Math.min(photo.width, photo.height);
+  if (found && !(ratio > 1.3 && ratio < 1.9 && (await printOutside(photo, found.quad, text)) > 0.25)) {
+    return { card: flattenCard(photo, found.quad), flattened: true };
+  }
   // A photo already trimmed to the card needs no outline.
   return { card: shrinkTo(photo, 1800), flattened: Math.abs(ratio - CARD_RATIO) < 0.12 };
 }
@@ -60,7 +81,7 @@ async function turnUpright(card: RgbaImage, text: TextModels): Promise<RgbaImage
 
 /** The back, when its barcode reads. Exact and quick, so the page tries this on every photo first. */
 export async function scanBarcodeSide(photo: RgbaImage, tools: ScanTools): Promise<ScannedSide | null> {
-  const { card: flat, flattened } = straighten(photo);
+  const { card: flat, flattened } = await straighten(photo, tools.text);
   const onCard = await tools.barcode(flat);
   const code = onCard ?? (await tools.barcode(photo));
   if (!code) return null;
@@ -70,7 +91,7 @@ export async function scanBarcodeSide(photo: RgbaImage, tools: ScanTools): Promi
 
 /** Reads the print. `quick` takes one reading, enough when the barcode already gave the details. */
 export async function scanPrintedSide(photo: RgbaImage, tools: ScanTools, quick = false): Promise<ScannedSide> {
-  const { card: flat, flattened } = straighten(photo);
+  const { card: flat, flattened } = await straighten(photo, tools.text);
   const card = await turnUpright(flat, tools.text);
 
   const portrait = findPortrait(card, tools.face);
@@ -117,6 +138,9 @@ export function combineSides(sides: ScannedSide[]): { fields: LicenseFields; sou
       Boolean(code.dob && front.dob && code.dob !== front.dob && !front.unsure.includes("dob")) &&
       plain(code.licenseNumber) !== plain(front.licenseNumber);
     if (clash) warnings.push("The front and back look like two different licenses. Check that both photos are the same person.");
+  }
+  if (fields.licenseState === "NJ" && /^[A-Z]\d{14}$/.test(plain(fields.licenseNumber)) && fields.dob && !njNumberFits(plain(fields.licenseNumber), fields.dob)) {
+    warnings.push("The date of birth does not match the one built into this New Jersey license number. Check the card in person before saving.");
   }
   if (!code && front?.unsure.length) warnings.push("Some print was hard to read. Check the highlighted boxes against the photo.");
   if (sides.some((s) => !s.flattened)) warnings.push("The edges of the card were not clear, so the whole photo was used. A photo on a plain, darker surface reads better.");
