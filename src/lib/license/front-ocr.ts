@@ -168,7 +168,7 @@ function parseAddress(text: string): Pick<FrontLicenseGuess, "addressLine" | "ci
       out.addressLine = titleCase(joined[1]);
       prefix = joined[2];
     }
-    out.city = titleCase(prefix.replace(/[^A-Za-z .'-]/g, " "));
+    out.city = titleCase(prefix.replace(/(?<=[A-Za-z])0(?=[A-Za-z])/g, "O").replace(/(?<=[A-Za-z])1(?=[A-Za-z])/g, "I").replace(/[^A-Za-z .'-]/g, " "));
     cityIdx = i;
     break;
   }
@@ -192,7 +192,7 @@ function parseAddress(text: string): Pick<FrontLicenseGuess, "addressLine" | "ci
   }
 
   if (!out.addressLine) {
-    const streetRe = new RegExp(`\\b(\\d{1,6}[A-Z]?\\s+[A-Za-z0-9 .'#-]*?\\b(?:${SUFFIX})\\b\\.?(?:\\s+(?:APT|UNIT|STE|#)\\s*[A-Z0-9-]+)?)`, "i");
+    const streetRe = new RegExp(`\\b(\\d{1,6}[A-Z]?\\s+[A-Za-z0-9 .'#-]*?\\b(?:${SUFFIX})\\b\\.?(?:\\s+[NSEW]{1,2}\\b)?(?:\\s+(?:(?:APT|UNIT|STE|#)\\s*[A-Z0-9-]+|FL\\s*\\d{1,2}\\b))?)`, "i");
     const from = cityIdx >= 0 ? cityIdx - 1 : lines.length - 1;
     // Prefer the lines just above the city line, then anywhere.
     const order = [...Array.from({ length: Math.max(0, from + 1) }, (_, k) => from - k), ...Array.from({ length: Math.max(0, lines.length - from - 1) }, (_, k) => from + 1 + k)];
@@ -202,7 +202,7 @@ function parseAddress(text: string): Pick<FrontLicenseGuess, "addressLine" | "ci
       let street = m[1];
       const next = lines[idx + 1];
       if (next && UNIT.test(next) && idx + 1 !== cityIdx) street += " " + next;
-      out.addressLine = titleCase(street.replace(/^[^A-Za-z0-9]+/, "").replace(LABEL, ""));
+      out.addressLine = titleCase(street.replace(/\.(?=\s|$)/g, "").replace(/^[^A-Za-z0-9]+/, "").replace(LABEL, ""));
       break;
     }
   }
