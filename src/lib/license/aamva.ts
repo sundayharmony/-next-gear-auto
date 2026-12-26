@@ -73,6 +73,7 @@ export function parseAamvaDate(raw: string | null | undefined, country?: string 
 function formatZip(raw: string | null): string | null {
   const v = (raw ?? "").replace(/\s+/g, "").toUpperCase();
   if (!v) return null;
+  if (/^\d{5}-?0000$/.test(v)) return v.slice(0, 5); // padded, no +4 known
   if (/^\d{9}$/.test(v)) return `${v.slice(0, 5)}-${v.slice(5)}`; // ZIP+4
   if (/^\d{5}(-\d{4})?$/.test(v)) return v;
   if (/^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(v)) return `${v.slice(0, 3)} ${v.slice(3)}`; // Canadian

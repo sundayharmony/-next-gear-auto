@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { findFrontIdOnFile, findIdPhotosForCustomers } from "@/lib/customers/id-on-file";
-import { regenerateSignedAgreementForBooking } from "@/lib/agreement/signed-agreement";
+import { refreshSignedAgreements } from "@/lib/customers/refresh-agreements";
 import { readLicenseSummary } from "@/lib/customers/license-summary";
 import { logger } from "@/lib/utils/logger";
 
@@ -26,7 +26,9 @@ export const maxDuration = 60;
 export async function GET(request: NextRequest) {
   const auth = await verifyAdminOrManager(request);
   if (!auth.authorized) return auth.response;
-  const one = new URL(request.url).searchParams.get("customerId");
+  const params = new URL(request.url).searchParams;
+  const one = params.get("customerId");
+  const includeDone = params.get("all") === "1";
   if (one) {
     // One customer's saved license details (shown on their profile in the Admin Panel only).
     if (auth.role !== "admin") {
@@ -59,10 +61,11 @@ export async function GET(request: NextRequest) {
     const rows = [];
     for (const c of customers || []) {
       const dl = c.driver_license && typeof c.driver_license === "object" ? (c.driver_license as Record<string, unknown>) : {};
-      if (typeof dl.number === "string" && dl.number.trim()) continue; // already has details
-      const front = photos.get(c.id)?.front ?? null;
+      const hasDetails = typeof dl.number === "string" && Boolean(dl.number.trim());
+      if (hasDetails && !includeDone) continue;
+      const { front = null, back = null } = photos.get(c.id) ?? {};
       if (!front || !IMAGE.test(front)) continue;
-      rows.push({ id: c.id, name: c.name, email: c.email, dob: c.dob ?? null, frontUrl: front, profileHasFront: Boolean(c.id_document_url) });
+      rows.push({ id: c.id, name: c.name, email: c.email, dob: c.dob ?? null, frontUrl: front, backUrl: back && IMAGE.test(back) ? back : null, hasDetails, profileHasFront: Boolean(c.id_document_url) });
     }
     return NextResponse.json({ success: true, customers: rows }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
@@ -129,28 +132,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Could not save to the customer profile" }, { status: 500 });
     }
 
-    // Signed agreements print the renter's license details, so refresh the customer's existing ones.
-    let agreementsUpdated = 0;
-    let agreementsFailed = 0;
-    try {
-      const { data: signed } = await supabase
-        .from("bookings")
-        .select("*")
-        .eq("customer_id", customerId)
-        .not("rental_agreement_url", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(25);
-      for (const booking of signed || []) {
-        try {
-          if (await regenerateSignedAgreementForBooking(supabase, booking)) agreementsUpdated++;
-        } catch (err) {
-          agreementsFailed++;
-          logger.error("Agreement refresh after license save failed:", err);
-        }
-      }
-    } catch (err) {
-      logger.error("Agreement lookup after license save failed:", err);
-    }
+    const { agreementsUpdated, agreementsFailed } = await refreshSignedAgreements(supabase, customerId);
     return NextResponse.json({ success: true, agreementsUpdated, agreementsFailed });
   } catch (error) {
     logger.error("ID scan POST error:", error);
