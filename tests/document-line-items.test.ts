@@ -22,3 +22,13 @@ test("sumDocumentLineItems totals lines", () => {
   ]);
   assert.equal(total, 20);
 });
+
+test("validateDocumentLineItems rejects prices and quantities past the caps", () => {
+  assert.equal(validateDocumentLineItems([{ title: "Engine", unitPrice: 1000000, quantity: 10000 }]).ok, true);
+  const price = validateDocumentLineItems([{ title: "Engine", unitPrice: 1000000.01, quantity: 1 }]);
+  assert.equal(price.ok, false);
+  if (!price.ok) assert.match(price.message, /price is over \$1,000,000/);
+  const qty = validateDocumentLineItems([{ title: "Bolts", unitPrice: 1, quantity: 10001 }]);
+  assert.equal(qty.ok, false);
+  if (!qty.ok) assert.match(qty.message, /quantity is over 10,000/);
+});

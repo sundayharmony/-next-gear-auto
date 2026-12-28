@@ -1,6 +1,9 @@
 export const MAX_DOCUMENT_LINE_ITEMS = 25;
 export const MAX_LINE_TITLE_LENGTH = 120;
 export const MAX_LINE_DESCRIPTION_LENGTH = 500;
+/** Caps stop a stray run of digits from saving a cost that wrecks every total it feeds. */
+export const MAX_LINE_UNIT_PRICE = 1_000_000;
+export const MAX_LINE_QUANTITY = 10_000;
 
 export type DocumentLineItem = {
   title: string;
@@ -62,8 +65,14 @@ export function validateDocumentLineItems(
     if (!Number.isFinite(unitPrice) || unitPrice < 0) {
       return { ok: false, message: `Line item ${i + 1} needs a valid price` };
     }
+    if (unitPrice > MAX_LINE_UNIT_PRICE) {
+      return { ok: false, message: `Line item ${i + 1} price is over $${MAX_LINE_UNIT_PRICE.toLocaleString("en-US")}` };
+    }
     if (!Number.isFinite(quantity) || quantity <= 0) {
       return { ok: false, message: `Line item ${i + 1} needs quantity of at least 1` };
+    }
+    if (quantity > MAX_LINE_QUANTITY) {
+      return { ok: false, message: `Line item ${i + 1} quantity is over ${MAX_LINE_QUANTITY.toLocaleString("en-US")}` };
     }
     const isCredit = Boolean((row as { isCredit?: unknown }).isCredit);
     items.push({
