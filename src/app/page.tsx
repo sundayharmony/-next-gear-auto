@@ -77,14 +77,13 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-white/20 bg-white/15 sm:mt-20 sm:grid-cols-4">
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-white/20 bg-white/15 sm:mt-20 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
             {[
               { label: "Vehicles", value: "6+" },
-              { label: "Happy customers", value: "100+" },
               { label: "Years in business", value: "1.5" },
               ...(rates ? [{ label: "Starting at", value: `$${formatDailyRate(rates.min)}/day` }] : []),
             ].map((stat) => (
-              <div key={stat.label} className="bg-white/[0.06] px-4 py-4 sm:px-5">
+              <div key={stat.label} className="bg-white/[0.06] px-4 py-4 max-sm:nth-3:col-span-2 sm:px-5">
                 <dt className="text-xs text-white/75 sm:text-sm">{stat.label}</dt>
                 <dd className="mt-1 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{stat.value}</dd>
               </div>
