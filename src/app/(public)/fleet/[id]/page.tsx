@@ -14,6 +14,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { generateProductSchema } from "@/lib/utils/schema-generators";
 import { SITE_URL } from "@/lib/constants";
 import { getServiceSupabase } from "@/lib/db/supabase";
+import { readStoredReviewText } from "@/lib/reviews/review-text";
 import extras from "@/data/extras.json";
 import { isSellableExtra } from "@/lib/extras-policy";
 import { VehicleImageGallery } from "@/components/vehicle-image-gallery";
@@ -84,10 +85,10 @@ const getVehicleReviews = cache(async function getVehicleReviews(vehicleId: stri
     return data.map((r) => ({
       id: String(r.id),
       customerId: String(r.customer_id ?? ""),
-      customerName: String(r.customer_name ?? "Guest"),
+      customerName: readStoredReviewText(r.customer_name) || "Guest",
       vehicleId: String(r.vehicle_id ?? vehicleId),
       rating: Number(r.rating) || 0,
-      text: String(r.text ?? ""),
+      text: readStoredReviewText(r.text),
       createdAt: String(r.created_at ?? ""),
       isVerified: Boolean(r.is_verified),
     }));

@@ -3,7 +3,7 @@ import { getServiceSupabase } from "@/lib/db/supabase";
 import { verifyAdminOrManager } from "@/lib/auth/admin-check";
 import { logger } from "@/lib/utils/logger";
 import { reviewLimiter, getClientIp, rateLimitResponse } from "@/lib/security/rate-limit";
-import { escapeHtml } from "@/lib/utils/validation";
+import { readStoredReviewText } from "@/lib/reviews/review-text";
 
 // GET: Return reviews — verified staff see all statuses, public only sees approved
 export async function GET(req: NextRequest) {
@@ -49,10 +49,10 @@ export async function GET(req: NextRequest) {
     const reviews = (dbReviews || []).map((r) => ({
       id: r.id,
       customerId: r.customer_id,
-      customerName: r.customer_name,
+      customerName: readStoredReviewText(r.customer_name),
       vehicleId: r.vehicle_id,
       rating: r.rating,
-      text: r.text,
+      text: readStoredReviewText(r.text),
       status: r.status,
       createdAt: r.created_at,
       isVerified: true,
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     const { customerId, customerName, vehicleId, bookingId, rating, text } = body;
 
     // Validation
-    if (!customerName || !vehicleId || !rating || !text) {
+    if (typeof customerName !== "string" || typeof vehicleId !== "string" || !customerName.trim() || !vehicleId.trim() || !rating || !text) {
       return NextResponse.json(
         { success: false, message: "customerName, vehicleId, rating, and text are required" },
         { status: 400 }
@@ -111,23 +111,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Sanitize customer name
-    const safeName = escapeHtml(customerName.trim());
+    if (customerName.trim().length > 100 || vehicleId.length > 100) {
+      return NextResponse.json({ success: false, message: "Name must be 100 characters or less" }, { status: 400 });
+    }
 
-    // Sanitize review text - escape HTML entities and prevent CSV/formula injection
-    const safeText = escapeHtml((text || "").trim()).replace(/^[=+\-@\t\r]/g, "");
+    // Saved as typed: React escapes on render and CSV exports guard formulas, so escaping here
+    // only made "&" show up as "&amp;" on the site.
+    const safeName = customerName.trim();
+    const safeText = text.trim();
 
     // Insert into Supabase
     const reviewId = `rev_${crypto.randomUUID()}`;
 
     const { data, error } = await supabase.from("reviews").insert({
       id: reviewId,
-      customer_id: customerId || null,
+      customer_id: typeof customerId === "string" && customerId ? customerId : null,
       customer_name: safeName,
-      vehicle_id: vehicleId,
-      booking_id: bookingId || null,
+      vehicle_id: vehicleId.trim(),
+      booking_id: typeof bookingId === "string" && bookingId ? bookingId : null,
       rating,
-      text: safeText.trim(),
+      text: safeText,
       status: "pending", // Reviews need admin approval
     }).select().maybeSingle();
 

@@ -1,5 +1,6 @@
 import { getServiceSupabase } from "@/lib/db/supabase";
 import { logger } from "@/lib/utils/logger";
+import { readStoredReviewText } from "./review-text";
 
 export interface PublicReview {
   id: string;
@@ -52,9 +53,9 @@ export async function fetchPublicReviews(limit = 3): Promise<PublicReview[]> {
     const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     return sorted.slice(0, limit).map((r) => ({
       id: String(r.id),
-      customerName: String(r.customer_name ?? "Customer"),
+      customerName: readStoredReviewText(r.customer_name) || "Customer",
       rating: Number(r.rating ?? 5),
-      text: String(r.text ?? ""),
+      text: readStoredReviewText(r.text),
     }));
   } catch (err) {
     logger.error("Public reviews fetch error:", err);
