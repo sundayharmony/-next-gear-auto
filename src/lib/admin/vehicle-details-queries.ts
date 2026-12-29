@@ -2,6 +2,7 @@ import { readOutOfService, stripOutOfService, type OutOfServiceInfo } from "@/li
 import { fetchActiveTuroBlockedRows } from "@/lib/admin/turo-blocked-fetch";
 import { getVehicleDisplayName } from "@/lib/types";
 import { getBusinessTodayYyyyMmDd } from "@/lib/utils/booking-dates";
+import { readStoredReviewText } from "@/lib/reviews/review-text";
 import {
   canManageBooking,
   canViewBookingFinancials,
@@ -258,7 +259,7 @@ export async function fetchVehicleSummary(
       maintenance: maintenance.data || [],
       tickets: tickets.data || [],
       expenses: role === "admin" ? (expenses.data || []) : [],
-      reviews: reviews.data || [],
+      reviews: ((reviews.data as Array<Record<string, unknown>>) || []).map((r) => ({ ...r, customer_name: readStoredReviewText(r.customer_name) })),
     },
     reviews: {
       average: reviewsCount > 0 ? reviewsAvg / reviewsCount : 0,
