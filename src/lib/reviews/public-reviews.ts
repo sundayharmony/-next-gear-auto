@@ -9,28 +9,7 @@ export interface PublicReview {
   text: string;
 }
 
-const FALLBACK_REVIEWS: PublicReview[] = [
-  {
-    id: "fallback-1",
-    customerName: "Marcus T.",
-    rating: 5,
-    text: "Super easy booking process and the car was spotless. Way better experience than the big rental chains. Will definitely be coming back!",
-  },
-  {
-    id: "fallback-2",
-    customerName: "Sarah K.",
-    rating: 5,
-    text: "Rented a truck for moving day and it was exactly what I needed. Affordable price and great condition. The owner was super helpful too.",
-  },
-  {
-    id: "fallback-3",
-    customerName: "David R.",
-    rating: 5,
-    text: "Best local rental in Jersey City. No hidden fees, clean vehicles, and the pickup/drop-off was quick and hassle-free. Highly recommend!",
-  },
-];
-
-/** Server-side home-page reviews. Mirrors public GET /api/reviews (approved only). */
+/** Server-side home-page reviews. Mirrors public GET /api/reviews (approved only); empty hides the section. */
 export async function fetchPublicReviews(limit = 3): Promise<PublicReview[]> {
   const supabase = getServiceSupabase();
 
@@ -43,14 +22,10 @@ export async function fetchPublicReviews(limit = 3): Promise<PublicReview[]> {
 
     if (error) {
       logger.error("Public reviews fetch error:", error);
-      return FALLBACK_REVIEWS;
+      return [];
     }
 
-    if (!data?.length) {
-      return FALLBACK_REVIEWS;
-    }
-
-    const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    const sorted = [...(data ?? [])].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     return sorted.slice(0, limit).map((r) => ({
       id: String(r.id),
       customerName: readStoredReviewText(r.customer_name) || "Customer",
@@ -59,7 +34,7 @@ export async function fetchPublicReviews(limit = 3): Promise<PublicReview[]> {
     }));
   } catch (err) {
     logger.error("Public reviews fetch error:", err);
-    return FALLBACK_REVIEWS;
+    return [];
   }
 }
 

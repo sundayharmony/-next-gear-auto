@@ -172,11 +172,13 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* Reviews */}
-      <Section className="pt-0 sm:pt-0">
-        <SectionHeading title="What renters say" description="Reviews from people who rented with us." />
-        <HomeReviews reviews={homeReviews} />
-      </Section>
+      {/* Reviews: shown once there are approved ones */}
+      {homeReviews.length > 0 ? (
+        <Section className="pt-0 sm:pt-0">
+          <SectionHeading title="What renters say" description="Reviews from people who rented with us." />
+          <HomeReviews reviews={homeReviews} />
+        </Section>
+      ) : null}
 
       {/* Trust */}
       <div className="px-4 sm:px-6 lg:px-8">
