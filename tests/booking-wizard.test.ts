@@ -7,6 +7,7 @@ import {
   getStep1ValidationError,
   isCustomerAtLeast18,
   isVehicleBookedForSelection,
+  searchDatesFromQuery,
   type CanProceedInput,
   type SearchDatesState,
 } from "../src/lib/booking/wizard-validation";
@@ -339,5 +340,16 @@ describe("getProceedHint", () => {
       "To continue, type your full legal name and apply your signature.",
     );
     assert.equal(getProceedHint(baseCanProceed({ step: 1, searchDates: { ...baseSearchDates, pickup: "" } })), null);
+  });
+});
+
+describe("searchDatesFromQuery", () => {
+  it("accepts two real days in order", () => {
+    assert.deepEqual(searchDatesFromQuery("2099-07-01", "2099-07-03"), baseSearchDates);
+  });
+  it("ignores missing, invalid or reversed dates", () => {
+    assert.equal(searchDatesFromQuery(null, "2099-07-03"), null);
+    assert.equal(searchDatesFromQuery("2099-02-31", "2099-07-03"), null);
+    assert.equal(searchDatesFromQuery("2099-07-03", "2099-07-01"), null);
   });
 });

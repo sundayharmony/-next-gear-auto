@@ -1,5 +1,5 @@
 import { rangesConflictWithSelection, type BookedRange } from "@/lib/booking/booked-ranges";
-import { localMidnightFromYyyyMmDd } from "@/lib/utils/booking-dates";
+import { isoDateOrderingOk, isYyyyMmDd, localMidnightFromYyyyMmDd } from "@/lib/utils/booking-dates";
 import { calculateRentalHours } from "@/lib/utils/price-calculator";
 import { isValidEmailFormat } from "@/lib/utils/validation";
 import {
@@ -16,6 +16,12 @@ export interface SearchDatesState {
   return: string;
   pickupTime: string;
   returnTime: string;
+}
+
+/** Dates passed in the /booking link (home page search); null unless both are real days in order. */
+export function searchDatesFromQuery(pickup: string | null, returnDate: string | null): SearchDatesState | null {
+  if (!isYyyyMmDd(pickup) || !isYyyyMmDd(returnDate) || !isoDateOrderingOk(pickup, returnDate)) return null;
+  return { pickup, return: returnDate, pickupTime: "10:00", returnTime: "10:00" };
 }
 
 export interface CustomerDetailsState {
