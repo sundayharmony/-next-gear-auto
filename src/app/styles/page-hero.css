@@ -45,13 +45,29 @@
   background: radial-gradient(40rem 18rem at 0% 0%, rgba(255, 255, 255, 0.16), transparent 70%);
 }
 
-/* Home: solid dark panel so the car photo and the violet button stand out. */
-.page-hero--home {
-  background-color: #17102b;
+/* Logo gear behind the home hero car; turns into place once on load. */
+.page-hero-gear {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 94%;
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  opacity: 0.16;
 }
 
-.page-hero--home::before {
-  display: none;
+@media (prefers-reduced-motion: no-preference) {
+  .page-hero-gear {
+    animation: heroGearTurn 1.6s var(--ng-ease) both;
+  }
+}
+
+@keyframes heroGearTurn {
+  from {
+    transform: rotate(-90deg);
+  }
 }
 
 .page-hero--compact {
