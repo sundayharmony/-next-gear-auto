@@ -45,6 +45,15 @@
   background: radial-gradient(40rem 18rem at 0% 0%, rgba(255, 255, 255, 0.16), transparent 70%);
 }
 
+/* Home: solid dark panel so the car photo and the violet button stand out. */
+.page-hero--home {
+  background-color: #17102b;
+}
+
+.page-hero--home::before {
+  display: none;
+}
+
 .page-hero--compact {
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;

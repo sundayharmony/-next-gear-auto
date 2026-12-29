@@ -7,10 +7,13 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { IconWell } from "@/components/ui/icon-well";
 import { VehicleCard } from "@/components/public/vehicle-card";
+import { VehicleThumbnail } from "@/components/vehicle-thumbnail";
+import { HeroDateSearch } from "@/components/home/hero-date-search";
 import { HomeReviews } from "@/components/home/home-reviews";
 import { fetchPublicReviews, fetchPublicReviewAggregate } from "@/lib/reviews/public-reviews";
 import { fetchPublicVehicles } from "@/lib/vehicles/public-vehicles";
 import { formatDailyRate, getDailyRateRange } from "@/lib/vehicles/public-price";
+import { heroHeadline } from "@/lib/vehicles/hero-headline";
 import { generateLocalBusinessSchema } from "@/lib/utils/schema-generators";
 import { SITE_URL } from "@/lib/constants";
 
@@ -40,6 +43,14 @@ export default async function HomePage() {
   const featuredVehicles = publicVehicles.slice(0, 4);
   const rates = getDailyRateRange(publicVehicles);
 
+  // MC's pick for the hero is the Audi; if it is booked out or gone, show another car customers can rent.
+  const heroCar =
+    publicVehicles.find((v) => v.isAvailable && v.make.toLowerCase() === "audi") ??
+    publicVehicles.find((v) => v.isAvailable) ??
+    publicVehicles[0];
+  const heroPhoto =
+    heroCar?.make.toLowerCase() === "audi" ? "/images/vehicles/audi-a6/side.jpg" : heroCar?.images?.[0];
+
   return (
     <>
       <script type="application/ld+json" nonce={nonce} suppressHydrationWarning>
@@ -52,43 +63,52 @@ export default async function HomePage() {
         )}
       </script>
 
-      {/* Hero: violet glass panel floating on the ambient backdrop */}
+      {/* Hero: the featured car on a solid dark panel, with date search */}
       <section className="page-hero page-hero--home">
-        <div className="mx-auto max-w-7xl px-5 pb-8 pt-14 sm:px-10 sm:pb-10 sm:pt-24 lg:px-14">
-          <div className="max-w-2xl">
+        <div className={heroCar ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" : undefined}>
+          <div className="px-5 pb-6 pt-9 sm:px-10 sm:pt-14 lg:flex lg:min-h-[26rem] lg:flex-col xl:min-h-[29rem] lg:justify-center lg:py-12 lg:pl-14 lg:pr-8">
             <p className="text-sm font-medium text-white/80">Car rentals in Jersey City, NJ</p>
-            <h1 className="mt-3 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
-              Your journey starts here.
+            <h1 className="mt-3 text-balance text-[2.35rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl xl:text-[3.5rem]">
+              {heroHeadline([heroCar, ...publicVehicles].map((v) => v?.make ?? ""))}
             </h1>
-            <p className="mt-5 max-w-xl text-lg page-hero-subtitle sm:text-xl">
-              Clean, well-kept cars{rates ? ` from $${formatDailyRate(rates.min)} a day` : ""}. Pick one and book
+            <p className="mt-4 max-w-xl text-lg page-hero-subtitle">
+              Clean, well-kept cars{rates ? ` from $${formatDailyRate(rates.min)} a day` : ""}. Pick your dates and book
               online in minutes.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="bg-white text-violet-ink shadow-[0_8px_24px_-10px_rgba(20,8,48,0.6)] hover:bg-white/90">
-                <Link href="/booking">Book a car</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="page-hero-btn-outline border">
-                <Link href="/fleet">
-                  See the fleet
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </Button>
-            </div>
           </div>
+          {heroCar ? (
+            <Link
+              href={`/fleet/${heroCar.id}`}
+              className="group relative block aspect-[4/3] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white sm:aspect-[2/1] lg:aspect-auto"
+            >
+              <VehicleThumbnail
+                src={heroPhoto}
+                alt={`${heroCar.year} ${heroCar.make} ${heroCar.model}`}
+                loading="eager"
+                priority
+                imgClassName="object-[50%_65%]"
+              />
+              <span className="absolute bottom-3 right-3 rounded-full bg-[#17102b]/85 px-3.5 py-1.5 text-sm font-medium text-white group-hover:bg-[#17102b]">
+                {heroCar.year} {heroCar.make} {heroCar.model}, ${formatDailyRate(heroCar.dailyRate)}/day
+              </span>
+            </Link>
+          ) : null}
+        </div>
 
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-white/20 bg-white/15 sm:mt-20 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
+        <div className="px-4 pb-6 pt-4 sm:px-10 sm:pb-8 sm:pt-6 lg:px-14">
+          <HeroDateSearch />
+          <ul className="mt-5 flex flex-col gap-2.5 text-sm text-white/85 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-8">
             {[
-              { label: "Vehicles", value: "6+" },
-              { label: "Years in business", value: "1.5" },
-              ...(rates ? [{ label: "Starting at", value: `$${formatDailyRate(rates.min)}/day` }] : []),
-            ].map((stat) => (
-              <div key={stat.label} className="bg-white/[0.06] px-4 py-4 max-sm:nth-3:col-span-2 sm:px-5">
-                <dt className="text-xs text-white/75 sm:text-sm">{stat.label}</dt>
-                <dd className="mt-1 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{stat.value}</dd>
-              </div>
+              { icon: Shield, label: "Cleaned and inspected before every rental" },
+              { icon: DollarSign, label: "Clear daily rates, no hidden fees" },
+              { icon: MapPin, label: "Locally owned in Jersey City" },
+            ].map((item) => (
+              <li key={item.label} className="flex items-center gap-2">
+                <item.icon className="h-4 w-4 shrink-0 text-violet-300" aria-hidden />
+                {item.label}
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
       </section>
 

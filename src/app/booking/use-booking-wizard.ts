@@ -12,6 +12,7 @@ import {
   canProceedForStep,
   getProceedHint,
   getStep1ValidationError,
+  searchDatesFromQuery,
   isVehicleBookedForSelection,
   type CanProceedInput,
   type CustomerDetailsState,
@@ -192,7 +193,9 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
   const [agreementAckGps, setAgreementAckGps] = useState(false);
   const [agreementAckPayment, setAgreementAckPayment] = useState(false);
 
+  const [linkDates] = useState(() => searchDatesFromQuery(searchParams.get("pickup"), searchParams.get("return")));
   const [searchDates, setSearchDates] = useState<SearchDatesState>(() => {
+    if (linkDates) return linkDates;
     if (booking.pickupDate && booking.returnDate) {
       return {
         pickup: booking.pickupDate,
@@ -496,6 +499,15 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
     }
     booking.nextStep();
   };
+
+  // Dates chosen on the home page: go straight to the cars once the default pickup location is set.
+  // If the dates can't be booked, handleNext shows why and the customer stays on the date step.
+  const skipDateStep = useRef(Boolean(linkDates));
+  useEffect(() => {
+    if (!skipDateStep.current || locationsLoading || (locations.length > 0 && !selectedPickupLocation)) return;
+    skipDateStep.current = false;
+    if (booking.currentStep === 1) handleNext();
+  });
 
   const handleStepClick = (step: WizardStep) => booking.setStep(step);
 
