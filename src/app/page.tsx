@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   },
 };
 
+/** The gear from the logo, drawn large and faint behind the hero car. */
+const GEAR_PATH =
+  "M-18.8 -76.7L-14.9 -98.9L14.9 -98.9L18.8 -76.7A79 79 0 0 1 41.0 -67.5L59.3 -80.5L80.5 -59.3L67.5 -41.0A79 79 0 0 1 76.7 -18.8L98.9 -14.9L98.9 14.9L76.7 18.8A79 79 0 0 1 67.5 41.0L80.5 59.3L59.3 80.5L41.0 67.5A79 79 0 0 1 18.8 76.7L14.9 98.9L-14.9 98.9L-18.8 76.7A79 79 0 0 1 -41.0 67.5L-59.3 80.5L-80.5 59.3L-67.5 41.0A79 79 0 0 1 -76.7 18.8L-98.9 14.9L-98.9 -14.9L-76.7 -18.8A79 79 0 0 1 -67.5 -41.0L-80.5 -59.3L-59.3 -80.5L-41.0 -67.5A79 79 0 0 1 -18.8 -76.7ZM54 0A54 54 0 1 0 -54 0A54 54 0 1 0 54 0Z";
+
 export default async function HomePage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const [homeReviews, reviewAggregate] = await Promise.all([
@@ -48,8 +52,8 @@ export default async function HomePage() {
     publicVehicles.find((v) => v.isAvailable && v.make.toLowerCase() === "audi") ??
     publicVehicles.find((v) => v.isAvailable) ??
     publicVehicles[0];
-  const heroPhoto =
-    heroCar?.make.toLowerCase() === "audi" ? "/images/vehicles/audi-a6/side.jpg" : heroCar?.images?.[0];
+  // The Audi has a cutout that sits straight on the purple; other cars show their listing photo.
+  const heroCutout = heroCar?.make.toLowerCase() === "audi";
 
   return (
     <>
@@ -63,7 +67,7 @@ export default async function HomePage() {
         )}
       </script>
 
-      {/* Hero: the featured car on a solid dark panel, with date search */}
+      {/* Hero: the featured car on the violet panel, with date search */}
       <section className="page-hero page-hero--home">
         <div className={heroCar ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" : undefined}>
           <div className="px-5 pb-6 pt-9 sm:px-10 sm:pt-14 lg:flex lg:min-h-[26rem] lg:flex-col xl:min-h-[29rem] lg:justify-center lg:py-12 lg:pl-14 lg:pr-8">
@@ -81,14 +85,19 @@ export default async function HomePage() {
               href={`/fleet/${heroCar.id}`}
               className="group relative block aspect-[4/3] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white sm:aspect-[2/1] lg:aspect-auto"
             >
+              {heroCutout ? (
+                <svg viewBox="-104 -104 208 208" className="page-hero-gear" aria-hidden>
+                  <path fillRule="evenodd" d={GEAR_PATH} />
+                </svg>
+              ) : null}
               <VehicleThumbnail
-                src={heroPhoto}
+                src={heroCutout ? "/images/vehicles/audi-a6/cutout.webp" : heroCar.images?.[0]}
                 alt={`${heroCar.year} ${heroCar.make} ${heroCar.model}`}
                 loading="eager"
                 priority
-                imgClassName="object-[50%_65%]"
+                imgClassName={heroCutout ? "object-contain px-3 lg:px-0 lg:pr-6" : "object-[50%_65%]"}
               />
-              <span className="absolute bottom-3 right-3 rounded-full bg-[#17102b]/85 px-3.5 py-1.5 text-sm font-medium text-white group-hover:bg-[#17102b]">
+              <span className="absolute bottom-3 right-4 rounded-full bg-[#f7f5fc] sm:right-10 lg:right-14 px-3.5 py-1.5 text-sm font-medium text-[#1c1530] group-hover:bg-white">
                 {heroCar.year} {heroCar.make} {heroCar.model}, ${formatDailyRate(heroCar.dailyRate)}/day
               </span>
             </Link>
@@ -104,7 +113,7 @@ export default async function HomePage() {
               { icon: MapPin, label: "Locally owned in Jersey City" },
             ].map((item) => (
               <li key={item.label} className="flex items-center gap-2">
-                <item.icon className="h-4 w-4 shrink-0 text-violet-300" aria-hidden />
+                <item.icon className="h-4 w-4 shrink-0 text-white" aria-hidden />
                 {item.label}
               </li>
             ))}
