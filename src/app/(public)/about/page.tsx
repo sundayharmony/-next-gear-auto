@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Car, Users, Shield, Award, Heart, Target, Clock, MapPin, ArrowRight } from "lucide-react";
+import { Car, Shield, Award, Heart, Target, Clock, MapPin, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageContainer } from "@/components/layout/page-container";
@@ -39,7 +39,6 @@ export default async function AboutPage() {
   } catch { /* use fallback */ }
 
   const stats = [
-    { value: "100+", label: "Happy Customers", icon: Users },
     { value: String(vehicleCount), label: "Quality Vehicles", icon: Car },
     { value: "1.5", label: "Years in Business", icon: Clock },
     { value: "4.8", label: "Average Rating", icon: Award },
@@ -89,9 +88,9 @@ export default async function AboutPage() {
       {/* Stats */}
       <div className="relative -mt-8">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-3">
             {stats.map((stat) => (
-              <Card key={stat.label} className="text-center p-5 shadow-lg">
+              <Card key={stat.label} className="text-center p-5 shadow-lg max-sm:last:col-span-2">
                 <stat.icon className="mx-auto h-6 w-6 text-violet-600 mb-2" />
                 <div className="text-2xl font-bold text-ink">{stat.value}</div>
                 <div className="text-xs text-ink-dim mt-0.5">{stat.label}</div>
