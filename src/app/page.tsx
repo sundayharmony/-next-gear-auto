@@ -92,7 +92,8 @@ export default async function HomePage() {
               ) : null}
               <VehicleThumbnail
                 src={heroCutout ? "/images/vehicles/audi-a6/cutout.webp" : heroCar.images?.[0]}
-                alt={`${heroCar.year} ${heroCar.make} ${heroCar.model}`}
+                // The label below names the car, so the photo stays silent (no "Audi A6 Audi A6" for screen readers).
+                alt=""
                 loading="eager"
                 priority
                 imgClassName={heroCutout ? "object-contain px-3 lg:px-0 lg:pr-6" : "object-[50%_65%]"}
