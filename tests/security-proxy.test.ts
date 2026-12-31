@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { NextRequest } from "next/server";
+import { proxy } from "@/proxy";
 
 const root = process.cwd();
 
@@ -34,4 +36,17 @@ test("setup-admin gated in production", () => {
   );
   assert.ok(source.includes("ALLOW_SETUP_ADMIN"));
   assert.ok(source.includes('status: 404'));
+});
+
+test("proxy forwards the CSP on the request so Next.js can put the nonce on its scripts", async () => {
+  // Next.js reads the nonce from the request's Content-Security-Policy header. Without it every
+  // script tag ships without a nonce and the browser blocks all JavaScript on the site.
+  for (const pathname of ["/", "/booking", "/admin"]) {
+    const res = await proxy(new NextRequest(`https://www.rentnextgearauto.com${pathname}`));
+    const csp = res.headers.get("content-security-policy");
+    assert.ok(csp, `${pathname} should have a CSP`);
+    assert.equal(res.headers.get("x-middleware-request-content-security-policy"), csp);
+    const nonce = res.headers.get("x-middleware-request-x-nonce");
+    assert.ok(nonce && csp.includes(`'nonce-${nonce}'`));
+  }
 });

@@ -105,15 +105,16 @@ function createNextResponse(req: NextRequest): NextResponse {
   const nonce = generateNonce();
   const isDev = process.env.NODE_ENV === "development";
   const requestHeaders = new Headers(req.headers);
+  const csp = buildContentSecurityPolicy(nonce, isDev, { ocr: pageNeedsOcrCsp(pathname) });
   requestHeaders.set("x-nonce", nonce);
+  // Next.js takes the nonce for its own scripts from this request header. Don't rely on the host
+  // copying it over from the response: when it doesn't, the browser blocks every script.
+  requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({
     request: { headers: requestHeaders },
   });
-  response.headers.set(
-    "Content-Security-Policy",
-    buildContentSecurityPolicy(nonce, isDev, { ocr: pageNeedsOcrCsp(pathname) })
-  );
+  response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 
