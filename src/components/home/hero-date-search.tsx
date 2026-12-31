@@ -21,8 +21,8 @@ export function HeroDateSearch() {
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
-    // Without both dates the wizard opens on its own date step.
-    router.push(pickup && returnDate ? `/booking?pickup=${pickup}&return=${returnDate}` : "/booking");
+    // With both dates the wizard skips to the cars; otherwise it opens on its date step, keeping any pickup day.
+    router.push(pickup && returnDate ? `/booking?pickup=${pickup}&return=${returnDate}` : pickup ? `/booking?pickup=${pickup}` : "/booking");
   };
 
   const pickPickup = (day: string) => {

@@ -12,6 +12,7 @@ import {
   canProceedForStep,
   getProceedHint,
   getStep1ValidationError,
+  pickupDateFromQuery,
   searchDatesFromQuery,
   isVehicleBookedForSelection,
   type CanProceedInput,
@@ -204,7 +205,7 @@ export function useBookingWizard(options?: UseBookingWizardOptions) {
         returnTime: booking.returnTime || "10:00",
       };
     }
-    return { pickup: "", return: "", pickupTime: "10:00", returnTime: "10:00" };
+    return { pickup: pickupDateFromQuery(searchParams.get("pickup")) ?? "", return: "", pickupTime: "10:00", returnTime: "10:00" };
   });
 
   const [showPickupCalendar, setShowPickupCalendar] = useState(false);

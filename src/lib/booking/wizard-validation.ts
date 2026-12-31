@@ -24,6 +24,11 @@ export function searchDatesFromQuery(pickup: string | null, returnDate: string |
   return { pickup, return: returnDate, pickupTime: "10:00", returnTime: "10:00" };
 }
 
+/** A lone pickup day from the /booking link: prefilled, and the customer picks the return on the date step. */
+export function pickupDateFromQuery(pickup: string | null): string | null {
+  return isYyyyMmDd(pickup) ? pickup : null;
+}
+
 export interface CustomerDetailsState {
   name: string;
   email: string;

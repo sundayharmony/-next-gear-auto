@@ -7,6 +7,7 @@ import {
   getStep1ValidationError,
   isCustomerAtLeast18,
   isVehicleBookedForSelection,
+  pickupDateFromQuery,
   searchDatesFromQuery,
   type CanProceedInput,
   type SearchDatesState,
@@ -351,5 +352,13 @@ describe("searchDatesFromQuery", () => {
     assert.equal(searchDatesFromQuery(null, "2099-07-03"), null);
     assert.equal(searchDatesFromQuery("2099-02-31", "2099-07-03"), null);
     assert.equal(searchDatesFromQuery("2099-07-03", "2099-07-01"), null);
+  });
+});
+
+describe("pickupDateFromQuery", () => {
+  it("keeps a real pickup day and drops anything else", () => {
+    assert.equal(pickupDateFromQuery("2099-07-01"), "2099-07-01");
+    assert.equal(pickupDateFromQuery("2099-02-31"), null);
+    assert.equal(pickupDateFromQuery(null), null);
   });
 });
